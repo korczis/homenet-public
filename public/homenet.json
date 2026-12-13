@@ -429,7 +429,7 @@
         "alert": "HostAway",
         "group": "hosts",
         "severity": "info",
-        "summary": "{{ $labels.public_name }} is away"
+        "summary": "{{ $labels.public_name }} is away (a workstation: recorded, never paged)"
       },
       {
         "alert": "HostDown",
@@ -483,7 +483,7 @@
         "alert": "ServiceAway",
         "group": "probes",
         "severity": "info",
-        "summary": "{{ $labels.public_probe }} is not answering"
+        "summary": "{{ $labels.public_probe }} is not answering (on a workstation: recorded, never paged)"
       },
       {
         "alert": "ServiceDown",
