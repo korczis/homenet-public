@@ -163,7 +163,10 @@
       "pages": true,
       "role": "server",
       "services": [
-        "majordomus-hub"
+        "majordomus-hub",
+        "sdr-web",
+        "sdrpp-server",
+        "soapyremote"
       ],
       "tailnet": true
     },
