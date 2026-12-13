@@ -285,7 +285,7 @@ From consensus round 3: two independent language-model reviews of the public exp
 - The reviews are by language models of the same class as the author, plus peer sessions; they are a check, not an audit. (DeepSeek v4.1)
 - DHCP is still the ISP gateway's, so nothing yet proves every client uses the home resolvers. (DeepSeek v4.1)
 
-**Round 3, what was agreed** (8 done, 2 open, 1 kept):
+**Round 3, what was agreed** (8 done, 1 kept, 1 open, 1 partly):
 
 | # | Point | Status | Resolution |
 | --- | --- | --- | --- |
@@ -297,9 +297,9 @@ From consensus round 3: two independent language-model reviews of the public exp
 | R3-6 | drill the alert path with injected failures and a delivery receipt; the pager must survive the core being off | done | done, proven needed the same evening: at 17:24 core lost mains power, then the switch-ap, nas, pi and ci-runner went dark together. The watchdog shares the core's power, so nothing paged. Now a second watchdog on edge-ai, in another power domain, and each watchdog watches the others |
 | R3-7 | the at-finish gate cannot pass while production is down, even for the fix | kept | kept: a change is not done until production runs it. A degraded mode tied to an outage record is routed to Majordomus as a data point |
 | R3-8 | the export says more than it needs (exact versions, attachment) | done | done: services leave with their major version only; host OS was already only its family; no exact version string is left in the public tree (checked over `just public-export`) |
-| R3-9 | model DHCP, measure the topology, SNMP for RouterOS and DSM | open | open; DHCP and DSM SNMP wait on owner items |
+| R3-9 | model DHCP, measure the topology, SNMP for RouterOS and DSM | partly | partly done: `just verify` now measures each tailnet peer's real LAN endpoint (Tailscale `CurAddr`) against the inventory; run on the pre-merge inventory it refuses edge-ai's stale address. DHCP reservations, a read-only RouterOS user for bridge-table and SNMP reads, and DSM SNMP wait on the owner |
 | R3-10 | dedupe and inhibit alerts, prune them from their own history | done | done: inhibitions behind a down host and after a boot; summaries for workstation alerts say they never page |
-| R3-11 | ntfy with auth and a second channel | open | open |
+| R3-11 | ntfy with auth and a second channel | open | open, owner: the topic is a 35-character random name kept in the Keychain, so reading it is the only way in. Auth needs an ntfy account or a self-hosted ntfy the phone subscribes to; a second channel needs SMTP or another sender's credentials. Both are the owner's choice |
 
 ## Ecosystem
 

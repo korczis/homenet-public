@@ -1147,8 +1147,8 @@
       {
         "id": "R3-9",
         "point": "model DHCP, measure the topology, SNMP for RouterOS and DSM",
-        "resolution": "open; DHCP and DSM SNMP wait on owner items",
-        "status": "open",
+        "resolution": "partly done: `just verify` now measures each tailnet peer's real LAN endpoint (Tailscale `CurAddr`) against the inventory; run on the pre-merge inventory it refuses edge-ai's stale address. DHCP reservations, a read-only RouterOS user for bridge-table and SNMP reads, and DSM SNMP wait on the owner",
+        "status": "partly",
         "voices": "DeepSeek 2, 5, 7; Codex 6"
       },
       {
@@ -1161,7 +1161,7 @@
       {
         "id": "R3-11",
         "point": "ntfy with auth and a second channel",
-        "resolution": "open",
+        "resolution": "open, owner: the topic is a 35-character random name kept in the Keychain, so reading it is the only way in. Auth needs an ntfy account or a self-hosted ntfy the phone subscribes to; a second channel needs SMTP or another sender's credentials. Both are the owner's choice",
         "status": "open",
         "voices": "DeepSeek 6"
       }
