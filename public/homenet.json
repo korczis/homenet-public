@@ -503,6 +503,12 @@
         "summary": "Nomad job majordomus has no running allocation"
       },
       {
+        "alert": "PortTxWithoutRx",
+        "group": "ports",
+        "severity": "warning",
+        "summary": "{{ $labels.public_name }} port {{ $labels.ifName }} sends but receives nothing: the device behind it has a link and no life"
+      },
+      {
         "alert": "ProbeFailed",
         "group": "probes",
         "severity": "page",
@@ -577,6 +583,11 @@
       {
         "image": "blackbox-exporter",
         "name": "blackbox",
+        "version": "v0"
+      },
+      {
+        "image": "snmp-exporter",
+        "name": "snmp",
         "version": "v0"
       },
       {
