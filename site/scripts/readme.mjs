@@ -11,7 +11,7 @@ import { dirname, join, relative, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import {
   summary, linkKinds, countBy, shortestPath, chokepoints, decisionsMarkdown, ecosystemGraph, KIND_TEXT,
-  pipeline, installSteps, alertRules, algoglyphPaths, ALGOGLYPH_URL,
+  pipeline, installSteps, alertRules, algoglyphPaths, ALGOGLYPH_URL, positioning,
 } from '../src/lib/model.mjs';
 import { topology, dnsSequence, observabilityFlow, reviewLoop, toolingFlow, installFlow } from '../src/lib/diagrams.mjs';
 import { PAGES, REPO_URL, PAGES_URL, INSTALL } from '../src/lib/pages.mjs';
@@ -91,6 +91,41 @@ export function alertLines(data) {
     '| Group | ' + a.severities.join(' | ') + ' |',
     '| --- | ' + a.severities.map(() => '---:').join(' | ') + ' |',
     ...a.groups.map((g, j) => `| ${g} | ${a.severities.map((_s, i) => a.matrix[i][j]).join(' | ')} |`),
+    '',
+  ];
+}
+
+const cell = (text) => String(text).replace(/\|/g, '\\|');
+const shortVoices = (voices) => voices.map((v) => v.split(' (')[0]).join(', ');
+
+export function compareLines(data) {
+  const c = positioning(data);
+  if (!c.statement) return [];
+  return [
+    '## How it compares',
+    '',
+    c.statement,
+    '',
+    `From consensus round ${c.round}: two independent language-model reviews of the public export, named on every row. `
+      + `[Filter it by category](${PAGES_URL}compare.html).`,
+    '',
+    '| Tool | Category | What it does better than homenet | Raised by |',
+    '| --- | --- | --- | --- |',
+    ...c.market.map((m) => `| ${cell(m.tool)} | ${cell(m.category)} | ${cell(m.better)} | ${shortVoices(m.voices)} |`),
+    '',
+    '**What is distinctive** (both reviewers):',
+    '',
+    ...c.advantages.map((a) => `- **${a.title}.** ${a.text}`),
+    '',
+    '**What homenet does not claim:**',
+    '',
+    ...c.notClaims.map((n) => `- ${n.text} (${shortVoices(n.voices)})`),
+    '',
+    `**Round ${c.round}, what was agreed** (${c.statuses.map((x) => `${x.value} ${x.key}`).join(', ')}):`,
+    '',
+    '| # | Point | Status | Resolution |',
+    '| --- | --- | --- | --- |',
+    ...c.resolutions.map((r) => `| ${r.id} | ${cell(r.point)} | ${r.status} | ${cell(r.resolution)} |`),
     '',
   ];
 }
@@ -195,6 +230,7 @@ export function renderReadme(data, eco, map, script = null) {
         + `[Change the endpoints](${PAGES_URL}tooling.html).`
       : '',
     '',
+    ...compareLines(data),
     '## Ecosystem',
     '',
     `homenet is one of ${eco.totals.public_active} public, active repositories of its owner (${eco.totals.github} on GitHub, `

@@ -14,6 +14,7 @@ audience: developers changing one view
 | `observability.mjs` | ECharts registry; the pipeline (Cytoscape, layered) with a failure simulator | `by`, `break`, `part` |
 | `decisions.mjs` | marked Markdown, verdict chart | none (declared static) |
 | `tooling.mjs` | route finder (Dijkstra) on Cytoscape | `from`, `to`, `via` |
+| `compare.mjs` | market tools by category (ECharts), the filtered market table, resolutions | `category` |
 | `ecosystem.mjs` | related repositories (Cytoscape), languages (ECharts) | `rel` |
 | `install.mjs` | one-line installer with copy; steps and source are rendered at build time | none (declared static) |
 
@@ -24,6 +25,7 @@ Every frame also takes `max=<frame id>`.
 <!-- gen:contents:begin -->
 | Entry | What it is |
 |---|---|
+| [`compare.mjs`](compare.mjs) | How it compares: the market tools by category (ECharts), filtered with the table. Parameter in |
 | [`decisions.mjs`](decisions.mjs) | Decisions: the Markdown (rendered at build time) re-rendered by marked in the browser from |
 | [`dns.mjs`](dns.mjs) | DNS: a p5.js model of split-horizon answers. Parameters in the URL: client, target, down. |
 | [`ecosystem.mjs`](ecosystem.mjs) | Ecosystem: homenet at the centre of the owner's related public repositories (Cytoscape), |

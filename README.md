@@ -20,6 +20,7 @@ audience: anyone curious how a small network can be run with the discipline of a
 | [Observability](https://korczis.github.io/homenet-public/observability.html) | What is measured, where it goes, and who gets woken up. |
 | [Decisions](https://korczis.github.io/homenet-public/decisions.html) | Architecture decisions and the consensus rounds that shaped them. |
 | [Tooling](https://korczis.github.io/homenet-public/tooling.html) | Majordomus, algoglyph and the review loop. |
+| [How it compares](https://korczis.github.io/homenet-public/compare.html) | Where homenet stands among the tools that solve the same problems, and what it does not claim. |
 | [Ecosystem](https://korczis.github.io/homenet-public/ecosystem.html) | homenet among the owner's related public projects. |
 | [Install / join](https://korczis.github.io/homenet-public/install.html) | How a new machine joins homenet, and what it gets from the Majordomus hub. |
 
@@ -241,6 +242,63 @@ flowchart TB
 ```
 
 Example, computed from `links[]` with the same Dijkstra: from **laptop-2** to **nas** the cheapest route is **laptop-2 → tailnet → core → switch-ap → nas** (cost 6, 12 expansions); single points of failure on it: **tailnet, switch-ap**. [Change the endpoints](https://korczis.github.io/homenet-public/tooling.html).
+
+## How it compares
+
+homenet is a worked example of one owner's home and lab network, generated from one inventory: DNS views, probes, alert rules and routes, dashboards, agent configs, documentation, shortest paths and this pseudonymised public view. It is not a product and not a framework. The transferable parts are the runbook-or-fail gate, the off-host watchdog, and the finish gate that ties the trunk, the running checksums, the public site and a browser test together. It does not plan against the router, back up the storage box or replace the ISP's gateway, and its path costs are declared, not measured.
+
+From consensus round 3: two independent language-model reviews of the public export, named on every row. [Filter it by category](https://korczis.github.io/homenet-public/compare.html).
+
+| Tool | Category | What it does better than homenet | Raised by |
+| --- | --- | --- | --- |
+| NetBox | source of truth | A real IPAM and DCIM model for physical assets and cabling, with change log, permissions, search and APIs. | Codex, DeepSeek v4.1 |
+| Nautobot | source of truth | An extensible network data model with APIs and an automation engine. | Codex |
+| Ansible, Salt | configuration management | Converges state on the machine itself, idempotently, with a large module ecosystem for network devices. | Codex, DeepSeek v4.1 |
+| NixOS, nix-darwin | configuration management | Models the whole host state with real evaluation and atomic rollback; homenet renders config files and stops there. | DeepSeek v4.1 |
+| Terraform, OpenTofu (RouterOS, UniFi providers) | configuration management | Plans and diffs against the live device APIs with state and drift detection. | DeepSeek v4.1 |
+| Oxidized, RANCID | device backup | Versioned backups of router, switch and storage-box configs. | DeepSeek v4.1 |
+| LibreNMS | monitoring | Discovers devices and collects interface and protocol data from far more network hardware. | Codex |
+| Prometheus and Grafana | monitoring | Mature collection, alert routing, dashboards and integrations; homenet uses them rather than replacing them. | Codex |
+| kube-prometheus-stack | monitoring | A maintained, unit-tested library of alert rules and inhibition defaults. | DeepSeek v4.1 |
+| Grafana Alloy, OpenTelemetry Collector | monitoring | Vendor-supported agent configuration with a documented schema and upgrade path. | DeepSeek v4.1 |
+| Uptime Kuma, Gatus, Healthchecks.io | uptime and status | Service checks, heartbeats and a status page in minutes, with far less machinery. | Codex, DeepSeek v4.1 |
+| Grafana OnCall, PagerDuty | alert delivery | Escalation, acknowledgement, deduplication and on-call schedules. | DeepSeek v4.1 |
+| pfSense, OPNsense | network appliance | One appliance owning DNS, DHCP and the firewall, with backup and restore. | DeepSeek v4.1 |
+| Tailscale itself | network appliance | Knows the real direct-or-relayed path state and enforces access rules; homenet draws the tailnet as one node. | DeepSeek v4.1 |
+| Backstage | documentation | A software catalog and docs-like-code portal with broad integrations. | Codex |
+| diagrams.net | documentation | Expressive diagrams with no cost model to keep honest; homenet's are fresher but its edge costs are declared. | DeepSeek v4.1 |
+
+**What is distinctive** (both reviewers):
+
+- **One inventory, many layers.** Network configuration, monitoring, documentation, paths and the public view all regenerate from one inventory, each with a check that fails when it is stale.
+- **Runbook or fail.** An alert that names no runbook stops generation, and the page that reaches the phone opens that runbook.
+- **A watchdog that is not the pager.** A separate machine checks that the alert pipeline itself is alive, so a silent monitoring server is noticed.
+- **Done means served.** A change counts as done only when it is on the trunk, every machine runs it by checksum, the public site serves its export and a browser test passes.
+- **A public view without the private data.** The public site is built from a pseudonymised export behind a leak gate, not from screenshots.
+
+**What homenet does not claim:**
+
+- Not network as code in the full sense. Nothing plans or applies changes on the router, the storage box or the ISP's gateway; this is configuration as code for the software layer. (Codex, DeepSeek v4.1)
+- Full line coverage of the generators does not prove the generated configs are right; the real parsers and rule tests are what prove it. (Codex, DeepSeek v4.1)
+- The shortest paths use declared link costs, not measured ones; they describe the model, not verified packet routes. (Codex, DeepSeek v4.1)
+- The reviews are by language models of the same class as the author, plus peer sessions; they are a check, not an audit. (DeepSeek v4.1)
+- DHCP is still the ISP gateway's, so nothing yet proves every client uses the home resolvers. (DeepSeek v4.1)
+
+**Round 3, what was agreed** (6 done, 4 open, 1 kept):
+
+| # | Point | Status | Resolution |
+| --- | --- | --- | --- |
+| R3-1 | PSI instead of load, reboot detection, watched systemd units with restart counts (runner offline, crash loops) | done | done, live on core |
+| R3-2 | memory caps and size-bounded retention so CI and the stack cannot starve each other | done | done |
+| R3-3 | a-service grace 5 min, body checks, Meilisearch health, 30 GiB floor, RSS recorded only | done | done |
+| R3-4 | backups that restore: alert history, Grafana, device configs, Vault snapshots | open | open: homenet's own state next; Vault snapshot token is an owner decision |
+| R3-5 | run the real parsers, plus rule and route tests | done | done: promtool rule tests (6 cases fail on the old rules) and amtool route checks in `just obs-check` |
+| R3-6 | drill the alert path with injected failures and a delivery receipt; the pager must survive the core being off | done | done, proven needed the same evening: at 17:24 core lost mains power, then the switch-ap, nas, pi and ci-runner went dark together. The watchdog shares the core's power, so nothing paged. Now a second watchdog on edge-ai, in another power domain, and each watchdog watches the others |
+| R3-7 | the at-finish gate cannot pass while production is down, even for the fix | kept | kept: a change is not done until production runs it. A degraded mode tied to an outage record is routed to Majordomus as a data point |
+| R3-8 | the export says more than it needs (exact versions, attachment) | open | open: minimise and audit |
+| R3-9 | model DHCP, measure the topology, SNMP for RouterOS and DSM | open | open; DHCP and DSM SNMP wait on owner items |
+| R3-10 | dedupe and inhibit alerts, prune them from their own history | done | done: inhibitions behind a down host and after a boot; summaries for workstation alerts say they never page |
+| R3-11 | ntfy with auth and a second channel | open | open |
 
 ## Ecosystem
 

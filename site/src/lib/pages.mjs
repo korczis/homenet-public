@@ -4,6 +4,7 @@
 import {
   summary, linkKinds, countBy, nodes, neighbours, decisionsMarkdown, ROLE_TEXT, KIND_TEXT,
   shortestPath, chokepoints, pipeline, installSteps, alertRules, algoglyphPaths, ALGOGLYPH_URL,
+  positioning,
 } from './model.mjs';
 import { topology, dnsSequence, observabilityFlow, reviewLoop, toolingFlow, installFlow } from './diagrams.mjs';
 import {
@@ -21,6 +22,7 @@ export const PAGES = [
   { id: 'observability', file: 'observability.html', title: 'Observability', lead: 'What is measured, where it goes, and who gets woken up.' },
   { id: 'decisions', file: 'decisions.html', title: 'Decisions', lead: 'Architecture decisions and the consensus rounds that shaped them.' },
   { id: 'tooling', file: 'tooling.html', title: 'Tooling', lead: 'Majordomus, algoglyph and the review loop.' },
+  { id: 'compare', file: 'compare.html', title: 'How it compares', lead: 'Where homenet stands among the tools that solve the same problems, and what it does not claim.' },
   { id: 'ecosystem', file: 'ecosystem.html', title: 'Ecosystem', lead: 'homenet among the owner\'s related public projects.' },
   { id: 'install', file: 'install.html', title: 'Install / join', lead: 'How a new machine joins homenet, and what it gets from the Majordomus hub.' },
 ];
@@ -155,6 +157,9 @@ ${p('Everything on this site, every number and every picture, is computed from o
       stat(s.resolutions, 'binding resolutions', 'decisions.html'),
     ]),
     card(mermaid(topology(data)), { title: 'The whole network at a glance', subtitle: 'Drawn from links[]; the interactive version is on the Network page.' }),
+    positioning(data).statement
+      ? card(`${p(esc(positioning(data).statement))}<a href="compare.html" class="inline-flex items-center p-2 text-sm font-medium rounded-lg text-primary-700 hover:bg-gray-100 dark:text-primary-500 dark:hover:bg-gray-700">How it compares ${icon('chevron', 'ml-1 w-4 h-4')}</a>`, { title: 'What it is, and what it is not', id: 'positioning-statement' })
+      : '',
     card(`<ul class="space-y-3">${culture}</ul>`, { title: 'The culture' }),
     grid('md:grid-cols-2 xl:grid-cols-3', links),
   ].join('\n');
@@ -281,6 +286,33 @@ export function tooling(data) {
   ].join('\n');
 }
 
+const STATUS_TONE = { done: 'green', proven: 'yellow', partly: 'yellow', kept: 'primary', open: 'gray' };
+const voiceBadges = (voices) => voices.map((v) => badge(v.split(' (')[0], 'primary')).join('');
+
+export function compare(data) {
+  const c = positioning(data);
+  if (!c.statement) return alert('No positioning is published yet: the export has no positioning section.', 'yellow');
+  const controls = select('category', 'Category', [['', 'all'], ...c.categories.map((k) => [k.key, k.key])], { value: '' });
+  const market = table(['Tool', 'Category', 'What it does better than homenet', 'Raised by'],
+    c.market.map((m) => [`<b>${esc(m.tool)}</b>`, esc(m.category), `<span class="block min-w-[16rem] whitespace-normal">${esc(m.better)}</span>`, voiceBadges(m.voices)]),
+    { id: 'market-table', rowAttrs: c.market.map((m) => `data-category="${esc(m.category)}"`) });
+  const item = (title, text, voices) => `<li class="mb-3"><p class="text-gray-900 dark:text-white">${title ? `<b>${esc(title)}.</b> ` : ''}${esc(text)}</p><div class="mt-1">${voiceBadges(voices)}</div></li>`;
+  return [
+    card(`${p(esc(c.statement))}${p(`This page is consensus round ${c.round}: two independent language-model reviews of the public export (the voices are named on every row), plus the peer sessions that run services on the same machines. homenet keeps what both reviews said it does not do, in the reviewers' own terms.`)}`, { title: 'In one paragraph', id: 'positioning-statement' }),
+    grid('xl:grid-cols-2', [
+      frame('chart-market', 'Tools that solve parts of the same problem', '', { controls, label: `Bar chart of ${c.market.length} tools by category`, height: 'h-80' }),
+      card(market, { title: 'The market, tool by tool', subtitle: 'A bar or the select filters the table.' }),
+    ]),
+    grid('xl:grid-cols-2', [
+      card(`<ul id="advantages">${c.advantages.map((a) => item(a.title, a.text, a.voices)).join('')}</ul>`, { title: 'What is distinctive', subtitle: 'Points both reviewers made.' }),
+      card(`<ul id="not-claims">${c.notClaims.map((n) => item('', n.text, n.voices)).join('')}</ul>`, { title: 'What homenet does not claim', subtitle: 'Claims that would not survive scrutiny.' }),
+    ]),
+    card(table(['#', 'Point', 'Raised by', 'Status', 'Resolution'],
+      c.resolutions.map((r) => [`<code>${esc(r.id)}</code>`, `<span class="block min-w-[14rem] whitespace-normal">${esc(r.point)}</span>`, `<span class="block min-w-[8rem] whitespace-normal">${esc(r.voices)}</span>`, badge(r.status, STATUS_TONE[r.status] || 'gray'), `<span class="block min-w-[16rem] whitespace-normal">${esc(r.resolution)}</span>`]),
+      { id: 'resolutions-table' }), { title: `Round ${c.round}: what was agreed and done`, subtitle: esc(c.statuses.map((x) => `${x.value} ${x.key}`).join(', ')) }),
+  ].join('\n');
+}
+
 export function ecosystem(eco) {
   const repoCards = eco.repos.map((r) => card(`
 <p class="mb-3 text-sm text-gray-500 dark:text-gray-400">${esc(r.description || 'No description.')}</p>
@@ -332,6 +364,7 @@ export function bodies(data, eco, renderMarkdown, script = null) {
     observability: observabilityPage(data),
     decisions: decisions(data, renderMarkdown),
     tooling: tooling(data),
+    compare: compare(data),
     ecosystem: ecosystem(eco),
     install: install(data, script),
   };

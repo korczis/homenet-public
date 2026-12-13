@@ -4,7 +4,7 @@
 import { readFileSync } from 'node:fs';
 import { test, expect, ready, save } from './fixtures.mjs';
 import { existsSync } from 'node:fs';
-import { nodes, summary, linkKinds, shortestPath, ecosystemGraph, installSteps, algoglyphPaths } from '../../src/lib/model.mjs';
+import { nodes, summary, linkKinds, shortestPath, ecosystemGraph, installSteps, algoglyphPaths, positioning } from '../../src/lib/model.mjs';
 import { PAGES, INSTALL } from '../../src/lib/pages.mjs';
 
 const data = JSON.parse(readFileSync(new URL('../../../public/homenet.json', import.meta.url), 'utf8'));
@@ -338,6 +338,49 @@ test.describe('observability alerts', () => {
     await maximizeAndEscape(page, 'chart-alerts');
     await open(page, 'observability.html?severity=bogus');
     await expect(page.locator('#severity')).toHaveValue('');
+  });
+});
+
+test.describe('how it compares', () => {
+  test('a category filters the market from the select, the URL and a bar; the statement is on the landing page', async ({ page }) => {
+    const c = positioning(data);
+    const rows = page.locator('#market-table tbody tr');
+    const visible = page.locator('#market-table tbody tr:not([hidden])');
+    await open(page, '');
+    await expect(page.locator('#positioning-statement')).toContainText('not a product');
+    await page.locator('#positioning-statement a[href="compare.html"]').click();
+    await ready(page);
+    await expect(rows).toHaveCount(c.market.length);
+    await expect(page.locator('#resolutions-table tbody tr')).toHaveCount(c.resolutions.length);
+    await expect(page.locator('#advantages li')).toHaveCount(c.advantages.length);
+    await expect(page.locator('#not-claims li')).toHaveCount(c.notClaims.length);
+    const [top] = c.categories;
+    await page.locator('#category').selectOption(top.key);
+    await expect(visible).toHaveCount(top.value);
+    expect(query(page).get('category')).toBe(top.key);
+    await reload(page);
+    await expect(page.locator('#category')).toHaveValue(top.key);
+    await expect(visible).toHaveCount(top.value);
+    const last = c.categories[c.categories.length - 1];
+    await page.locator('#frame-chart-market').scrollIntoViewIfNeeded();
+    const at = await page.evaluate(async (name) => {
+      const echarts = await import('echarts');
+      const chart = echarts.getInstanceByDom(document.getElementById('chart-market'));
+      const cats = chart.getOption().yAxis[0].data;
+      const i = cats.indexOf(name);
+      const [x, y] = chart.convertToPixel({ seriesIndex: 0 }, [chart.getOption().series[0].data[i].value - 0.5, i]);
+      return { x, y };
+    }, last.key);
+    await page.locator('#chart-market').click({ position: at });
+    await expect(page.locator('#category')).toHaveValue(last.key);
+    await expect(visible).toHaveCount(last.value);
+    await page.locator('#chart-market').click({ position: at });
+    await expect(page.locator('#category')).toHaveValue('');
+    await expect(visible).toHaveCount(c.market.length);
+    await toggleTheme(page);
+    await maximizeAndEscape(page, 'chart-market');
+    await open(page, 'compare.html?category=bogus');
+    await expect(page.locator('#category')).toHaveValue('');
   });
 });
 

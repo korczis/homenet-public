@@ -863,5 +863,298 @@
       }
     ]
   },
+  "positioning": {
+    "advantages": [
+      {
+        "text": "Network configuration, monitoring, documentation, paths and the public view all regenerate from one inventory, each with a check that fails when it is stale.",
+        "title": "One inventory, many layers",
+        "voices": [
+          "Codex (OpenAI GPT, codex-cli)",
+          "DeepSeek v4.1 (opencode)"
+        ]
+      },
+      {
+        "text": "An alert that names no runbook stops generation, and the page that reaches the phone opens that runbook.",
+        "title": "Runbook or fail",
+        "voices": [
+          "Codex (OpenAI GPT, codex-cli)",
+          "DeepSeek v4.1 (opencode)"
+        ]
+      },
+      {
+        "text": "A separate machine checks that the alert pipeline itself is alive, so a silent monitoring server is noticed.",
+        "title": "A watchdog that is not the pager",
+        "voices": [
+          "Codex (OpenAI GPT, codex-cli)",
+          "DeepSeek v4.1 (opencode)"
+        ]
+      },
+      {
+        "text": "A change counts as done only when it is on the trunk, every machine runs it by checksum, the public site serves its export and a browser test passes.",
+        "title": "Done means served",
+        "voices": [
+          "Codex (OpenAI GPT, codex-cli)",
+          "DeepSeek v4.1 (opencode)"
+        ]
+      },
+      {
+        "text": "The public site is built from a pseudonymised export behind a leak gate, not from screenshots.",
+        "title": "A public view without the private data",
+        "voices": [
+          "Codex (OpenAI GPT, codex-cli)",
+          "DeepSeek v4.1 (opencode)"
+        ]
+      }
+    ],
+    "market": [
+      {
+        "better": "A real IPAM and DCIM model for physical assets and cabling, with change log, permissions, search and APIs.",
+        "category": "source of truth",
+        "tool": "NetBox",
+        "voices": [
+          "Codex (OpenAI GPT, codex-cli)",
+          "DeepSeek v4.1 (opencode)"
+        ]
+      },
+      {
+        "better": "An extensible network data model with APIs and an automation engine.",
+        "category": "source of truth",
+        "tool": "Nautobot",
+        "voices": [
+          "Codex (OpenAI GPT, codex-cli)"
+        ]
+      },
+      {
+        "better": "Converges state on the machine itself, idempotently, with a large module ecosystem for network devices.",
+        "category": "configuration management",
+        "tool": "Ansible, Salt",
+        "voices": [
+          "Codex (OpenAI GPT, codex-cli)",
+          "DeepSeek v4.1 (opencode)"
+        ]
+      },
+      {
+        "better": "Models the whole host state with real evaluation and atomic rollback; homenet renders config files and stops there.",
+        "category": "configuration management",
+        "tool": "NixOS, nix-darwin",
+        "voices": [
+          "DeepSeek v4.1 (opencode)"
+        ]
+      },
+      {
+        "better": "Plans and diffs against the live device APIs with state and drift detection.",
+        "category": "configuration management",
+        "tool": "Terraform, OpenTofu (RouterOS, UniFi providers)",
+        "voices": [
+          "DeepSeek v4.1 (opencode)"
+        ]
+      },
+      {
+        "better": "Versioned backups of router, switch and storage-box configs.",
+        "category": "device backup",
+        "tool": "Oxidized, RANCID",
+        "voices": [
+          "DeepSeek v4.1 (opencode)"
+        ]
+      },
+      {
+        "better": "Discovers devices and collects interface and protocol data from far more network hardware.",
+        "category": "monitoring",
+        "tool": "LibreNMS",
+        "voices": [
+          "Codex (OpenAI GPT, codex-cli)"
+        ]
+      },
+      {
+        "better": "Mature collection, alert routing, dashboards and integrations; homenet uses them rather than replacing them.",
+        "category": "monitoring",
+        "tool": "Prometheus and Grafana",
+        "voices": [
+          "Codex (OpenAI GPT, codex-cli)"
+        ]
+      },
+      {
+        "better": "A maintained, unit-tested library of alert rules and inhibition defaults.",
+        "category": "monitoring",
+        "tool": "kube-prometheus-stack",
+        "voices": [
+          "DeepSeek v4.1 (opencode)"
+        ]
+      },
+      {
+        "better": "Vendor-supported agent configuration with a documented schema and upgrade path.",
+        "category": "monitoring",
+        "tool": "Grafana Alloy, OpenTelemetry Collector",
+        "voices": [
+          "DeepSeek v4.1 (opencode)"
+        ]
+      },
+      {
+        "better": "Service checks, heartbeats and a status page in minutes, with far less machinery.",
+        "category": "uptime and status",
+        "tool": "Uptime Kuma, Gatus, Healthchecks.io",
+        "voices": [
+          "Codex (OpenAI GPT, codex-cli)",
+          "DeepSeek v4.1 (opencode)"
+        ]
+      },
+      {
+        "better": "Escalation, acknowledgement, deduplication and on-call schedules.",
+        "category": "alert delivery",
+        "tool": "Grafana OnCall, PagerDuty",
+        "voices": [
+          "DeepSeek v4.1 (opencode)"
+        ]
+      },
+      {
+        "better": "One appliance owning DNS, DHCP and the firewall, with backup and restore.",
+        "category": "network appliance",
+        "tool": "pfSense, OPNsense",
+        "voices": [
+          "DeepSeek v4.1 (opencode)"
+        ]
+      },
+      {
+        "better": "Knows the real direct-or-relayed path state and enforces access rules; homenet draws the tailnet as one node.",
+        "category": "network appliance",
+        "tool": "Tailscale itself",
+        "voices": [
+          "DeepSeek v4.1 (opencode)"
+        ]
+      },
+      {
+        "better": "A software catalog and docs-like-code portal with broad integrations.",
+        "category": "documentation",
+        "tool": "Backstage",
+        "voices": [
+          "Codex (OpenAI GPT, codex-cli)"
+        ]
+      },
+      {
+        "better": "Expressive diagrams with no cost model to keep honest; homenet's are fresher but its edge costs are declared.",
+        "category": "documentation",
+        "tool": "diagrams.net",
+        "voices": [
+          "DeepSeek v4.1 (opencode)"
+        ]
+      }
+    ],
+    "not_claims": [
+      {
+        "text": "Not network as code in the full sense. Nothing plans or applies changes on the router, the storage box or the ISP's gateway; this is configuration as code for the software layer.",
+        "voices": [
+          "Codex (OpenAI GPT, codex-cli)",
+          "DeepSeek v4.1 (opencode)"
+        ]
+      },
+      {
+        "text": "Full line coverage of the generators does not prove the generated configs are right; the real parsers and rule tests are what prove it.",
+        "voices": [
+          "Codex (OpenAI GPT, codex-cli)",
+          "DeepSeek v4.1 (opencode)"
+        ]
+      },
+      {
+        "text": "The shortest paths use declared link costs, not measured ones; they describe the model, not verified packet routes.",
+        "voices": [
+          "Codex (OpenAI GPT, codex-cli)",
+          "DeepSeek v4.1 (opencode)"
+        ]
+      },
+      {
+        "text": "The reviews are by language models of the same class as the author, plus peer sessions; they are a check, not an audit.",
+        "voices": [
+          "DeepSeek v4.1 (opencode)"
+        ]
+      },
+      {
+        "text": "DHCP is still the ISP gateway's, so nothing yet proves every client uses the home resolvers.",
+        "voices": [
+          "DeepSeek v4.1 (opencode)"
+        ]
+      }
+    ],
+    "resolutions": [
+      {
+        "id": "R3-1",
+        "point": "PSI instead of load, reboot detection, watched systemd units with restart counts (runner offline, crash loops)",
+        "resolution": "done, live on core",
+        "status": "done",
+        "voices": "core peer, DeepSeek risk 1"
+      },
+      {
+        "id": "R3-2",
+        "point": "memory caps and size-bounded retention so CI and the stack cannot starve each other",
+        "resolution": "done",
+        "status": "done",
+        "voices": "core peer, Codex 7"
+      },
+      {
+        "id": "R3-3",
+        "point": "a-service grace 5 min, body checks, Meilisearch health, 30 GiB floor, RSS recorded only",
+        "resolution": "done",
+        "status": "done",
+        "voices": "a-service peer"
+      },
+      {
+        "id": "R3-4",
+        "point": "backups that restore: alert history, Grafana, device configs, Vault snapshots",
+        "resolution": "open: homenet's own state next; Vault snapshot token is an owner decision",
+        "status": "open",
+        "voices": "Codex 2, DeepSeek (owed), core peer"
+      },
+      {
+        "id": "R3-5",
+        "point": "run the real parsers, plus rule and route tests",
+        "resolution": "done: promtool rule tests (6 cases fail on the old rules) and amtool route checks in `just obs-check`",
+        "status": "done",
+        "voices": "DeepSeek 1, Codex (verify)"
+      },
+      {
+        "id": "R3-6",
+        "point": "drill the alert path with injected failures and a delivery receipt; the pager must survive the core being off",
+        "resolution": "done, proven needed the same evening: at 17:24 core lost mains power, then the switch-ap, nas, pi and ci-runner went dark together. The watchdog shares the core's power, so nothing paged. Now a second watchdog on edge-ai, in another power domain, and each watchdog watches the others",
+        "status": "done",
+        "voices": "Codex 3, DeepSeek 6 and risk 1"
+      },
+      {
+        "id": "R3-7",
+        "point": "the at-finish gate cannot pass while production is down, even for the fix",
+        "resolution": "kept: a change is not done until production runs it. A degraded mode tied to an outage record is routed to Majordomus as a data point",
+        "status": "kept",
+        "voices": "DeepSeek 4"
+      },
+      {
+        "id": "R3-8",
+        "point": "the export says more than it needs (exact versions, attachment)",
+        "resolution": "open: minimise and audit",
+        "status": "open",
+        "voices": "Codex 1, DeepSeek risk 5"
+      },
+      {
+        "id": "R3-9",
+        "point": "model DHCP, measure the topology, SNMP for RouterOS and DSM",
+        "resolution": "open; DHCP and DSM SNMP wait on owner items",
+        "status": "open",
+        "voices": "DeepSeek 2, 5, 7; Codex 6"
+      },
+      {
+        "id": "R3-10",
+        "point": "dedupe and inhibit alerts, prune them from their own history",
+        "resolution": "done: inhibitions behind a down host and after a boot; summaries for workstation alerts say they never page",
+        "status": "done",
+        "voices": "DeepSeek 3"
+      },
+      {
+        "id": "R3-11",
+        "point": "ntfy with auth and a second channel",
+        "resolution": "open",
+        "status": "open",
+        "voices": "DeepSeek 6"
+      }
+    ],
+    "round": 3,
+    "statement": "homenet is a worked example of one owner's home and lab network, generated from one inventory: DNS views, probes, alert rules and routes, dashboards, agent configs, documentation, shortest paths and this pseudonymised public view. It is not a product and not a framework. The transferable parts are the runbook-or-fail gate, the off-host watchdog, and the finish gate that ties the trunk, the running checksums, the public site and a browser test together. It does not plan against the router, back up the storage box or replace the ISP's gateway, and its path costs are declared, not measured."
+  },
   "schema": "homenet.public/v1"
 }

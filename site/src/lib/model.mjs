@@ -504,3 +504,21 @@ export function algoglyphPaths(data) {
     route: (from, to) => routes.find((r) => r.from === from && r.to === to) || null,
   };
 }
+
+// How homenet compares and what it does not claim (positioning in homenet.json, from the
+// private docs/positioning.yaml and the consensus round it came from).
+export function positioning(data) {
+  const p = data.positioning || {};
+  const market = p.market || [];
+  const resolutions = p.resolutions || [];
+  return {
+    round: p.round ?? null,
+    statement: p.statement || '',
+    market,
+    categories: countBy(market, 'category'),
+    advantages: p.advantages || [],
+    notClaims: p.not_claims || [],
+    resolutions,
+    statuses: countBy(resolutions, 'status'),
+  };
+}

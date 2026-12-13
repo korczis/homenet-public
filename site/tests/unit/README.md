@@ -15,6 +15,7 @@ Network access is never used: fetches are injected.
 | Entry | What it is |
 |---|---|
 | [`build.test.mjs`](build.test.mjs) |  |
+| [`compare.test.mjs`](compare.test.mjs) |  |
 | [`e2e-coverage.test.mjs`](e2e-coverage.test.mjs) |  |
 | [`ecosystem.test.mjs`](ecosystem.test.mjs) |  |
 | [`helpers.mjs`](helpers.mjs) | A minimal public-repository tree in a temporary directory, built from this checkout's public |
