@@ -144,7 +144,7 @@ flowchart LR
 
 - **Alloy agents** (ci-runner, core, edge-ai, pi): A small program on 4 machines (ci-runner, core, edge-ai, pi) that measures CPU, memory, disks and network and sends the numbers in.
 - **blackbox probes** (core): Checks from the outside, like a visitor would: 2 dns, 6 http, 5 tcp. A service that stops answering is noticed even if its machine looks fine. Pinned at v0.30.0.
-- **Prometheus** (core): The time-series database that receives every number, keeps recent history and evaluates the 21 alert rules every few seconds. Pinned at v3.17.0.
+- **Prometheus** (core): The time-series database that receives every number, keeps recent history and evaluates the 23 alert rules every few seconds. Pinned at v3.17.0.
 - **Alertmanager** (core): Groups and de-duplicates firing alerts, so one outage sends one message, not fifty. Pinned at v0.35.1.
 - **alert bridge** (core): Turns an alert into a short push message with minimal text: what is wrong and where, nothing private.
 - **ntfy** (outside): A hosted push service outside the home network, so a message still gets out when the home is in trouble.
@@ -156,10 +156,11 @@ flowchart LR
 
 [Break a part in the interactive pipeline](https://korczis.github.io/homenet-public/observability.html) to see what goes silent and who still finds out.
 
-Prometheus evaluates 21 alert rules; 8 page, 6 warning, 6 info, 1 none. Only `page` reaches the phone at once; the message is the rule's short summary with the machine's public name.
+Prometheus evaluates 23 alert rules; 8 page, 8 warning, 6 info, 1 none. Only `page` reaches the phone at once; the message is the rule's short summary with the machine's public name.
 
 | Group | page | warning | info | none |
 | --- | ---: | ---: | ---: | ---: |
+| backups | 0 | 2 | 0 | 0 |
 | heartbeat | 1 | 0 | 0 | 0 |
 | hosts | 3 | 4 | 5 | 0 |
 | pipeline | 1 | 0 | 0 | 1 |
@@ -284,14 +285,14 @@ From consensus round 3: two independent language-model reviews of the public exp
 - The reviews are by language models of the same class as the author, plus peer sessions; they are a check, not an audit. (DeepSeek v4.1)
 - DHCP is still the ISP gateway's, so nothing yet proves every client uses the home resolvers. (DeepSeek v4.1)
 
-**Round 3, what was agreed** (6 done, 4 open, 1 kept):
+**Round 3, what was agreed** (7 done, 3 open, 1 kept):
 
 | # | Point | Status | Resolution |
 | --- | --- | --- | --- |
 | R3-1 | PSI instead of load, reboot detection, watched systemd units with restart counts (runner offline, crash loops) | done | done, live on core |
 | R3-2 | memory caps and size-bounded retention so CI and the stack cannot starve each other | done | done |
 | R3-3 | a-service grace 5 min, body checks, Meilisearch health, 30 GiB floor, RSS recorded only | done | done |
-| R3-4 | backups that restore: alert history, Grafana, device configs, Vault snapshots | open | open: homenet's own state next; Vault snapshot token is an owner decision |
+| R3-4 | backups that restore: alert history, Grafana, device configs, Vault snapshots | done | done for homenet's own state (): daily to the nas, BackupStale/BackupMissing, and a restore drill (35 of 35 and 113 of 113 rows restored). Vault snapshots still wait on the owner's token decision |
 | R3-5 | run the real parsers, plus rule and route tests | done | done: promtool rule tests (6 cases fail on the old rules) and amtool route checks in `just obs-check` |
 | R3-6 | drill the alert path with injected failures and a delivery receipt; the pager must survive the core being off | done | done, proven needed the same evening: at 17:24 core lost mains power, then the switch-ap, nas, pi and ci-runner went dark together. The watchdog shares the core's power, so nothing paged. Now a second watchdog on edge-ai, in another power domain, and each watchdog watches the others |
 | R3-7 | the at-finish gate cannot pass while production is down, even for the fix | kept | kept: a change is not done until production runs it. A degraded mode tied to an outage record is routed to Majordomus as a data point |

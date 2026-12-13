@@ -390,6 +390,18 @@
     "agents": 4,
     "alerts": [
       {
+        "alert": "BackupMissing",
+        "group": "backups",
+        "severity": "warning",
+        "summary": "no backup metrics: the backup never ran or its textfile is unreadable"
+      },
+      {
+        "alert": "BackupStale",
+        "group": "backups",
+        "severity": "warning",
+        "summary": "{{ $labels.public_name }} has no successful backup for 26 h"
+      },
+      {
         "alert": "ClockSkew",
         "group": "hosts",
         "severity": "warning",
@@ -1099,8 +1111,8 @@
       {
         "id": "R3-4",
         "point": "backups that restore: alert history, Grafana, device configs, Vault snapshots",
-        "resolution": "open: homenet's own state next; Vault snapshot token is an owner decision",
-        "status": "open",
+        "resolution": "done for homenet's own state (): daily to the nas, BackupStale/BackupMissing, and a restore drill (35 of 35 and 113 of 113 rows restored). Vault snapshots still wait on the owner's token decision",
+        "status": "done",
         "voices": "Codex 2, DeepSeek (owed), core peer"
       },
       {
