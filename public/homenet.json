@@ -14,6 +14,11 @@
       "id": "0003",
       "status": "accepted",
       "title": "Replacing the Huawei ONT, staged"
+    },
+    {
+      "id": "0004",
+      "status": "accepted",
+      "title": "Consul, Vault and Nomad on core, from Nix"
     }
   ],
   "consensus": [
@@ -382,7 +387,7 @@
     ],
     "probes": {
       "dns": 2,
-      "http": 6,
+      "http": 10,
       "tcp": 5
     }
   },
@@ -408,6 +413,12 @@
         "summary": "{{ $labels.public_name }} clock is off by more than 1 s"
       },
       {
+        "alert": "ConsulNoLeader",
+        "group": "hashistack",
+        "severity": "page",
+        "summary": "the Consul raft has no leader"
+      },
+      {
         "alert": "CpuPressureHigh",
         "group": "hosts",
         "severity": "info",
@@ -430,6 +441,12 @@
         "group": "hosts",
         "severity": "page",
         "summary": "{{ $labels.public_name }} {{ $labels.mountpoint }} is read-only"
+      },
+      {
+        "alert": "HashiTargetDown",
+        "group": "hashistack",
+        "severity": "page",
+        "summary": "{{ $labels.job }}{{ with $labels.service }} {{ . }}{{ end }} on {{ $labels.public_name }} is not answering"
       },
       {
         "alert": "HeartbeatMissing",
@@ -472,6 +489,18 @@
         "group": "hosts",
         "severity": "warning",
         "summary": "{{ $labels.public_name }} tasks stalled on memory over 10 % of the time"
+      },
+      {
+        "alert": "NomadAllocationsFailing",
+        "group": "hashistack",
+        "severity": "warning",
+        "summary": "Nomad job {{ $labels.exported_job }} lost allocations in 15 min"
+      },
+      {
+        "alert": "NomadJobNotRunning",
+        "group": "hashistack",
+        "severity": "page",
+        "summary": "Nomad job majordomus has no running allocation"
       },
       {
         "alert": "ProbeFailed",
@@ -520,6 +549,12 @@
         "group": "units",
         "severity": "warning",
         "summary": "{{ $labels.public_name }} {{ $labels.name }} restarted more than 3 times in 15 min"
+      },
+      {
+        "alert": "VaultSealed",
+        "group": "hashistack",
+        "severity": "page",
+        "summary": "Vault on {{ $labels.public_name }} is sealed: vault-unseal.service did not open it"
       },
       {
         "alert": "Watchdog",
