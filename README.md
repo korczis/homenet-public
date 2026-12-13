@@ -143,15 +143,15 @@ flowchart LR
 ```
 
 - **Alloy agents** (ci-runner, core, edge-ai, pi): A small program on 4 machines (ci-runner, core, edge-ai, pi) that measures CPU, memory, disks and network and sends the numbers in.
-- **blackbox probes** (core): Checks from the outside, like a visitor would: 2 dns, 6 http, 5 tcp. A service that stops answering is noticed even if its machine looks fine. Pinned at v0.30.0.
-- **Prometheus** (core): The time-series database that receives every number, keeps recent history and evaluates the 23 alert rules every few seconds. Pinned at v3.17.0.
-- **Alertmanager** (core): Groups and de-duplicates firing alerts, so one outage sends one message, not fifty. Pinned at v0.35.1.
+- **blackbox probes** (core): Checks from the outside, like a visitor would: 2 dns, 6 http, 5 tcp. A service that stops answering is noticed even if its machine looks fine. Pinned at v0.
+- **Prometheus** (core): The time-series database that receives every number, keeps recent history and evaluates the 23 alert rules every few seconds. Pinned at v3.
+- **Alertmanager** (core): Groups and de-duplicates firing alerts, so one outage sends one message, not fifty. Pinned at v0.
 - **alert bridge** (core): Turns an alert into a short push message with minimal text: what is wrong and where, nothing private.
 - **ntfy** (outside): A hosted push service outside the home network, so a message still gets out when the home is in trouble.
 - **phone** (owner): Where a page lands. Only servers, storage and network gear may page; laptops never do.
 - **rollup job** (core): Every hour it reads the last hour from Prometheus and writes the rollup into TimescaleDB, so reports never depend on Prometheus keeping old data.
 - **TimescaleDB** (core): Long-term store: hourly rollups of the metrics, a daily continuous aggregate for reports, and the history of every alert.
-- **Grafana** (core): Dashboards that draw both the live numbers and the long-term history. Pinned at 13.0.2.
+- **Grafana** (core): Dashboards that draw both the live numbers and the long-term history. Pinned at 13.
 - **watchdog** (pi): An independent check on pi. It pages by itself when core or the alert pipeline goes silent, so silence never means "all good" by accident.
 
 [Break a part in the interactive pipeline](https://korczis.github.io/homenet-public/observability.html) to see what goes silent and who still finds out.
@@ -285,7 +285,7 @@ From consensus round 3: two independent language-model reviews of the public exp
 - The reviews are by language models of the same class as the author, plus peer sessions; they are a check, not an audit. (DeepSeek v4.1)
 - DHCP is still the ISP gateway's, so nothing yet proves every client uses the home resolvers. (DeepSeek v4.1)
 
-**Round 3, what was agreed** (7 done, 3 open, 1 kept):
+**Round 3, what was agreed** (8 done, 2 open, 1 kept):
 
 | # | Point | Status | Resolution |
 | --- | --- | --- | --- |
@@ -296,7 +296,7 @@ From consensus round 3: two independent language-model reviews of the public exp
 | R3-5 | run the real parsers, plus rule and route tests | done | done: promtool rule tests (6 cases fail on the old rules) and amtool route checks in `just obs-check` |
 | R3-6 | drill the alert path with injected failures and a delivery receipt; the pager must survive the core being off | done | done, proven needed the same evening: at 17:24 core lost mains power, then the switch-ap, nas, pi and ci-runner went dark together. The watchdog shares the core's power, so nothing paged. Now a second watchdog on edge-ai, in another power domain, and each watchdog watches the others |
 | R3-7 | the at-finish gate cannot pass while production is down, even for the fix | kept | kept: a change is not done until production runs it. A degraded mode tied to an outage record is routed to Majordomus as a data point |
-| R3-8 | the export says more than it needs (exact versions, attachment) | open | open: minimise and audit |
+| R3-8 | the export says more than it needs (exact versions, attachment) | done | done: services leave with their major version only; host OS was already only its family; no exact version string is left in the public tree (checked over `just public-export`) |
 | R3-9 | model DHCP, measure the topology, SNMP for RouterOS and DSM | open | open; DHCP and DSM SNMP wait on owner items |
 | R3-10 | dedupe and inhibit alerts, prune them from their own history | done | done: inhibitions behind a down host and after a boot; summaries for workstation alerts say they never page |
 | R3-11 | ntfy with auth and a second channel | open | open |
