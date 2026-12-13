@@ -174,6 +174,7 @@ ${select('layout', 'Layout', [['breadthfirst', 'tree'], ['concentric', 'rings'],
     esc(h.role), esc(h.os), esc(h.arch || '-'), esc(h.attachment),
     h.tailnet ? badge('yes', 'green') : badge('no'),
     h.dns_resolver ? badge('resolver', 'primary') : '',
+    (h.services || []).map((x) => `<span data-service="${esc(x)}">${badge(x, 'primary')}</span>`).join(' '),
     neighbours(data, h.name).map((n) => esc(n.name)).join(', '),
   ]);
   const legend = kinds.map((k) => `<li><span class="font-semibold text-gray-900 dark:text-white">${esc(k.kind)}</span>: ${esc(k.text)}, routing cost ${k.cost}, ${plural(k.links, 'link')}</li>`).join('');
@@ -181,8 +182,8 @@ ${select('layout', 'Layout', [['breadthfirst', 'tree'], ['concentric', 'rings'],
     frame('topology', 'Topology', '', { controls, label: `Network graph of ${nodes(data).length} nodes and ${data.links.length} links`, height: 'h-[32rem]' }),
     `<div id="node-panel" class="hidden" aria-live="polite"></div>`,
     routesCard(data),
-    card(`<ul class="space-y-1 text-gray-500 dark:text-gray-400">${legend}</ul>${p('<br>Click a machine to see its links. Untick a kind to hide those links. The view is kept in the address, so you can share it. Maximize the graph and press Escape to come back.')}`, { title: 'How to read it' }),
-    card(table(['Machine', 'Role', 'OS', 'Arch', 'Attached by', 'Tailnet', 'DNS', 'Neighbours'], rows, { id: 'host-table' }), { title: 'Machines' }),
+    card(`<ul class="space-y-1 text-gray-500 dark:text-gray-400">${legend}</ul>${p('<br>Click a machine to see its links and the services it runs (each one is probed by the monitoring). Untick a kind to hide those links. The view is kept in the address, so you can share it. Maximize the graph and press Escape to come back.')}`, { title: 'How to read it' }),
+    card(table(['Machine', 'Role', 'OS', 'Arch', 'Attached by', 'Tailnet', 'DNS', 'Services', 'Neighbours'], rows, { id: 'host-table' }), { title: 'Machines' }),
   ].join('\n');
 }
 

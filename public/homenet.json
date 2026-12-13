@@ -164,7 +164,6 @@
       "role": "server",
       "services": [
         "majordomus-hub",
-        "sdr-web",
         "sdrpp-server",
         "soapyremote"
       ],
@@ -179,7 +178,9 @@
       "os": "Linux",
       "pages": true,
       "role": "server",
-      "services": [],
+      "services": [
+        "cockpit"
+      ],
       "tailnet": true
     },
     {
@@ -390,7 +391,7 @@
     ],
     "probes": {
       "dns": 2,
-      "http": 10,
+      "http": 11,
       "tcp": 5
     }
   },
@@ -510,6 +511,12 @@
         "group": "ports",
         "severity": "warning",
         "summary": "{{ $labels.public_name }} port {{ $labels.ifName }} sends but receives nothing: the device behind it has a link and no life"
+      },
+      {
+        "alert": "ProbeAway",
+        "group": "probes",
+        "severity": "info",
+        "summary": "{{ $labels.public_probe }} is failing (a hobby: recorded, never paged)"
       },
       {
         "alert": "ProbeFailed",

@@ -177,6 +177,11 @@ test.describe('network', () => {
     await clickNode(page, 'topology', 'core');
     await expect(page.locator('[data-panel-title]')).toHaveText('core');
     expect(query(page).get('node')).toBe('core');
+    const core = data.hosts.find((x) => x.name === 'core');
+    for (const svc of core.services) {
+      await expect(page.locator('[data-panel-services]')).toContainText(svc);
+      await expect(page.locator(`#host-table [data-service="${svc}"]`)).toBeVisible();
+    }
     await page.locator('#node-panel h3').click();
     await page.locator('[data-node-link="tailnet"]').click();
     await expect(page.locator('[data-panel-title]')).toHaveText('tailnet');

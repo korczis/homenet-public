@@ -78,6 +78,11 @@ describe('pages', () => {
   it('derives the overview and network numbers', () => {
     expect(p.overview(data)).toContain(`${data.hosts.length} machines`);
     expect(p.network(data)).toContain('id="host-table"');
+    const withServices = data.hosts.filter((x) => (x.services || []).length);
+    expect(withServices.length).toBeGreaterThan(0);
+    for (const x of withServices) for (const svc of x.services) expect(p.network(data)).toContain(`data-service="${svc}"`);
+    const bare = { ...data, hosts: data.hosts.map(({ services, ...x }) => x) };
+    expect(p.network(bare)).not.toContain('data-service=');
   });
 
   it('falls back when no route or no named endpoints exist', () => {

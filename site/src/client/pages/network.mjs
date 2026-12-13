@@ -12,7 +12,10 @@ export function panelHtml(data, name) {
   const facts = host
     ? `<p class="mb-2 text-sm text-gray-500 dark:text-gray-400">${esc(host.role)} · ${esc(host.os)}${host.arch ? ` · ${esc(host.arch)}` : ''} · attached by ${esc(host.attachment)}${host.tailnet ? ' · on the tailnet' : ''}${host.dns_resolver ? ' · DNS resolver' : ''}${host.agent ? ' · metrics agent' : ''}${host.pages ? ' · may page' : ''}</p>`
     : '<p class="mb-2 text-sm text-gray-500 dark:text-gray-400">A virtual node: not a machine, a network the machines meet in.</p>';
-  return `<div class="p-4 bg-white rounded-lg shadow sm:p-6 dark:bg-gray-800"><h3 class="mb-2 text-xl font-bold text-gray-900 dark:text-white" data-panel-title>${esc(name)}</h3>${facts}<ul class="space-y-1 text-sm text-gray-900 dark:text-white">${rows}</ul></div>`;
+  const services = host && host.services && host.services.length
+    ? `<p class="mb-2 text-sm text-gray-900 dark:text-white" data-panel-services>Services: ${host.services.map((x) => `<code>${esc(x)}</code>`).join(', ')}</p>`
+    : '';
+  return `<div class="p-4 bg-white rounded-lg shadow sm:p-6 dark:bg-gray-800"><h3 class="mb-2 text-xl font-bold text-gray-900 dark:text-white" data-panel-title>${esc(name)}</h3>${facts}${services}<ul class="space-y-1 text-sm text-gray-900 dark:text-white">${rows}</ul></div>`;
 }
 
 export function routeHtml(g, route, from, to, hidden) {
