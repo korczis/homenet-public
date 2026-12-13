@@ -1,0 +1,555 @@
+{
+  "schema": "homenet.ecosystem/v1",
+  "owner": "korczis",
+  "center": "homenet",
+  "totals": {
+    "public_active": 461,
+    "github": 204,
+    "gitlab": 416,
+    "supervised": 17,
+    "languages": [
+      {
+        "language": "JavaScript",
+        "repos": 39
+      },
+      {
+        "language": "Ruby",
+        "repos": 25
+      },
+      {
+        "language": "Elixir",
+        "repos": 16
+      },
+      {
+        "language": "Shell",
+        "repos": 16
+      },
+      {
+        "language": "Rust",
+        "repos": 13
+      },
+      {
+        "language": "C",
+        "repos": 7
+      },
+      {
+        "language": "C++",
+        "repos": 7
+      },
+      {
+        "language": "Python",
+        "repos": 4
+      },
+      {
+        "language": "C#",
+        "repos": 3
+      },
+      {
+        "language": "Dockerfile",
+        "repos": 3
+      },
+      {
+        "language": "HTML",
+        "repos": 3
+      },
+      {
+        "language": "Swift",
+        "repos": 3
+      }
+    ]
+  },
+  "repos": [
+    {
+      "name": "algoglyph",
+      "host": "github",
+      "url": "https://github.com/korczis/algoglyph",
+      "description": "Algorithms and physics drawn as glyphs: seeded, interactive p5.js visualisations (sorting, graphs, fractals, chaos, waves, gravity, 2D and 3D) with measured readouts and tested cores.",
+      "language": "TypeScript",
+      "topics": [
+        "algorithms",
+        "alpinejs",
+        "creative-coding",
+        "data-visualization",
+        "flowbite",
+        "generative-art",
+        "majordomus",
+        "p5js",
+        "physics-simulation",
+        "tailwindcss",
+        "typescript",
+        "webgl"
+      ],
+      "pages": "https://korczis.github.io/algoglyph/",
+      "mirrors": [],
+      "public": true,
+      "supervised": true
+    },
+    {
+      "name": "catharsis-as-a-service",
+      "host": "github",
+      "url": "https://github.com/korczis/catharsis-as-a-service",
+      "description": "Catharsis as a Service™ — emotional state transition endpoint. A Sig Nihl / Prismatic digital artifact.",
+      "language": "HTML",
+      "topics": [],
+      "pages": "https://korczis.github.io/catharsis-as-a-service/",
+      "mirrors": [],
+      "public": true,
+      "supervised": true
+    },
+    {
+      "name": "data-atlas",
+      "host": "github",
+      "url": "https://github.com/korczis/data-atlas",
+      "description": "Katalog GIS a geodatových zdrojů — datasety, katastr, doprava, remote sensing, prostorová analytika. Jednosouborová prohledávatelná stránka.",
+      "language": "Python",
+      "topics": [
+        "catalog",
+        "czech-republic",
+        "geodata",
+        "geospatial",
+        "gis",
+        "open-data",
+        "openstreetmap",
+        "postgis"
+      ],
+      "pages": "https://korczis.github.io/data-atlas/",
+      "mirrors": [],
+      "public": true,
+      "supervised": true
+    },
+    {
+      "topics": [],
+      "mirrors": [],
+      "name": "homenet",
+      "host": "github",
+      "repo": "homenet-public",
+      "url": "https://github.com/korczis/homenet-public",
+      "pages": "https://korczis.github.io/homenet-public/",
+      "description": "A home network kept as code: one inventory, split-horizon DNS, a tailnet and a monitoring node, published as an anonymised public view.",
+      "language": "JavaScript",
+      "public": true,
+      "supervised": true
+    },
+    {
+      "name": "kompendium-epistemicke-anihilace",
+      "host": "github",
+      "url": "https://github.com/korczis/kompendium-epistemicke-anihilace",
+      "description": "Kompendium epistemické a kognitivní anihilace: defenzivní taxonomie epistemické a kognitivní manipulace (CZ). Kniha, web na GitHub Pages, wiki.",
+      "language": "Elixir",
+      "topics": [
+        "czech",
+        "epistemology",
+        "flowbite",
+        "kompendium",
+        "majordomus",
+        "manipulation",
+        "psychology",
+        "taxonomy",
+        "zola"
+      ],
+      "pages": "https://korczis.github.io/kompendium-epistemicke-anihilace/",
+      "mirrors": [],
+      "public": true,
+      "supervised": true
+    },
+    {
+      "name": "korczis",
+      "host": "github",
+      "url": "https://github.com/korczis/korczis",
+      "description": "Tomas Korcak: profile README, derived from korczis.github.io/site.json",
+      "language": "JavaScript",
+      "topics": [],
+      "pages": "",
+      "mirrors": [],
+      "public": true,
+      "supervised": false
+    },
+    {
+      "name": "korczis.github.io",
+      "host": "github",
+      "url": "https://github.com/korczis/korczis.github.io",
+      "description": "Tomas Korcak (korczis): software that proves its work. Projects, live sites and the stack behind them. Zola + Flowbite Pro on GitHub Pages, supervised by Majordomus.",
+      "language": "JavaScript",
+      "topics": [
+        "accessibility",
+        "ai-agents",
+        "alpinejs",
+        "chartjs",
+        "cytoscape",
+        "echarts",
+        "flowbite",
+        "github-pages",
+        "majordomus",
+        "p5js",
+        "personal-website",
+        "portfolio",
+        "tailwindcss",
+        "zola"
+      ],
+      "pages": "https://korczis.github.io/",
+      "mirrors": [],
+      "public": true,
+      "supervised": true
+    },
+    {
+      "name": "majordomus-reel",
+      "host": "github",
+      "url": "https://github.com/korczis/majordomus-reel",
+      "description": "A promo reel for Majordomus rendered entirely from code: voice, frames, music and sound",
+      "language": "JavaScript",
+      "topics": [
+        "ai-agents",
+        "ffmpeg",
+        "generative",
+        "majordomus",
+        "puppeteer",
+        "video"
+      ],
+      "pages": "https://korczis.github.io/majordomus-reel/",
+      "mirrors": [],
+      "public": true,
+      "supervised": true
+    },
+    {
+      "name": "meilisearch",
+      "host": "gitlab",
+      "url": "https://gitlab.com/korczis/meilisearch",
+      "description": "Elixir client for Meilisearch - very both, unmature and unofficial.\r\n\r\nMeilisearch helps you shape a delightful search experience in a snap, offering features that work out-of-the-box to speed up your workflow.\r\n\r\nSee https://github.com/meilisearch/meilisearch\r\n\r\n",
+      "language": "",
+      "topics": [
+        "full-text-search"
+      ],
+      "pages": "",
+      "mirrors": [],
+      "public": true,
+      "supervised": true
+    },
+    {
+      "name": "oscilla",
+      "host": "github",
+      "url": "https://github.com/korczis/oscilla",
+      "description": "A zero-install, scientifically honest acoustic laboratory in your browser: generate, measure and reproduce sound experiments, and know how far each result can be trusted.",
+      "language": "JavaScript",
+      "topics": [
+        "acoustics",
+        "audio",
+        "dsp",
+        "education",
+        "javascript",
+        "signal-processing",
+        "spectrogram",
+        "synthesizer",
+        "web-audio"
+      ],
+      "pages": "https://korczis.github.io/oscilla/",
+      "mirrors": [],
+      "public": true,
+      "supervised": true
+    },
+    {
+      "name": "prismatic-boxer",
+      "host": "github",
+      "url": "https://github.com/korczis/prismatic-boxer",
+      "description": "Prismatic BoxER - turn on the camera and your training is recognised, counted and diagnosed in the browser (MediaPipe pose, guided routine, journal).",
+      "language": "TypeScript",
+      "topics": [
+        "boxing",
+        "fitness",
+        "github-pages",
+        "mediapipe",
+        "pose-estimation",
+        "typescript"
+      ],
+      "pages": "https://korczis.github.io/prismatic-boxer/",
+      "mirrors": [],
+      "public": true,
+      "supervised": true
+    },
+    {
+      "name": "prismatic-flipperzero",
+      "host": "github",
+      "url": "https://github.com/korczis/prismatic-flipperzero",
+      "description": "Prismatic Pocket for Flipper Zero: an offline, data-driven knowledge engine with live assessments, scorecards, crisis simulations and a Bayes calculator; a deterministic pack compiler and a portable C core",
+      "language": "C",
+      "topics": [],
+      "pages": "https://korczis.github.io/prismatic-flipperzero/",
+      "mirrors": [],
+      "public": true,
+      "supervised": true
+    },
+    {
+      "name": "prismatic-majordomus",
+      "host": "github",
+      "url": "https://github.com/korczis/prismatic-majordomus",
+      "description": "AI agents say the work is done; Majordomus makes them prove it. One policy for every AI tool, scoped tasks with a finish contract, a mesh for many sessions and machines, and an integration queue that lands only verified work. Local; never invokes a model.",
+      "language": "Rust",
+      "topics": [
+        "agentic-ai",
+        "ai",
+        "ai-agents",
+        "ai-governance",
+        "claude-code",
+        "cli",
+        "codex",
+        "continuous-integration",
+        "developer-tools",
+        "devops",
+        "gemini",
+        "llm",
+        "llmops",
+        "mcp",
+        "mermaid",
+        "model-context-protocol",
+        "multi-agent",
+        "policy-as-code",
+        "rust"
+      ],
+      "pages": "https://korczis.github.io/prismatic-majordomus/",
+      "mirrors": [],
+      "public": true,
+      "supervised": true
+    },
+    {
+      "name": "prismatic-platform",
+      "host": "github",
+      "url": "https://github.com/korczis/prismatic-platform",
+      "description": "Prismatic: decision-support and OSINT workspace for due diligence, investigation and M&A analysis. Elixir/Phoenix umbrella. Public mirror of the private repository, history scrubbed.",
+      "language": "Elixir",
+      "topics": [
+        "due-diligence",
+        "elixir",
+        "majordomus",
+        "osint",
+        "phoenix-liveview",
+        "umbrella"
+      ],
+      "pages": "https://korczis.github.io/prismatic-platform/",
+      "mirrors": [],
+      "public": true,
+      "supervised": true
+    },
+    {
+      "name": "prismatic-site",
+      "host": "github",
+      "url": "https://github.com/korczis/prismatic-site",
+      "description": "The public site of Prismatic, a decision-support and OSINT workspace: architecture, applications, decisions, doctrine and governance, mined from the platform's repository.",
+      "language": "JavaScript",
+      "topics": [
+        "due-diligence",
+        "echarts",
+        "elixir",
+        "flowbite",
+        "majordomus",
+        "osint",
+        "phoenix-liveview",
+        "zola"
+      ],
+      "pages": "https://korczis.github.io/prismatic-site/",
+      "mirrors": [],
+      "public": true,
+      "supervised": true
+    },
+    {
+      "name": "sig",
+      "host": "github",
+      "url": "https://github.com/korczis/sig",
+      "description": "SIG: OSINT platform for Czech public registries (Elixir/Phoenix LiveView, blackboard multi-agent system) and the Rust SIG agent (wasm32, Rhai)",
+      "language": "Elixir",
+      "topics": [
+        "blackboard",
+        "czech",
+        "elixir",
+        "multi-agent",
+        "osint",
+        "phoenix-liveview",
+        "rhai",
+        "rust",
+        "webassembly"
+      ],
+      "pages": "https://korczis.github.io/sig/",
+      "mirrors": [],
+      "public": true,
+      "supervised": true
+    },
+    {
+      "name": "sonic-playground",
+      "host": "github",
+      "url": "https://github.com/korczis/sonic-playground",
+      "description": "Sonic Playground - Phoenix/Elixir music blog built on the Kita theme",
+      "language": "JavaScript",
+      "topics": [],
+      "pages": "https://korczis.github.io/sonic-playground/",
+      "mirrors": [],
+      "public": true,
+      "supervised": true
+    },
+    {
+      "name": "u-tygra",
+      "host": "github",
+      "url": "https://github.com/korczis/u-tygra",
+      "description": "",
+      "language": "JavaScript",
+      "topics": [],
+      "pages": "https://korczis.github.io/u-tygra/",
+      "mirrors": [
+        "https://gitlab.com/korczis/u-tygra"
+      ],
+      "public": true,
+      "supervised": true
+    },
+    {
+      "name": "znojemska-trzni-ochrana",
+      "host": "github",
+      "url": "https://github.com/korczis/znojemska-trzni-ochrana",
+      "description": "Znojemská tržní ochrana: fiktivní adventní ceník, 7× bordel a 7× klid. Zola + Flowbite, JSON API, MCP, Playwright.",
+      "language": "JavaScript",
+      "topics": [],
+      "pages": "https://korczis.github.io/znojemska-trzni-ochrana/",
+      "mirrors": [],
+      "public": true,
+      "supervised": true
+    }
+  ],
+  "relations": [
+    {
+      "from": "homenet",
+      "to": "prismatic-majordomus",
+      "kind": "supervised by",
+      "why": "Majordomus owns the private repository's .ai/ layer: rules, gates, task lifecycle, mesh peers.",
+      "derived": false
+    },
+    {
+      "from": "homenet",
+      "to": "algoglyph",
+      "kind": "uses",
+      "why": "The topology export feeds algoglyph's import-csv and Dijkstra tools to find single points of failure.",
+      "derived": false
+    },
+    {
+      "from": "majordomus-reel",
+      "to": "prismatic-majordomus",
+      "kind": "presents",
+      "why": "A promo reel for Majordomus, rendered from code.",
+      "derived": false
+    },
+    {
+      "from": "korczis",
+      "to": "korczis.github.io",
+      "kind": "derived from",
+      "why": "The profile README is derived from the hub's site data.",
+      "derived": false
+    },
+    {
+      "from": "algoglyph",
+      "to": "prismatic-majordomus",
+      "kind": "supervised by",
+      "why": ".ai/manifest.yaml in the repository",
+      "derived": true
+    },
+    {
+      "from": "catharsis-as-a-service",
+      "to": "prismatic-majordomus",
+      "kind": "supervised by",
+      "why": ".ai/manifest.yaml in the repository",
+      "derived": true
+    },
+    {
+      "from": "data-atlas",
+      "to": "prismatic-majordomus",
+      "kind": "supervised by",
+      "why": ".ai/manifest.yaml in the repository",
+      "derived": true
+    },
+    {
+      "from": "kompendium-epistemicke-anihilace",
+      "to": "prismatic-majordomus",
+      "kind": "supervised by",
+      "why": ".ai/manifest.yaml in the repository",
+      "derived": true
+    },
+    {
+      "from": "korczis.github.io",
+      "to": "prismatic-majordomus",
+      "kind": "supervised by",
+      "why": ".ai/manifest.yaml in the repository",
+      "derived": true
+    },
+    {
+      "from": "majordomus-reel",
+      "to": "prismatic-majordomus",
+      "kind": "supervised by",
+      "why": ".ai/manifest.yaml in the repository",
+      "derived": true
+    },
+    {
+      "from": "meilisearch",
+      "to": "prismatic-majordomus",
+      "kind": "supervised by",
+      "why": ".ai/manifest.yaml in the repository",
+      "derived": true
+    },
+    {
+      "from": "oscilla",
+      "to": "prismatic-majordomus",
+      "kind": "supervised by",
+      "why": ".ai/manifest.yaml in the repository",
+      "derived": true
+    },
+    {
+      "from": "prismatic-boxer",
+      "to": "prismatic-majordomus",
+      "kind": "supervised by",
+      "why": ".ai/manifest.yaml in the repository",
+      "derived": true
+    },
+    {
+      "from": "prismatic-flipperzero",
+      "to": "prismatic-majordomus",
+      "kind": "supervised by",
+      "why": ".ai/manifest.yaml in the repository",
+      "derived": true
+    },
+    {
+      "from": "prismatic-platform",
+      "to": "prismatic-majordomus",
+      "kind": "supervised by",
+      "why": ".ai/manifest.yaml in the repository",
+      "derived": true
+    },
+    {
+      "from": "prismatic-site",
+      "to": "prismatic-majordomus",
+      "kind": "supervised by",
+      "why": ".ai/manifest.yaml in the repository",
+      "derived": true
+    },
+    {
+      "from": "sig",
+      "to": "prismatic-majordomus",
+      "kind": "supervised by",
+      "why": ".ai/manifest.yaml in the repository",
+      "derived": true
+    },
+    {
+      "from": "sonic-playground",
+      "to": "prismatic-majordomus",
+      "kind": "supervised by",
+      "why": ".ai/manifest.yaml in the repository",
+      "derived": true
+    },
+    {
+      "from": "u-tygra",
+      "to": "prismatic-majordomus",
+      "kind": "supervised by",
+      "why": ".ai/manifest.yaml in the repository",
+      "derived": true
+    },
+    {
+      "from": "znojemska-trzni-ochrana",
+      "to": "prismatic-majordomus",
+      "kind": "supervised by",
+      "why": ".ai/manifest.yaml in the repository",
+      "derived": true
+    }
+  ]
+}

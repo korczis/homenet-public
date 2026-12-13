@@ -1,0 +1,98 @@
+import { describe, expect, it } from 'vitest';
+import { mkdirSync, readFileSync, writeFileSync } from 'node:fs';
+import { join } from 'node:path';
+import * as r from '../../scripts/readme.mjs';
+import { publicTree } from './helpers.mjs';
+import * as f from '../../scripts/figures.mjs';
+import { readData } from '../../scripts/build.mjs';
+import { ecosystemGraph } from '../../src/lib/model.mjs';
+
+const { data, eco } = readData();
+
+describe('frontmatter and the folder map', () => {
+  it('parses frontmatter', () => {
+    expect(r.frontmatter('---\ntitle: "A: b"\nnone\n---\n# x')).toEqual({ title: 'A: b' });
+    expect(r.frontmatter('# no frontmatter')).toBeNull();
+  });
+
+  it('maps folders with READMEs and skips build output', () => {
+    const root = publicTree();
+    const map = r.folderMap(root);
+    expect(map.map((m) => m.path)).toContain('site/src/lib');
+    expect(map.some((m) => m.path.includes('node_modules'))).toBe(false);
+    expect(map.every((m) => m.title && m.description && m.audience)).toBe(true);
+    writeFileSync(join(root, 'site/src/README.md'), '# no frontmatter\n');
+    expect(r.folderMap(root).find((m) => m.path === 'site/src')).toEqual({ path: 'site/src', title: 'src', description: '', audience: '' });
+  });
+});
+
+describe('README', () => {
+  it('describes relations in words', () => {
+    const g = ecosystemGraph(eco, eco.center);
+    expect(r.relationText(g, 'algoglyph')).toContain('homenet uses it');
+    expect(r.relationText(g, 'prismatic-majordomus')).toMatch(/supervised by it: \d+ repositories/);
+  });
+
+  it('derives every number and links every page', () => {
+    const text = r.renderReadme(data, eco, [{ path: 'site', title: 'site', description: 'd', audience: 'a' }]);
+    expect(text.startsWith('---\ntitle: homenet\n')).toBe(true);
+    expect(text).toContain(`${data.hosts.length} machines, ${data.links.length} links`);
+    expect(text).toContain('](https://korczis.github.io/homenet-public/dns.html)');
+    expect(text).toContain('| [`site/`](site/) | **site**: d | a |');
+    expect((text.match(/```mermaid/g) || []).length).toBe(7);
+  });
+
+  it('omits the route example when there is no away host', () => {
+    const home = { ...data, hosts: data.hosts.map((h) => ({ ...h, attachment: h.attachment === 'tailnet' ? 'lan' : h.attachment })) };
+    expect(r.renderReadme(home, eco, [])).not.toContain('cheapest route');
+    const noChoke = { ...data, links: [...data.links, { from: 'tailnet', to: 'nas', kind: 'tailnet', cost: 9 }, { from: 'laptop-2', to: 'isp-gateway', kind: 'wifi', cost: 9 }] };
+    expect(r.renderReadme(noChoke, eco, [])).not.toContain('single points of failure on it');
+  });
+});
+
+describe('main', () => {
+  it('refuses the private repository', () => {
+    const err = [];
+    const root = publicTree();
+    mkdirSync(join(root, 'inventory'));
+    expect(r.main(['--root', root], { err: (m) => err.push(m) })).toBe(2);
+    expect(err[0]).toMatch(/private repository/);
+  });
+
+  it('writes, then checks, then catches a stale figure', () => {
+    const root = publicTree();
+    const log = [];
+    const io = { log: (m) => log.push(m), err: (m) => log.push(m) };
+    expect(r.main(['--root', root, '--check'], io)).toBe(1);
+    expect(r.main(['--root', root], io)).toBe(0);
+    expect(r.main(['--root', root, '--check'], io)).toBe(0);
+    writeFileSync(join(root, 'docs/figures/os.svg'), 'stale');
+    expect(r.main(['--root', root, '--check'], io)).toBe(1);
+    expect(log.join('\n')).toContain('stale: docs/figures/os.svg');
+    expect(r.main(['--root', root], io)).toBe(0);
+    expect(log.at(-1)).toMatch(/1 changed/);
+    expect(readFileSync(join(root, 'docs/figures/os.svg'), 'utf8')).toContain('<svg');
+  });
+});
+
+describe('figures', () => {
+  it('renders every figure as SVG with labels', () => {
+    const all = f.figures(data, eco);
+    expect(Object.keys(all)).toEqual(['topology.svg', 'roles.svg', 'os.svg', 'ecosystem.svg', 'languages.svg']);
+    for (const svg of Object.values(all)) {
+      expect(svg).toMatch(/^<svg/);
+      expect((svg.match(/<text/g) || []).length).toBeGreaterThan(3);
+    }
+  });
+
+  it('is deterministic', () => {
+    expect(f.figures(data, eco)).toEqual(f.figures(data, eco));
+  });
+
+  it('draws a graph without a legend and with a role it does not know', () => {
+    const svg = f.graphSvg({ nodes: [{ id: 'a', label: 'a', x: 0, y: 0, r: 5, color: '#000' }], edges: [], width: 100, height: 100, title: 't' });
+    expect(svg).toContain('<circle');
+    const odd = { ...data, hosts: [...data.hosts.filter((h) => h.role !== 'gateway')], links: data.links };
+    expect(f.topologyFigure(odd)).toContain('<svg');
+  });
+});

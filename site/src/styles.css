@@ -1,0 +1,31 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+/* A maximized frame fills the viewport above the shell (z-50 over the backdrop's z-40). */
+.viz-frame.viz-max {
+  @apply fixed inset-0 z-50 m-0 flex flex-col rounded-none overflow-auto;
+}
+.viz-frame.viz-max .viz-box {
+  @apply flex-1 h-auto min-h-0;
+}
+
+/* Rendered Markdown on the decisions page, in the Pro type scale. */
+.prose-homenet h2 { @apply mt-6 mb-3 text-lg font-bold text-gray-900 dark:text-white; }
+.prose-homenet h2:first-child { @apply mt-0; }
+.prose-homenet p { @apply mb-3 text-gray-500 dark:text-gray-400; }
+.prose-homenet strong { @apply text-gray-900 dark:text-white; }
+.prose-homenet ul { @apply mb-3 ml-5 space-y-1 list-disc text-gray-500 dark:text-gray-400; }
+.prose-homenet table { @apply mb-4 w-full text-sm text-left text-gray-500 dark:text-gray-400; }
+.prose-homenet thead { @apply text-xs text-gray-700 uppercase bg-gray-50 dark:bg-gray-700 dark:text-gray-400; }
+.prose-homenet th, .prose-homenet td { @apply px-4 py-2; }
+.prose-homenet tbody tr { @apply border-b border-gray-200 dark:border-gray-700; }
+
+pre.diagram { @apply bg-transparent; }
+code { @apply px-1 text-sm rounded bg-gray-100 dark:bg-gray-700; }
+
+/* Installer source highlighting. */
+.sh-code .sh-comment { @apply text-gray-500 dark:text-gray-400 italic; }
+.sh-code .sh-string { @apply text-green-700 dark:text-green-400; }
+.sh-code .sh-var { @apply text-primary-700 dark:text-primary-400; }
+.sh-code .sh-keyword { @apply font-semibold text-purple-700 dark:text-purple-400; }

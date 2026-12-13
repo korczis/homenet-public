@@ -1,0 +1,19 @@
+---
+title: docs
+description: The publishing contract and the README's generated figures.
+audience: maintainers and auditors
+---
+
+# docs/
+
+- [`publishing.md`](publishing.md): what crosses from the private repository, the two leak gates,
+  the sync procedure and the automation.
+- [`figures/`](figures/): SVG figures of the root README, generated from the public data.
+
+## Contents
+
+<!-- gen:contents:begin -->
+| Entry | What it is |
+|---|---|
+| [`figures/`](figures/README.md) | SVG figures of the root README, rendered at build time by ECharts (server-side) and Cytoscape (headless layout). |
+<!-- gen:contents:end -->

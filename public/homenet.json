@@ -1,0 +1,410 @@
+{
+  "adrs": [
+    {
+      "id": "0001",
+      "status": "accepted",
+      "title": "Names, internal DNS and routing"
+    },
+    {
+      "id": "0002",
+      "status": "accepted",
+      "title": "Monitoring, reporting and alerting on core"
+    },
+    {
+      "id": "0003",
+      "status": "accepted",
+      "title": "Replacing the Huawei ONT, staged"
+    }
+  ],
+  "consensus": [
+    {
+      "date": "2026-12-13",
+      "resolutions": 24,
+      "voices": [
+        {
+          "kind": "independent LLM review",
+          "verdicts": "agree-with-changes / agree-with-changes / disagree as written"
+        },
+        {
+          "kind": "independent LLM review",
+          "verdicts": "agree-with-changes / agree-with-changes / disagree"
+        },
+        {
+          "kind": "independent LLM review",
+          "verdicts": "none: the client refused (\"no longer supported for Gemini Code Assist for individuals\")"
+        },
+        {
+          "kind": "peer, owns a-service on core",
+          "verdicts": "approve with 4 conditions"
+        },
+        {
+          "kind": "peer, rebuilt core",
+          "verdicts": "approve with conditions"
+        },
+        {
+          "kind": "peer, ci-runner/core network",
+          "verdicts": "no objection, notes"
+        },
+        {
+          "kind": "decision",
+          "verdicts": "Prometheus and TimescaleDB wanted"
+        },
+        {
+          "kind": "approve / **blocking** / approve",
+          "verdicts": "[review-round2-deepseek-v4.1.md](review-round2-deepseek-v4.1.md)"
+        },
+        {
+          "kind": "none: no answer within 55 minutes, stopped",
+          "verdicts": "-"
+        },
+        {
+          "kind": "no objection; a-service conditions re-confirmed during the cutover",
+          "verdicts": "messages of 16:0x-16:4x"
+        }
+      ]
+    }
+  ],
+  "dns": {
+    "resolvers": [
+      "core",
+      "pi"
+    ],
+    "upstream": [
+      "Cloudflare",
+      "Quad9"
+    ],
+    "views": [
+      "lan",
+      "tailnet"
+    ],
+    "zone": "home.arpa"
+  },
+  "hosts": [
+    {
+      "agent": true,
+      "arch": "x86_64",
+      "attachment": "lan",
+      "dns_resolver": false,
+      "name": "ci-runner",
+      "os": "Linux",
+      "pages": true,
+      "role": "server",
+      "tailnet": true
+    },
+    {
+      "agent": true,
+      "arch": "x86_64",
+      "attachment": "port",
+      "dns_resolver": true,
+      "name": "core",
+      "os": "Linux",
+      "pages": true,
+      "role": "server",
+      "tailnet": true
+    },
+    {
+      "agent": false,
+      "arch": "x86_64",
+      "attachment": "lan",
+      "dns_resolver": false,
+      "name": "desktop",
+      "os": "macOS",
+      "pages": false,
+      "role": "workstation",
+      "tailnet": true
+    },
+    {
+      "agent": true,
+      "arch": "aarch64",
+      "attachment": "wifi",
+      "dns_resolver": false,
+      "name": "edge-ai",
+      "os": "Linux",
+      "pages": true,
+      "role": "server",
+      "tailnet": true
+    },
+    {
+      "agent": false,
+      "arch": "",
+      "attachment": "port",
+      "dns_resolver": false,
+      "name": "isp-gateway",
+      "os": "ISP firmware",
+      "pages": true,
+      "role": "gateway",
+      "tailnet": false
+    },
+    {
+      "agent": false,
+      "arch": "arm64",
+      "attachment": "tailnet",
+      "dns_resolver": false,
+      "name": "laptop-1",
+      "os": "macOS",
+      "pages": false,
+      "role": "workstation",
+      "tailnet": true
+    },
+    {
+      "agent": false,
+      "arch": "arm64",
+      "attachment": "tailnet",
+      "dns_resolver": false,
+      "name": "laptop-2",
+      "os": "macOS",
+      "pages": false,
+      "role": "workstation",
+      "tailnet": true
+    },
+    {
+      "agent": false,
+      "arch": "",
+      "attachment": "port",
+      "dns_resolver": false,
+      "name": "nas",
+      "os": "DSM",
+      "pages": true,
+      "role": "nas",
+      "tailnet": false
+    },
+    {
+      "agent": true,
+      "arch": "aarch64",
+      "attachment": "wifi",
+      "dns_resolver": true,
+      "name": "pi",
+      "os": "Linux",
+      "pages": true,
+      "role": "server",
+      "tailnet": true
+    },
+    {
+      "agent": false,
+      "arch": "",
+      "attachment": "lan",
+      "dns_resolver": false,
+      "name": "switch-ap",
+      "os": "RouterOS",
+      "pages": true,
+      "role": "switch-ap",
+      "tailnet": false
+    }
+  ],
+  "links": [
+    {
+      "cost": 1,
+      "from": "internet",
+      "kind": "wire",
+      "to": "isp-gateway"
+    },
+    {
+      "cost": 1,
+      "from": "isp-gateway",
+      "kind": "wire",
+      "to": "switch-ap"
+    },
+    {
+      "cost": 1,
+      "from": "isp-gateway",
+      "kind": "wire",
+      "to": "desktop"
+    },
+    {
+      "cost": 2,
+      "from": "tailnet",
+      "kind": "tailnet",
+      "to": "desktop"
+    },
+    {
+      "cost": 5,
+      "from": "isp-gateway",
+      "kind": "wifi",
+      "to": "edge-ai"
+    },
+    {
+      "cost": 2,
+      "from": "tailnet",
+      "kind": "tailnet",
+      "to": "edge-ai"
+    },
+    {
+      "cost": 1,
+      "from": "switch-ap",
+      "kind": "wire",
+      "to": "nas"
+    },
+    {
+      "cost": 1,
+      "from": "isp-gateway",
+      "kind": "wire",
+      "to": "ci-runner"
+    },
+    {
+      "cost": 2,
+      "from": "tailnet",
+      "kind": "tailnet",
+      "to": "ci-runner"
+    },
+    {
+      "cost": 1,
+      "from": "switch-ap",
+      "kind": "wire",
+      "to": "core"
+    },
+    {
+      "cost": 2,
+      "from": "tailnet",
+      "kind": "tailnet",
+      "to": "core"
+    },
+    {
+      "cost": 5,
+      "from": "isp-gateway",
+      "kind": "wifi",
+      "to": "pi"
+    },
+    {
+      "cost": 2,
+      "from": "tailnet",
+      "kind": "tailnet",
+      "to": "pi"
+    },
+    {
+      "cost": 2,
+      "from": "tailnet",
+      "kind": "tailnet",
+      "to": "laptop-1"
+    },
+    {
+      "cost": 2,
+      "from": "tailnet",
+      "kind": "tailnet",
+      "to": "laptop-2"
+    }
+  ],
+  "monitoring": {
+    "page_roles": [
+      "gateway",
+      "switch-ap",
+      "server",
+      "nas"
+    ],
+    "probes": {
+      "dns": 2,
+      "http": 3,
+      "tcp": 4
+    }
+  },
+  "observability": {
+    "agents": 4,
+    "alerts": [
+      {
+        "alert": "ClockSkew",
+        "group": "hosts",
+        "severity": "warning",
+        "summary": "{{ $labels.public_name }} clock is off by more than 1 s"
+      },
+      {
+        "alert": "DiskAlmostFull",
+        "group": "hosts",
+        "severity": "warning",
+        "summary": "{{ $labels.public_name }} {{ $labels.mountpoint }} is above 85 %"
+      },
+      {
+        "alert": "FilesystemReadOnly",
+        "group": "hosts",
+        "severity": "page",
+        "summary": "{{ $labels.public_name }} {{ $labels.mountpoint }} is read-only"
+      },
+      {
+        "alert": "HeartbeatMissing",
+        "group": "heartbeat",
+        "severity": "page",
+        "summary": "{{ $labels.public_name }} has sent no metrics for 5 minutes"
+      },
+      {
+        "alert": "HostAway",
+        "group": "hosts",
+        "severity": "info",
+        "summary": "{{ $labels.public_name }} is away"
+      },
+      {
+        "alert": "HostDown",
+        "group": "hosts",
+        "severity": "page",
+        "summary": "{{ $labels.public_name }} does not answer ping"
+      },
+      {
+        "alert": "LoadHigh",
+        "group": "hosts",
+        "severity": "info",
+        "summary": "{{ $labels.public_name }} load is above 4 per core"
+      },
+      {
+        "alert": "ProbeFailed",
+        "group": "probes",
+        "severity": "page",
+        "summary": "{{ $labels.probe }} is failing"
+      },
+      {
+        "alert": "RaidDegraded",
+        "group": "hosts",
+        "severity": "page",
+        "summary": "{{ $labels.public_name }} {{ $labels.device }} is degraded"
+      },
+      {
+        "alert": "ScrapeFailing",
+        "group": "pipeline",
+        "severity": "page",
+        "summary": "{{ $labels.job }} on core is not answering"
+      },
+      {
+        "alert": "TlsExpirySoon",
+        "group": "probes",
+        "severity": "warning",
+        "summary": "{{ $labels.probe }} certificate expires within 14 days"
+      },
+      {
+        "alert": "Watchdog",
+        "group": "pipeline",
+        "severity": "none",
+        "summary": "Always firing: proves Prometheus to Alertmanager to the watchdog works"
+      }
+    ],
+    "services": [
+      {
+        "image": "prometheus",
+        "name": "prometheus",
+        "version": "v3.17.0"
+      },
+      {
+        "image": "alertmanager",
+        "name": "alertmanager",
+        "version": "v0.35.1"
+      },
+      {
+        "image": "blackbox-exporter",
+        "name": "blackbox",
+        "version": "v0.30.0"
+      },
+      {
+        "image": "grafana-oss",
+        "name": "grafana",
+        "version": "13.0.2"
+      },
+      {
+        "image": "bridge",
+        "name": "bridge",
+        "version": "local"
+      },
+      {
+        "image": "bridge",
+        "name": "rollup",
+        "version": "local"
+      }
+    ],
+    "watchdog": "pi"
+  },
+  "schema": "homenet.public/v1"
+}

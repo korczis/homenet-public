@@ -1,0 +1,66 @@
+# Refresh public/ecosystem.json from the public GitHub and GitLab APIs once a day. When it
+# changed, commit it and call the pages workflow with the new commit (a push made with
+# GITHUB_TOKEN does not start other workflows by itself).
+name: refresh-ecosystem
+
+on:
+  schedule:
+    - cron: '17 5 * * *'
+  workflow_dispatch:
+
+permissions:
+  contents: write
+  pages: write
+  id-token: write
+
+concurrency:
+  group: refresh
+  cancel-in-progress: false
+
+jobs:
+  refresh:
+    runs-on: ubuntu-latest
+    outputs:
+      changed: ${{ steps.commit.outputs.changed }}
+      sha: ${{ steps.commit.outputs.sha }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version-file: site/.node-version
+          cache: yarn
+          cache-dependency-path: site/yarn.lock
+      - run: yarn install --frozen-lockfile
+        working-directory: site
+      - name: Refresh (public APIs only)
+        working-directory: site
+        run: node scripts/ecosystem.mjs && node scripts/ecosystem.mjs --check
+        env:
+          GITHUB_TOKEN: ${{ github.token }}
+      - name: Regenerate the README and its figures
+        working-directory: site
+        run: node scripts/readme.mjs
+      - name: Leak gate on the snapshot and the README
+        working-directory: site
+        run: node scripts/leak-gate.mjs ../public ../README.md ../docs
+      - id: commit
+        name: Commit when changed
+        run: |
+          if git diff --quiet -- public/ecosystem.json README.md docs/figures; then
+            echo "changed=false" >> "$GITHUB_OUTPUT"
+            exit 0
+          fi
+          git config user.name 'github-actions[bot]'
+          git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+          git add public/ecosystem.json README.md docs/figures
+          git commit -m 'chore(ecosystem): daily refresh of the public ecosystem snapshot'
+          git push
+          echo "changed=true" >> "$GITHUB_OUTPUT"
+          echo "sha=$(git rev-parse HEAD)" >> "$GITHUB_OUTPUT"
+
+  pages:
+    needs: refresh
+    if: needs.refresh.outputs.changed == 'true'
+    uses: ./.github/workflows/pages.yml
+    with:
+      ref: ${{ needs.refresh.outputs.sha }}

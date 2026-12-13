@@ -1,0 +1,6 @@
+node_modules/
+site/dist/
+site/.build/
+site/coverage/
+site/test-results/
+site/playwright-report/

@@ -1,0 +1,48 @@
+{
+  "schema": "homenet.relations/v1",
+  "owner": "korczis",
+  "center": "homenet",
+  "reviewed": "2026-12-13",
+  "note": "Hand-reviewed. Only public repositories may be named here; the refresh refuses any other. 'supervised by' edges are derived from each public repository's own .ai/manifest.yaml, not listed here.",
+  "nodes": [
+    {
+      "name": "homenet",
+      "host": "github",
+      "repo": "homenet-public",
+      "url": "https://github.com/korczis/homenet-public",
+      "pages": "https://korczis.github.io/homenet-public/",
+      "description": "A home network kept as code: one inventory, split-horizon DNS, a tailnet and a monitoring node, published as an anonymised public view.",
+      "language": "JavaScript"
+    }
+  ],
+  "derive": {
+    "supervised_by": "prismatic-majordomus",
+    "marker": ".ai/manifest.yaml"
+  },
+  "relations": [
+    {
+      "from": "homenet",
+      "to": "prismatic-majordomus",
+      "kind": "supervised by",
+      "why": "Majordomus owns the private repository's .ai/ layer: rules, gates, task lifecycle, mesh peers."
+    },
+    {
+      "from": "homenet",
+      "to": "algoglyph",
+      "kind": "uses",
+      "why": "The topology export feeds algoglyph's import-csv and Dijkstra tools to find single points of failure."
+    },
+    {
+      "from": "majordomus-reel",
+      "to": "prismatic-majordomus",
+      "kind": "presents",
+      "why": "A promo reel for Majordomus, rendered from code."
+    },
+    {
+      "from": "korczis",
+      "to": "korczis.github.io",
+      "kind": "derived from",
+      "why": "The profile README is derived from the hub's site data."
+    }
+  ]
+}

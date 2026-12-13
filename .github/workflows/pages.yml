@@ -1,0 +1,98 @@
+# Build, gate, test, deploy to GitHub Pages, then check production at the deployed commit.
+# Runs on every push to main (a refreshed public/homenet.json from the private repository is
+# such a push), on demand, and when the daily ecosystem refresh calls it with its new commit.
+name: pages
+
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+  workflow_call:
+    inputs:
+      ref:
+        description: Commit to build (the refresh job's new commit)
+        type: string
+        required: true
+
+permissions:
+  contents: read
+  pages: write
+  id-token: write
+
+concurrency:
+  group: pages
+  cancel-in-progress: false
+
+env:
+  REF: ${{ inputs.ref || github.sha }}
+  PAGES_URL: https://korczis.github.io/homenet-public/
+
+jobs:
+  verify:
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: site
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ env.REF }}
+      - uses: actions/setup-node@v4
+        with:
+          node-version-file: site/.node-version
+          cache: yarn
+          cache-dependency-path: site/yarn.lock
+      - run: yarn install --frozen-lockfile
+      - name: Ecosystem snapshot is public-only and consistent
+        run: node scripts/ecosystem.mjs --check
+      - name: Build the site
+        run: yarn build
+        env:
+          SITE_COMMIT: ${{ env.REF }}
+      - name: README and figures are current
+        run: node scripts/readme.mjs --check
+      - name: Leak gate over the whole tree and the built site
+        run: node scripts/leak-gate.mjs ..
+      - name: Unit tests (100% line coverage)
+        run: yarn test
+      - run: npx playwright install --with-deps chromium
+      - name: End-to-end tests in a real browser (100% line coverage of client code)
+        run: yarn e2e
+      - uses: actions/upload-pages-artifact@v3
+        with:
+          path: site/dist
+
+  deploy:
+    needs: verify
+    runs-on: ubuntu-latest
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - id: deployment
+        uses: actions/deploy-pages@v4
+
+  production:
+    needs: deploy
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: site
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ env.REF }}
+      - uses: actions/setup-node@v4
+        with:
+          node-version-file: site/.node-version
+          cache: yarn
+          cache-dependency-path: site/yarn.lock
+      - run: yarn install --frozen-lockfile
+      - name: Production serves this commit (bounded wait)
+        run: node scripts/served.mjs --url "$PAGES_URL" --commit "$REF" --tries 30 --delay 10
+      - run: npx playwright install --with-deps chromium
+      - name: Playwright against the live site
+        run: yarn e2e
+        env:
+          BASE_URL: ${{ env.PAGES_URL }}
+          EXPECT_COMMIT: ${{ env.REF }}
