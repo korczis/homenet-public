@@ -314,7 +314,7 @@
     ],
     "probes": {
       "dns": 2,
-      "http": 4,
+      "http": 6,
       "tcp": 5
     }
   },
@@ -328,10 +328,22 @@
         "summary": "{{ $labels.public_name }} clock is off by more than 1 s"
       },
       {
+        "alert": "CpuPressureHigh",
+        "group": "hosts",
+        "severity": "info",
+        "summary": "{{ $labels.public_name }} tasks waited for CPU over 90 % of the time"
+      },
+      {
         "alert": "DiskAlmostFull",
         "group": "hosts",
         "severity": "warning",
         "summary": "{{ $labels.public_name }} {{ $labels.mountpoint }} is above 85 %"
+      },
+      {
+        "alert": "DiskFreeLow",
+        "group": "hosts",
+        "severity": "info",
+        "summary": "{{ $labels.public_name }} {{ $labels.mountpoint }} has less than 30 GiB free"
       },
       {
         "alert": "FilesystemReadOnly",
@@ -358,10 +370,28 @@
         "summary": "{{ $labels.public_name }} does not answer ping"
       },
       {
+        "alert": "HostRebooted",
+        "group": "hosts",
+        "severity": "info",
+        "summary": "{{ $labels.public_name }} rebooted less than 10 minutes ago"
+      },
+      {
+        "alert": "IoPressureHigh",
+        "group": "hosts",
+        "severity": "warning",
+        "summary": "{{ $labels.public_name }} tasks stalled on I/O over 30 % of the time"
+      },
+      {
         "alert": "LoadHigh",
         "group": "hosts",
         "severity": "info",
-        "summary": "{{ $labels.public_name }} load is above 4 per core"
+        "summary": "{{ $labels.public_name }} load is above 4 per core (no PSI here)"
+      },
+      {
+        "alert": "MemoryPressureHigh",
+        "group": "hosts",
+        "severity": "warning",
+        "summary": "{{ $labels.public_name }} tasks stalled on memory over 10 % of the time"
       },
       {
         "alert": "ProbeFailed",
@@ -398,6 +428,18 @@
         "group": "probes",
         "severity": "warning",
         "summary": "{{ $labels.public_probe }} certificate expires within 14 days"
+      },
+      {
+        "alert": "UnitDown",
+        "group": "units",
+        "severity": "page",
+        "summary": "{{ $labels.public_name }} {{ $labels.name }} is not active"
+      },
+      {
+        "alert": "UnitRestarting",
+        "group": "units",
+        "severity": "warning",
+        "summary": "{{ $labels.public_name }} {{ $labels.name }} restarted more than 3 times in 15 min"
       },
       {
         "alert": "Watchdog",

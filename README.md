@@ -109,7 +109,7 @@ sequenceDiagram
 
 ## Observability
 
-4 machines run a Grafana Alloy agent; 11 blackbox probes test services from outside. Prometheus keeps the metrics, TimescaleDB the hourly rollups and alert history, Grafana draws them, and Alertmanager pages through ntfy. Roles that may page: gateway, switch-ap, server, nas.
+4 machines run a Grafana Alloy agent; 13 blackbox probes test services from outside. Prometheus keeps the metrics, TimescaleDB the hourly rollups and alert history, Grafana draws them, and Alertmanager pages through ntfy. Roles that may page: gateway, switch-ap, server, nas.
 
 ```mermaid
 flowchart LR
@@ -142,8 +142,8 @@ flowchart LR
 ```
 
 - **Alloy agents** (ci-runner, core, edge-ai, pi): A small program on 4 machines (ci-runner, core, edge-ai, pi) that measures CPU, memory, disks and network and sends the numbers in.
-- **blackbox probes** (core): Checks from the outside, like a visitor would: 2 dns, 4 http, 5 tcp. A service that stops answering is noticed even if its machine looks fine. Pinned at v0.30.0.
-- **Prometheus** (core): The time-series database that receives every number, keeps recent history and evaluates the 14 alert rules every few seconds. Pinned at v3.17.0.
+- **blackbox probes** (core): Checks from the outside, like a visitor would: 2 dns, 6 http, 5 tcp. A service that stops answering is noticed even if its machine looks fine. Pinned at v0.30.0.
+- **Prometheus** (core): The time-series database that receives every number, keeps recent history and evaluates the 21 alert rules every few seconds. Pinned at v3.17.0.
 - **Alertmanager** (core): Groups and de-duplicates firing alerts, so one outage sends one message, not fifty. Pinned at v0.35.1.
 - **alert bridge** (core): Turns an alert into a short push message with minimal text: what is wrong and where, nothing private.
 - **ntfy** (outside): A hosted push service outside the home network, so a message still gets out when the home is in trouble.
@@ -155,14 +155,15 @@ flowchart LR
 
 [Break a part in the interactive pipeline](https://korczis.github.io/homenet-public/observability.html) to see what goes silent and who still finds out.
 
-Prometheus evaluates 14 alert rules; 7 page, 3 warning, 3 info, 1 none. Only `page` reaches the phone at once; the message is the rule's short summary with the machine's public name.
+Prometheus evaluates 21 alert rules; 8 page, 6 warning, 6 info, 1 none. Only `page` reaches the phone at once; the message is the rule's short summary with the machine's public name.
 
 | Group | page | warning | info | none |
 | --- | ---: | ---: | ---: | ---: |
 | heartbeat | 1 | 0 | 0 | 0 |
-| hosts | 3 | 2 | 2 | 0 |
+| hosts | 3 | 4 | 5 | 0 |
 | pipeline | 1 | 0 | 0 | 1 |
 | probes | 2 | 1 | 1 | 0 |
+| units | 1 | 1 | 0 | 0 |
 
 <p><img src="docs/figures/roles.svg" alt="Machines, agents and paging by role (ECharts)" width="62%"> <img src="docs/figures/os.svg" alt="Operating systems and architectures (ECharts sunburst)" width="36%"></p>
 
