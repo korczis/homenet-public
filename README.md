@@ -189,7 +189,7 @@ flowchart LR
 
 ### Consensus round 2026-12-13
 
-**24** numbered, binding resolutions from **10** voices.
+**24** numbered, binding resolutions from **27** voices.
 
 - **independent LLM review**: agree-with-changes / agree-with-changes / disagree as written
 - **independent LLM review**: agree-with-changes / agree-with-changes / disagree
@@ -201,6 +201,23 @@ flowchart LR
 - **approve / **blocking** / approve**: [review-round2-deepseek-v4.1.md](review-round2-deepseek-v4.1.md)
 - **none: no answer within 55 minutes, stopped**: -
 - **no objection; a-service conditions re-confirmed during the cutover**: messages of 16:0x-16:4x
+- **market, advantage, risks, top 7**: [review-round3-codex-gpt.md](review-round3-codex-gpt.md)
+- **market, advantage, risks, top 7**: [review-round3-deepseek-v4.1.md](review-round3-deepseek-v4.1.md)
+- **none: "This client is no longer supported for Gemini Code Assist for individuals"**: -
+- **peer, owns Vault, Caddy, the mothership**: below
+- **peer, owns a-service and Meilisearch**: below
+- **Point**: Voices
+- **PSI instead of load, reboot detection, watched systemd units with restart counts (runner offline, crash loops)**: core peer, DeepSeek risk 1
+- **memory caps and size-bounded retention so CI and the stack cannot starve each other**: core peer, Codex 7
+- **a-service grace 5 min, body checks, Meilisearch health, 30 GiB floor, RSS recorded only**: a-service peer
+- **backups that restore: alert history, Grafana, device configs, Vault snapshots**: Codex 2, DeepSeek (owed), core peer
+- **run the real parsers, plus rule and route tests**: DeepSeek 1, Codex (verify)
+- **drill the alert path with injected failures and a delivery receipt; the pager must survive the core being off**: Codex 3, DeepSeek 6 and risk 1
+- **the at-finish gate cannot pass while production is down, even for the fix**: DeepSeek 4
+- **the export says more than it needs (exact versions, attachment)**: Codex 1, DeepSeek risk 5
+- **model DHCP, measure the topology, SNMP for RouterOS and DSM**: DeepSeek 2, 5, 7; Codex 6
+- **dedupe and inhibit alerts, prune them from their own history**: DeepSeek 3
+- **ntfy with auth and a second channel**: DeepSeek 6
 
 ## Tooling: Majordomus and algoglyph
 

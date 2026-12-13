@@ -68,10 +68,16 @@ Both print file paths and counts, never a matched word.
 The private repository pushes a refreshed snapshot only after its own gate passes:
 
 ```sh
-just gen-check                                   # public/ is current
-just public-export ../homenet-public             # tree + both gates on the exact tree
-cd ../homenet-public && git add -A && git commit -m "chore(public): sync snapshot" && git push
+just gen-check        # public/ is current
+just public-publish   # fresh clone, export, both gates on the tree and the message, push
 ```
+
+`just public-publish` clones the public repository into a temporary directory, runs
+`just public-export` there, scans the commit message with the private gate too, and pushes only
+when the export changed ("already current" otherwise). The at-finish gate
+(`scripts/published.py`) compares the served `data/homenet.json` with `public/homenet.json` and
+refuses "done" (exit 10) until they are equal, so a change that alters the export is not finished
+until this ran and Pages deployed it.
 
 `just public-export` empties the target (keeping its `.git`), writes the allowlisted tree,
 regenerates the README and figures, then runs the private gate and the generic gate on that

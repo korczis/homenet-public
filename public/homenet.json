@@ -60,6 +60,74 @@
         {
           "kind": "no objection; a-service conditions re-confirmed during the cutover",
           "verdicts": "messages of 16:0x-16:4x"
+        },
+        {
+          "kind": "market, advantage, risks, top 7",
+          "verdicts": "[review-round3-codex-gpt.md](review-round3-codex-gpt.md)"
+        },
+        {
+          "kind": "market, advantage, risks, top 7",
+          "verdicts": "[review-round3-deepseek-v4.1.md](review-round3-deepseek-v4.1.md)"
+        },
+        {
+          "kind": "none: \"This client is no longer supported for Gemini Code Assist for individuals\"",
+          "verdicts": "-"
+        },
+        {
+          "kind": "peer, owns Vault, Caddy, the mothership",
+          "verdicts": "below"
+        },
+        {
+          "kind": "peer, owns a-service and Meilisearch",
+          "verdicts": "below"
+        },
+        {
+          "kind": "Point",
+          "verdicts": "Voices"
+        },
+        {
+          "kind": "PSI instead of load, reboot detection, watched systemd units with restart counts (runner offline, crash loops)",
+          "verdicts": "core peer, DeepSeek risk 1"
+        },
+        {
+          "kind": "memory caps and size-bounded retention so CI and the stack cannot starve each other",
+          "verdicts": "core peer, Codex 7"
+        },
+        {
+          "kind": "a-service grace 5 min, body checks, Meilisearch health, 30 GiB floor, RSS recorded only",
+          "verdicts": "a-service peer"
+        },
+        {
+          "kind": "backups that restore: alert history, Grafana, device configs, Vault snapshots",
+          "verdicts": "Codex 2, DeepSeek (owed), core peer"
+        },
+        {
+          "kind": "run the real parsers, plus rule and route tests",
+          "verdicts": "DeepSeek 1, Codex (verify)"
+        },
+        {
+          "kind": "drill the alert path with injected failures and a delivery receipt; the pager must survive the core being off",
+          "verdicts": "Codex 3, DeepSeek 6 and risk 1"
+        },
+        {
+          "kind": "the at-finish gate cannot pass while production is down, even for the fix",
+          "verdicts": "DeepSeek 4"
+        },
+        {
+          "kind": "the export says more than it needs (exact versions, attachment)",
+          "verdicts": "Codex 1, DeepSeek risk 5"
+        },
+        {
+          "kind": "model DHCP, measure the topology, SNMP for RouterOS and DSM",
+          "verdicts": "DeepSeek 2, 5, 7; Codex 6"
+        },
+        {
+          "kind": "dedupe and inhibit alerts, prune them from their own history",
+          "verdicts": "DeepSeek 3"
+        },
+        {
+          "kind": "ntfy with auth and a second channel",
+          "verdicts": "DeepSeek 6"
         }
       ]
     }
@@ -480,7 +548,11 @@
         "version": "local"
       }
     ],
-    "watchdog": "pi"
+    "watchdog": "pi",
+    "watchdogs": [
+      "pi",
+      "edge-ai"
+    ]
   },
   "paths": {
     "algoglyph": "0.1.0",
