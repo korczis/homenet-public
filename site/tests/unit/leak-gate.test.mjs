@@ -7,7 +7,7 @@ import * as g from '../../scripts/leak-gate.mjs';
 // Address-shaped fixtures are assembled at run time, so this file passes the gate it tests.
 const ip = (...p) => p.join('.');
 const hex = ['aa', 'bb', 'cc', 'dd', 'ee', 'ff'];
-const v6 = (...p) => p.join(':');
+const ip6 = (...p) => p.join(':');
 
 function tree() {
   const dir = mkdtempSync(join(tmpdir(), 'leak-'));
@@ -22,20 +22,20 @@ function tree() {
 
 describe('addresses', () => {
   it('finds IPv6 in full and compressed form, not clock times or code', () => {
-    expect(g.isIpv6(v6('fd7a', '115c', 'a1e0', '', '1'))).toBe(true);
-    expect(g.isIpv6(v6('2001', 'db8', '0', '0', '0', '0', '0', '1'))).toBe(true);
-    expect(g.isIpv6(v6('fe80', '', '1'))).toBe(true);
-    expect(g.isIpv6(v6('12', '30', '45'))).toBe(false);
-    expect(g.isIpv6(v6('a', '', 'b'))).toBe(false);
-    expect(g.isIpv6(v6('a', '', 'b', '', 'c'))).toBe(false);
-    expect(g.isIpv6(v6('', '', '1'))).toBe(false);
-    expect(g.isIpv6(v6('1', '2', '3', '4', '5', '6', '7'))).toBe(false);
+    expect(g.isIpv6(ip6('fd7a', '115c', 'a1e0', '', '1'))).toBe(true);
+    expect(g.isIpv6(ip6('2001', 'db8', '0', '0', '0', '0', '0', '1'))).toBe(true);
+    expect(g.isIpv6(ip6('fe80', '', '1'))).toBe(true);
+    expect(g.isIpv6(ip6('12', '30', '45'))).toBe(false);
+    expect(g.isIpv6(ip6('a', '', 'b'))).toBe(false);
+    expect(g.isIpv6(ip6('a', '', 'b', '', 'c'))).toBe(false);
+    expect(g.isIpv6(ip6('', '', '1'))).toBe(false);
+    expect(g.isIpv6(ip6('1', '2', '3', '4', '5', '6', '7'))).toBe(false);
   });
 
   it('counts IPv4, IPv6 and MACs with any separator, never returning them', () => {
     const text = [
       `host ${ip(192, 168, 1, 10)}`,
-      `tail ${v6('fd7a', '115c', 'a1e0', '', 'ab12')}`,
+      `tail ${ip6('fd7a', '115c', 'a1e0', '', 'ab12')}`,
       `m1 ${hex.join(':')}`, `m2 ${hex.join('-').toUpperCase()}`,
       `m3 ${['aabb', 'ccdd', 'eeff'].join('.')}`,
       `mixed ${hex.slice(0, 3).join(':')}-${hex.slice(3).join('-')}`,
@@ -73,7 +73,7 @@ describe('main', () => {
     expect(g.main([dir, '--quiet'], io)).toBe(0);
     expect(log.at(-1)).toMatch(/1 files, 0 with findings/);
     expect(log[0]).toMatch(/exempt: \*\/vendor\/ .*, 1 files/);
-    const addr = v6('fd7a', '115c', 'a1e0', '', 'ab12');
+    const addr = ip6('fd7a', '115c', 'a1e0', '', 'ab12');
     writeFileSync(join(dir, 'leak.md'), `the ${addr}`);
     expect(g.main([dir], io)).toBe(1);
     expect(err.join('\n')).toMatch(/LEAK .*leak\.md: ipv4=0 ipv6=1 mac=0/);
