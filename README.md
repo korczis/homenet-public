@@ -36,7 +36,7 @@ A household has a handful of computers: a couple of always-on servers, a storage
 
 ## The network
 
-**Machines by role:** server 4, workstation 3, gateway 1, nas 1, switch-ap 1. **Links by kind:** tailnet 7 (Tailscale (WireGuard) tunnel, cost 2), wire 6 (gigabit cable, cost 1), wifi 2 (Wi-Fi, cost 5).
+**Machines by role:** server 4, workstation 3, gateway 1, nas 1, switch-ap 1. **Links by kind:** tailnet 7 (Tailscale (WireGuard) tunnel, cost 2), wire 6 (gigabit cable, cost 1), slow-wire 1 (100 Mb cable, cost 10), wifi 1 (Wi-Fi, cost 5).
 
 ```mermaid
 flowchart LR
@@ -56,10 +56,10 @@ flowchart LR
   isp_gateway ---|wire| switch_ap
   isp_gateway ---|wire| desktop
   tailnet -.-|tailnet| desktop
-  isp_gateway -.-|wifi| edge_ai
+  switch_ap ---|slow-wire| edge_ai
   tailnet -.-|tailnet| edge_ai
   switch_ap ---|wire| nas
-  isp_gateway ---|wire| ci_runner
+  switch_ap ---|wire| ci_runner
   tailnet -.-|tailnet| ci_runner
   switch_ap ---|wire| core
   tailnet -.-|tailnet| core
@@ -75,15 +75,15 @@ flowchart LR
 
 | From | core | isp-gateway | nas |
 | --- | --- | --- | --- |
-| ci-runner | ci-runner → isp-gateway → switch-ap → core (3) | ci-runner → isp-gateway (1) | ci-runner → isp-gateway → switch-ap → nas (3) |
+| ci-runner | ci-runner → switch-ap → core (2) | ci-runner → switch-ap → isp-gateway (2) | ci-runner → switch-ap → nas (2) |
 | core | - | core → switch-ap → isp-gateway (2) | core → switch-ap → nas (2) |
 | desktop | desktop → isp-gateway → switch-ap → core (3) | desktop → isp-gateway (1) | desktop → isp-gateway → switch-ap → nas (3) |
-| edge-ai | edge-ai → tailnet → core (4) | edge-ai → isp-gateway (5) | edge-ai → tailnet → core → switch-ap → nas (6) |
+| edge-ai | edge-ai → tailnet → core (4) | edge-ai → tailnet → desktop → isp-gateway (5) | edge-ai → tailnet → ci-runner → switch-ap → nas (6) |
 | isp-gateway | isp-gateway → switch-ap → core (2) | - | isp-gateway → switch-ap → nas (2) |
-| laptop-1 | laptop-1 → tailnet → core (4) | laptop-1 → tailnet → desktop → isp-gateway (5) | laptop-1 → tailnet → core → switch-ap → nas (6) |
-| laptop-2 | laptop-2 → tailnet → core (4) | laptop-2 → tailnet → desktop → isp-gateway (5) | laptop-2 → tailnet → core → switch-ap → nas (6) |
+| laptop-1 | laptop-1 → tailnet → core (4) | laptop-1 → tailnet → desktop → isp-gateway (5) | laptop-1 → tailnet → ci-runner → switch-ap → nas (6) |
+| laptop-2 | laptop-2 → tailnet → core (4) | laptop-2 → tailnet → desktop → isp-gateway (5) | laptop-2 → tailnet → ci-runner → switch-ap → nas (6) |
 | nas | nas → switch-ap → core (2) | nas → switch-ap → isp-gateway (2) | - |
-| pi | pi → tailnet → core (4) | pi → isp-gateway (5) | pi → tailnet → core → switch-ap → nas (6) |
+| pi | pi → tailnet → core (4) | pi → isp-gateway (5) | pi → tailnet → ci-runner → switch-ap → nas (6) |
 | switch-ap | switch-ap → core (1) | switch-ap → isp-gateway (1) | switch-ap → nas (1) |
 
 ## DNS: one name, two answers
@@ -242,7 +242,7 @@ flowchart TB
   M -. enforces .-> GEN
 ```
 
-Example, computed from `links[]` with the same Dijkstra: from **laptop-2** to **nas** the cheapest route is **laptop-2 → tailnet → core → switch-ap → nas** (cost 6, 12 expansions); single points of failure on it: **tailnet, switch-ap**. [Change the endpoints](https://korczis.github.io/homenet-public/tooling.html).
+Example, computed from `links[]` with the same Dijkstra: from **laptop-2** to **nas** the cheapest route is **laptop-2 → tailnet → ci-runner → switch-ap → nas** (cost 6, 12 expansions); single points of failure on it: **tailnet, switch-ap**. [Change the endpoints](https://korczis.github.io/homenet-public/tooling.html).
 
 ## How it compares
 

@@ -151,7 +151,7 @@
     {
       "agent": true,
       "arch": "x86_64",
-      "attachment": "lan",
+      "attachment": "port",
       "dns_resolver": false,
       "name": "ci-runner",
       "os": "Linux",
@@ -191,7 +191,7 @@
     {
       "agent": true,
       "arch": "aarch64",
-      "attachment": "wifi",
+      "attachment": "port",
       "dns_resolver": false,
       "name": "edge-ai",
       "os": "Linux",
@@ -307,9 +307,9 @@
       "to": "desktop"
     },
     {
-      "cost": 5,
-      "from": "isp-gateway",
-      "kind": "wifi",
+      "cost": 10,
+      "from": "switch-ap",
+      "kind": "slow-wire",
       "to": "edge-ai"
     },
     {
@@ -326,7 +326,7 @@
     },
     {
       "cost": 1,
-      "from": "isp-gateway",
+      "from": "switch-ap",
       "kind": "wire",
       "to": "ci-runner"
     },
@@ -625,12 +625,11 @@
         "to": "core"
       },
       {
-        "cost": "3",
+        "cost": "2",
         "from": "ci-runner",
-        "hops": 3,
+        "hops": 2,
         "path": [
           "ci-runner",
-          "isp-gateway",
           "switch-ap",
           "core"
         ],
@@ -692,9 +691,11 @@
       {
         "cost": "5",
         "from": "edge-ai",
-        "hops": 1,
+        "hops": 3,
         "path": [
           "edge-ai",
+          "tailnet",
+          "desktop",
           "isp-gateway"
         ],
         "to": "isp-gateway"
@@ -711,11 +712,12 @@
         "to": "isp-gateway"
       },
       {
-        "cost": "1",
+        "cost": "2",
         "from": "ci-runner",
-        "hops": 1,
+        "hops": 2,
         "path": [
           "ci-runner",
+          "switch-ap",
           "isp-gateway"
         ],
         "to": "isp-gateway"
@@ -805,19 +807,18 @@
         "path": [
           "edge-ai",
           "tailnet",
-          "core",
+          "ci-runner",
           "switch-ap",
           "nas"
         ],
         "to": "nas"
       },
       {
-        "cost": "3",
+        "cost": "2",
         "from": "ci-runner",
-        "hops": 3,
+        "hops": 2,
         "path": [
           "ci-runner",
-          "isp-gateway",
           "switch-ap",
           "nas"
         ],
@@ -841,7 +842,7 @@
         "path": [
           "pi",
           "tailnet",
-          "core",
+          "ci-runner",
           "switch-ap",
           "nas"
         ],
@@ -854,7 +855,7 @@
         "path": [
           "laptop-1",
           "tailnet",
-          "core",
+          "ci-runner",
           "switch-ap",
           "nas"
         ],
@@ -867,7 +868,7 @@
         "path": [
           "laptop-2",
           "tailnet",
-          "core",
+          "ci-runner",
           "switch-ap",
           "nas"
         ],
