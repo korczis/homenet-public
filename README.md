@@ -70,6 +70,21 @@ flowchart LR
 
 ![Topology laid out by Cytoscape](docs/figures/topology.svg)
 
+**Shortest paths**, computed by [algoglyph](https://korczis.github.io/algoglyph/) 0.1.0 over MCP when the data is exported (cost of each link kind as above; [light one up on the topology](https://korczis.github.io/homenet-public/network.html?from=ci-runner)):
+
+| From | core | isp-gateway | nas |
+| --- | --- | --- | --- |
+| ci-runner | ci-runner → isp-gateway → switch-ap → core (3) | ci-runner → isp-gateway (1) | ci-runner → isp-gateway → switch-ap → nas (3) |
+| core | - | core → switch-ap → isp-gateway (2) | core → switch-ap → nas (2) |
+| desktop | desktop → isp-gateway → switch-ap → core (3) | desktop → isp-gateway (1) | desktop → isp-gateway → switch-ap → nas (3) |
+| edge-ai | edge-ai → tailnet → core (4) | edge-ai → isp-gateway (5) | edge-ai → tailnet → core → switch-ap → nas (6) |
+| isp-gateway | isp-gateway → switch-ap → core (2) | - | isp-gateway → switch-ap → nas (2) |
+| laptop-1 | laptop-1 → tailnet → core (4) | laptop-1 → tailnet → desktop → isp-gateway (5) | laptop-1 → tailnet → core → switch-ap → nas (6) |
+| laptop-2 | laptop-2 → tailnet → core (4) | laptop-2 → tailnet → desktop → isp-gateway (5) | laptop-2 → tailnet → core → switch-ap → nas (6) |
+| nas | nas → switch-ap → core (2) | nas → switch-ap → isp-gateway (2) | - |
+| pi | pi → tailnet → core (4) | pi → isp-gateway (5) | pi → tailnet → core → switch-ap → nas (6) |
+| switch-ap | switch-ap → core (1) | switch-ap → isp-gateway (1) | switch-ap → nas (1) |
+
 ## DNS: one name, two answers
 
 core and pi run Unbound for `home.arpa` and forward everything else to Cloudflare and Quad9 over DNS-over-TLS. The resolver has 2 views (lan, tailnet): a question from the LAN gets the LAN address, a question over Tailscale gets the tailnet address. [Try it in the simulator](https://korczis.github.io/homenet-public/dns.html) (p5.js).
@@ -94,7 +109,7 @@ sequenceDiagram
 
 ## Observability
 
-4 machines run a Grafana Alloy agent; 9 blackbox probes test services from outside. Prometheus keeps the metrics, TimescaleDB the hourly rollups and alert history, Grafana draws them, and Alertmanager pages through ntfy. Roles that may page: gateway, switch-ap, server, nas.
+4 machines run a Grafana Alloy agent; 11 blackbox probes test services from outside. Prometheus keeps the metrics, TimescaleDB the hourly rollups and alert history, Grafana draws them, and Alertmanager pages through ntfy. Roles that may page: gateway, switch-ap, server, nas.
 
 ```mermaid
 flowchart LR
@@ -127,8 +142,8 @@ flowchart LR
 ```
 
 - **Alloy agents** (ci-runner, core, edge-ai, pi): A small program on 4 machines (ci-runner, core, edge-ai, pi) that measures CPU, memory, disks and network and sends the numbers in.
-- **blackbox probes** (core): Checks from the outside, like a visitor would: 2 dns, 3 http, 4 tcp. A service that stops answering is noticed even if its machine looks fine. Pinned at v0.30.0.
-- **Prometheus** (core): The time-series database that receives every number, keeps recent history and evaluates the 12 alert rules every few seconds. Pinned at v3.17.0.
+- **blackbox probes** (core): Checks from the outside, like a visitor would: 2 dns, 4 http, 5 tcp. A service that stops answering is noticed even if its machine looks fine. Pinned at v0.30.0.
+- **Prometheus** (core): The time-series database that receives every number, keeps recent history and evaluates the 14 alert rules every few seconds. Pinned at v3.17.0.
 - **Alertmanager** (core): Groups and de-duplicates firing alerts, so one outage sends one message, not fifty. Pinned at v0.35.1.
 - **alert bridge** (core): Turns an alert into a short push message with minimal text: what is wrong and where, nothing private.
 - **ntfy** (outside): A hosted push service outside the home network, so a message still gets out when the home is in trouble.
@@ -140,14 +155,14 @@ flowchart LR
 
 [Break a part in the interactive pipeline](https://korczis.github.io/homenet-public/observability.html) to see what goes silent and who still finds out.
 
-Prometheus evaluates 12 alert rules; 6 page, 3 warning, 2 info, 1 none. Only `page` reaches the phone at once; the message is the rule's short summary with the machine's public name.
+Prometheus evaluates 14 alert rules; 7 page, 3 warning, 3 info, 1 none. Only `page` reaches the phone at once; the message is the rule's short summary with the machine's public name.
 
 | Group | page | warning | info | none |
 | --- | ---: | ---: | ---: | ---: |
 | heartbeat | 1 | 0 | 0 | 0 |
 | hosts | 3 | 2 | 2 | 0 |
 | pipeline | 1 | 0 | 0 | 1 |
-| probes | 1 | 1 | 0 | 0 |
+| probes | 2 | 1 | 1 | 0 |
 
 <p><img src="docs/figures/roles.svg" alt="Machines, agents and paging by role (ECharts)" width="62%"> <img src="docs/figures/os.svg" alt="Operating systems and architectures (ECharts sunburst)" width="36%"></p>
 

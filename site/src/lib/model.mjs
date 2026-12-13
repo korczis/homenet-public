@@ -487,3 +487,20 @@ export function alertRules(data) {
   const matrix = severities.map((sev) => groups.map((g) => rules.filter((r) => r.group === g && r.severity === sev).length));
   return { rules, severities, groups, matrix };
 }
+
+export const ALGOGLYPH_URL = 'https://korczis.github.io/algoglyph/';
+
+// The shortest paths the private side computed with algoglyph (schema homenet.paths/v1, public
+// names only): which sources and targets exist, and the route between two of them.
+export function algoglyphPaths(data) {
+  const block = data.paths || { paths: [] };
+  const routes = block.paths.map((r) => ({ ...r, cost: Number(r.cost) }));
+  const uniq = (xs) => [...new Set(xs)].sort();
+  return {
+    version: block.algoglyph || null,
+    routes,
+    from: uniq(routes.map((r) => r.from)),
+    to: uniq(routes.map((r) => r.to)),
+    route: (from, to) => routes.find((r) => r.from === from && r.to === to) || null,
+  };
+}

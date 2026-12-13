@@ -11,7 +11,7 @@ import { dirname, join, relative, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import {
   summary, linkKinds, countBy, shortestPath, chokepoints, decisionsMarkdown, ecosystemGraph, KIND_TEXT,
-  pipeline, installSteps, alertRules,
+  pipeline, installSteps, alertRules, algoglyphPaths, ALGOGLYPH_URL,
 } from '../src/lib/model.mjs';
 import { topology, dnsSequence, observabilityFlow, reviewLoop, toolingFlow, installFlow } from '../src/lib/diagrams.mjs';
 import { PAGES, REPO_URL, PAGES_URL, INSTALL } from '../src/lib/pages.mjs';
@@ -64,6 +64,20 @@ export function relationText(g, name) {
     out.push(value > 3 ? `${key} it: ${value} repositories` : `${from.join(', ')} ${key} it`);
   }
   return out.join('; ');
+}
+
+export function pathLines(data) {
+  const g = algoglyphPaths(data);
+  if (!g.routes.length) return [];
+  return [
+    `**Shortest paths**, computed by [algoglyph](${ALGOGLYPH_URL})${g.version ? ` ${g.version}` : ''} over MCP when the data is exported `
+      + `(cost of each link kind as above; [light one up on the topology](${PAGES_URL}network.html?from=${encodeURIComponent(g.from[0])})):`,
+    '',
+    `| From | ${g.to.join(' | ')} |`,
+    `| --- | ${g.to.map(() => '---').join(' | ')} |`,
+    ...g.from.map((f) => `| ${f} | ${g.to.map((t) => { const r = g.route(f, t); return r ? `${r.path.join(' → ')} (${r.cost})` : '-'; }).join(' | ')} |`),
+    '',
+  ];
 }
 
 export function alertLines(data) {
@@ -135,6 +149,7 @@ export function renderReadme(data, eco, map, script = null) {
     '',
     '![Topology laid out by Cytoscape](docs/figures/topology.svg)',
     '',
+    ...pathLines(data),
     '## DNS: one name, two answers',
     '',
     `${data.dns.resolvers.join(' and ')} run Unbound for \`${data.dns.zone}\` and forward everything else to `

@@ -1,5 +1,6 @@
-// Network: the topology as a Cytoscape graph. Parameters in the URL: kinds, layout, node.
-import { graphElements, linkKinds, neighbours, KIND_TEXT } from '../../lib/model.mjs';
+// Network: the topology as a Cytoscape graph, with the algoglyph shortest paths lit up on it.
+// Parameters in the URL: kinds, layout, node, from, to.
+import { graphElements, linkKinds, neighbours, KIND_TEXT, algoglyphPaths, ALGOGLYPH_URL } from '../../lib/model.mjs';
 import { getState, setState, checkedValues, setChecked } from '../layer.mjs';
 import { mountGraph, layoutFor, graphStyle } from '../graph.mjs';
 
@@ -14,9 +15,20 @@ export function panelHtml(data, name) {
   return `<div class="p-4 bg-white rounded-lg shadow sm:p-6 dark:bg-gray-800"><h3 class="mb-2 text-xl font-bold text-gray-900 dark:text-white" data-panel-title>${esc(name)}</h3>${facts}<ul class="space-y-1 text-sm text-gray-900 dark:text-white">${rows}</ul></div>`;
 }
 
+export function routeHtml(g, route, from, to, hidden) {
+  if (!from) return '<div class="p-4 text-sm rounded-lg text-primary-800 bg-primary-50 dark:bg-gray-800 dark:text-primary-400" role="status" data-route-state="none">No path chosen.</div>';
+  if (!route) return `<div class="p-4 text-sm rounded-lg text-yellow-800 bg-yellow-50 dark:bg-gray-800 dark:text-yellow-300" role="status" data-route-state="missing">algoglyph computed no path from ${esc(from)} to ${esc(to)}.</div>`;
+  const note = hidden ? ` ${hidden} of its links are hidden by the kind filter.` : '';
+  return `<div class="p-4 text-sm rounded-lg text-green-800 bg-green-50 dark:bg-gray-800 dark:text-green-400" role="status" data-route-state="shown" data-route-path="${esc(route.path.join(' '))}"><b>${route.path.map(esc).join(' → ')}</b>: cost ${route.cost}, ${route.hops} hop${route.hops === 1 ? '' : 's'}.${note} Computed by <a class="underline" href="${ALGOGLYPH_URL}">algoglyph</a>${g.version ? ` ${esc(g.version)}` : ''}.</div>`;
+}
+
 export function init({ data }) {
   const all = linkKinds(data).map((k) => k.kind);
-  const defaults = { kinds: all, layout: 'breadthfirst', node: '' };
+  const g = algoglyphPaths(data);
+  const fromSel = document.getElementById('route-from');
+  const toSel = document.getElementById('route-to');
+  const result = document.getElementById('route-result');
+  const defaults = { kinds: all, layout: 'breadthfirst', node: '', from: '', to: g.to[0] || '' };
   const state = getState(defaults);
   state.kinds = state.kinds.filter((k) => all.includes(k));
   setChecked('kind', state.kinds);
@@ -25,6 +37,27 @@ export function init({ data }) {
   const panel = document.getElementById('node-panel');
   const root = data.hosts.find((h) => h.role === 'gateway')?.name || 'internet';
   let cy = null;
+
+  function showRoute() {
+    cy.elements().removeClass('route off-route');
+    const route = fromSel.value ? g.route(fromSel.value, toSel.value) : null;
+    let hidden = 0;
+    if (route) {
+      const on = cy.collection();
+      route.path.forEach((id, i) => {
+        on.merge(cy.getElementById(id));
+        if (i === 0) return;
+        const prev = route.path[i - 1];
+        const edges = cy.edges().filter((e) => (e.source().id() === prev && e.target().id() === id)
+          || (e.source().id() === id && e.target().id() === prev));
+        if (edges.length) on.merge(edges); else hidden += 1;
+      });
+      on.addClass('route');
+      cy.elements().not(on).addClass('off-route');
+    }
+    result.innerHTML = routeHtml(g, route, fromSel.value, toSel.value, hidden);
+    setState({ from: fromSel.value, to: toSel.value }, defaults);
+  }
 
   function select(name) {
     state.node = name || '';
@@ -47,9 +80,21 @@ export function init({ data }) {
   function draw() {
     cy?.destroy();
     cy = mountGraph('topology', graphElements(data, state.kinds), layoutFor(layoutSel.value, root));
-    cy.on('tap', 'node', (e) => select(e.target.id()));
+    cy.on('tap', 'node', (e) => {
+      if (fromSel?.value) { fromSel.value = ''; showRoute(); }
+      select(e.target.id());
+    });
     cy.on('tap', (e) => { if (e.target === cy) select(''); });
     select(state.node);
+    if (fromSel) showRoute();
+  }
+
+  if (fromSel) {
+    fromSel.value = g.from.includes(state.from) ? state.from : '';
+    toSel.value = g.to.includes(state.to) ? state.to : defaults.to;
+    for (const el of [fromSel, toSel]) {
+      el.addEventListener('change', () => { select(''); showRoute(); });
+    }
   }
 
   document.getElementById('kind-filter').addEventListener('change', () => {

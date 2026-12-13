@@ -21,6 +21,7 @@ Network access is never used: fetches are injected.
 | [`install.test.mjs`](install.test.mjs) |  |
 | [`leak-gate.test.mjs`](leak-gate.test.mjs) | Address-shaped fixtures are assembled at run time, so this file passes the gate it tests. |
 | [`model.test.mjs`](model.test.mjs) |  |
+| [`paths.test.mjs`](paths.test.mjs) |  |
 | [`readme.test.mjs`](readme.test.mjs) |  |
 | [`render.test.mjs`](render.test.mjs) |  |
 | [`serve.test.mjs`](serve.test.mjs) |  |

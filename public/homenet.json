@@ -89,6 +89,9 @@
       "os": "Linux",
       "pages": true,
       "role": "server",
+      "services": [
+        "majordomus-hub"
+      ],
       "tailnet": true
     },
     {
@@ -100,6 +103,7 @@
       "os": "Linux",
       "pages": true,
       "role": "server",
+      "services": [],
       "tailnet": true
     },
     {
@@ -111,6 +115,9 @@
       "os": "macOS",
       "pages": false,
       "role": "workstation",
+      "services": [
+        "majordomus-hub"
+      ],
       "tailnet": true
     },
     {
@@ -122,6 +129,9 @@
       "os": "Linux",
       "pages": true,
       "role": "server",
+      "services": [
+        "majordomus-hub"
+      ],
       "tailnet": true
     },
     {
@@ -133,6 +143,7 @@
       "os": "ISP firmware",
       "pages": true,
       "role": "gateway",
+      "services": [],
       "tailnet": false
     },
     {
@@ -144,6 +155,9 @@
       "os": "macOS",
       "pages": false,
       "role": "workstation",
+      "services": [
+        "majordomus-hub"
+      ],
       "tailnet": true
     },
     {
@@ -155,6 +169,9 @@
       "os": "macOS",
       "pages": false,
       "role": "workstation",
+      "services": [
+        "majordomus-hub"
+      ],
       "tailnet": true
     },
     {
@@ -166,6 +183,7 @@
       "os": "DSM",
       "pages": true,
       "role": "nas",
+      "services": [],
       "tailnet": false
     },
     {
@@ -177,6 +195,9 @@
       "os": "Linux",
       "pages": true,
       "role": "server",
+      "services": [
+        "majordomus-hub"
+      ],
       "tailnet": true
     },
     {
@@ -188,6 +209,7 @@
       "os": "RouterOS",
       "pages": true,
       "role": "switch-ap",
+      "services": [],
       "tailnet": false
     }
   ],
@@ -292,8 +314,8 @@
     ],
     "probes": {
       "dns": 2,
-      "http": 3,
-      "tcp": 4
+      "http": 4,
+      "tcp": 5
     }
   },
   "observability": {
@@ -345,7 +367,7 @@
         "alert": "ProbeFailed",
         "group": "probes",
         "severity": "page",
-        "summary": "{{ $labels.probe }} is failing"
+        "summary": "{{ $labels.public_probe }} is failing"
       },
       {
         "alert": "RaidDegraded",
@@ -360,10 +382,22 @@
         "summary": "{{ $labels.job }} on core is not answering"
       },
       {
+        "alert": "ServiceAway",
+        "group": "probes",
+        "severity": "info",
+        "summary": "{{ $labels.public_probe }} is not answering"
+      },
+      {
+        "alert": "ServiceDown",
+        "group": "probes",
+        "severity": "page",
+        "summary": "{{ $labels.public_probe }} is not answering"
+      },
+      {
         "alert": "TlsExpirySoon",
         "group": "probes",
         "severity": "warning",
-        "summary": "{{ $labels.probe }} certificate expires within 14 days"
+        "summary": "{{ $labels.public_probe }} certificate expires within 14 days"
       },
       {
         "alert": "Watchdog",
@@ -405,6 +439,315 @@
       }
     ],
     "watchdog": "pi"
+  },
+  "paths": {
+    "algoglyph": "0.1.0",
+    "paths": [
+      {
+        "cost": "1",
+        "from": "switch-ap",
+        "hops": 1,
+        "path": [
+          "switch-ap",
+          "core"
+        ],
+        "to": "core"
+      },
+      {
+        "cost": "2",
+        "from": "isp-gateway",
+        "hops": 2,
+        "path": [
+          "isp-gateway",
+          "switch-ap",
+          "core"
+        ],
+        "to": "core"
+      },
+      {
+        "cost": "3",
+        "from": "desktop",
+        "hops": 3,
+        "path": [
+          "desktop",
+          "isp-gateway",
+          "switch-ap",
+          "core"
+        ],
+        "to": "core"
+      },
+      {
+        "cost": "4",
+        "from": "edge-ai",
+        "hops": 2,
+        "path": [
+          "edge-ai",
+          "tailnet",
+          "core"
+        ],
+        "to": "core"
+      },
+      {
+        "cost": "2",
+        "from": "nas",
+        "hops": 2,
+        "path": [
+          "nas",
+          "switch-ap",
+          "core"
+        ],
+        "to": "core"
+      },
+      {
+        "cost": "3",
+        "from": "ci-runner",
+        "hops": 3,
+        "path": [
+          "ci-runner",
+          "isp-gateway",
+          "switch-ap",
+          "core"
+        ],
+        "to": "core"
+      },
+      {
+        "cost": "4",
+        "from": "pi",
+        "hops": 2,
+        "path": [
+          "pi",
+          "tailnet",
+          "core"
+        ],
+        "to": "core"
+      },
+      {
+        "cost": "4",
+        "from": "laptop-1",
+        "hops": 2,
+        "path": [
+          "laptop-1",
+          "tailnet",
+          "core"
+        ],
+        "to": "core"
+      },
+      {
+        "cost": "4",
+        "from": "laptop-2",
+        "hops": 2,
+        "path": [
+          "laptop-2",
+          "tailnet",
+          "core"
+        ],
+        "to": "core"
+      },
+      {
+        "cost": "1",
+        "from": "switch-ap",
+        "hops": 1,
+        "path": [
+          "switch-ap",
+          "isp-gateway"
+        ],
+        "to": "isp-gateway"
+      },
+      {
+        "cost": "1",
+        "from": "desktop",
+        "hops": 1,
+        "path": [
+          "desktop",
+          "isp-gateway"
+        ],
+        "to": "isp-gateway"
+      },
+      {
+        "cost": "5",
+        "from": "edge-ai",
+        "hops": 1,
+        "path": [
+          "edge-ai",
+          "isp-gateway"
+        ],
+        "to": "isp-gateway"
+      },
+      {
+        "cost": "2",
+        "from": "nas",
+        "hops": 2,
+        "path": [
+          "nas",
+          "switch-ap",
+          "isp-gateway"
+        ],
+        "to": "isp-gateway"
+      },
+      {
+        "cost": "1",
+        "from": "ci-runner",
+        "hops": 1,
+        "path": [
+          "ci-runner",
+          "isp-gateway"
+        ],
+        "to": "isp-gateway"
+      },
+      {
+        "cost": "2",
+        "from": "core",
+        "hops": 2,
+        "path": [
+          "core",
+          "switch-ap",
+          "isp-gateway"
+        ],
+        "to": "isp-gateway"
+      },
+      {
+        "cost": "5",
+        "from": "pi",
+        "hops": 1,
+        "path": [
+          "pi",
+          "isp-gateway"
+        ],
+        "to": "isp-gateway"
+      },
+      {
+        "cost": "5",
+        "from": "laptop-1",
+        "hops": 3,
+        "path": [
+          "laptop-1",
+          "tailnet",
+          "desktop",
+          "isp-gateway"
+        ],
+        "to": "isp-gateway"
+      },
+      {
+        "cost": "5",
+        "from": "laptop-2",
+        "hops": 3,
+        "path": [
+          "laptop-2",
+          "tailnet",
+          "desktop",
+          "isp-gateway"
+        ],
+        "to": "isp-gateway"
+      },
+      {
+        "cost": "1",
+        "from": "switch-ap",
+        "hops": 1,
+        "path": [
+          "switch-ap",
+          "nas"
+        ],
+        "to": "nas"
+      },
+      {
+        "cost": "2",
+        "from": "isp-gateway",
+        "hops": 2,
+        "path": [
+          "isp-gateway",
+          "switch-ap",
+          "nas"
+        ],
+        "to": "nas"
+      },
+      {
+        "cost": "3",
+        "from": "desktop",
+        "hops": 3,
+        "path": [
+          "desktop",
+          "isp-gateway",
+          "switch-ap",
+          "nas"
+        ],
+        "to": "nas"
+      },
+      {
+        "cost": "6",
+        "from": "edge-ai",
+        "hops": 4,
+        "path": [
+          "edge-ai",
+          "tailnet",
+          "core",
+          "switch-ap",
+          "nas"
+        ],
+        "to": "nas"
+      },
+      {
+        "cost": "3",
+        "from": "ci-runner",
+        "hops": 3,
+        "path": [
+          "ci-runner",
+          "isp-gateway",
+          "switch-ap",
+          "nas"
+        ],
+        "to": "nas"
+      },
+      {
+        "cost": "2",
+        "from": "core",
+        "hops": 2,
+        "path": [
+          "core",
+          "switch-ap",
+          "nas"
+        ],
+        "to": "nas"
+      },
+      {
+        "cost": "6",
+        "from": "pi",
+        "hops": 4,
+        "path": [
+          "pi",
+          "tailnet",
+          "core",
+          "switch-ap",
+          "nas"
+        ],
+        "to": "nas"
+      },
+      {
+        "cost": "6",
+        "from": "laptop-1",
+        "hops": 4,
+        "path": [
+          "laptop-1",
+          "tailnet",
+          "core",
+          "switch-ap",
+          "nas"
+        ],
+        "to": "nas"
+      },
+      {
+        "cost": "6",
+        "from": "laptop-2",
+        "hops": 4,
+        "path": [
+          "laptop-2",
+          "tailnet",
+          "core",
+          "switch-ap",
+          "nas"
+        ],
+        "to": "nas"
+      }
+    ]
   },
   "schema": "homenet.public/v1"
 }

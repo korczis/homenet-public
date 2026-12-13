@@ -4,7 +4,7 @@
 import { readFileSync } from 'node:fs';
 import { test, expect, ready, save } from './fixtures.mjs';
 import { existsSync } from 'node:fs';
-import { nodes, summary, linkKinds, shortestPath, ecosystemGraph, installSteps } from '../../src/lib/model.mjs';
+import { nodes, summary, linkKinds, shortestPath, ecosystemGraph, installSteps, algoglyphPaths } from '../../src/lib/model.mjs';
 import { PAGES, INSTALL } from '../../src/lib/pages.mjs';
 
 const data = JSON.parse(readFileSync(new URL('../../../public/homenet.json', import.meta.url), 'utf8'));
@@ -114,6 +114,43 @@ test.describe('shell', () => {
     expect((await res.text()).trim()).toBe(process.env.EXPECT_COMMIT);
     await open(page, '');
     await expect(page.locator('[data-commit]')).toHaveText(process.env.EXPECT_COMMIT);
+  });
+});
+
+test.describe('algoglyph paths', () => {
+  test('a chosen path lights up on the topology and survives a reload', async ({ page }) => {
+    const g = algoglyphPaths(data);
+    const via = g.routes.find((r) => r.path.includes('tailnet'));
+    const state = page.locator('#route-result [data-route-state]');
+    await open(page, 'network.html');
+    await expect(state).toHaveAttribute('data-route-state', 'none');
+    await page.locator('#route-to').selectOption(via.to);
+    await page.locator('#route-from').selectOption(via.from);
+    await expect(state).toHaveAttribute('data-route-path', via.path.join(' '));
+    await expect(state).toContainText(`cost ${via.cost}`);
+    await expect(page.locator('#route-result a')).toHaveAttribute('href', /algoglyph/);
+    const lit = () => page.evaluate(() => ({
+      nodes: window.__graphs.topology.nodes('.route').map((n) => n.id()),
+      edges: window.__graphs.topology.edges('.route').length,
+    }));
+    expect((await lit()).nodes.sort()).toEqual([...via.path].sort());
+    expect((await lit()).edges).toBe(via.path.length - 1);
+    expect(query(page).get('from')).toBe(via.from);
+    await reload(page);
+    await expect(state).toHaveAttribute('data-route-path', via.path.join(' '));
+    await page.locator('input[name="kind"][value="tailnet"]').uncheck();
+    await expect(state).toContainText('hidden by the kind filter');
+    await page.locator('input[name="kind"][value="tailnet"]').check();
+    await page.locator('#route-from').selectOption(via.to);
+    await expect(state).toHaveAttribute('data-route-state', 'missing');
+    await page.locator('#route-from').selectOption(via.from);
+    await clickNode(page, 'topology', via.to);
+    await expect(page.locator('#route-from')).toHaveValue('');
+    await expect(state).toHaveAttribute('data-route-state', 'none');
+    await expect(page.locator('[data-panel-title]')).toHaveText(via.to);
+    await open(page, 'network.html?from=bogus&to=bogus');
+    await expect(page.locator('#route-from')).toHaveValue('');
+    await expect(page.locator('#route-to')).toHaveValue(g.to[0]);
   });
 });
 

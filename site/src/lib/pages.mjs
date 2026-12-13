@@ -3,7 +3,7 @@
 // them; the client modules in src/client/ turn the frames into interactive models.
 import {
   summary, linkKinds, countBy, nodes, neighbours, decisionsMarkdown, ROLE_TEXT, KIND_TEXT,
-  shortestPath, chokepoints, pipeline, installSteps, alertRules,
+  shortestPath, chokepoints, pipeline, installSteps, alertRules, algoglyphPaths, ALGOGLYPH_URL,
 } from './model.mjs';
 import { topology, dnsSequence, observabilityFlow, reviewLoop, toolingFlow, installFlow } from './diagrams.mjs';
 import {
@@ -175,9 +175,20 @@ ${select('layout', 'Layout', [['breadthfirst', 'tree'], ['concentric', 'rings'],
   return [
     frame('topology', 'Topology', '', { controls, label: `Network graph of ${nodes(data).length} nodes and ${data.links.length} links`, height: 'h-[32rem]' }),
     `<div id="node-panel" class="hidden" aria-live="polite"></div>`,
+    routesCard(data),
     card(`<ul class="space-y-1 text-gray-500 dark:text-gray-400">${legend}</ul>${p('<br>Click a machine to see its links. Untick a kind to hide those links. The view is kept in the address, so you can share it. Maximize the graph and press Escape to come back.')}`, { title: 'How to read it' }),
     card(table(['Machine', 'Role', 'OS', 'Arch', 'Attached by', 'Tailnet', 'DNS', 'Neighbours'], rows, { id: 'host-table' }), { title: 'Machines' }),
   ].join('\n');
+}
+
+export function routesCard(data) {
+  const g = algoglyphPaths(data);
+  if (!g.routes.length) return '';
+  const link = `<a class="text-primary-700 hover:underline dark:text-primary-500" href="${ALGOGLYPH_URL}">algoglyph</a>`;
+  const controls = `<div class="flex flex-wrap gap-3 items-center mb-4">${select('route-from', 'From', [['', 'choose a machine'], ...g.from.map((x) => [x, x])], { value: '' })}
+${select('route-to', 'To', g.to.map((x) => [x, x]), { value: g.to[0] })}</div>`;
+  return card(`${p(`${plural(g.routes.length, 'shortest path')} from every machine to ${g.to.map((x) => `<code>${esc(x)}</code>`).join(', ')}, computed by ${link}${g.version ? ` ${esc(g.version)}` : ''} (Dijkstra over the link costs, called as a tool over MCP when the data is exported). Pick a machine: its path lights up on the topology above, and every other node and link fades.`)}
+${controls}<div id="route-result" aria-live="polite">${alert('No path chosen.')}</div>`, { title: 'Shortest paths, computed by algoglyph' });
 }
 
 export function dns(data) {

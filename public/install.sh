@@ -9,6 +9,9 @@
 # approves the device. Monitoring is added afterwards by the owner (`just enrol <host>`).
 set -eu
 
+# Everything runs from main(), called on the last line: a download cut short under `curl | sh`
+# defines nothing and runs nothing.
+main() {
 DRY=0
 [ "${1:-}" = "--dry-run" ] && DRY=1
 
@@ -59,3 +62,6 @@ else
 fi
 
 say "done: ask the owner to enrol this machine (inventory entry, then monitoring)"
+}
+
+main "$@"
