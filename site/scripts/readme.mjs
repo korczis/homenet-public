@@ -359,7 +359,7 @@ export function renderReadme(data, eco, map, script = null) {
     'node scripts/serve.mjs  # http://localhost:4173/homenet-public/',
     '```',
     '',
-    `See [\`docs/publishing.md\`](docs/publishing.md) for the publishing contract. Source: [${REPO_URL.replace('https://', '')}](${REPO_URL}). Licence: MIT.`,
+    `See [\`docs/publishing.md\`](docs/publishing.md) for the publishing contract. Source: [${REPO_URL.replace('https://', '')}](${REPO_URL}). Licence: [General Honest License (GHL)](LICENSE.md).`,
     '',
   ];
   return withContents(out).join('\n');

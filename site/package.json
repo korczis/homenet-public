@@ -4,7 +4,7 @@
   "private": true,
   "description": "The public site and README of homenet, derived from public/homenet.json",
   "type": "module",
-  "license": "MIT",
+  "license": "SEE LICENSE IN LICENSE.md",
   "engines": {
     "node": ">=22"
   },

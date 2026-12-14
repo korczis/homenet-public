@@ -451,4 +451,4 @@ yarn verify           # everything CI runs
 node scripts/serve.mjs  # http://localhost:4173/homenet-public/
 ```
 
-See [`docs/publishing.md`](docs/publishing.md) for the publishing contract. Source: [github.com/korczis/homenet-public](https://github.com/korczis/homenet-public). Licence: MIT.
+See [`docs/publishing.md`](docs/publishing.md) for the publishing contract. Source: [github.com/korczis/homenet-public](https://github.com/korczis/homenet-public). Licence: [General Honest License (GHL)](LICENSE.md).

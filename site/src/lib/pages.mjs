@@ -133,7 +133,7 @@ function footerHtml(built, nav) {
   return `<footer class="p-4 my-6 mx-4 bg-white rounded-lg shadow md:p-6 xl:p-8 dark:bg-gray-800">
   <div class="grid grid-cols-2 gap-6 mb-6 md:grid-cols-3 xl:grid-cols-5" data-sitemap>${cols}</div>
   <div class="pt-4 border-t border-gray-200 dark:border-gray-700 md:flex md:items-center md:justify-between">
-  <p class="mb-4 text-sm text-center text-gray-500 dark:text-gray-400 md:mb-0">Derived from <a class="text-primary-700 hover:underline dark:text-primary-500" href="data/homenet.json">public/homenet.json</a> (${esc(built.schema)}), built from commit <code data-commit>${esc(built.commit)}</code>. MIT licence.</p>
+  <p class="mb-4 text-sm text-center text-gray-500 dark:text-gray-400 md:mb-0">Derived from <a class="text-primary-700 hover:underline dark:text-primary-500" href="data/homenet.json">public/homenet.json</a> (${esc(built.schema)}), built from commit <code data-commit>${esc(built.commit)}</code>. <a class="text-primary-700 hover:underline dark:text-primary-500" href="${REPO_URL}/blob/main/LICENSE.md" data-licence>General Honest License (GHL)</a>.</p>
   <a href="${REPO_URL}" class="text-sm text-primary-700 hover:underline dark:text-primary-500">${REPO_URL.replace('https://', '')}</a>
   </div>
 </footer>`;
