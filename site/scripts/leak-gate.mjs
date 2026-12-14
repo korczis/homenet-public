@@ -14,10 +14,13 @@ export const MAC = /\b[0-9a-f]{2}([:-])[0-9a-f]{2}(?:\1[0-9a-f]{2}){4}\b|\b[0-9a
 // Candidates: runs of hex groups joined by colons; isIpv6 decides.
 export const IPV6_CANDIDATE = /(?<![\w:.])[0-9a-f]{0,4}(?::[0-9a-f]{0,4}){2,7}(?![\w:])/gi;
 export const BINARY = /\.(png|jpe?g|gif|ico|webp|woff2?|ttf|otf|eot|pdf|zip|gz)$/i;
-// Third-party bundles are not scanned: they are built from npm packages pinned by yarn.lock,
-// never from homenet data, and their version strings look like addresses. Every run lists it.
+// Build bundles are not scanned: they are compiled from npm packages pinned by yarn.lock, whose
+// version strings and colour values look like addresses, and from first-party sources this gate
+// scans in the tree. The data reaches a page only in its HTML and RSC payload, which are scanned.
+// Every run lists each exemption with the files it skipped.
 export const EXEMPT = [
-  { dir: 'vendor', because: 'third-party npm bundles pinned by yarn.lock (version strings look like addresses); never homenet data' },
+  { dir: '_next', because: 'Next.js chunks: npm packages pinned by yarn.lock and first-party sources scanned in the tree; the data is in the scanned HTML and RSC payloads' },
+  { dir: '.next', because: 'the Next.js build cache, never served; its export (site/out/) is scanned' },
 ];
 
 // A full address has eight groups; a compressed one has exactly one `::`, at least two groups
@@ -53,11 +56,12 @@ export function exempt(file, root) {
 export function scanPaths(paths) {
   const findings = [];
   let files = 0;
-  let skipped = 0;
+  const skipped = Object.fromEntries(EXEMPT.map((e) => [e.dir, 0]));
   for (const root of paths) {
     for (const file of walk(root)) {
       if (BINARY.test(file)) continue;
-      if (exempt(file, root)) { skipped += 1; continue; }
+      const x = exempt(file, root);
+      if (x) { skipped[x.dir] += 1; continue; }
       files += 1;
       const f = scanText(readFileSync(file, 'utf8'));
       if (f.ipv4 || f.ipv6 || f.mac) findings.push({ file, ...f });
@@ -73,7 +77,7 @@ export function main(argv, { log = console.log, err = console.error } = {}) {
     return 2;
   }
   const { files, skipped, findings } = scanPaths(paths);
-  for (const e of EXEMPT) log(`exempt: */${e.dir}/ (${e.because}), ${skipped} files`);
+  for (const e of EXEMPT) log(`exempt: */${e.dir}/ (${e.because}), ${skipped[e.dir]} files`);
   for (const f of findings) err(`LEAK ${f.file}: ipv4=${f.ipv4} ipv6=${f.ipv6} mac=${f.mac}`);
   log(`leak gate: ${files} files, ${findings.length} with findings`);
   return findings.length ? 1 : 0;

@@ -169,7 +169,7 @@ export function graphElements(data, kinds) {
     classes: n.virtual ? 'virtual' : `role-${n.role}${n.tailnet ? ' on-tailnet' : ''}`,
   }));
   const es = data.links.filter((l) => !allowed || allowed.has(l.kind)).map((l) => ({
-    data: { id: `${l.from}--${l.to}`, source: l.from, target: l.to, kind: l.kind, cost: l.cost },
+    data: { id: linkId(l), source: l.from, target: l.to, kind: l.kind, cost: l.cost },
     classes: `kind-${l.kind}`,
   }));
   return [...ns, ...es];
@@ -506,6 +506,30 @@ export function alertRules(data) {
   return { rules, severities, groups, matrix };
 }
 
+// A count with its noun: "1 machine", "3 links", plural(2, 'box', 'boxes') -> "2 boxes".
+export const plural = (n, one, many = `${one}s`) => `${n} ${n === 1 ? one : many}`;
+
+// The id of a link (from--to): its page, its graph edge, its what-if key.
+export const linkId = (l) => `${l.from}--${l.to}`;
+
+// Whether an alert rule can fire for a machine: a rule templated over machines
+// ({{ $labels.public_name }}, shown as ‹machine›) or one whose text names it.
+export function watches(rule, name) {
+  const word = new RegExp(`(^|[^\\w-])${name.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')}([^\\w-]|$)`);
+  return rule.text.includes('‹machine›') || word.test(rule.text);
+}
+
+// The alert rules that can fire for a machine, as alertRules() gives them. The host page
+// (routes.mjs) and the API's host detail (api.mjs) both read this one predicate.
+export function alertsFor(data, name) {
+  return alertRules(data).rules.filter((r) => watches(r, name));
+}
+
+// What the core measured about one machine (data.measured, written by the private side), or null.
+export function measuredOf(data, name) {
+  return ((data.measured && data.measured.hosts) || []).find((h) => h.name === name) || null;
+}
+
 export const ALGOGLYPH_URL = 'https://korczis.github.io/algoglyph/';
 
 // The shortest paths the private side computed with algoglyph (schema homenet.paths/v1, public
@@ -531,6 +555,8 @@ export function positioning(data) {
   const resolutions = p.resolutions || [];
   return {
     round: p.round ?? null,
+    // The consensus folder (a round entity's date) the positioning and its resolutions came from.
+    date: p.date ?? null,
     statement: p.statement || '',
     market,
     categories: countBy(market, 'category'),
@@ -539,4 +565,27 @@ export function positioning(data) {
     resolutions,
     statuses: countBy(resolutions, 'status'),
   };
+}
+
+// A small shell highlighter for the installer source: tokens of comments, strings, variables
+// and keywords ({ cls, text }); everything else is plain text ({ cls: null, text }).
+const SH_KEYWORDS = new Set(['if', 'then', 'else', 'elif', 'fi', 'for', 'in', 'do', 'done', 'case', 'esac', 'while', 'until', 'function', 'return', 'exit', 'set', 'local', 'export', 'readonly']);
+const SH_TOKEN = /(#[^\n]*)|("(?:\\.|[^"\\])*"|'[^']*')|(\$\{[^}]*\}|\$[A-Za-z_][A-Za-z0-9_]*|\$[0-9@#?$!*-])|([A-Za-z_][A-Za-z0-9_-]*)|([\s\S])/g;
+
+export function shellTokens(src) {
+  const out = [];
+  const push = (cls, text) => {
+    const last = out[out.length - 1];
+    if (!cls && last && !last.cls) last.text += text;
+    else out.push({ cls, text });
+  };
+  for (const m of src.matchAll(SH_TOKEN)) {
+    const [text, comment, string, variable, word] = m;
+    if (comment && (m.index === 0 || /\s/.test(src[m.index - 1]))) push('sh-comment', text);
+    else if (string) push('sh-string', text);
+    else if (variable) push('sh-var', text);
+    else if (word && SH_KEYWORDS.has(word)) push('sh-keyword', text);
+    else push(null, text);
+  }
+  return out;
 }

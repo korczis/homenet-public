@@ -3,10 +3,7 @@ import { cpSync, existsSync, mkdtempSync, mkdirSync, readFileSync, writeFileSync
 import { join } from 'node:path';
 import { tmpdir } from 'node:os';
 import * as m from '../../src/lib/model.mjs';
-import { highlightShell } from '../../src/lib/html.mjs';
 import { installFlow, observabilityFlow } from '../../src/lib/diagrams.mjs';
-import { install } from '../../src/lib/pages.mjs';
-import { build } from '../../scripts/build.mjs';
 import { renderReadme } from '../../scripts/readme.mjs';
 
 const data = JSON.parse(readFileSync(new URL('../../../public/homenet.json', import.meta.url), 'utf8'));
@@ -68,13 +65,14 @@ describe('installer', () => {
   });
 
   it('highlights shell', () => {
-    const html = highlightShell('# c\nif [ "$X" ]; then echo ${Y} \'q\' a#b; fi');
-    expect(html).toContain('<span class="sh-comment"># c</span>');
-    expect(html).toContain('<span class="sh-keyword">if</span>');
-    expect(html).toContain('<span class="sh-string">&quot;$X&quot;</span>');
-    expect(html).toContain('<span class="sh-var">${Y}</span>');
-    expect(html).toContain('<span class="sh-string">&#39;q&#39;</span>');
-    expect(html).toContain('a#b');
+    const tokens = m.shellTokens('# c\nif [ "$X" ]; then echo ${Y} \'q\' a#b; fi');
+    const of = (cls) => tokens.filter((t) => t.cls === cls).map((t) => t.text);
+    expect(of('sh-comment')).toEqual(['# c']);
+    expect(of('sh-keyword')).toEqual(['if', 'then']);
+    expect(of('sh-string')).toEqual(['"$X"', "'q'"]);
+    expect(of('sh-var')).toEqual(['${Y}']);
+    expect(tokens.map((t) => t.text).join('')).toBe('# c\nif [ "$X" ]; then echo ${Y} \'q\' a#b; fi');
+    expect(tokens.some((t, i) => i && t.cls === null && tokens[i - 1].cls === null)).toBe(false);
   });
 
   it('draws the steps and renders the page with and without a script', () => {
@@ -82,19 +80,9 @@ describe('installer', () => {
     expect(flow).toContain('S1[/"2. owner enrols the machine"/]');
     expect(flow).toContain('S0 --> S1');
     expect(installFlow([{ title: 'say "hi"', who: 'script' }])).toContain("say 'hi'");
-    expect(install(data, script)).toContain('id="install-source"');
-    expect(install(data, null)).toContain('not published yet');
   });
 
-  it('publishes install.sh when it exists, in the site, the tree and the README', async () => {
-    const root = mkdtempSync(join(tmpdir(), 'inst-'));
-    mkdirSync(join(root, 'public'));
-    for (const f of ['homenet.json', 'ecosystem.json']) cpSync(new URL(`../../../public/${f}`, import.meta.url), join(root, 'public', f));
-    writeFileSync(join(root, 'public/install.sh'), script);
-    const out = join(root, 'dist');
-    await build({ out, root, assets: false, env: { SITE_COMMIT: 'x' } });
-    expect(readFileSync(join(out, 'install.sh'), 'utf8')).toBe(script);
-    expect(readFileSync(join(out, 'install.html'), 'utf8')).toContain('sh-comment');
+  it('names install.sh in the README when it exists', () => {
     expect(renderReadme(data, eco, [], script)).toContain('[`public/install.sh`](public/install.sh)');
     expect(renderReadme(data, eco, [], null)).toContain('not published yet');
   });

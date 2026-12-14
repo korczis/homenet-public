@@ -15,9 +15,9 @@ import {
   pipeline, installSteps, alertRules, algoglyphPaths, ALGOGLYPH_URL, positioning,
 } from '../src/lib/model.mjs';
 import { topology, dnsSequence, observabilityFlow, reviewLoop, toolingFlow, installFlow } from '../src/lib/diagrams.mjs';
-import { PAGES, REPO_URL, PAGES_URL, INSTALL } from '../src/lib/pages.mjs';
+import { PAGES, REPO_URL, PAGES_URL, INSTALL } from '../src/lib/site.mjs';
 import { figures } from './figures.mjs';
-import { readData } from './build.mjs';
+import { readData } from '../src/lib/source.mjs';
 
 const HERE = dirname(fileURLToPath(import.meta.url));
 export const DEFAULT_ROOT = resolve(HERE, '../..');
@@ -220,7 +220,7 @@ export function renderReadme(data, eco, map, script = null) {
     `${data.dns.resolvers.join(' and ')} run Unbound for \`${data.dns.zone}\` and forward everything else to `
       + `${data.dns.upstream.join(' and ')} over DNS-over-TLS. The resolver has ${data.dns.views.length} views `
       + `(${data.dns.views.join(', ')}): a question from the LAN gets the LAN address, a question over Tailscale gets `
-      + `the tailnet address. [Try it in the simulator](${PAGES_URL}dns.html) (p5.js).`,
+      + `the tailnet address. [Try it in the simulator](${PAGES_URL}dns.html).`,
     '',
     mermaid(dnsSequence(data)),
     '',
@@ -329,10 +329,10 @@ export function renderReadme(data, eco, map, script = null) {
       + 'leak gate passes: before every sync it scans the exact public tree for its real private words. '
       + 'The private words themselves are never published, not even hashed: a hash of a short word is found by a dictionary. '
       + 'This repository\'s CI keeps the generic check: no IPv4, IPv6 or MAC address anywhere.',
-    '- **Site**: plain HTML rendered at build time, with [Flowbite](https://flowbite.com) on Tailwind for the shell, '
-      + '[Cytoscape.js](https://js.cytoscape.org) for graphs, [Apache ECharts](https://echarts.apache.org) for charts, '
-      + '[p5.js](https://p5js.org) for the DNS simulator, [Mermaid](https://mermaid.js.org) for diagrams and '
-      + '[marked](https://marked.js.org) for Markdown. Every view keeps its parameters in the address and can be maximized (Escape restores).',
+    '- **Site**: a [Next.js](https://nextjs.org) static export (React, TypeScript), with [Flowbite](https://flowbite.com) '
+      + 'on Tailwind for the shell, [Cytoscape.js](https://js.cytoscape.org) for graphs, [Apache ECharts](https://echarts.apache.org) '
+      + 'for charts, [Mermaid](https://mermaid.js.org) for diagrams, [marked](https://marked.js.org) for Markdown and '
+      + '[sql.js](https://sql.js.org) for SQL in the browser. Every view keeps its parameters in the address and can be maximized (Escape restores).',
     '- **Figures in this README** are rendered at build time by ECharts (server-side SVG) and Cytoscape (headless layout); '
       + '`yarn readme:check` fails CI when one is stale.',
     '- **Automation**: every push rebuilds, gates, tests and deploys, then a Playwright run checks the live site at the '
@@ -351,7 +351,7 @@ export function renderReadme(data, eco, map, script = null) {
     '```sh',
     'cd site',
     'yarn install',
-    'yarn build            # site/dist/',
+    'yarn build            # site/out/',
     'yarn readme           # README.md and docs/figures/',
     'yarn test             # unit tests with coverage',
     'yarn e2e              # Playwright, real browser',

@@ -1,6 +1,10 @@
 node_modules/
-dist/
-.build/
+out/
+.next/
+.flowbite-react/
+next-env.d.ts
+*.tsbuildinfo
 coverage/
 test-results/
 playwright-report/
+public/vendor/

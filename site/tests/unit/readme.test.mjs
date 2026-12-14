@@ -4,7 +4,7 @@ import { join } from 'node:path';
 import * as r from '../../scripts/readme.mjs';
 import { publicTree } from './helpers.mjs';
 import * as f from '../../scripts/figures.mjs';
-import { readData } from '../../scripts/build.mjs';
+import { readData } from '../../src/lib/source.mjs';
 import { ecosystemGraph } from '../../src/lib/model.mjs';
 
 const { data, eco } = readData();
@@ -29,7 +29,7 @@ describe('frontmatter and the folder map', () => {
 describe('README', () => {
   it('describes relations in words', () => {
     const g = ecosystemGraph(eco, eco.center);
-    expect(r.relationText(g, 'algoglyph')).toContain('homenet uses it');
+    expect(r.relationText(g, 'algoglyph')).toMatch(/(^|; )([\w.-]+, )*homenet(, [\w.-]+)* uses it/);
     expect(r.relationText(g, 'prismatic-majordomus')).toMatch(/supervised by it: \d+ repositories/);
   });
 

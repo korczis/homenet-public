@@ -1,23 +1,30 @@
 #!/usr/bin/env node
-// A stdio MCP server over homenet's public data: the tools of src/lib/api.mjs (TOOLS), the same
-// pure functions that write the site's static JSON API.
+// A stdio MCP server over homenet's public data: the tools of src/lib/registry.mjs (TOOLS), the
+// same pure views that write the site's static JSON API.
+//
+// TOOLS also gives the browser's WebMCP tools (one per entity kind, `query` and `what_if` are
+// derived there too); `query` runs SQL in sql.js, SQLite compiled to WebAssembly.
 //
 //   node site/mcp/server.mjs                     reads public/homenet.json of this checkout
 //   HOMENET_DATA=path node site/mcp/server.mjs   reads another file of schema homenet.public/v1
 //   HOMENET_DATA_URL=url node site/mcp/server.mjs  fetches it (e.g. the published data/homenet.json)
+//   HOMENET_ECOSYSTEM=path                       the related repositories (default: this checkout's)
 //
 // Register it with Claude Code: claude mcp add homenet -- node site/mcp/server.mjs
-import { readFileSync } from 'node:fs';
+import { existsSync, readFileSync } from 'node:fs';
 import { resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { Server } from '@modelcontextprotocol/sdk/server/index.js';
 import { StdioServerTransport } from '@modelcontextprotocol/sdk/server/stdio.js';
 import { CallToolRequestSchema, ListToolsRequestSchema } from '@modelcontextprotocol/sdk/types.js';
+import initSqlJs from 'sql.js';
 import { TOOLS, callTool } from '../src/lib/api.mjs';
 import { assertSchema } from '../src/lib/model.mjs';
+import { PUBLISHED_DATA } from '../src/lib/deploy.mjs';
 
 export const DEFAULT_DATA = fileURLToPath(new URL('../../public/homenet.json', import.meta.url));
-export const PUBLISHED_DATA = 'https://korczis.github.io/homenet-public/data/homenet.json';
+export const DEFAULT_ECOSYSTEM = fileURLToPath(new URL('../../public/ecosystem.json', import.meta.url));
+export { PUBLISHED_DATA };
 const PKG = JSON.parse(readFileSync(new URL('../package.json', import.meta.url), 'utf8'));
 
 // The data, from HOMENET_DATA_URL (fetched), HOMENET_DATA (a path) or this checkout.
@@ -31,10 +38,18 @@ export async function loadData(env = process.env, fetchImpl = fetch) {
   return assertSchema(JSON.parse(readFileSync(file, 'utf8')));
 }
 
+// What the tools need besides the data: the related repositories (absent: none) and the SQL
+// engine for `query`.
+export async function loadContext(env = process.env) {
+  const file = resolve(env.HOMENET_ECOSYSTEM || DEFAULT_ECOSYSTEM);
+  const eco = existsSync(file) ? JSON.parse(readFileSync(file, 'utf8')) : { repos: [] };
+  return { eco, SQL: await initSqlJs() };
+}
+
 // A tool's answer as MCP content; a refused call is a tool error the model can read.
-export function respond(data, name, args) {
+export function respond(data, name, args, ctx = {}) {
   try {
-    const result = callTool(data, name, args);
+    const result = callTool(data, name, args, ctx);
     return {
       content: [{ type: 'text', text: JSON.stringify(result, null, 2) }],
       structuredContent: result,
@@ -44,9 +59,10 @@ export function respond(data, name, args) {
   }
 }
 
-// The server; `load` gives the data, read once on the first call.
-export function createServer(load = () => loadData()) {
+// The server; `load` gives the data and `context` the rest, each read once on the first call.
+export function createServer(load = () => loadData(), context = () => loadContext()) {
   let data = null;
+  let ctx = null;
   const server = new Server(
     { name: 'homenet', version: PKG.version },
     { capabilities: { tools: {} } },
@@ -56,7 +72,8 @@ export function createServer(load = () => loadData()) {
   }));
   server.setRequestHandler(CallToolRequestSchema, async (req) => {
     data ??= await load();
-    return respond(data, req.params.name, req.params.arguments);
+    ctx ??= await context();
+    return respond(data, req.params.name, req.params.arguments, ctx);
   });
   return server;
 }

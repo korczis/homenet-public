@@ -1,6 +1,6 @@
 // Mermaid sources derived from the public data. The site renders them with Mermaid in the
 // browser; the README embeds the same text as native ```mermaid blocks.
-import { linkKinds, KIND_TEXT, pipeline } from './model.mjs';
+import { pipeline } from './model.mjs';
 
 const ID = (name) => name.replace(/[^A-Za-z0-9]/g, '_');
 
@@ -88,10 +88,6 @@ export function toolingFlow() {
     '  PUB --> SITE["this site + public README"]',
     '  M -. enforces .-> GEN',
   ].join('\n');
-}
-
-export function kindLegend(data) {
-  return linkKinds(data).map((k) => `${k.kind} (${KIND_TEXT[k.kind] || k.kind}, cost ${k.cost})`);
 }
 
 // The installer's steps as a flow; owner steps drawn apart from the script's.

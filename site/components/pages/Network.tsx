@@ -1,0 +1,75 @@
+// Network (network.html): the topology lab (graph, kind filter, layout, node panel, algoglyph
+// shortest paths, and the "cut a link / stop a machine" what-if), what a single loss cuts off,
+// how to read the graph, and every machine with its links. Static markup carries every fact.
+import { graphElements, linkKinds, neighbours, nodes, algoglyphPaths, ALGOGLYPH_URL } from '../../src/lib/model.mjs';
+import { join, key, linkTo, vertexKind } from '../../src/lib/routes.mjs';
+import { pageHref } from '../../src/lib/links.mjs';
+import { plural } from '../../src/lib/site.mjs';
+import type { Site } from '../../src/data';
+import { LINK, Rich } from '../sections/Rich';
+import { Sections } from '../sections/Sections';
+import { Card, P } from '../ui/Card';
+import { Lab } from './network/Lab.client';
+import { linkId, scenarioHref, singlePoints, type Link, type Net } from '../sections/what-if';
+
+type Host = {
+  name: string; role: string; os: string; arch?: string; attachment: string; tailnet: boolean;
+  dns_resolver?: boolean; agent?: boolean; pages?: boolean; services?: string[];
+};
+
+export function Network({ site }: { site: Site }) {
+  const { data, index } = site;
+  const kinds = linkKinds(data) as { kind: string; text: string; cost: number; links: number }[];
+  const all = nodes(data) as { name: string }[];
+  const hosts = data.hosts as Host[];
+  const links = data.links as Link[];
+  const g = algoglyphPaths(data);
+  const fileOf = (kind: string, id: string) => index.get(key(kind, id))?.file as string | undefined;
+  const files = Object.fromEntries(all.map((n) => [n.name, fileOf(vertexKind(data, n.name), n.name) || '']));
+  const linkFiles = Object.fromEntries(links.map((l) => [linkId(l), fileOf('link', linkId(l)) || '']));
+  const root = all.some((n) => n.name === 'internet') ? 'internet' : hosts.find((h) => h.role === 'gateway')?.name;
+  const net: Net = { hosts, links, resolvers: data.dns.resolvers };
+  const who = (names: string[]) => (names.length ? join(names.map((n) => linkTo(index, 'host', n)), ', ') : '-');
+  const rows = hosts.map((h) => [
+    [linkTo(index, 'host', h.name), ' ', { link: pageHref('network', { node: h.name }), text: 'graph' }],
+    linkTo(index, 'role', h.role), h.os, h.arch || '-', h.attachment,
+    h.tailnet ? { badge: 'yes', tone: 'green' } : { badge: 'no', tone: 'gray' },
+    h.dns_resolver ? { badge: 'resolver', tone: 'primary' } : '',
+    join((h.services || []).map((x) => linkTo(index, 'service', x)), ', '),
+    join(neighbours(data, h.name).map((n: { name: string }) => linkTo(index, vertexKind(data, n.name), n.name)), ', '),
+  ]);
+  const lossRows = singlePoints(net).map((p) => [
+    p.removed.stop.length
+      ? ['stop ', linkTo(index, vertexKind(data, p.id), p.id)]
+      : ['cut ', linkTo(index, 'link', p.id, p.id.replace('--', ' ↔ '))],
+    who(p.impact.lostInternet), who(p.impact.lostDns),
+    { link: scenarioHref(p.removed), text: 'try it' },
+  ]);
+  const intro = g.routes.length ? (
+    <P>{plural(g.routes.length, 'shortest path')} from every machine to {join(g.to.map((x: string) => <code key={x}>{x}</code>), ', ')}, computed by <a className={LINK} href={ALGOGLYPH_URL}>algoglyph</a>{g.version ? ` ${g.version}` : ''} (Dijkstra over the link costs, called as a tool over MCP when the data is exported). Pick a machine: its path lights up on the topology, and every other node and link fades.</P>
+  ) : null;
+  return (
+    <>
+      <Lab
+        elements={graphElements(data)} root={root} files={files} linkFiles={linkFiles}
+        label={`Network graph of ${all.length} nodes and ${links.length} links`}
+        hosts={hosts} links={links} resolvers={data.dns.resolvers} kinds={kinds}
+        routes={g.routes} version={g.version} algoglyph={ALGOGLYPH_URL} intro={intro}
+      />
+      <Sections specs={[{
+        component: 'table', id: 'single-points', title: 'What a single loss cuts off',
+        subtitle: 'Each node stopped alone and each link cut alone, computed with the same Dijkstra over the link costs. Listed are the losses that leave a running machine without the internet or without a DNS resolver; "try it" opens the scenario in the what-if lab above.',
+        headers: ['Lose', 'Machines without the internet', 'Machines without DNS', 'Scenario'], rows: lossRows,
+        empty: 'No single machine or link cuts anyone off: every machine has a second way to the internet and to a resolver.',
+      }]} />
+      <Card title="How to read it">
+        <ul className="space-y-1 text-gray-500 dark:text-gray-400">
+          {kinds.map((k) => <li key={k.kind}><Rich value={linkTo(index, 'kind', k.kind)} />: {k.text}, routing cost {k.cost}, {plural(k.links, 'link')}</li>)}
+          <li>A green ring marks a machine on the tailnet. The tree runs from the internet down; the tailnet and the machines that reach home only through it stand in a column to the right.</li>
+          <li>Edge labels appear only on the links of the chosen machine and of a lit path.</li>
+        </ul>
+      </Card>
+      <Sections specs={[{ component: 'table', id: 'host-table', title: 'Machines', headers: ['Machine', 'Role', 'OS', 'Arch', 'Attached by', 'Tailnet', 'DNS', 'Services', 'Neighbours'], rows, empty: 'No machines.' }]} />
+    </>
+  );
+}

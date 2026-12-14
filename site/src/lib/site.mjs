@@ -1,0 +1,72 @@
+// The site's own registry, shared by the Next.js app, the build script, the README generators
+// and the API: the story pages and their sidebar groups, the public addresses, and the route
+// table that maps every exported X.html file to what it shows. Pure; runs in Node and the browser.
+import { countBy, plural } from './model.mjs';
+import { KINDS } from './routes.mjs';
+import { PAGES_URL, REPO_URL } from './deploy.mjs';
+
+// Re-exported for the components that read them here; the values live in deploy.mjs.
+export { PAGES_URL, REPO_URL };
+export const INSTALL = `curl -fsSL ${PAGES_URL}install.sh | sh`;
+
+// The story pages, the one page registry. `id` names the page component (STORY in
+// components/pages/resolve.tsx) and its icon (components/ui/Icon.tsx); `group` is its sidebar
+// group (GROUPS below is derived); `header: false` leaves out the page header, for a page whose
+// own hero carries the h1 (the overview). A unit test refuses an id without a component or icon.
+export const PAGES = [
+  { id: 'overview', group: 'Explore', header: false, file: 'index.html', title: 'Overview', lead: 'What homenet is and how it is kept.' },
+  { id: 'network', group: 'Explore', file: 'network.html', title: 'Network', lead: 'Every machine and every link, as a graph you can filter.' },
+  { id: 'measured', group: 'Explore', file: 'measured.html', title: 'Measured', lead: 'What the core sees with nmap, traceroute and fping: reachability, hops, open ports and each machine\'s system.' },
+  { id: 'dns', group: 'Explore', file: 'dns.html', title: 'DNS', lead: 'One name per machine, answered differently at home and away.' },
+  { id: 'observability', group: 'Explore', file: 'observability.html', title: 'Observability', lead: 'What is measured, where it goes, and who gets woken up.' },
+  { id: 'decisions', group: 'Why it is so', file: 'decisions.html', title: 'Decisions', lead: 'Architecture decisions and the consensus rounds that shaped them.' },
+  { id: 'tooling', group: 'Why it is so', file: 'tooling.html', title: 'Tooling', lead: 'Majordomus, algoglyph and the review loop.' },
+  { id: 'compare', group: 'Why it is so', file: 'compare.html', title: 'How it compares', lead: 'Where homenet stands among the tools that solve the same problems, and what it does not claim.' },
+  { id: 'ecosystem', group: 'Why it is so', file: 'ecosystem.html', title: 'Ecosystem', lead: 'homenet among the owner\'s related public projects.' },
+  { id: 'install', group: 'Join and integrate', file: 'install.html', title: 'Install / join', lead: 'How a new machine joins homenet, and what it gets from the Majordomus hub.' },
+  { id: 'api', group: 'Join and integrate', file: 'api.html', title: 'API & MCP', lead: 'The same data for programs and AI agents: a JSON API, OpenAPI, llms.txt and an MCP server.' },
+  { id: 'query', group: 'Join and integrate', file: 'query.html', title: 'Query', lead: 'Ask the data in SQL, in your browser: every kind of entity is a table, answered by SQLite compiled to WebAssembly.' },
+  { id: 'agents', group: 'Join and integrate', file: 'agents.html', title: 'For AI agents', lead: 'WebMCP tools in every page, llms.txt, the JSON API with OpenAPI and the stdio MCP server, all generated from one registry.' },
+  { id: 'docs', group: 'Read the docs', file: 'docs.html', title: 'Docs', lead: 'The documentation the public repository publishes, rendered: the publishing contract, the site\'s conventions and every folder guide.' },
+];
+
+// The sidebar's groups, derived from PAGES in their order: each group with its pages' ids.
+export const GROUPS = [...new Set(PAGES.map((p) => p.group))]
+  .map((title) => ({ title, pages: PAGES.filter((p) => p.group === title).map((p) => p.id) }));
+
+export const pageById = (id) => PAGES.find((p) => p.id === id);
+
+export { plural };
+// A role as a reader says it, counted: "4 servers", "1 ISP gateway", "1 switch with Wi-Fi".
+const ROLE_NOUN = { gateway: ['ISP gateway'], nas: ['NAS', 'NASes'], 'switch-ap': ['switch with Wi-Fi', 'switches with Wi-Fi'] };
+export const roleText = (role, n) => plural(n, ...(ROLE_NOUN[role] || [role]));
+export const roles = (data) => countBy(data.hosts, 'role').map((r) => roleText(r.key, r.value)).join(', ');
+
+// The route table: every exported file, in sitemap order (story pages, catalogues, entities,
+// documents). `slug` is the Next.js route segment ('' for the index), `file` the exported X.html.
+// `docs` are the rendered documents of the public tree (src/lib/docs-source.mjs).
+export function routeTable(index, docs = []) {
+  const slug = (file) => (file === 'index.html' ? '' : file.replace(/\.html$/, ''));
+  return [
+    ...PAGES.map((p) => ({ type: 'page', id: p.id, file: p.file, slug: slug(p.file) })),
+    ...KINDS.map((k) => ({ type: 'catalogue', kind: k.kind, file: k.index, slug: slug(k.index) })),
+    ...[...index.values()].map((e) => ({ type: 'entity', key: `${e.kind}:${e.id}`, kind: e.kind, file: e.file, slug: slug(e.file) })),
+    ...docs.map((d) => ({ type: 'doc', id: d.slug, file: d.file, slug: slug(d.file) })),
+  ];
+}
+
+// The canonical address of an exported file.
+export const canonical = (file) => `${PAGES_URL}${file === 'index.html' ? '' : file}`;
+
+// What the sidebar marks as current for an address: the story page, the catalogue kind and the
+// machine. `nav` carries the story pages, the kinds and the machines with their files.
+export function activeOf(pathname, nav) {
+  const file = (pathname.split('/').pop() || 'index').replace(/\.html$/, '').concat('.html');
+  const page = nav.pages.find((p) => p.file === file);
+  if (page) return { page: page.id, kind: null, host: null, catalogue: false };
+  const cat = nav.kinds.find((k) => k.index === file);
+  if (cat) return { page: null, kind: cat.kind, host: null, catalogue: true };
+  const kind = nav.kinds.find((k) => file.startsWith(`${k.kind}-`));
+  const host = nav.hosts.find((h) => h.file === file);
+  return { page: null, kind: kind ? kind.kind : null, host: host ? host.id : null, catalogue: false };
+}

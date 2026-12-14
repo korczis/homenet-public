@@ -1,0 +1,75 @@
+// One document of the public repository (docs-<slug>.html), rendered at build time by
+// src/lib/docs.mjs: the Markdown in Pro typography with anchored headings, its Mermaid diagrams
+// drawn by the viz layer, and an aside with the table of contents and the file on GitHub.
+import { docPager } from '../../../src/lib/docs.mjs';
+import { pageHref } from '../../../src/lib/links.mjs';
+import { blob } from '../../../src/lib/deploy.mjs';
+import { canonical, PAGES_URL } from '../../../src/lib/site.mjs';
+import type { Site } from '../../../src/data';
+import type { PageMeta } from '../../shell/Page';
+import { LINK } from '../../sections/Rich';
+import { Card } from '../../ui/Card';
+import { Mermaid } from '../../viz/Mermaid.client';
+
+const docOf = (site: Site, slug: string) => site.docs.find((d) => d.slug === slug)!;
+
+export function docMeta(site: Site, slug: string): PageMeta {
+  const d = docOf(site, slug);
+  const lead = d.description || `${d.path} in the public repository.`;
+  return {
+    file: d.file, title: d.title, lead, kindLabel: 'Document',
+    crumbs: [{ title: 'Docs', href: pageHref('docs') }, { title: d.title }],
+    pager: docPager(site.docs, slug),
+    jsonld: {
+      '@context': 'https://schema.org', '@type': 'TechArticle', name: d.title, description: lead, url: canonical(d.file),
+      isBasedOn: blob(d.path), isPartOf: { '@type': 'WebSite', name: 'homenet', url: PAGES_URL },
+    },
+  };
+}
+
+// Pro typography for rendered Markdown, as Tailwind variants on the wrapper.
+export const PROSE = [
+  'text-base text-gray-600 dark:text-gray-400',
+  '[&_h2]:mt-8 [&_h2]:mb-3 [&_h2]:scroll-mt-20 [&_h2]:text-xl [&_h2]:font-bold [&_h2]:text-gray-900 dark:[&_h2]:text-white',
+  '[&_h3]:mt-6 [&_h3]:mb-2 [&_h3]:scroll-mt-20 [&_h3]:text-lg [&_h3]:font-semibold [&_h3]:text-gray-900 dark:[&_h3]:text-white',
+  '[&_h4]:mt-4 [&_h4]:mb-2 [&_h4]:scroll-mt-20 [&_h4]:font-semibold [&_h4]:text-gray-900 dark:[&_h4]:text-white',
+  '[&_p]:mb-4 [&_ul]:mb-4 [&_ul]:ms-5 [&_ul]:list-disc [&_ul]:space-y-1 [&_ol]:mb-4 [&_ol]:ms-5 [&_ol]:list-decimal [&_ol]:space-y-1',
+  '[&_a]:font-medium [&_a]:text-primary-700 hover:[&_a]:underline dark:[&_a]:text-primary-500',
+  '[&_.doc-anchor]:me-2 [&_.doc-anchor]:text-gray-300 hover:[&_.doc-anchor]:text-primary-600 dark:[&_.doc-anchor]:text-gray-600',
+  '[&_pre]:mb-4 [&_pre]:overflow-x-auto [&_pre]:rounded-lg [&_pre]:bg-gray-50 [&_pre]:p-4 [&_pre]:text-sm dark:[&_pre]:bg-gray-900 [&_pre_code]:bg-transparent [&_pre_code]:p-0',
+  '[&_table]:mb-4 [&_table]:w-full [&_table]:text-left [&_table]:text-sm [&_thead]:bg-gray-50 [&_thead]:text-xs [&_thead]:uppercase [&_thead]:text-gray-700 dark:[&_thead]:bg-gray-700 dark:[&_thead]:text-gray-400',
+  '[&_th]:px-4 [&_th]:py-2 [&_td]:px-4 [&_td]:py-2 [&_tbody_tr]:border-b [&_tbody_tr]:border-gray-200 dark:[&_tbody_tr]:border-gray-700',
+  '[&_blockquote]:mb-4 [&_blockquote]:border-s-4 [&_blockquote]:border-gray-300 [&_blockquote]:ps-4 [&_blockquote]:italic dark:[&_blockquote]:border-gray-600',
+  '[&_hr]:my-6 [&_hr]:border-gray-200 dark:[&_hr]:border-gray-700 [&_img]:max-w-full [&_strong]:text-gray-900 dark:[&_strong]:text-white',
+].join(' ');
+
+export function Doc({ site, slug }: { site: Site; slug: string }) {
+  const d = docOf(site, slug);
+  return (
+    <div className="grid grid-cols-1 gap-4 xl:grid-cols-4">
+      <Card className="min-w-0 xl:col-span-3">
+        <article id="doc-body" data-doc={d.slug} className={PROSE}>
+          {(d.segments as { html?: string; mermaid?: string }[]).map((s, i) => (s.mermaid !== undefined
+            ? <div key={i} className="mb-4"><Mermaid source={s.mermaid} label={`Diagram ${i + 1} of ${d.title}`} /></div>
+            : <div key={i} className="overflow-x-auto" dangerouslySetInnerHTML={{ __html: s.html! }} />))}
+        </article>
+      </Card>
+      <aside className="space-y-4 xl:sticky xl:top-20 xl:self-start">
+        <Card title="On this page">
+          {d.toc.length ? (
+            <ul id="doc-toc" className="space-y-1 text-sm">
+              {d.toc.map((t) => (
+                <li key={t.id} className={t.depth === 3 ? 'ms-4' : ''}><a className={LINK} href={`#${t.id}`}>{t.text}</a></li>
+              ))}
+            </ul>
+          ) : <p className="text-sm text-gray-500 dark:text-gray-400">No sections.</p>}
+        </Card>
+        <Card title="The file">
+          <p className="mb-2 text-sm text-gray-500 dark:text-gray-400"><code>{d.path}</code></p>
+          {d.audience ? <p className="mb-2 text-sm text-gray-500 dark:text-gray-400">For {d.audience}.</p> : null}
+          <a className={`${LINK} text-sm`} href={blob(d.path)}>Read it on GitHub</a>
+        </Card>
+      </aside>
+    </div>
+  );
+}

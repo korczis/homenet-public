@@ -1,112 +1,23 @@
-// The machine-readable surfaces of the public site: a static JSON API under api/, the OpenAPI 3.1
-// document that describes exactly those files, and llms.txt for AI agents. Pure: the same data
-// in gives the same files out (no clock; the commit comes from the caller). The stdio MCP server
-// (mcp/server.mjs) answers over the same functions. Every count and name comes from the data.
-import {
-  SCHEMA, alertRules, algoglyphPaths, countBy, degree, dnsAnswer, linkKinds, neighbours, nodes,
-  shortestPath, summary, verdictTally,
-} from './model.mjs';
-import { PAGES, PAGES_URL } from './pages.mjs';
+// The machine-readable surfaces of the public site, assembled: a static JSON API under api/, the
+// OpenAPI 3.1 document that describes exactly those files, and llms.txt for AI agents. Pure: the
+// same data in gives the same files out (no clock; the commit comes from the caller). Nothing
+// is declared here: the tools come from registry.mjs and the views from views.mjs, which the
+// stdio MCP server (mcp/server.mjs) and the browser's WebMCP tools answer with too.
+import { SCHEMA, alertRules, algoglyphPaths, linkKinds, nodes, summary } from './model.mjs';
+import { PAGES, PAGES_URL } from './site.mjs';
+import { TOOLS, entityTools } from './registry.mjs';
+import { alertList, decisions, hostDetail, hostList } from './views.mjs';
+
+// The tools are declared in registry.mjs (the one place); the views they answer with live in
+// views.mjs. Both are re-exported here, where the files, the OpenAPI document and llms.txt are
+// assembled from them and callTool() runs a tool with its arguments checked.
+export { TOOLS };
+export * from './views.mjs';
 
 export const SERVICE = 'homenet';
 export const API_VERSION = SCHEMA.split('/').pop();
 export const MCP_COMMAND = 'claude mcp add homenet -- node site/mcp/server.mjs';
 const NAME = /^[a-z0-9][a-z0-9_-]*$/i;
-const LABEL = /\{\{\s*\$labels\.public_name\s*\}\}/;
-
-export function hostOf(data, name) {
-  const host = data.hosts.find((h) => h.name === name);
-  if (!host) throw new Error(`unknown host ${name}; known: ${data.hosts.map((h) => h.name).join(', ')}`);
-  return host;
-}
-
-// Alert rules that can fire for a machine: those templated over machines ({{ $labels.public_name }})
-// and those that name it. A page-severity rule pages only when the machine may page (host.pages).
-export function alertsFor(data, name) {
-  const host = hostOf(data, name);
-  const word = new RegExp(`(^|[^\\w-])${name}([^\\w-]|$)`);
-  return alertRules(data).rules.filter((r) => LABEL.test(r.summary) || word.test(r.summary))
-    .map((r) => ({
-      alert: r.alert,
-      group: r.group,
-      severity: r.severity,
-      text: r.text.replaceAll('‹machine›', name),
-      pages: r.severity === 'page' && host.pages,
-    }));
-}
-
-// The measured block of one machine (data.measured, written by the private side), or null.
-export function measuredOf(data, name) {
-  return (data.measured?.hosts || []).find((h) => h.name === name) || null;
-}
-
-// The traceroute hops to a machine (LAN and tailnet), or to the internet for 'internet'.
-export function measuredHops(data, name) {
-  const m = data.measured;
-  if (!m) throw new Error('no measurements in this data (measured is absent)');
-  const base = { name, vantage: m.vantage, measured_at: m.measured_at };
-  if (name === 'internet') return { ...base, internet: m.internet.hops };
-  const host = measuredOf(data, name);
-  if (!host) throw new Error(`no measurement of ${name}`);
-  return { ...base, up: host.up, lan: host.lan?.hops ?? null, tailnet: host.tailnet?.hops ?? null };
-}
-
-export function hostList(data) {
-  const deg = degree(data);
-  return {
-    total: data.hosts.length,
-    hosts: data.hosts.map((h) => ({
-      ...h, degree: deg[h.name] || 0, url: `api/hosts/${h.name}.json`,
-    })),
-  };
-}
-
-export function hostDetail(data, name) {
-  const host = hostOf(data, name);
-  const routes = algoglyphPaths(data).routes;
-  return {
-    host,
-    neighbours: neighbours(data, name),
-    paths: {
-      from: routes.filter((r) => r.from === name),
-      to: routes.filter((r) => r.to === name),
-    },
-    alerts: alertsFor(data, name),
-    measured: measuredOf(data, name),
-  };
-}
-
-export function route(data, from, to, kinds) {
-  const known = new Set(nodes(data).map((n) => n.name));
-  for (const n of [from, to]) if (!known.has(n)) throw new Error(`unknown node ${n}`);
-  const r = shortestPath(data, from, to, kinds);
-  if (!r) throw new Error(`no path from ${from} to ${to}${kinds ? ` over ${kinds.join(', ')}` : ''}`);
-  return { from, to, ...r };
-}
-
-export function dns(data, client, target, down = []) {
-  return { client, target, down, ...dnsAnswer(data, { client, target, down }) };
-}
-
-export function alertList(data, severity) {
-  const a = alertRules(data);
-  const alerts = severity ? a.rules.filter((r) => r.severity === severity) : a.rules;
-  return {
-    total: alerts.length,
-    severities: a.severities,
-    groups: a.groups,
-    by_severity: countBy(a.rules, 'severity'),
-    alerts,
-  };
-}
-
-export function decisions(data) {
-  return {
-    adrs: data.adrs,
-    accepted: data.adrs.filter((x) => x.status === 'accepted').length,
-    consensus: (data.consensus || []).map((c) => ({ ...c, tally: verdictTally(c) })),
-  };
-}
 
 // ---- JSON Schemas (a subset: type, enum, required, properties, additionalProperties: false,
 // items, allOf, anyOf, $ref to #/components/schemas) and the validator for that subset.
@@ -210,6 +121,11 @@ export function schemas() {
       hosts: arr(ref('MeasuredHost')),
       internet: obj({ hops: arr(hop) }),
     }),
+    EntityTable: obj({
+      name: str, kind: str, label: str, plural: str, catalogue: str, base: str, total: int,
+      columns: arr(obj({ name: str, type: { type: 'string', enum: ['INTEGER', 'REAL', 'TEXT'] } })),
+      rows: arr({ type: 'object', required: ['id', 'title', 'lead', 'page'] }),
+    }),
     OpenAPI: { type: 'object', required: ['openapi', 'info', 'paths', 'components'] },
   };
 }
@@ -277,6 +193,7 @@ const PATHS = [
   ['/api/alerts.json', 'AlertList', 'Every alert rule'],
   ['/api/decisions.json', 'Decisions', 'Architecture decisions and consensus rounds'],
   ['/api/measured.json', 'Measured', 'What a vantage point measured: reachability, latency, hops'],
+  ['/api/entities/{kind}.json', 'EntityTable', 'Every entity of one kind as a table (columns and rows), the answer of its MCP and WebMCP tool'],
   ['/api/openapi.json', 'OpenAPI', 'This document'],
 ];
 
@@ -287,7 +204,7 @@ export function paths(data) {
 export function componentOf(rel) {
   const path = `/${rel}`;
   const hit = PATHS.find(([p]) => {
-    const [pre, post] = p.split('{name}');
+    const [pre, post] = p.split(/\{\w+\}/);
     if (post === undefined) return p === path;
     const name = path.slice(pre.length, path.length - post.length);
     return path.startsWith(pre) && path.endsWith(post) && NAME.test(name);
@@ -313,6 +230,13 @@ export function openapi(data, built) {
       }];
       get.responses[404] = { description: 'No machine has that name (the Pages 404 page).' };
     }
+    if (path.includes('{kind}')) {
+      get.parameters = [{
+        name: 'kind', in: 'path', required: true, description: 'An entity kind, as its tool names it.',
+        schema: { type: 'string', enum: entityTools().map((t) => t.name) },
+      }];
+      get.responses[404] = { description: 'No entity kind has that name (the Pages 404 page).' };
+    }
     doc[path] = { get };
   }
   return {
@@ -336,7 +260,7 @@ export function llmsTxt(data, eco, built) {
   const statement = data.positioning?.statement
     || `homenet documents one owner's home and lab network from a single inventory.`;
   const api = (file, text) => `- [${file}](${PAGES_URL}${file}): ${text}`;
-  const files = paths(data).filter(([p]) => !p.includes('{name}'))
+  const files = paths(data).filter(([p]) => !p.includes('{'))
     .map(([p, , text]) => api(p.slice(1), text));
   return [
     '# homenet',
@@ -358,6 +282,7 @@ export function llmsTxt(data, eco, built) {
     '',
     ...files,
     `- api/hosts/{name}.json for ${data.hosts.map((h) => h.name).join(', ')}`,
+    `- api/entities/{kind}.json for ${entityTools().map((t) => t.name).join(', ')}`,
     '',
     '## MCP',
     '',
@@ -396,6 +321,7 @@ export function apiFiles(data, eco, built) {
   out['api/alerts.json'] = alertList(data);
   out['api/decisions.json'] = decisions(data);
   if (data.measured) out['api/measured.json'] = data.measured;
+  for (const t of entityTools()) out[`api/entities/${t.name}.json`] = t.run(data, {}, { eco });
   out['api/openapi.json'] = openapi(data, built);
   const listed = [...Object.keys(out), 'api/index.json', 'llms.txt'].sort();
   out['api/index.json'] = {
@@ -419,67 +345,12 @@ export function check(files) {
   return files;
 }
 
-// ---- The MCP tools: one table, served by mcp/server.mjs and listed in llms.txt.
-
-const input = (properties, required = []) => ({
-  type: 'object', properties, required, additionalProperties: false,
-});
-const named = (description) => ({ type: 'string', description });
-
-export const TOOLS = [
-  {
-    name: 'list_hosts',
-    description: 'Every machine with its role, OS, attachment, tailnet and monitoring facts.',
-    inputSchema: input({}),
-    run: (data) => hostList(data),
-  },
-  {
-    name: 'get_host',
-    description: 'One machine: facts, neighbours, algoglyph paths from and to it, the alert rules '
-      + 'that can fire for it, and its measurements when present.',
-    inputSchema: input({ name: named('A machine name from list_hosts.') }, ['name']),
-    run: (data, a) => hostDetail(data, a.name),
-  },
-  {
-    name: 'shortest_path',
-    description: 'The cheapest route between two nodes (machines, internet, tailnet) over the links.',
-    inputSchema: input({
-      from: named('Start node.'),
-      to: named('End node.'),
-      kinds: { type: 'array', items: { type: 'string' }, description: 'Only these link kinds.' },
-    }, ['from', 'to']),
-    run: (data, a) => route(data, a.from, a.to, a.kinds),
-  },
-  {
-    name: 'dns_answer',
-    description: 'Which DNS view and resolver answer a client asking for a target, and what the '
-      + 'answer points to; `down` lists resolvers that do not answer.',
-    inputSchema: input({
-      client: named('The asking machine.'),
-      target: named('The machine whose name is asked.'),
-      down: { type: 'array', items: { type: 'string' }, description: 'Resolvers that are down.' },
-    }, ['client', 'target']),
-    run: (data, a) => dns(data, a.client, a.target, a.down),
-  },
-  {
-    name: 'list_alerts',
-    description: 'The alert rules, optionally of one severity.',
-    inputSchema: input({ severity: named('page, warning, info, ...') }),
-    run: (data, a) => alertList(data, a.severity),
-  },
-  {
-    name: 'measured_hops',
-    description: 'The measured traceroute hops to a machine (LAN and tailnet), or to the internet.',
-    inputSchema: input({ name: named('A machine name, or internet.') }, ['name']),
-    run: (data, a) => measuredHops(data, a.name),
-  },
-];
-
-// Run a tool by name; arguments are checked against its input schema first.
-export function callTool(data, name, args = {}) {
+// Run a tool by name; arguments are checked against its input schema first. `ctx` carries what
+// the public data file does not: the ecosystem (`eco`) and the SQL engine (`SQL`, sql.js).
+export function callTool(data, name, args = {}, ctx = {}) {
   const tool = TOOLS.find((t) => t.name === name);
   if (!tool) throw new Error(`unknown tool ${name}`);
   const e = validate(tool.inputSchema, args, {}, 'arguments');
   if (e) throw new Error(e);
-  return tool.run(data, args);
+  return tool.run(data, args, ctx);
 }

@@ -1,0 +1,37 @@
+// Tooling (tooling.html): Majordomus, algoglyph and the review loop; the route finder, which
+// runs Dijkstra between two nodes over the allowed link kinds, draws the route on the graph and
+// marks the single points of failure on the way.
+import { graphElements, linkKinds, nodes } from '../../src/lib/model.mjs';
+import { toolingFlow } from '../../src/lib/diagrams.mjs';
+import type { Site } from '../../src/data';
+import { LINK } from '../sections/Rich';
+import { Card, P } from '../ui/Card';
+import { Mermaid } from '../viz/Mermaid.client';
+import { RouteFinder } from './tooling/RouteFinder.client';
+
+type Host = { name: string; attachment: string; tailnet: boolean; role: string };
+
+export function Tooling({ site }: { site: Site }) {
+  const { data } = site;
+  const hosts = data.hosts as Host[];
+  const names = (nodes(data) as { name: string }[]).map((n) => n.name);
+  const from = hosts.filter((h) => h.attachment === 'tailnet').map((h) => h.name).pop() || names[0];
+  const to = hosts.find((h) => !h.tailnet && h.role === 'nas')?.name || names[names.length - 1];
+  const kinds = linkKinds(data) as { kind: string; cost: number }[];
+  const root = names.includes('internet') ? 'internet' : undefined;
+  return (
+    <>
+      <Card title="Three tools">
+        <P>Three tools shape how homenet changes. <a className={LINK} href="https://majordomus.dev">Majordomus</a> supervises the repository: its rules and gates refuse a change that is untested, stale or unsafe, and its task lifecycle makes every piece of work prove itself before it counts as done. <a className={LINK} href="https://korczis.github.io/algoglyph/">algoglyph</a> is a collection of algorithms with typed tools; homenet feeds it the topology and asks for shortest paths. The review loop turns every decision into a reviewed, binding plan.</P>
+      </Card>
+      <Card title="How they fit together"><Mermaid source={toolingFlow()} label="Diagram of how the tools fit together" /></Card>
+      <Card title="The route finder">
+        <P>Pick two nodes, or click them on the graph, and switch link kinds off to see how the cheapest route changes. The route is computed here in the browser with the same Dijkstra algoglyph runs, over the costs of the links in the data. A node with a yellow halo is a single point of failure: without it there is no route at all.</P>
+      </Card>
+      <RouteFinder elements={graphElements(data)} names={names} links={data.links} kinds={kinds.map((k) => k.kind)} root={root} from={from} to={to} />
+      <Card title="Why shortest paths matter here">
+        <P>Edge costs come from the link kind: {kinds.map((k) => `${k.kind} ${k.cost}`).join(', ')}. A cheaper link is preferred. A <em>single point of failure</em> is a node whose loss leaves no route at all; finding one is what made the project add a second subnet router.</P>
+      </Card>
+    </>
+  );
+}

@@ -29,6 +29,7 @@ flowchart LR
   TREE --> G2{"private gate (real words)<br/>+ generic gate<br/>on the exact tree"}
   G2 -- pass --> PUSH["push to homenet-public"]
   PUSH --> CI["pages workflow:<br/>build, gates, tests, deploy,<br/>production check"]
+  SCAN["workspace scan on the owner's Mac<br/>(public repositories only)"] --> SNAP
   API["public GitHub and GitLab APIs"] -- daily --> REF["refresh workflow:<br/>public/ecosystem.json"]
   REF --> CI
 ```
@@ -41,7 +42,7 @@ Only what the allowlist in `site/scripts/export-tree.mjs` names (that script sta
 | --- | --- |
 | `public/homenet.json` | `scripts/export_public.py` (generated, never edited) |
 | `public/install.sh` (when it exists) | the private repository's installer, exported after its leak gate |
-| `public/ecosystem.json` | `site/scripts/ecosystem.mjs` (public APIs only) |
+| `public/ecosystem.json` | `site/scripts/ecosystem.mjs --scan` on the owner's machine: the owner's public repositories in the workspace (an anonymous `git ls-remote` and the forge listing must both see them), their relations from evidence in those repositories; a private repository is only counted, never named |
 | `public/relations.json`, `public/README.md` | written by hand and reviewed; public by construction |
 | `site/` | the site, its scripts and tests (no build output, no dependencies) |
 | `docs/publishing.md` | this file |
@@ -102,7 +103,9 @@ person, or a supervised session with its own access, makes it.
   4. deploys to GitHub Pages, waits (for a bounded time) until the live site serves that commit,
      and runs the Playwright tests against the live site.
 - **Every day** the `refresh-ecosystem` workflow re-reads the public GitHub and GitLab listings,
-  regenerates `public/ecosystem.json` and the README, runs the gates, commits when something
+  refreshes what they say about the repositories in `public/ecosystem.json` (the set of
+  repositories and their relations change only with a new scan from the private side), regenerates
+  the README, runs the gates, commits when something
   changed, and starts the `pages` workflow on the new commit.
 
 ## Done means served

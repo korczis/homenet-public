@@ -8,7 +8,7 @@ audience: anyone curious how a small network can be run with the discipline of a
 
 # homenet
 
-**A home network kept as code.** 10 machines, 15 links, 2 DNS resolvers, 4 metrics agents, 4 architecture decisions and 24 binding resolutions, all described once and everything else derived.
+**A home network kept as code.** 10 machines, 15 links, 2 DNS resolvers, 4 metrics agents, 4 architecture decisions and 38 binding resolutions, all described once and everything else derived.
 
 **Live site: [korczis.github.io/homenet-public/](https://korczis.github.io/homenet-public/)**: interactive topology, a DNS simulator, charts, decisions and the ecosystem.
 
@@ -25,6 +25,9 @@ audience: anyone curious how a small network can be run with the discipline of a
 | [Ecosystem](https://korczis.github.io/homenet-public/ecosystem.html) | homenet among the owner's related public projects. |
 | [Install / join](https://korczis.github.io/homenet-public/install.html) | How a new machine joins homenet, and what it gets from the Majordomus hub. |
 | [API & MCP](https://korczis.github.io/homenet-public/api.html) | The same data for programs and AI agents: a JSON API, OpenAPI, llms.txt and an MCP server. |
+| [Query](https://korczis.github.io/homenet-public/query.html) | Ask the data in SQL, in your browser: every kind of entity is a table, answered by SQLite compiled to WebAssembly. |
+| [For AI agents](https://korczis.github.io/homenet-public/agents.html) | WebMCP tools in every page, llms.txt, the JSON API with OpenAPI and the stdio MCP server, all generated from one registry. |
+| [Docs](https://korczis.github.io/homenet-public/docs.html) | The documentation the public repository publishes, rendered: the publishing contract, the site's conventions and every folder guide. |
 
 **Contents:** [What this is, in plain words](#what-this-is-in-plain-words) · [The network](#the-network) · [Measured, not remembered](#measured-not-remembered) · [DNS: one name, two answers](#dns-one-name-two-answers) · [Observability](#observability) · [Decisions](#decisions) · [Tooling: Majordomus and algoglyph](#tooling-majordomus-and-algoglyph) · [How it compares](#how-it-compares) · [Ecosystem](#ecosystem) · [Join homenet](#join-homenet) · [Every thing has its own page](#every-thing-has-its-own-page) · [How this repository works](#how-this-repository-works) · [Repository map](#repository-map) · [Run it yourself](#run-it-yourself)
 
@@ -103,7 +106,7 @@ On 2026-12-14 core measured the network with fping, traceroute and nmap (fping 5
 
 ## DNS: one name, two answers
 
-core and pi run Unbound for `home.arpa` and forward everything else to Cloudflare and Quad9 over DNS-over-TLS. The resolver has 2 views (lan, tailnet): a question from the LAN gets the LAN address, a question over Tailscale gets the tailnet address. [Try it in the simulator](https://korczis.github.io/homenet-public/dns.html) (p5.js).
+core and pi run Unbound for `home.arpa` and forward everything else to Cloudflare and Quad9 over DNS-over-TLS. The resolver has 2 views (lan, tailnet): a question from the LAN gets the LAN address, a question over Tailscale gets the tailnet address. [Try it in the simulator](https://korczis.github.io/homenet-public/dns.html).
 
 ```mermaid
 sequenceDiagram
@@ -209,7 +212,7 @@ flowchart LR
 
 ### Consensus round 2026-12-13
 
-**24** numbered, binding resolutions from **27** voices.
+**24** numbered, binding resolutions from **15** voices.
 
 - **independent LLM review**: agree-with-changes / agree-with-changes / disagree as written
 - **independent LLM review**: agree-with-changes / agree-with-changes / disagree
@@ -218,26 +221,25 @@ flowchart LR
 - **peer, rebuilt core**: approve with conditions
 - **peer, ci-runner/core network**: no objection, notes
 - **decision**: Prometheus and TimescaleDB wanted
-- **approve / **blocking** / approve**: [review-round2-deepseek-v4.1.md](review-round2-deepseek-v4.1.md)
-- **none: no answer within 55 minutes, stopped**: -
-- **no objection; a-service conditions re-confirmed during the cutover**: messages of 16:0x-16:4x
-- **market, advantage, risks, top 7**: [review-round3-codex-gpt.md](review-round3-codex-gpt.md)
-- **market, advantage, risks, top 7**: [review-round3-deepseek-v4.1.md](review-round3-deepseek-v4.1.md)
+- **review**: approve / blocking / approve
+- **review**: none: no answer within 55 minutes, stopped
+- **review**: no objection; a-service conditions re-confirmed during the cutover
+- **market, advantage, risks, top 7**: -
+- **market, advantage, risks, top 7**: -
 - **none: "This client is no longer supported for Gemini Code Assist for individuals"**: -
-- **peer, owns Vault, Caddy, the mothership**: below
-- **peer, owns a-service and Meilisearch**: below
-- **Point**: Voices
-- **PSI instead of load, reboot detection, watched systemd units with restart counts (runner offline, crash loops)**: core peer, DeepSeek risk 1
-- **memory caps and size-bounded retention so CI and the stack cannot starve each other**: core peer, Codex 7
-- **a-service grace 5 min, body checks, Meilisearch health, 30 GiB floor, RSS recorded only**: a-service peer
-- **backups that restore: alert history, Grafana, device configs, Vault snapshots**: Codex 2, DeepSeek (owed), core peer
-- **run the real parsers, plus rule and route tests**: DeepSeek 1, Codex (verify)
-- **drill the alert path with injected failures and a delivery receipt; the pager must survive the core being off**: Codex 3, DeepSeek 6 and risk 1
-- **the at-finish gate cannot pass while production is down, even for the fix**: DeepSeek 4
-- **the export says more than it needs (exact versions, attachment)**: Codex 1, DeepSeek risk 5
-- **model DHCP, measure the topology, SNMP for RouterOS and DSM**: DeepSeek 2, 5, 7; Codex 6
-- **dedupe and inhibit alerts, prune them from their own history**: DeepSeek 3
-- **ntfy with auth and a second channel**: DeepSeek 6
+- **peer, owns Vault, Caddy, the mothership**: -
+- **peer, owns a-service and Meilisearch**: -
+
+### Consensus round 2026-12-14
+
+**14** numbered, binding resolutions from **6** voices.
+
+- **independent LLM review**: approve-with-changes
+- **independent LLM review**: approve with changes
+- **independent LLM review**: none: the client refused ("no longer supported for Gemini Code Assist for individuals")
+- **mesh peers**: none: mesh cooperation is closed on this machine (its key is not in trust.allow)
+- **peer, built the routes, the API and the measurement**: nothing dropped; restore the per-kind gate, one alert predicate, check production
+- **lead, screenshot review**: unstyled toolbar selects, the observability graph placement
 
 ## Tooling: Majordomus and algoglyph
 
@@ -321,30 +323,46 @@ From consensus round 3: two independent language-model reviews of the public exp
 
 ## Ecosystem
 
-homenet is one of 461 public, active repositories of its owner (204 on GitHub, 416 on GitLab); 17 are supervised by Majordomus. The relations below are derived from each repository's own `.ai/manifest.yaml` plus a small hand-reviewed file, `public/relations.json`.
+homenet is one of 463 public, active repositories of its owner (206 on GitHub, 416 on GitLab); 18 are supervised by Majordomus. The relations below are derived from each repository's own `.ai/manifest.yaml` plus a small hand-reviewed file, `public/relations.json`.
 
 ![homenet among related repositories](docs/figures/ecosystem.svg)
 
 | Repository | Relation | Language | Site |
 | --- | --- | --- | --- |
-| [algoglyph](https://github.com/korczis/algoglyph) | supervised by prismatic-majordomus; homenet uses it | TypeScript | [site](https://korczis.github.io/algoglyph/) |
-| [catharsis-as-a-service](https://github.com/korczis/catharsis-as-a-service) | supervised by prismatic-majordomus | HTML | [site](https://korczis.github.io/catharsis-as-a-service/) |
-| [data-atlas](https://github.com/korczis/data-atlas) | supervised by prismatic-majordomus | Python | [site](https://korczis.github.io/data-atlas/) |
-| [kompendium-epistemicke-anihilace](https://github.com/korczis/kompendium-epistemicke-anihilace) | supervised by prismatic-majordomus | Elixir | [site](https://korczis.github.io/kompendium-epistemicke-anihilace/) |
+| [OpenTTD](https://gitlab.com/korczis/OpenTTD) | supervised by prismatic-majordomus; uses algoglyph | - | - |
+| [algoglyph](https://github.com/korczis/algoglyph) | supervised by prismatic-majordomus; uses maze-rs; links to it: 5 repositories; homenet, OpenTTD, waveglass uses it | TypeScript | [site](https://korczis.github.io/algoglyph/) |
+| [astronomists](https://github.com/korczis/astronomists) | korczis.github.io links to it | Python | [site](https://korczis.github.io/astronomists/) |
+| [catharsis-as-a-service](https://github.com/korczis/catharsis-as-a-service) | supervised by prismatic-majordomus; korczis.github.io links to it | HTML | [site](https://korczis.github.io/catharsis-as-a-service/) |
+| [crisis-map](https://github.com/korczis/crisis-map) | korczis.github.io links to it | Elixir | [site](https://korczis.github.io/crisis-map/) |
+| [csv2psql](https://github.com/korczis/csv2psql) | korczis.github.io links to it | Ruby | [site](https://korczis.github.io/csv2psql/) |
+| [data-atlas](https://github.com/korczis/data-atlas) | supervised by prismatic-majordomus; links to prismatic-majordomus; korczis.github.io links to it | Python | [site](https://korczis.github.io/data-atlas/) |
+| [gists-search](https://github.com/korczis/gists-search) | korczis.github.io links to it | Python | [site](https://korczis.github.io/gists-search/) |
+| [happ](https://github.com/korczis/happ) | korczis.github.io links to it | C++ | - |
+| [kompendium-epistemicke-anihilace](https://github.com/korczis/kompendium-epistemicke-anihilace) | supervised by prismatic-majordomus; korczis.github.io, prismatic-flipperzero links to it | Elixir | [site](https://korczis.github.io/kompendium-epistemicke-anihilace/) |
 | [korczis](https://github.com/korczis/korczis) | derived from korczis.github.io | JavaScript | - |
-| [korczis.github.io](https://github.com/korczis/korczis.github.io) | supervised by prismatic-majordomus; korczis derived from it | JavaScript | [site](https://korczis.github.io/) |
-| [majordomus-reel](https://github.com/korczis/majordomus-reel) | presents prismatic-majordomus; supervised by prismatic-majordomus | JavaScript | [site](https://korczis.github.io/majordomus-reel/) |
-| [meilisearch](https://gitlab.com/korczis/meilisearch) | supervised by prismatic-majordomus | - | - |
-| [oscilla](https://github.com/korczis/oscilla) | supervised by prismatic-majordomus | JavaScript | [site](https://korczis.github.io/oscilla/) |
-| [prismatic-boxer](https://github.com/korczis/prismatic-boxer) | supervised by prismatic-majordomus | TypeScript | [site](https://korczis.github.io/prismatic-boxer/) |
-| [prismatic-flipperzero](https://github.com/korczis/prismatic-flipperzero) | supervised by prismatic-majordomus | C | [site](https://korczis.github.io/prismatic-flipperzero/) |
-| [prismatic-majordomus](https://github.com/korczis/prismatic-majordomus) | supervised by it: 17 repositories; majordomus-reel presents it | Rust | [site](https://korczis.github.io/prismatic-majordomus/) |
-| [prismatic-platform](https://github.com/korczis/prismatic-platform) | supervised by prismatic-majordomus | Elixir | [site](https://korczis.github.io/prismatic-platform/) |
-| [prismatic-site](https://github.com/korczis/prismatic-site) | supervised by prismatic-majordomus | JavaScript | [site](https://korczis.github.io/prismatic-site/) |
-| [sig](https://github.com/korczis/sig) | supervised by prismatic-majordomus | Elixir | [site](https://korczis.github.io/sig/) |
-| [sonic-playground](https://github.com/korczis/sonic-playground) | supervised by prismatic-majordomus | JavaScript | [site](https://korczis.github.io/sonic-playground/) |
-| [u-tygra](https://github.com/korczis/u-tygra) | supervised by prismatic-majordomus | JavaScript | [site](https://korczis.github.io/u-tygra/) |
-| [znojemska-trzni-ochrana](https://github.com/korczis/znojemska-trzni-ochrana) | supervised by prismatic-majordomus | JavaScript | [site](https://korczis.github.io/znojemska-trzni-ochrana/) |
+| [korczis.github.io](https://github.com/korczis/korczis.github.io) | supervised by prismatic-majordomus; links to prismatic-majordomus; links to prismatic-site; links to catharsis-as-a-service; links to sig; links to openttd-prismatic-bridge; links to crisis-map; links to data-atlas; links to vomaste.cz; links to algoglyph; links to astronomists; links to waveglass; links to osint-case-ratcliffe-moscow-2026; links to kompendium-epistemicke-anihilace; links to majordomus-reel; links to csv2psql; links to gists-search; links to happ; links to homenet; links to maze-rs; links to oscilla; links to past; links to prism; links to prismatic-boxer; links to prismatic-flipperzero; links to sonic-playground; links to the-psycho; links to tinder-nomics; links to u-tygra; links to znojemska-trzni-ochrana; links to unable.cz; links to the-shit; korczis derived from it; prismatic-majordomus links to it | JavaScript | [site](https://korczis.github.io/) |
+| [majordomus-reel](https://github.com/korczis/majordomus-reel) | presents prismatic-majordomus; supervised by prismatic-majordomus; links to prismatic-majordomus; korczis.github.io, prismatic-majordomus links to it | JavaScript | [site](https://korczis.github.io/majordomus-reel/) |
+| [maze-rs](https://github.com/korczis/maze-rs) | korczis.github.io links to it; algoglyph uses it | Rust | [site](https://korczis.github.io/maze-rs/) |
+| [meilisearch](https://gitlab.com/korczis/meilisearch) | supervised by prismatic-majordomus; the-psycho uses it | - | - |
+| [openttd-prismatic-bridge](https://gitlab.com/korczis/openttd-prismatic-bridge) | korczis.github.io links to it | - | - |
+| [oscilla](https://github.com/korczis/oscilla) | supervised by prismatic-majordomus; links to prismatic-majordomus; links to it: 4 repositories | JavaScript | [site](https://korczis.github.io/oscilla/) |
+| [osint-case-ratcliffe-moscow-2026](https://github.com/korczis/osint-case-ratcliffe-moscow-2026) | korczis.github.io links to it | HTML | [site](https://korczis.github.io/osint-case-ratcliffe-moscow-2026/) |
+| [past](https://gitlab.com/korczis/past) | korczis.github.io links to it | - | - |
+| [prism](https://gitlab.com/korczis/prism) | korczis.github.io links to it | - | - |
+| [prismatic-boxer](https://github.com/korczis/prismatic-boxer) | supervised by prismatic-majordomus; links to algoglyph; links to sonic-playground; links to oscilla; links to prismatic-site; links to prismatic-majordomus; links to prismatic-flipperzero; korczis.github.io, znojemska-trzni-ochrana links to it | TypeScript | [site](https://korczis.github.io/prismatic-boxer/) |
+| [prismatic-flipperzero](https://github.com/korczis/prismatic-flipperzero) | supervised by prismatic-majordomus; links to kompendium-epistemicke-anihilace; korczis.github.io, prismatic-boxer, znojemska-trzni-ochrana links to it | C | [site](https://korczis.github.io/prismatic-flipperzero/) |
+| [prismatic-majordomus](https://github.com/korczis/prismatic-majordomus) | links to oscilla; links to korczis.github.io; links to majordomus-reel; supervised by it: 17 repositories; links to it: 7 repositories; majordomus-reel presents it | Rust | [site](https://korczis.github.io/prismatic-majordomus/) |
+| [prismatic-site](https://github.com/korczis/prismatic-site) | supervised by prismatic-majordomus; korczis.github.io, prismatic-boxer, znojemska-trzni-ochrana links to it | JavaScript | [site](https://korczis.github.io/prismatic-site/) |
+| [sig](https://github.com/korczis/sig) | supervised by prismatic-majordomus; links to algoglyph; korczis.github.io links to it | Rust | [site](https://korczis.github.io/sig/) |
+| [sonic-playground](https://github.com/korczis/sonic-playground) | supervised by prismatic-majordomus; links to prismatic-majordomus; links to algoglyph; korczis.github.io, prismatic-boxer links to it | JavaScript | [site](https://korczis.github.io/sonic-playground/) |
+| [the-psycho](https://gitlab.com/korczis/the-psycho) | uses meilisearch; korczis.github.io links to it | - | - |
+| [the-shit](https://gitlab.com/korczis/the-shit) | korczis.github.io links to it | - | - |
+| [tinder-nomics](https://gitlab.com/korczis/tinder-nomics) | korczis.github.io links to it | - | - |
+| [u-tygra](https://github.com/korczis/u-tygra) | korczis.github.io links to it | JavaScript | [site](https://korczis.github.io/u-tygra/) |
+| [unable.cz](https://github.com/korczis/unable.cz) | korczis.github.io links to it | JavaScript | - |
+| [vomaste.cz](https://github.com/korczis/vomaste.cz) | korczis.github.io links to it | JavaScript | [site](https://korczis.github.io/vomaste.cz/) |
+| [waveglass](https://github.com/korczis/waveglass) | supervised by prismatic-majordomus; uses algoglyph; links to oscilla; korczis.github.io links to it | JavaScript | [site](https://korczis.github.io/waveglass/) |
+| [znojemska-trzni-ochrana](https://github.com/korczis/znojemska-trzni-ochrana) | supervised by prismatic-majordomus; links to algoglyph; links to prismatic-majordomus; links to prismatic-site; links to prismatic-boxer; links to prismatic-flipperzero; korczis.github.io links to it | JavaScript | [site](https://korczis.github.io/znojemska-trzni-ochrana/) |
 
 ![Languages](docs/figures/languages.svg)
 
@@ -376,7 +394,7 @@ flowchart TB
 
 ## Every thing has its own page
 
-The site derives one page per entity of the data (141 in all) and links it from every place that names it; each kind has a searchable, sortable catalogue, and a global search (`/`) reaches any of them.
+The site derives one page per entity of the data (158 in all) and links it from every place that names it; each kind has a searchable, sortable catalogue, and a global search (`/`) reaches any of them.
 
 ![Pages per kind](docs/figures/catalogue.svg)
 
@@ -414,7 +432,7 @@ flowchart LR
 ```
 
 - **Data**: `public/homenet.json` (schema `homenet.public/v1`) is exported by the private repository after its own leak gate passes: before every sync it scans the exact public tree for its real private words. The private words themselves are never published, not even hashed: a hash of a short word is found by a dictionary. This repository's CI keeps the generic check: no IPv4, IPv6 or MAC address anywhere.
-- **Site**: plain HTML rendered at build time, with [Flowbite](https://flowbite.com) on Tailwind for the shell, [Cytoscape.js](https://js.cytoscape.org) for graphs, [Apache ECharts](https://echarts.apache.org) for charts, [p5.js](https://p5js.org) for the DNS simulator, [Mermaid](https://mermaid.js.org) for diagrams and [marked](https://marked.js.org) for Markdown. Every view keeps its parameters in the address and can be maximized (Escape restores).
+- **Site**: a [Next.js](https://nextjs.org) static export (React, TypeScript), with [Flowbite](https://flowbite.com) on Tailwind for the shell, [Cytoscape.js](https://js.cytoscape.org) for graphs, [Apache ECharts](https://echarts.apache.org) for charts, [Mermaid](https://mermaid.js.org) for diagrams, [marked](https://marked.js.org) for Markdown and [sql.js](https://sql.js.org) for SQL in the browser. Every view keeps its parameters in the address and can be maximized (Escape restores).
 - **Figures in this README** are rendered at build time by ECharts (server-side SVG) and Cytoscape (headless layout); `yarn readme:check` fails CI when one is stale.
 - **Automation**: every push rebuilds, gates, tests and deploys, then a Playwright run checks the live site at the deployed commit. The ecosystem snapshot refreshes itself daily.
 
@@ -428,22 +446,43 @@ Every folder has a `README.md` with frontmatter (`title`, `description`, `audien
 | [`docs/figures/`](docs/figures/) | **figures**: SVG figures of the root README, rendered at build time by ECharts (server-side) and Cytoscape (headless layout). | readers of the README; maintainers checking a figure's source |
 | [`public/`](public/) | **public**: The anonymised snapshot the public site and README are built from; checked for leaks. | [human, agent] |
 | [`site/`](site/) | **site**: The public site and README generator, derived from public/homenet.json and public/ecosystem.json. | developers who want to build, test or change the site |
+| [`site/app/`](site/app/) | **app**: The Next.js routes: the root layout with the Flowbite Pro shell, the index, every other route as a flat X.html, and the 404 page. | developers changing the shell or the routing |
+| [`site/app/[page]/`](site/app/[page]/) | **[page]**: The one dynamic route that exports every story page, catalogue and entity page as a flat X.html. | developers changing the routing |
+| [`site/components/`](site/components/) | **components**: The React components of the site: the shell, the page bodies, the data-driven sections, the Pro primitives and the viz layer. | developers adding or porting a page |
+| [`site/components/offline/`](site/components/offline/) | **offline**: The offline service worker's registration and its notes to the reader. | developers changing how the site works offline |
+| [`site/components/pages/`](site/components/pages/) | **pages**: One body per story page, the catalogue and entity pages, and the resolver that maps a slug to its metadata and body. | developers adding or porting a page |
+| [`site/components/pages/agents/`](site/components/pages/agents/) | **agents**: The client components of the For AI agents page (agents.html). | developers changing the agents page or the tool registry |
+| [`site/components/pages/api/`](site/components/pages/api/) | **api**: The client components of the API & MCP page (api.html). | developers changing the API page |
+| [`site/components/pages/compare/`](site/components/pages/compare/) | **compare**: The market chart and its category filter on the How it compares page. | developers changing the How it compares page |
+| [`site/components/pages/decisions/`](site/components/pages/decisions/) | **decisions**: The explorer of every ADR and consensus round on the Decisions page, with the verdicts chart. | developers changing the Decisions page |
+| [`site/components/pages/dns/`](site/components/pages/dns/) | **dns**: The split-horizon simulator of the DNS page. | developers changing the DNS page |
+| [`site/components/pages/docs/`](site/components/pages/docs/) | **docs**: The Docs pages of the site, one per Markdown file the public repository publishes. | developers changing the documentation pages |
+| [`site/components/pages/ecosystem/`](site/components/pages/ecosystem/) | **ecosystem**: The client components of the Ecosystem page. | developers changing the Ecosystem page |
+| [`site/components/pages/install/`](site/components/pages/install/) | **install**: The copy button and the step-by-step walk through the installer on the Install page. | developers changing the Install page |
+| [`site/components/pages/network/`](site/components/pages/network/) | **network**: The topology lab of the Network page and its what-if model. | developers changing the Network page |
+| [`site/components/pages/observability/`](site/components/pages/observability/) | **observability**: The "break a part" simulator, the alert filter and the charts of the Observability page. | developers changing the Observability page |
+| [`site/components/pages/overview/`](site/components/pages/overview/) | **overview**: The client components of the landing page (index.html). | developers changing the landing page |
+| [`site/components/pages/query/`](site/components/pages/query/) | **query**: The client components of the Query page (query.html), SQL over the public data in the browser. | developers changing the query console |
+| [`site/components/pages/tooling/`](site/components/pages/tooling/) | **tooling**: The route finder of the Tooling page. | developers changing the Tooling page |
+| [`site/components/sections/`](site/components/sections/) | **sections**: The data-driven sections an entity page is composed of: facts, stats, badges, actions, tables, the ego graph, hop charts and bars. | developers adding a kind of section or a fact to a page |
+| [`site/components/shell/`](site/components/shell/) | **shell**: The Flowbite Pro admin shell: navbar with search and theme toggle, sidebar drawer, page header with breadcrumb, pager, footer and freshness banner. | developers changing the chrome around every page |
+| [`site/components/ui/`](site/components/ui/) | **ui**: Flowbite Pro primitives: card, grid, stat card, badge, note and the icon set. | developers building a page |
+| [`site/components/viz/`](site/components/viz/) | **viz**: The viz layer: the one door to ECharts, the Cytoscape graph hook and style, the maximizable frame, URL state, Mermaid and the form controls of a view. | developers drawing a chart, a graph or a diagram |
+| [`site/components/webmcp/`](site/components/webmcp/) | **webmcp**: The browser side of the one tool registry - WebMCP registration, the in-page tool runtime and the self-hosted SQLite engine. | developers changing the tools agents call |
 | [`site/mcp/`](site/mcp/) | **mcp**: A stdio MCP server that answers questions about homenet from the public data. | AI agents and the developers who register them |
 | [`site/scripts/`](site/scripts/) | **scripts**: Build, README and figures, leak gate, ecosystem refresh, public export, local server and production wait. | developers and CI |
-| [`site/src/`](site/src/) | **src**: The site's source - the shared data model, server-rendered page bodies, browser modules and styles. | developers changing a page or a view |
-| [`site/src/client/`](site/src/client/) | **client**: Browser modules - the shell (theme, Flowbite, Mermaid), the viz layer and the frames. | developers changing interactivity |
-| [`site/src/client/pages/`](site/src/client/pages/) | **pages**: One browser module per page; each declares its parameters and keeps them in the URL. | developers changing one view |
-| [`site/src/lib/`](site/src/lib/) | **lib**: Pure derivations over the public data, Mermaid sources, HTML helpers and the page registry. | developers; anyone checking how a number on the site is computed |
+| [`site/src/`](site/src/) | **src**: The site's source outside the app: the shared model and route table, and the build-time data loader. | developers changing a page, a number or a route |
+| [`site/src/lib/`](site/src/lib/) | **lib**: Pure derivations over the public data, the route and page registry, Mermaid sources, the search ranking and the API. | developers; anyone checking how a number on the site is computed |
 | [`site/tests/`](site/tests/) | **tests**: Unit tests for the scripts and the model, and end-to-end tests in a real browser. | developers and CI |
-| [`site/tests/e2e/`](site/tests/e2e/) | **e2e**: Playwright tests of every page in a real browser - filters, deep links, maximize and Escape, simulators. | developers and CI |
-| [`site/tests/unit/`](site/tests/unit/) | **unit**: Vitest tests of the model, the HTML and page renderers, and every script. | developers |
+| [`site/tests/e2e/`](site/tests/e2e/) | **e2e**: Playwright tests of every route in a real browser - the shell, every entity page, charts, tables, search, maximize and Escape. | developers and CI |
+| [`site/tests/unit/`](site/tests/unit/) | **unit**: Vitest tests of the model, the route table, every script, and every server component rendered through every route. | developers |
 
 ## Run it yourself
 
 ```sh
 cd site
 yarn install
-yarn build            # site/dist/
+yarn build            # site/out/
 yarn readme           # README.md and docs/figures/
 yarn test             # unit tests with coverage
 yarn e2e              # Playwright, real browser

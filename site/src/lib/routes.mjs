@@ -3,30 +3,41 @@
 // come from here, never from a typed list. Shared by the build (Node) and the browser.
 //
 // An entity page is a list of sections; each section is a data-driven component spec
-// ({ component, title, ...props }) that src/lib/components.mjs renders and, for the interactive
-// ones, src/client/components.mjs mounts. A kind declares how to find its entities, how to name
-// them and which sections its page is made of.
+// ({ component, title, ...props }) that components/sections/ renders (server components for
+// facts, stats, badges and actions; client components that mount ECharts for ego, hops and
+// bars; a client table with search and sort). A kind declares how to find its entities, how to
+// name them and which sections its page is made of.
+//
+// Text inside a spec is inline content, never HTML: a string, an array of inline content, or one
+// of the nodes below, rendered by components/sections/Rich.tsx (and flattened by plain()).
+//   { link: href, text, entity?: 'kind:id' }   an anchor: an entity page, a page or a URL
+//   { code: text } | { b: text }               code and bold
+//   { badge: text, tone, severity? }           a Flowbite badge (tone: gray|primary|green|red|yellow)
+//   { up: boolean, text }                      a measured state
 import {
-  KIND_TEXT, ROLE_TEXT, neighbours, alertRules, algoglyphPaths, positioning, linkKinds, nodes,
+  KIND_TEXT, ROLE_TEXT, neighbours, alertRules, alertsFor, algoglyphPaths, positioning, linkKinds, linkId,
+  measuredOf, nodes, plural, watches,
 } from './model.mjs';
-import { badge } from './html.mjs';
+// links.mjs imports this module too; the cycle is safe because neither reads the other at load.
+import { pageHref } from './links.mjs';
 
 export const slug = (s) => String(s).toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '');
 
-// The kinds, in sidebar order. `index` is the catalogue page listing every entity of the kind.
+// The kinds, in sidebar order. `index` is the catalogue page listing every entity of the kind;
+// `schema` is the schema.org type of an entity's page (its JSON-LD).
 export const KINDS = [
-  { kind: 'host', label: 'Machine', plural: 'Machines', index: 'machines.html', icon: 'network', lead: 'Every machine of the network, each with its own page.' },
-  { kind: 'link', label: 'Link', plural: 'Links', index: 'links.html', icon: 'network', lead: 'Every cable, Wi-Fi association and tailnet tunnel between two nodes.' },
-  { kind: 'service', label: 'Service', plural: 'Services', index: 'services.html', icon: 'tooling', lead: 'What runs on the machines and in the monitoring stack.' },
-  { kind: 'alert', label: 'Alert rule', plural: 'Alert rules', index: 'alerts.html', icon: 'observability', lead: 'Every rule Prometheus evaluates, with who hears about it.' },
-  { kind: 'adr', label: 'Decision', plural: 'Decision records', index: 'adrs.html', icon: 'decisions', lead: 'The architecture decisions, one page each.' },
-  { kind: 'round', label: 'Consensus round', plural: 'Consensus rounds', index: 'rounds.html', icon: 'decisions', lead: 'The review rounds and the voices in each.' },
-  { kind: 'tool', label: 'Tool', plural: 'Tools compared', index: 'tools.html', icon: 'compare', lead: 'The tools that solve parts of the same problem, and what each does better.' },
-  { kind: 'repo', label: 'Repository', plural: 'Repositories', index: 'repos.html', icon: 'ecosystem', lead: 'The owner\'s related public projects.' },
-  { kind: 'role', label: 'Role', plural: 'Roles', index: 'roles.html', icon: 'overview', lead: 'What each kind of machine is for.' },
-  { kind: 'kind', label: 'Link kind', plural: 'Link kinds', index: 'link-kinds.html', icon: 'network', lead: 'How two nodes can be joined, and what each kind costs a route.' },
-  { kind: 'port', label: 'Open port', plural: 'Open ports', index: 'ports.html', icon: 'tooling', lead: 'Every TCP port nmap found open from the core, with the machines that answer on it.' },
-  { kind: 'node', label: 'Virtual node', plural: 'Virtual nodes', index: 'virtual-nodes.html', icon: 'network', lead: 'The networks machines meet in: the internet and the tailnet.' },
+  { kind: 'host', schema: 'Thing', label: 'Machine', plural: 'Machines', index: 'machines.html', icon: 'network', lead: 'Every machine of the network, each with its own page.' },
+  { kind: 'link', schema: 'Thing', label: 'Link', plural: 'Links', index: 'links.html', icon: 'network', lead: 'Every cable, Wi-Fi association and tailnet tunnel between two nodes.' },
+  { kind: 'service', schema: 'Thing', label: 'Service', plural: 'Services', index: 'services.html', icon: 'tooling', lead: 'What runs on the machines and in the monitoring stack.' },
+  { kind: 'alert', schema: 'Thing', label: 'Alert rule', plural: 'Alert rules', index: 'alerts.html', icon: 'observability', lead: 'Every rule Prometheus evaluates, with who hears about it.' },
+  { kind: 'adr', schema: 'CreativeWork', label: 'Decision', plural: 'Decision records', index: 'adrs.html', icon: 'decisions', lead: 'The architecture decisions, one page each.' },
+  { kind: 'round', schema: 'Event', label: 'Consensus round', plural: 'Consensus rounds', index: 'rounds.html', icon: 'decisions', lead: 'The review rounds and the voices in each.' },
+  { kind: 'tool', schema: 'SoftwareApplication', label: 'Tool', plural: 'Tools compared', index: 'tools.html', icon: 'compare', lead: 'The tools that solve parts of the same problem, and what each does better.' },
+  { kind: 'repo', schema: 'SoftwareSourceCode', label: 'Repository', plural: 'Repositories', index: 'repos.html', icon: 'ecosystem', lead: 'The owner\'s related public projects.' },
+  { kind: 'role', schema: 'Thing', label: 'Role', plural: 'Roles', index: 'roles.html', icon: 'overview', lead: 'What each kind of machine is for.' },
+  { kind: 'kind', schema: 'Thing', label: 'Link kind', plural: 'Link kinds', index: 'link-kinds.html', icon: 'network', lead: 'How two nodes can be joined, and what each kind costs a route.' },
+  { kind: 'port', schema: 'Thing', label: 'Open port', plural: 'Open ports', index: 'ports.html', icon: 'tooling', lead: 'Every TCP port nmap found open from the core, with the machines that answer on it.' },
+  { kind: 'node', schema: 'Thing', label: 'Virtual node', plural: 'Virtual nodes', index: 'virtual-nodes.html', icon: 'network', lead: 'The networks machines meet in: the internet and the tailnet.' },
 ];
 export const KIND = Object.fromEntries(KINDS.map((k) => [k.kind, k]));
 
@@ -39,21 +50,12 @@ const SEVERITY_TEXT = {
   info: 'recorded and shown on dashboards; never a push',
 };
 export const SEVERITY_TONE = { page: 'red', warning: 'yellow', info: 'primary' };
-const HOST_SCOPED = /‹machine›/;
 
 // Which kind a graph vertex is: a machine, or one of the two virtual nodes.
 export function vertexKind(data, name) {
   return data.hosts.some((h) => h.name === name) ? 'host' : 'node';
 }
 
-const linkId = (l) => `${l.from}--${l.to}`;
-
-// The alert rules that can fire for a machine: those templated over machines and those that
-// name it (the same rule as the API's alertsFor in src/lib/api.mjs).
-const names = (text, name) => new RegExp(`(^|[^\\w-])${name}([^\\w-]|$)`).test(text);
-export function alertsFor(data, host) {
-  return alertRules(data).rules.filter((r) => HOST_SCOPED.test(r.text) || names(r.text, host.name));
-}
 
 // Every entity, keyed by kind:id, with title, lead, parent crumb, facts, and its relations.
 export function entities(data, eco) {
@@ -81,7 +83,7 @@ export function entities(data, eco) {
     add('link', linkId(l), { title: `${l.from} ↔ ${l.to}`, lead: `${KIND_TEXT[l.kind] || l.kind}, routing cost ${l.cost}.`, text: `${l.from} ${l.to} ${l.kind}`, link: l });
   }
   for (const k of linkKinds(data)) {
-    add('kind', k.kind, { title: k.kind, lead: `${k.text}; routing cost ${k.cost}; ${k.links} link${k.links === 1 ? '' : 's'}.`, text: k.text, linkKind: k });
+    add('kind', k.kind, { title: k.kind, lead: `${k.text}; routing cost ${k.cost}; ${plural(k.links, 'link')}.`, text: k.text, linkKind: k });
   }
   for (const role of [...new Set(data.hosts.map((h) => h.role))].sort()) {
     add('role', role, { title: role, lead: `${ROLE_TEXT[role] || role}.`, text: ROLE_TEXT[role] || role, role });
@@ -112,7 +114,7 @@ export function entities(data, eco) {
   for (const m of measured.hosts) for (const sv of m.services) (ports.get(sv.port) || ports.set(sv.port, { port: sv.port, proto: sv.proto, names: new Set(), hosts: [] }).get(sv.port)).hosts.push(m.name) && ports.get(sv.port).names.add(sv.name);
   for (const pt of [...ports.values()].sort((a, b) => a.port - b.port)) {
     const names = [...pt.names].join(', ');
-    add('port', String(pt.port), { title: `${pt.port}/${pt.proto} ${names}`, lead: `Open on ${pt.hosts.length} machine${pt.hosts.length === 1 ? '' : 's'}, as nmap names it: ${names}.`, text: `${names} ${pt.hosts.join(' ')}`, port: { ...pt, names } });
+    add('port', String(pt.port), { title: `${pt.port}/${pt.proto} ${names}`, lead: `Open on ${plural(pt.hosts.length, 'machine')}, as nmap names it: ${names}.`, text: `${names} ${pt.hosts.join(' ')}`, port: { ...pt, names } });
   }
   for (const r of (eco && eco.repos) || []) {
     add('repo', r.name, { title: r.name, lead: r.description || 'No description.', text: `${r.language || ''} ${(r.topics || []).join(' ')}`, repo: r });
@@ -121,11 +123,21 @@ export function entities(data, eco) {
   return out;
 }
 
-// The anchor of an entity, or plain text when the entity has no page.
+// The one link function: the anchor of an entity, or plain text when the entity has no page.
 export function linkTo(index, kind, id, text = id) {
   const e = index.get(key(kind, id));
-  const t = String(text).replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
-  return e ? `<a href="${e.file}" data-entity="${kind}:${t}" class="font-medium text-primary-700 hover:underline dark:text-primary-500">${t}</a>` : t;
+  return e ? { link: e.file, text: String(text), entity: key(kind, id) } : String(text);
+}
+
+// Inline content joined by a separator (", ", " → ").
+export const join = (items, sep) => items.flatMap((x, i) => (i ? [sep, x] : [x]));
+
+// The text of inline content, as a reader without styles sees it (sorting, filtering, width).
+export function plain(node) {
+  if (node === null || node === undefined) return '';
+  if (Array.isArray(node)) return node.map(plain).join('');
+  if (typeof node !== 'object') return String(node);
+  return String(node.text ?? node.code ?? node.b ?? node.badge);
 }
 
 // Breadcrumbs: homenet › catalogue › entity.
@@ -189,25 +201,24 @@ function linksTable(data, index, name) {
 function routesFrom(data, index, name) {
   const g = algoglyphPaths(data);
   const rows = g.routes.filter((r) => r.path.includes(name)).map((r) => [
-    vertex(data, index, r.from), vertex(data, index, r.to), r.path.map((v) => (v === name ? `<b>${v}</b>` : vertex(data, index, v))).join(' → '), String(r.cost),
+    vertex(data, index, r.from), vertex(data, index, r.to), join(r.path.map((v) => (v === name ? { b: v } : vertex(data, index, v))), ' → '), String(r.cost),
   ]);
   return { component: 'table', title: 'Shortest paths through it', subtitle: `Computed by algoglyph${g.version ? ` ${g.version}` : ''} over the link costs.`, headers: ['From', 'To', 'Path', 'Cost'], rows, empty: 'No computed path passes here.' };
 }
 
 const yes = (b) => (b ? 'yes' : 'no');
 const ms = (v) => (v === null || v === undefined ? '—' : `${v} ms`);
-export const measuredOf = (data, name) => ((data.measured || { hosts: [] }).hosts.find((h) => h.name === name) || null);
 
 // What the core measured about one machine: reachability, the hop path, open ports, its system.
 function measuredSections(data, index, name) {
   const m = measuredOf(data, name);
   if (!m) return [];
   const v = data.measured;
-  const path = (p) => (p ? `${p.loss === 1 ? 'no answer' : `${ms(p.rtt_ms && p.rtt_ms.avg)} average (${ms(p.rtt_ms && p.rtt_ms.min)} to ${ms(p.rtt_ms && p.rtt_ms.max)})`}, ${Math.round(p.loss * 100)} % loss, ${p.hops.length} hop${p.hops.length === 1 ? '' : 's'}` : 'no address of this kind');
+  const path = (p) => (p ? `${p.loss === 1 ? 'no answer' : `${ms(p.rtt_ms && p.rtt_ms.avg)} average (${ms(p.rtt_ms && p.rtt_ms.min)} to ${ms(p.rtt_ms && p.rtt_ms.max)})`}, ${Math.round(p.loss * 100)} % loss, ${plural(p.hops.length, 'hop')}` : 'no address of this kind');
   const sys = m.system;
   const out = [
     { component: 'facts', title: `Measured from ${v.vantage} on ${v.measured_at}`, rows: [
-      ['State', m.up ? '<span data-up="true">answers</span>' : '<span data-up="false">does not answer</span>'],
+      ['State', { up: m.up, text: m.up ? 'answers' : 'does not answer' }],
       ['Over the LAN', path(m.lan)], ['Over the tailnet', path(m.tailnet)],
       ['Open TCP ports', String(m.services.length)],
       ['Tools', Object.entries(v.tools).map(([t, ver]) => `${t} ${ver}`).join(', ')],
@@ -228,12 +239,12 @@ function measuredSections(data, index, name) {
   }
   return out;
 }
-const sev = (s) => `<span data-severity="${s}">${badge(s, SEVERITY_TONE[s] || 'gray')}</span>`;
+const sev = (s) => ({ badge: s, tone: SEVERITY_TONE[s] || 'gray', severity: s });
 
 export const COMPOSE = {
   host(e, data, index) {
     const h = e.host;
-    const rules = alertsFor(data, h);
+    const rules = alertsFor(data, h.name);
     const toCore = algoglyphPaths(data).routes.find((r) => r.from === h.name);
     return [
       { component: 'stats', items: [
@@ -244,7 +255,7 @@ export const COMPOSE = {
       ] },
       { component: 'facts', title: 'Facts', rows: [
         ['Role', L(index, 'role', h.role)], ['Operating system', h.os], ['Architecture', h.arch || '—'],
-        ['Attached by', h.attachment], ['On the tailnet', yes(h.tailnet)], ['DNS name', `<code>${h.name}.${data.dns.zone}</code>`],
+        ['Attached by', h.attachment], ['On the tailnet', yes(h.tailnet)], ['DNS name', { code: `${h.name}.${data.dns.zone}` }],
         ['DNS resolver', yes(h.dns_resolver)], ['Metrics agent', yes(h.agent)], ['May page', yes(h.pages)],
         ['Watchdog', yes(((data.observability || {}).watchdogs || []).includes(h.name))],
       ] },
@@ -255,10 +266,10 @@ export const COMPOSE = {
       { component: 'table', title: 'Alert rules that can fire here', subtitle: h.pages ? 'A page-severity rule wakes the owner for this machine.' : 'This machine never pages: its rules notify without urgency.', headers: ['Rule', 'Group', 'Severity', 'Summary'], rows: rules.map((r) => [L(index, 'alert', r.alert), r.group, sev(r.severity), r.text]), empty: 'No rule watches this machine.' },
       ...measuredSections(data, index, h.name),
       { component: 'actions', title: 'See it in context', items: [
-        ['What the core measured', 'measured.html'],
-        ['The network graph', `network.html?node=${encodeURIComponent(h.name)}`],
-        ['The DNS simulator', `dns.html?target=${encodeURIComponent(h.name)}`],
-        ['Every machine', 'machines.html'],
+        { text: 'What the core measured', href: pageHref('measured') },
+        { text: 'The network graph', href: pageHref('network', { node: h.name }) },
+        { text: 'The DNS simulator', href: pageHref('dns', { target: h.name }) },
+        { text: 'Every machine', href: KIND.host.index },
       ] },
     ];
   },
@@ -280,7 +291,7 @@ export const COMPOSE = {
     const uses = g.routes.filter((r) => r.path.some((v, i) => (v === l.from && r.path[i + 1] === l.to) || (v === l.to && r.path[i + 1] === l.from)));
     return [
       { component: 'facts', title: 'Facts', rows: [['From', vertex(data, index, l.from)], ['To', vertex(data, index, l.to)], ['Kind', L(index, 'kind', l.kind)], ['Routing cost', String(l.cost)], ['What it is', KIND_TEXT[l.kind] || l.kind]] },
-      { component: 'table', title: 'Shortest paths over this link', headers: ['From', 'To', 'Path', 'Cost'], rows: uses.map((r) => [vertex(data, index, r.from), vertex(data, index, r.to), r.path.map((v) => vertex(data, index, v)).join(' → '), String(r.cost)]), empty: 'No computed shortest path uses it.' },
+      { component: 'table', title: 'Shortest paths over this link', headers: ['From', 'To', 'Path', 'Cost'], rows: uses.map((r) => [vertex(data, index, r.from), vertex(data, index, r.to), join(r.path.map((v) => vertex(data, index, v)), ' → '), String(r.cost)]), empty: 'No computed shortest path uses it.' },
     ];
   },
   kind(e, data, index) {
@@ -300,13 +311,13 @@ export const COMPOSE = {
   service(e, data, index) {
     const s = e.service;
     return [
-      { component: 'facts', title: 'Facts', rows: [['Runs on', s.hosts.length ? s.hosts.map((h) => L(index, 'host', h)).join(', ') : `the monitoring stack on ${L(index, 'host', data.dns.resolvers[0])}`], ['Image', s.stack ? s.stack.image : '—'], ['Version', s.stack ? s.stack.version : '—']] },
-      { component: 'actions', title: 'See it in context', items: [['The monitoring pipeline', 'observability.html'], ['Every service', 'services.html']] },
+      { component: 'facts', title: 'Facts', rows: [['Runs on', s.hosts.length ? join(s.hosts.map((h) => L(index, 'host', h)), ', ') : ['the monitoring stack on ', L(index, 'host', data.dns.resolvers[0])]], ['Image', s.stack ? s.stack.image : '—'], ['Version', s.stack ? s.stack.version : '—']] },
+      { component: 'actions', title: 'See it in context', items: [{ text: 'The monitoring pipeline', href: pageHref('observability') }, { text: 'Every service', href: KIND.service.index }] },
     ];
   },
   alert(e, data, index) {
     const r = e.rule;
-    const hosts = data.hosts.filter((h) => HOST_SCOPED.test(r.text) || names(r.text, h.name));
+    const hosts = data.hosts.filter((h) => watches(r, h.name));
     const group = alertRules(data).rules.filter((x) => x.group === r.group && x.alert !== r.alert);
     return [
       { component: 'facts', title: 'Facts', rows: [['Group', r.group], ['Severity', sev(r.severity)], ['Who hears', SEVERITY_TEXT[r.severity] || 'no notification'], ['Summary', r.text]] },
@@ -322,7 +333,9 @@ export const COMPOSE = {
   },
   round(e, data, index) {
     const pos = positioning(data);
-    const res = String(pos.round) === e.id ? pos.resolutions : [];
+    // The resolutions belong to the round whose folder the positioning came from (its date),
+    // never to the round whose number happens to equal the review round inside that folder.
+    const res = pos.date !== null && pos.date === e.round.date ? pos.resolutions : [];
     return [
       { component: 'facts', title: 'Facts', rows: [['Date', e.round.date], ['Resolutions', String(e.round.resolutions)], ['Voices', String(e.round.voices.length)]] },
       { component: 'table', title: 'Voices', headers: ['Voice', 'Verdicts'], rows: e.round.voices.map((v) => [v.kind, v.verdicts]), empty: 'None.' },
@@ -342,7 +355,7 @@ export const COMPOSE = {
     const r = e.repo;
     const rel = (eco.relations || []).filter((x) => x.from === r.name || x.to === r.name);
     return [
-      { component: 'facts', title: 'Facts', rows: [['Host', r.host], ['Language', r.language || '—'], ['Supervised by Majordomus', yes(r.supervised)], ['Source', `<a class="text-primary-700 hover:underline dark:text-primary-500" href="${r.url}">${r.url.replace('https://', '')}</a>`], ['Site', r.pages ? `<a class="text-primary-700 hover:underline dark:text-primary-500" href="${r.pages}">${r.pages.replace('https://', '')}</a>` : '—']] },
+      { component: 'facts', title: 'Facts', rows: [['Host', r.host], ['Language', r.language || '—'], ['Supervised by Majordomus', yes(r.supervised)], ['Source', { link: r.url, text: r.url.replace('https://', '') }], ['Site', r.pages ? { link: r.pages, text: r.pages.replace('https://', '') } : '—']] },
       { component: 'badges', title: 'Topics', items: (r.topics || []), empty: 'No topics.' },
       { component: 'table', title: 'Relations', headers: ['From', 'Relation', 'To', 'Why'], rows: rel.map((x) => [L(index, 'repo', x.from), x.kind, L(index, 'repo', x.to), x.why || '']), empty: 'No reviewed relation.' },
     ];
@@ -361,7 +374,7 @@ export const COLUMNS = {
   repo: [['Repository', (e, i) => L(i, 'repo', e.id)], ['Language', (e) => e.repo.language || '—'], ['Host', (e) => e.repo.host], ['What it is', (e) => e.lead]],
   role: [['Role', (e, i) => L(i, 'role', e.id)], ['What it is', (e) => e.lead]],
   kind: [['Kind', (e, i) => L(i, 'kind', e.id)], ['Cost', (e) => String(e.linkKind.cost)], ['Links', (e) => String(e.linkKind.links)]],
-  port: [['Port', (e, i) => L(i, 'port', e.id, e.title)], ['Machines', (e) => String(e.port.hosts.length)], ['Open on', (e, i) => e.port.hosts.map((h) => L(i, 'host', h)).join(', ')]],
+  port: [['Port', (e, i) => L(i, 'port', e.id, e.title)], ['Machines', (e) => String(e.port.hosts.length)], ['Open on', (e, i) => join(e.port.hosts.map((h) => L(i, 'host', h)), ', ')]],
   node: [['Node', (e, i) => L(i, 'node', e.id)], ['What it is', (e) => e.lead]],
 };
 

@@ -55,24 +55,24 @@
           "verdicts": "Prometheus and TimescaleDB wanted"
         },
         {
-          "kind": "approve / **blocking** / approve",
-          "verdicts": "[review-round2-deepseek-v4.1.md](review-round2-deepseek-v4.1.md)"
+          "kind": "review",
+          "verdicts": "approve / blocking / approve"
         },
         {
-          "kind": "none: no answer within 55 minutes, stopped",
+          "kind": "review",
+          "verdicts": "none: no answer within 55 minutes, stopped"
+        },
+        {
+          "kind": "review",
+          "verdicts": "no objection; a-service conditions re-confirmed during the cutover"
+        },
+        {
+          "kind": "market, advantage, risks, top 7",
           "verdicts": "-"
         },
         {
-          "kind": "no objection; a-service conditions re-confirmed during the cutover",
-          "verdicts": "messages of 16:0x-16:4x"
-        },
-        {
           "kind": "market, advantage, risks, top 7",
-          "verdicts": "[review-round3-codex-gpt.md](review-round3-codex-gpt.md)"
-        },
-        {
-          "kind": "market, advantage, risks, top 7",
-          "verdicts": "[review-round3-deepseek-v4.1.md](review-round3-deepseek-v4.1.md)"
+          "verdicts": "-"
         },
         {
           "kind": "none: \"This client is no longer supported for Gemini Code Assist for individuals\"",
@@ -80,59 +80,41 @@
         },
         {
           "kind": "peer, owns Vault, Caddy, the mothership",
-          "verdicts": "below"
+          "verdicts": "-"
         },
         {
           "kind": "peer, owns a-service and Meilisearch",
-          "verdicts": "below"
+          "verdicts": "-"
+        }
+      ]
+    },
+    {
+      "date": "2026-12-14",
+      "resolutions": 14,
+      "voices": [
+        {
+          "kind": "independent LLM review",
+          "verdicts": "approve-with-changes"
         },
         {
-          "kind": "Point",
-          "verdicts": "Voices"
+          "kind": "independent LLM review",
+          "verdicts": "approve with changes"
         },
         {
-          "kind": "PSI instead of load, reboot detection, watched systemd units with restart counts (runner offline, crash loops)",
-          "verdicts": "core peer, DeepSeek risk 1"
+          "kind": "independent LLM review",
+          "verdicts": "none: the client refused (\"no longer supported for Gemini Code Assist for individuals\")"
         },
         {
-          "kind": "memory caps and size-bounded retention so CI and the stack cannot starve each other",
-          "verdicts": "core peer, Codex 7"
+          "kind": "mesh peers",
+          "verdicts": "none: mesh cooperation is closed on this machine (its key is not in trust.allow)"
         },
         {
-          "kind": "a-service grace 5 min, body checks, Meilisearch health, 30 GiB floor, RSS recorded only",
-          "verdicts": "a-service peer"
+          "kind": "peer, built the routes, the API and the measurement",
+          "verdicts": "nothing dropped; restore the per-kind gate, one alert predicate, check production"
         },
         {
-          "kind": "backups that restore: alert history, Grafana, device configs, Vault snapshots",
-          "verdicts": "Codex 2, DeepSeek (owed), core peer"
-        },
-        {
-          "kind": "run the real parsers, plus rule and route tests",
-          "verdicts": "DeepSeek 1, Codex (verify)"
-        },
-        {
-          "kind": "drill the alert path with injected failures and a delivery receipt; the pager must survive the core being off",
-          "verdicts": "Codex 3, DeepSeek 6 and risk 1"
-        },
-        {
-          "kind": "the at-finish gate cannot pass while production is down, even for the fix",
-          "verdicts": "DeepSeek 4"
-        },
-        {
-          "kind": "the export says more than it needs (exact versions, attachment)",
-          "verdicts": "Codex 1, DeepSeek risk 5"
-        },
-        {
-          "kind": "model DHCP, measure the topology, SNMP for RouterOS and DSM",
-          "verdicts": "DeepSeek 2, 5, 7; Codex 6"
-        },
-        {
-          "kind": "dedupe and inhibit alerts, prune them from their own history",
-          "verdicts": "DeepSeek 3"
-        },
-        {
-          "kind": "ntfy with auth and a second channel",
-          "verdicts": "DeepSeek 6"
+          "kind": "lead, screenshot review",
+          "verdicts": "unstyled toolbar selects, the observability graph placement"
         }
       ]
     }
@@ -1599,6 +1581,7 @@
         ]
       }
     ],
+    "date": "2026-12-13",
     "market": [
       {
         "better": "A real IPAM and DCIM model for physical assets and cabling, with change log, permissions, search and APIs.",

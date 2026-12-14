@@ -1,27 +1,12 @@
 // Every route of the site in a real browser: each entity page and catalogue loads without an
 // error and mounts every component; the charts navigate when clicked; tables filter and sort;
-// the global search works from the keyboard and the mouse; a newer build is announced.
-import { readFileSync } from 'node:fs';
-import { test, expect, ready, save } from './fixtures.mjs';
+// the global search works from the keyboard and the mouse; every entity page as served carries
+// its canonical address, OpenGraph and JSON-LD.
+import { test, expect, ready, save, open, point, data, eco } from './fixtures.mjs';
 import { KINDS, entities } from '../../src/lib/routes.mjs';
+import { headProblems } from '../../scripts/build.mjs';
 
-const data = JSON.parse(readFileSync(new URL('../../../public/homenet.json', import.meta.url), 'utf8'));
-const eco = JSON.parse(readFileSync(new URL('../../../public/ecosystem.json', import.meta.url), 'utf8'));
 const index = entities(data, eco);
-
-async function open(page, path) {
-  await save(page);
-  await page.goto(path);
-  await ready(page);
-}
-
-// The page coordinates of a data point of a chart, from ECharts' own coordinate conversion.
-async function point(page, id, finder, value) {
-  await page.locator(`#${id}`).scrollIntoViewIfNeeded();
-  const [x, y] = await page.evaluate(([i, f, v]) => window.__charts[i].convertToPixel(f, v), [id, finder, value]);
-  const box = await page.locator(`#${id}`).boundingBox();
-  return { x: box.x + x, y: box.y + y };
-}
 
 test.describe('every route', () => {
   for (const k of KINDS) {
@@ -40,6 +25,18 @@ test.describe('every route', () => {
       }
     });
   }
+});
+
+test.describe('the exported head', () => {
+  test('every entity page, as served, carries its canonical address, OpenGraph and JSON-LD', async ({ request }) => {
+    const problems = [];
+    for (const e of index.values()) {
+      const res = await request.get(e.file);
+      expect(res.ok(), e.file).toBe(true);
+      problems.push(...headProblems(await res.text(), e.file));
+    }
+    expect(problems).toEqual([]);
+  });
 });
 
 test.describe('components', () => {
@@ -111,13 +108,16 @@ test.describe('components', () => {
   });
 });
 
-test.describe('search and freshness', () => {
+test.describe('search', () => {
   test('the global search opens a machine from the keyboard', async ({ page }) => {
     await open(page, 'index.html');
     await page.keyboard.press('/');
     await expect(page.locator('#site-search')).toBeFocused();
     await page.keyboard.type('zzzz-nothing');
     await expect(page.locator('[data-no-hit]')).toBeVisible();
+    await page.keyboard.press('ArrowDown');
+    await page.keyboard.press('Enter');
+    expect(page.url()).toMatch(/index\.html$/);
     await page.locator('#site-search').fill('');
     await page.locator('#site-search').dispatchEvent('input');
     await expect(page.locator('#search-results')).toBeHidden();
@@ -133,7 +133,9 @@ test.describe('search and freshness', () => {
     await page.keyboard.press('Control+k');
     await expect(page.locator('#site-search')).toBeFocused();
     await page.keyboard.type('machines');
-    await page.locator('footer').click({ position: { x: 5, y: 5 } });
+    // a click elsewhere (the footer's far corner, clear of the open list) closes the results
+    const footer = await page.locator('footer').boundingBox();
+    await page.locator('footer').click({ position: { x: footer.width - 5, y: footer.height - 5 } });
     await expect(page.locator('#search-results')).toBeHidden();
     await page.locator('#site-search').fill('core');
     await page.locator('#site-search').dispatchEvent('input');
@@ -141,12 +143,5 @@ test.describe('search and freshness', () => {
     await page.keyboard.press('Enter');
     await page.waitForURL(/core/);
     await ready(page);
-  });
-
-  test('a newer build is announced', async ({ page }) => {
-    await open(page, 'host-core.html');
-    await page.route('**/revision.txt', (r) => r.fulfill({ body: 'f'.repeat(40) }));
-    await page.evaluate(() => document.dispatchEvent(new Event('visibilitychange')));
-    await expect(page.locator('#fresh-banner')).toContainText('fffffff');
   });
 });

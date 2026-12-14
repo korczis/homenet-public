@@ -25,6 +25,12 @@ describe('static server', () => {
       expect((await get('/b/missing.js')).status).toBe(404);
       expect((await get('/b/sub')).status).toBe(404);
       expect((await get('/b/..%2f..%2fetc%2fhosts')).status).toBe(403);
+      // with a 404.html, an unknown address at any depth gets it, as on GitHub Pages
+      writeFileSync(join(dir, '404.html'), '<h1>missing</h1>');
+      const deep = await get('/b/a/b/c');
+      expect(deep.status).toBe(404);
+      expect(deep.headers.get('content-type')).toBe(TYPES['.html']);
+      expect(await deep.text()).toBe('<h1>missing</h1>');
     } finally {
       server.close();
     }

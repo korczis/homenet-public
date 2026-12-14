@@ -8,16 +8,17 @@ audience: developers and CI
 
 | Script | Does | Exit codes |
 | --- | --- | --- |
-| `build.mjs` | renders `dist/` | 0 |
+| `build.mjs` | completes the Next.js export in `out/`: API, `llms.txt`, sitemap, robots, data, installer, revision; refuses an export that lacks a page of the route table | 0, 1 missing page |
 | `api.mjs` | `writeApi()`: writes `api/*.json`, `api/openapi.json` and `llms.txt` into the build output after checking every file against the OpenAPI document (module) | - |
 | `readme.mjs` | writes or `--check`s the root README and `docs/figures/` | 0, 1 stale, 2 private repo |
 | `figures.mjs` | ECharts SSR and Cytoscape headless figures (module) | - |
 | `leak-gate.mjs` | generic gate: refuses IPv4, IPv6 and MAC literals in files (the private words are checked only on the private side) | 0, 1 leak, 2 usage |
-| `ecosystem.mjs` | refreshes or `--check`s `public/ecosystem.json` from public APIs | 0, 1 problems |
+| `ecosystem.mjs` | `--scan DIR` derives `public/ecosystem.json` from the owner's workspace (public repositories only, private ones counted); without it refreshes the forge facts of the committed snapshot; `--check` validates it offline | 0, 1 problems, 2 no snapshot |
 | `export-tree.mjs` | writes the public tree from the private repository (kept there; not part of the public tree) | 0, 2 refused |
-| `serve.mjs` | serves `dist/` under `/homenet-public/` | - |
+| `serve.mjs` | serves `out/` under `/homenet-public/` | - |
 | `served.mjs` | waits, bounded, until production serves a commit | 0, 10 behind, 12 unknown |
-| `e2e-coverage.mjs` | turns the Playwright V8 coverage into line coverage and gates it | 0, 1 below |
+| `e2e-coverage.mjs` | maps the Playwright V8 coverage of the shipped chunks through their source maps and gates every client component at 100 % of lines | 0, 1 below |
+| `flowbite-classes.mjs` | writes the Tailwind classes of the flowbite-react components the app imports (`.flowbite-react/class-list.json`) | 0 |
 
 ## Contents
 
@@ -25,13 +26,15 @@ audience: developers and CI
 | Entry | What it is |
 |---|---|
 | [`api.mjs`](api.mjs) | Write the static JSON API (api/*.json, api/openapi.json) and llms.txt into the build output. |
-| [`build.mjs`](build.mjs) | Build the static site into site/dist/ from public/homenet.json and public/ecosystem.json. |
-| [`e2e-coverage.mjs`](e2e-coverage.mjs) | Gate every first-party module the site serves on line coverage from the Playwright suite. |
-| [`ecosystem.mjs`](ecosystem.mjs) | Derive public/ecosystem.json: homenet among the owner's related public repositories. |
+| [`browser.mjs`](browser.mjs) | The files that let the site work in the browser alone, with no server of ours (rule project.site-static-only). |
+| [`build.mjs`](build.mjs) | Complete the Next.js static export in site/out/ with everything that is not a page: the JSON |
+| [`e2e-coverage.mjs`](e2e-coverage.mjs) | Gate the site's own browser code on line coverage from the Playwright suite. |
+| [`ecosystem.mjs`](ecosystem.mjs) | Derive public/ecosystem.json: homenet among the owner's related public repositories, found by scanning the workspace on the owner's Mac (rule project.ecosystem-derived). |
 | [`figures.mjs`](figures.mjs) | Figures for the public README, rendered at build time from the public data: ECharts server-side rendering (SVG) for charts, Cytoscape (headless layout) for graphs. |
+| [`flowbite-classes.mjs`](flowbite-classes.mjs) | Write .flowbite-react/class-list.json: the Tailwind classes of exactly the flowbite-react components the app imports, which app/globals.css hands to Tailwind with @source. |
 | [`leak-gate.mjs`](leak-gate.mjs) | Generic public leak gate: refuse any IPv4 literal, IPv6 literal or MAC address (any of the separators `:` `-` or the dotted xxxx.xxxx.xxxx form). |
 | [`private-readme.mjs`](private-readme.mjs) | The private repository's README "At a glance" section and its figures, derived from the same public data and the same renderers as the public README (ECharts server-side SVG, Cytoscape headless layout). |
 | [`readme.mjs`](readme.mjs) | Generate the public README.md and its figures (docs/figures/*.svg) from the public data. |
-| [`serve.mjs`](serve.mjs) | A minimal static server for dist/ (tests and local preview). |
+| [`serve.mjs`](serve.mjs) | A minimal static server for the static export in out/ (tests and local preview). |
 | [`served.mjs`](served.mjs) | Wait, a bounded number of times, until production serves a given commit (revision.txt). |
 <!-- gen:contents:end -->

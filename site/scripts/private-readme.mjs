@@ -9,9 +9,9 @@ import { dirname, join, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { summary } from '../src/lib/model.mjs';
 import { KINDS, entities } from '../src/lib/routes.mjs';
-import { PAGES_URL } from '../src/lib/pages.mjs';
+import { PAGES_URL } from '../src/lib/site.mjs';
 import { figures } from './figures.mjs';
-import { readData } from './build.mjs';
+import { readData } from '../src/lib/source.mjs';
 
 const HERE = dirname(fileURLToPath(import.meta.url));
 export const DEFAULT_ROOT = resolve(HERE, '../..');

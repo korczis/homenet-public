@@ -1,0 +1,83 @@
+// The data-driven sections an entity page (and the catalogues, the Measured and the API pages)
+// is composed of: a list of specs from src/lib/routes.mjs rendered in order. Facts, stats, badges
+// and actions are server components with every fact in the static markup; tables, the ego graph,
+// hop charts and bars are client components, server-rendered with the same facts first.
+import { Fragment, type ReactNode } from 'react';
+import { Card, Grid } from '../ui/Card';
+import { Stat } from '../ui/Stat';
+import { Bars } from './Bars.client';
+import { DataTable, type TableSpec } from './DataTable.client';
+import { Ego } from './Ego.client';
+import { Hops } from './Hops.client';
+import { Rich, type Inline } from './Rich';
+
+/* eslint-disable @typescript-eslint/no-explicit-any */
+export type Spec = { component: string; title?: string; [key: string]: any };
+
+const Empty = ({ text }: { text: string }) => <p className="text-sm text-gray-500 dark:text-gray-400" data-empty>{text}</p>;
+
+export function Facts({ title, rows }: { title: string; rows: [string, Inline][] }) {
+  return (
+    <Card title={title}>
+      <dl className="divide-y divide-gray-200 dark:divide-gray-700">
+        {rows.map(([k, v]) => (
+          <div key={k} className="py-3 sm:grid sm:grid-cols-3 sm:gap-4">
+            <dt className="text-sm font-medium text-gray-500 dark:text-gray-400">{k}</dt>
+            <dd className="mt-1 text-sm text-gray-900 sm:col-span-2 sm:mt-0 dark:text-white" data-fact={k}><Rich value={v} /></dd>
+          </div>
+        ))}
+      </dl>
+    </Card>
+  );
+}
+
+export function Stats({ items }: { items: { value: ReactNode; label: string }[] }) {
+  return <Grid cols="sm:grid-cols-2 xl:grid-cols-4">{items.map((s) => <Stat key={s.label} value={s.value} label={s.label} />)}</Grid>;
+}
+
+export function Badges({ title, items, empty }: { title: string; items: Inline[]; empty: string }) {
+  return (
+    <Card title={title}>
+      {items.length ? (
+        <div className="flex flex-wrap gap-2">
+          {items.map((it, i) => <span key={i} className="inline-flex items-center rounded-md bg-gray-100 px-2.5 py-1 text-sm dark:bg-gray-700"><Rich value={it} /></span>)}
+        </div>
+      ) : <Empty text={empty} />}
+    </Card>
+  );
+}
+
+export function Actions({ title, items }: { title: string; items: { text: string; href: string }[] }) {
+  return (
+    <Card title={title}>
+      <div className="flex flex-wrap gap-3">
+        {items.map((a) => (
+          <a key={a.href} href={a.href} data-action
+            className="inline-flex items-center rounded-lg border border-gray-300 bg-white px-3 py-2 text-center text-sm font-medium text-gray-900 hover:bg-gray-100 focus:ring-4 focus:ring-primary-300 dark:border-gray-600 dark:bg-gray-800 dark:text-white dark:hover:bg-gray-700 dark:focus:ring-gray-700">
+            {a.text}
+          </a>
+        ))}
+      </div>
+    </Card>
+  );
+}
+
+export function Table({ spec }: { spec: TableSpec }) {
+  if (!spec.rows.length) return <Card title={spec.title} subtitle={spec.subtitle}><Empty text={spec.empty} /></Card>;
+  return <DataTable spec={spec} />;
+}
+
+const RENDER: Record<string, (s: Spec) => ReactNode> = {
+  facts: (s) => <Facts title={s.title!} rows={s.rows} />,
+  stats: (s) => <Stats items={s.items} />,
+  badges: (s) => <Badges title={s.title!} items={s.items} empty={s.empty} />,
+  actions: (s) => <Actions title={s.title!} items={s.items} />,
+  table: (s) => <Table spec={s as unknown as TableSpec} />,
+  ego: (s) => <Ego title={s.title!} label={s.label} nodes={s.nodes} edges={s.edges} />,
+  hops: (s) => <Hops id={s.id} title={s.title!} label={s.label} series={s.series} />,
+  bars: (s) => <Bars id={s.id} title={s.title!} label={s.label} items={s.items} series={s.series} unit={s.unit} />,
+};
+
+export function Sections({ specs }: { specs: Spec[] }) {
+  return <>{specs.map((s, i) => <Fragment key={i}>{RENDER[s.component](s)}</Fragment>)}</>;
+}

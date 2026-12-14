@@ -1,24 +1,51 @@
 ---
 title: e2e
-description: Playwright tests of every page in a real browser - filters, deep links, maximize and Escape, simulators.
+description: Playwright tests of every route in a real browser - the shell, every entity page, charts, tables, search, maximize and Escape.
 audience: developers and CI
 ---
 
 # site/tests/e2e/
 
-`site.spec.mjs` opens every page, clicks every control, reloads deep links and checks they round-trip,
-maximizes every frame and restores it with Escape. Locally it collects V8 coverage of every
-first-party module the site serves, and `scripts/e2e-coverage.mjs` refuses any line no test ran:
-browser modules count only what the browser ran, shared modules (`src/lib/`) what the browser
-and the unit suite ran together; every `c8 ignore` is printed with its reason on each run. With `BASE_URL` it runs the same checks against the
-live site and, with `EXPECT_COMMIT`, checks the served commit.
+Playwright in a real browser, against the static export served under `/homenet-public/`.
+
+- `shell.spec.mjs` covers the shell: every story page loads and marks itself current; the
+  overview's numbers come from the data; the theme, the sidebar drawer and its desktop
+  collapse, the freshness banner, the viz layer's refusals, the `?max=` deep link and the
+  topology graph all work with real clicks, keys and wheels.
+- `routes.spec.mjs` opens every catalogue and every entity page and checks that each chart
+  mounted. It reads every entity page as served and checks its canonical address, OpenGraph
+  and JSON-LD. It also clicks the charts through to the page of a mark, and filters and sorts a
+  catalogue. Finally, it drives the global search from the keyboard and the mouse.
+- `<page>.spec.mjs` holds the tests of one story page, every one of them active: no test is
+  parked as `test.fixme`.
+- `fixtures.mjs` provides a `page` that fails on any console error and saves the V8 coverage of
+  the site's chunks, plus the shared helpers.
+
+Locally, `scripts/e2e-coverage.mjs` then maps that coverage through the shipped source maps.
+It refuses any line of a client component that no test ran, and every `v8 ignore` is printed
+with its reason. With `BASE_URL` the same tests run against the live site; with
+`EXPECT_COMMIT` they also check the served commit. See [`../../CONVENTIONS.md`](../../CONVENTIONS.md).
 
 ## Contents
 
 <!-- gen:contents:begin -->
 | Entry | What it is |
 |---|---|
-| [`fixtures.mjs`](fixtures.mjs) | A `page` that records V8 coverage of our own client modules (local runs only) and fails the test on any console error or uncaught exception. |
-| [`routes.spec.mjs`](routes.spec.mjs) | Every route of the site in a real browser: each entity page and catalogue loads without an error and mounts every component; the charts navigate when clicked; tables filter and sort; the global search works from the keyboard and the mouse; a newer build is announced. |
-| [`site.spec.mjs`](site.spec.mjs) | Every page in a real browser: real clicks on filters, selects and the graph canvas, deep links reloaded and compared, every frame maximized and restored with Escape. |
+| [`agents.spec.mjs`](agents.spec.mjs) | The agents page (agents.html) and WebMCP in a real browser: the page lists every tool of the one registry (src/lib/registry.mjs TOOLS); its harness calls each tool in the browser and gets the answer the same registry gives in Node; errors reach the reader; the picked tool is in the address. |
+| [`compare.spec.mjs`](compare.spec.mjs) | How it compares (compare.html) in a real browser: the market filtered by category from the select, the address and a bar, and the page on a phone. |
+| [`decisions.spec.mjs`](decisions.spec.mjs) | Decisions (decisions.html) in a real browser: the records as Markdown, the verdicts per round and the explorer of every ADR and consensus round, filtered and deep-linked. |
+| [`dns.spec.mjs`](dns.spec.mjs) | DNS (dns.html) in a real browser: the split-horizon simulator answers by view, fails over, names the subnet router, animates the query leg by leg and draws it at once under reduced motion; its scenario lives in the address. |
+| [`docs.spec.mjs`](docs.spec.mjs) | Docs (docs.html and docs-<slug>.html) in a real browser: the index derived from the public tree, the sidebar section, one rendered document with its anchors, table of contents, Mermaid diagram and rewritten links, and the search finding words inside the documents. |
+| [`ecosystem.spec.mjs`](ecosystem.spec.mjs) | Ecosystem (ecosystem.html) in a real browser: the relation graph around homenet with its relation filter (kept in the address) and clicks, the languages chart, a card per repository, the relation table, and the anonymous count of private projects (rule project.ecosystem-derived). |
+| [`fixtures.mjs`](fixtures.mjs) | A `page` that records V8 coverage of the site's own JavaScript chunks (local runs only) and fails the test on any console error or uncaught exception, plus the helpers every spec shares: open a page and wait until it is hydrated, click a graph node, maximize a frame, flip the theme. |
+| [`install.spec.mjs`](install.spec.mjs) | Install / join (install.html) in a real browser: the one-liner and its copy button (with the fallback when the clipboard refuses), the steps walked beside the installer lines that do them, and the page on a phone. |
+| [`navigation.spec.mjs`](navigation.spec.mjs) | Moving around the site in a real browser: cross-document View Transitions (on by default, off under reduced motion, where a link still simply loads its page); the search on a 390 px phone (the navbar's search button, or "/" on a keyboard, opens the same search); and an unknown address at any depth (/homenet-public/a/b/c), which GitHub Pages answers with 404.html: its <base> makes the shell, the search, the links and the service worker resolve under the base. |
+| [`network.spec.mjs`](network.spec.mjs) | Network (network.html) in a real browser: the topology lab (kind filter, layout, node panel, algoglyph paths lit on the graph) and the what-if (stop a node, cut a link) recomputed in the browser, checked against an independent run of the same Dijkstra from src/lib/model.mjs. |
+| [`observability.spec.mjs`](observability.spec.mjs) | Observability (observability.html) in a real browser: the "break a part" simulator (the layered pipeline, what goes silent, the timeline, play and scrub, the hold), every failure at a glance, the alert rules filtered by severity, and the charts of what is watched. |
+| [`offline.spec.mjs`](offline.spec.mjs) | The site with no server of ours and no network, in a real browser (rule project.site-static-only): every request a page makes goes to a static file under the base; the service worker (generated by scripts/browser.mjs) saves the build, after which pages and data answer offline, and the SQL engine once the console has been visited; going offline, a second build replacing the first (a new cache, the old one deleted) and files that could not be saved are said. |
+| [`overview.spec.mjs`](overview.spec.mjs) | The landing page (index.html) in a real browser: the hero is the page's only h1, with an honest build label and the install line with its copy button; the three demos open their simulators on the scenario they describe; the numbers and the latest measurement come from the data; the "what you can do here" cards and the catalogue map come from the route table; the network preview draws every node, keeps its layout in the address, maximizes, and opens the Network page focused on a tapped node; the theme survives a reload; a 390 px phone gets one column. |
+| [`query.spec.mjs`](query.spec.mjs) | The query console (query.html) in a real browser: SQLite compiled to WebAssembly answers SQL over the published entity tables with no server; the answer matches what the same registry gives in Node; the query lives in the address; examples come from the tables; SQLite's own errors and refusals reach the reader; a bar opens its entity; a missing engine is reported. |
+| [`routes.spec.mjs`](routes.spec.mjs) | Every route of the site in a real browser: each entity page and catalogue loads without an error and mounts every component; the charts navigate when clicked; tables filter and sort; the global search works from the keyboard and the mouse; every entity page as served carries its canonical address, OpenGraph and JSON-LD. |
+| [`shell.spec.mjs`](shell.spec.mjs) | The Flowbite Pro shell around every page, in a real browser: every story page loads, marks itself current and carries its title; the sidebar drawer and its desktop collapse, the viz layer's refusals, the maximize deep link and the topology graph work with real clicks, keys and wheels (the overview and the theme are in overview.spec.mjs). |
+| [`tooling.spec.mjs`](tooling.spec.mjs) | Tooling (tooling.html) in a real browser: the route finder runs Dijkstra on the chosen endpoints and link kinds, draws the route and its single points of failure on the graph, and picks endpoints from clicks on the graph. |
 <!-- gen:contents:end -->

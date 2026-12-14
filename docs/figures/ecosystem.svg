@@ -2,69 +2,160 @@
 <rect width="100%" height="100%" fill="#ffffff"/>
 <text x="10" y="22" font-size="14" font-weight="bold" fill="#111827">homenet among related public repositories (Cytoscape preset layout)</text>
 <line x1="10" y1="38" x2="32" y2="38" stroke="#1baf7a" stroke-width="3"/>
-<text x="38" y="42" font-size="11" fill="#6b7280">supervised by</text>
+<text x="38" y="42" font-size="11" fill="#6b7280">links to</text>
 <line x1="140" y1="38" x2="162" y2="38" stroke="#eb6834" stroke-width="3"/>
-<text x="168" y="42" font-size="11" fill="#6b7280">derived from</text>
+<text x="168" y="42" font-size="11" fill="#6b7280">supervised by</text>
 <line x1="270" y1="38" x2="292" y2="38" stroke="#6250d6" stroke-width="3"/>
-<text x="298" y="42" font-size="11" fill="#6b7280">presents</text>
+<text x="298" y="42" font-size="11" fill="#6b7280">uses</text>
 <line x1="400" y1="38" x2="422" y2="38" stroke="#eda100" stroke-width="3"/>
-<text x="428" y="42" font-size="11" fill="#6b7280">uses</text>
-<line x1="372" y1="350" x2="341" y2="480" stroke="#1baf7a" stroke-width="2"/>
-<line x1="403" y1="220" x2="341" y2="480" stroke="#1baf7a" stroke-width="2"/>
-<line x1="548.7" y1="129.1" x2="341" y2="480" stroke="#1baf7a" stroke-width="2"/>
-<line x1="637" y1="202.8" x2="341" y2="480" stroke="#1baf7a" stroke-width="2"/>
-<line x1="684" y1="298.3" x2="341" y2="480" stroke="#1baf7a" stroke-width="2"/>
-<line x1="684" y1="401.7" x2="341" y2="480" stroke="#1baf7a" stroke-width="2"/>
-<line x1="637" y1="497.2" x2="341" y2="480" stroke="#1baf7a" stroke-width="2"/>
-<line x1="548.7" y1="570.9" x2="341" y2="480" stroke="#1baf7a" stroke-width="2"/>
-<line x1="434.1" y1="610" x2="341" y2="480" stroke="#1baf7a" stroke-width="2"/>
-<line x1="309.9" y1="610" x2="341" y2="480" stroke="#1baf7a" stroke-width="2"/>
-<line x1="195.3" y1="570.9" x2="341" y2="480" stroke="#1baf7a" stroke-width="2"/>
-<line x1="107" y1="497.2" x2="341" y2="480" stroke="#1baf7a" stroke-width="2"/>
-<line x1="60" y1="401.7" x2="341" y2="480" stroke="#1baf7a" stroke-width="2"/>
-<line x1="60" y1="298.3" x2="341" y2="480" stroke="#1baf7a" stroke-width="2"/>
-<line x1="107" y1="202.8" x2="341" y2="480" stroke="#1baf7a" stroke-width="2"/>
-<line x1="195.3" y1="129.1" x2="341" y2="480" stroke="#1baf7a" stroke-width="2"/>
-<line x1="309.9" y1="90" x2="341" y2="480" stroke="#1baf7a" stroke-width="2"/>
-<line x1="840" y1="427.6" x2="684" y2="401.7" stroke="#eb6834" stroke-width="2"/>
-<line x1="637" y1="497.2" x2="341" y2="480" stroke="#6250d6" stroke-width="2"/>
-<line x1="372" y1="350" x2="403" y2="220" stroke="#eda100" stroke-width="2"/>
-<circle cx="403" cy="220" r="9.121320343559642" fill="#2a78d6"/>
-<text x="403" y="242.1" font-size="11" text-anchor="middle" fill="#111827">algoglyph</text>
-<circle cx="548.7" cy="129.1" r="8.5" fill="#2a78d6"/>
-<text x="548.7" y="150.6" font-size="11" text-anchor="middle" fill="#111827">catharsis-as-a-service</text>
-<circle cx="637" cy="202.8" r="8.5" fill="#2a78d6"/>
-<text x="637" y="224.3" font-size="11" text-anchor="middle" fill="#111827">data-atlas</text>
-<circle cx="372" cy="350" r="14" fill="#e34948"/>
-<text x="372" y="377" font-size="11" text-anchor="middle" fill="#111827">homenet</text>
-<circle cx="684" cy="298.3" r="8.5" fill="#2a78d6"/>
-<text x="684" y="319.8" font-size="11" text-anchor="middle" fill="#111827">kompendium-epistemicke-anihilace</text>
-<circle cx="840" cy="427.6" r="8.5" fill="#e87ba4"/>
-<text x="840" y="449.1" font-size="11" text-anchor="middle" fill="#111827">korczis</text>
-<circle cx="684" cy="401.7" r="9.121320343559642" fill="#2a78d6"/>
-<text x="684" y="423.8" font-size="11" text-anchor="middle" fill="#111827">korczis.github.io</text>
-<circle cx="637" cy="497.2" r="9.121320343559642" fill="#2a78d6"/>
-<text x="637" y="519.3" font-size="11" text-anchor="middle" fill="#111827">majordomus-reel</text>
-<circle cx="548.7" cy="570.9" r="8.5" fill="#2a78d6"/>
-<text x="548.7" y="592.4" font-size="11" text-anchor="middle" fill="#111827">meilisearch</text>
-<circle cx="434.1" cy="610" r="8.5" fill="#2a78d6"/>
-<text x="434.1" y="631.5" font-size="11" text-anchor="middle" fill="#111827">oscilla</text>
-<circle cx="309.9" cy="610" r="8.5" fill="#2a78d6"/>
-<text x="309.9" y="631.5" font-size="11" text-anchor="middle" fill="#111827">prismatic-boxer</text>
-<circle cx="195.3" cy="570.9" r="8.5" fill="#2a78d6"/>
-<text x="195.3" y="592.4" font-size="11" text-anchor="middle" fill="#111827">prismatic-flipperzero</text>
-<circle cx="341" cy="480" r="13.363961030678928" fill="#2a78d6"/>
-<text x="341" y="506.4" font-size="11" text-anchor="middle" fill="#111827">prismatic-majordomus</text>
-<circle cx="107" cy="497.2" r="8.5" fill="#2a78d6"/>
-<text x="107" y="518.7" font-size="11" text-anchor="middle" fill="#111827">prismatic-platform</text>
-<circle cx="60" cy="401.7" r="8.5" fill="#2a78d6"/>
-<text x="60" y="423.2" font-size="11" text-anchor="middle" fill="#111827">prismatic-site</text>
-<circle cx="60" cy="298.3" r="8.5" fill="#2a78d6"/>
-<text x="60" y="319.8" font-size="11" text-anchor="middle" fill="#111827">sig</text>
-<circle cx="107" cy="202.8" r="8.5" fill="#2a78d6"/>
-<text x="107" y="224.3" font-size="11" text-anchor="middle" fill="#111827">sonic-playground</text>
-<circle cx="195.3" cy="129.1" r="8.5" fill="#2a78d6"/>
-<text x="195.3" y="150.6" font-size="11" text-anchor="middle" fill="#111827">u-tygra</text>
-<circle cx="309.9" cy="90" r="8.5" fill="#2a78d6"/>
-<text x="309.9" y="111.5" font-size="11" text-anchor="middle" fill="#111827">znojemska-trzni-ochrana</text>
+<text x="428" y="42" font-size="11" fill="#6b7280">derived from</text>
+<line x1="530" y1="38" x2="552" y2="38" stroke="#008300" stroke-width="3"/>
+<text x="558" y="42" font-size="11" fill="#6b7280">presents</text>
+<line x1="733.5" y1="529.2" x2="430.5" y2="219.7" stroke="#1baf7a" stroke-width="2"/>
+<line x1="338.6" y1="456.2" x2="430.5" y2="219.7" stroke="#1baf7a" stroke-width="2"/>
+<line x1="338.6" y1="456.2" x2="60" y2="336.3" stroke="#1baf7a" stroke-width="2"/>
+<line x1="338.6" y1="456.2" x2="836.1" y2="389.1" stroke="#1baf7a" stroke-width="2"/>
+<line x1="338.6" y1="456.2" x2="705.1" y2="151.3" stroke="#1baf7a" stroke-width="2"/>
+<line x1="338.6" y1="456.2" x2="295.6" y2="589.1" stroke="#1baf7a" stroke-width="2"/>
+<line x1="338.6" y1="456.2" x2="816.5" y2="439.9" stroke="#1baf7a" stroke-width="2"/>
+<line x1="338.6" y1="456.2" x2="733.5" y2="529.2" stroke="#1baf7a" stroke-width="2"/>
+<line x1="338.6" y1="456.2" x2="332.7" y2="100.4" stroke="#1baf7a" stroke-width="2"/>
+<line x1="338.6" y1="456.2" x2="577.1" y2="250.3" stroke="#1baf7a" stroke-width="2"/>
+<line x1="338.6" y1="456.2" x2="840" y2="336.3" stroke="#1baf7a" stroke-width="2"/>
+<line x1="338.6" y1="456.2" x2="800.9" y2="234.7" stroke="#1baf7a" stroke-width="2"/>
+<line x1="338.6" y1="456.2" x2="166.5" y2="529.2" stroke="#1baf7a" stroke-width="2"/>
+<line x1="338.6" y1="456.2" x2="529.2" y2="604.8" stroke="#1baf7a" stroke-width="2"/>
+<line x1="338.6" y1="456.2" x2="370.8" y2="604.8" stroke="#1baf7a" stroke-width="2"/>
+<line x1="338.6" y1="456.2" x2="781.4" y2="487.5" stroke="#1baf7a" stroke-width="2"/>
+<line x1="338.6" y1="456.2" x2="673.8" y2="563.1" stroke="#1baf7a" stroke-width="2"/>
+<line x1="338.6" y1="456.2" x2="604.4" y2="589.1" stroke="#1baf7a" stroke-width="2"/>
+<line x1="338.6" y1="456.2" x2="450" y2="349.3" stroke="#1baf7a" stroke-width="2"/>
+<line x1="338.6" y1="456.2" x2="567.3" y2="100.4" stroke="#1baf7a" stroke-width="2"/>
+<line x1="338.6" y1="456.2" x2="226.2" y2="563.1" stroke="#1baf7a" stroke-width="2"/>
+<line x1="338.6" y1="456.2" x2="118.6" y2="487.5" stroke="#1baf7a" stroke-width="2"/>
+<line x1="338.6" y1="456.2" x2="83.5" y2="439.9" stroke="#1baf7a" stroke-width="2"/>
+<line x1="338.6" y1="456.2" x2="639.6" y2="121.3" stroke="#1baf7a" stroke-width="2"/>
+<line x1="338.6" y1="456.2" x2="63.9" y2="389.1" stroke="#1baf7a" stroke-width="2"/>
+<line x1="338.6" y1="456.2" x2="758.9" y2="189.7" stroke="#1baf7a" stroke-width="2"/>
+<line x1="338.6" y1="456.2" x2="71.7" y2="284.2" stroke="#1baf7a" stroke-width="2"/>
+<line x1="338.6" y1="456.2" x2="141.1" y2="189.7" stroke="#1baf7a" stroke-width="2"/>
+<line x1="338.6" y1="456.2" x2="194.9" y2="151.3" stroke="#1baf7a" stroke-width="2"/>
+<line x1="338.6" y1="456.2" x2="828.3" y2="284.2" stroke="#1baf7a" stroke-width="2"/>
+<line x1="338.6" y1="456.2" x2="260.4" y2="121.3" stroke="#1baf7a" stroke-width="2"/>
+<line x1="338.6" y1="456.2" x2="99.1" y2="234.7" stroke="#1baf7a" stroke-width="2"/>
+<line x1="370.8" y1="604.8" x2="430.5" y2="219.7" stroke="#1baf7a" stroke-width="2"/>
+<line x1="226.2" y1="563.1" x2="430.5" y2="219.7" stroke="#1baf7a" stroke-width="2"/>
+<line x1="639.6" y1="121.3" x2="577.1" y2="250.3" stroke="#1baf7a" stroke-width="2"/>
+<line x1="639.6" y1="121.3" x2="758.9" y2="189.7" stroke="#1baf7a" stroke-width="2"/>
+<line x1="639.6" y1="121.3" x2="226.2" y2="563.1" stroke="#1baf7a" stroke-width="2"/>
+<line x1="639.6" y1="121.3" x2="60" y2="336.3" stroke="#1baf7a" stroke-width="2"/>
+<line x1="639.6" y1="121.3" x2="430.5" y2="219.7" stroke="#1baf7a" stroke-width="2"/>
+<line x1="639.6" y1="121.3" x2="63.9" y2="389.1" stroke="#1baf7a" stroke-width="2"/>
+<line x1="63.9" y1="389.1" x2="529.2" y2="604.8" stroke="#1baf7a" stroke-width="2"/>
+<line x1="430.5" y1="219.7" x2="226.2" y2="563.1" stroke="#1baf7a" stroke-width="2"/>
+<line x1="430.5" y1="219.7" x2="338.6" y2="456.2" stroke="#1baf7a" stroke-width="2"/>
+<line x1="430.5" y1="219.7" x2="370.8" y2="604.8" stroke="#1baf7a" stroke-width="2"/>
+<line x1="705.1" y1="151.3" x2="577.1" y2="250.3" stroke="#1baf7a" stroke-width="2"/>
+<line x1="758.9" y1="189.7" x2="430.5" y2="219.7" stroke="#1baf7a" stroke-width="2"/>
+<line x1="758.9" y1="189.7" x2="577.1" y2="250.3" stroke="#1baf7a" stroke-width="2"/>
+<line x1="800.9" y1="234.7" x2="226.2" y2="563.1" stroke="#1baf7a" stroke-width="2"/>
+<line x1="828.3" y1="284.2" x2="577.1" y2="250.3" stroke="#1baf7a" stroke-width="2"/>
+<line x1="828.3" y1="284.2" x2="430.5" y2="219.7" stroke="#1baf7a" stroke-width="2"/>
+<line x1="828.3" y1="284.2" x2="60" y2="336.3" stroke="#1baf7a" stroke-width="2"/>
+<line x1="828.3" y1="284.2" x2="639.6" y2="121.3" stroke="#1baf7a" stroke-width="2"/>
+<line x1="828.3" y1="284.2" x2="63.9" y2="389.1" stroke="#1baf7a" stroke-width="2"/>
+<line x1="450" y1="349.3" x2="430.5" y2="219.7" stroke="#eb6834" stroke-width="2"/>
+<line x1="577.1" y1="250.3" x2="430.5" y2="219.7" stroke="#eb6834" stroke-width="2"/>
+<line x1="836.1" y1="389.1" x2="430.5" y2="219.7" stroke="#eb6834" stroke-width="2"/>
+<line x1="733.5" y1="529.2" x2="430.5" y2="219.7" stroke="#eb6834" stroke-width="2"/>
+<line x1="529.2" y1="604.8" x2="430.5" y2="219.7" stroke="#eb6834" stroke-width="2"/>
+<line x1="338.6" y1="456.2" x2="430.5" y2="219.7" stroke="#eb6834" stroke-width="2"/>
+<line x1="370.8" y1="604.8" x2="430.5" y2="219.7" stroke="#eb6834" stroke-width="2"/>
+<line x1="410.9" y1="90" x2="430.5" y2="219.7" stroke="#eb6834" stroke-width="2"/>
+<line x1="489.1" y1="90" x2="430.5" y2="219.7" stroke="#eb6834" stroke-width="2"/>
+<line x1="226.2" y1="563.1" x2="430.5" y2="219.7" stroke="#eb6834" stroke-width="2"/>
+<line x1="639.6" y1="121.3" x2="430.5" y2="219.7" stroke="#eb6834" stroke-width="2"/>
+<line x1="63.9" y1="389.1" x2="430.5" y2="219.7" stroke="#eb6834" stroke-width="2"/>
+<line x1="60" y1="336.3" x2="430.5" y2="219.7" stroke="#eb6834" stroke-width="2"/>
+<line x1="705.1" y1="151.3" x2="430.5" y2="219.7" stroke="#eb6834" stroke-width="2"/>
+<line x1="758.9" y1="189.7" x2="430.5" y2="219.7" stroke="#eb6834" stroke-width="2"/>
+<line x1="800.9" y1="234.7" x2="430.5" y2="219.7" stroke="#eb6834" stroke-width="2"/>
+<line x1="828.3" y1="284.2" x2="430.5" y2="219.7" stroke="#eb6834" stroke-width="2"/>
+<line x1="450" y1="349.3" x2="577.1" y2="250.3" stroke="#6250d6" stroke-width="2"/>
+<line x1="577.1" y1="250.3" x2="567.3" y2="100.4" stroke="#6250d6" stroke-width="2"/>
+<line x1="489.1" y1="90" x2="577.1" y2="250.3" stroke="#6250d6" stroke-width="2"/>
+<line x1="71.7" y1="284.2" x2="410.9" y2="90" stroke="#6250d6" stroke-width="2"/>
+<line x1="800.9" y1="234.7" x2="577.1" y2="250.3" stroke="#6250d6" stroke-width="2"/>
+<line x1="450" y1="610" x2="338.6" y2="456.2" stroke="#eda100" stroke-width="2"/>
+<line x1="370.8" y1="604.8" x2="430.5" y2="219.7" stroke="#008300" stroke-width="2"/>
+<circle cx="489.1" cy="90" r="9.121320343559642" fill="#2a78d6"/>
+<text x="489.1" y="112.1" font-size="11" text-anchor="middle" fill="#111827">OpenTTD</text>
+<circle cx="577.1" cy="250.3" r="11.743416490252569" fill="#2a78d6"/>
+<text x="577.1" y="275" font-size="11" text-anchor="middle" fill="#111827">algoglyph</text>
+<circle cx="840" cy="336.3" r="8.5" fill="#e87ba4"/>
+<text x="840" y="357.8" font-size="11" text-anchor="middle" fill="#111827">astronomists</text>
+<circle cx="836.1" cy="389.1" r="9.121320343559642" fill="#2a78d6"/>
+<text x="836.1" y="411.2" font-size="11" text-anchor="middle" fill="#111827">catharsis-as-a-service</text>
+<circle cx="816.5" cy="439.9" r="8.5" fill="#e87ba4"/>
+<text x="816.5" y="461.4" font-size="11" text-anchor="middle" fill="#111827">crisis-map</text>
+<circle cx="781.4" cy="487.5" r="8.5" fill="#e87ba4"/>
+<text x="781.4" y="509" font-size="11" text-anchor="middle" fill="#111827">csv2psql</text>
+<circle cx="733.5" cy="529.2" r="9.598076211353316" fill="#2a78d6"/>
+<text x="733.5" y="551.8" font-size="11" text-anchor="middle" fill="#111827">data-atlas</text>
+<circle cx="673.8" cy="563.1" r="8.5" fill="#e87ba4"/>
+<text x="673.8" y="584.6" font-size="11" text-anchor="middle" fill="#111827">gists-search</text>
+<circle cx="604.4" cy="589.1" r="8.5" fill="#e87ba4"/>
+<text x="604.4" y="610.6" font-size="11" text-anchor="middle" fill="#111827">happ</text>
+<circle cx="450" cy="349.3" r="14" fill="#e34948"/>
+<text x="450" y="376.3" font-size="11" text-anchor="middle" fill="#111827">homenet</text>
+<circle cx="529.2" cy="604.8" r="9.598076211353316" fill="#2a78d6"/>
+<text x="529.2" y="627.4" font-size="11" text-anchor="middle" fill="#111827">kompendium-epistemicke-anihilace</text>
+<circle cx="450" cy="610" r="8.5" fill="#e87ba4"/>
+<text x="450" y="631.5" font-size="11" text-anchor="middle" fill="#111827">korczis</text>
+<circle cx="338.6" cy="456.2" r="15.746427842267952" fill="#2a78d6"/>
+<text x="338.6" y="484.9" font-size="11" text-anchor="middle" fill="#111827">korczis.github.io</text>
+<circle cx="370.8" cy="604.8" r="10.354101966249685" fill="#2a78d6"/>
+<text x="370.8" y="628.2" font-size="11" text-anchor="middle" fill="#111827">majordomus-reel</text>
+<circle cx="567.3" cy="100.4" r="9.121320343559642" fill="#e87ba4"/>
+<text x="567.3" y="122.5" font-size="11" text-anchor="middle" fill="#111827">maze-rs</text>
+<circle cx="410.9" cy="90" r="9.121320343559642" fill="#2a78d6"/>
+<text x="410.9" y="112.1" font-size="11" text-anchor="middle" fill="#111827">meilisearch</text>
+<circle cx="295.6" cy="589.1" r="8.5" fill="#e87ba4"/>
+<text x="295.6" y="610.6" font-size="11" text-anchor="middle" fill="#111827">openttd-prismatic-bridge</text>
+<circle cx="226.2" cy="563.1" r="10.674234614174766" fill="#2a78d6"/>
+<text x="226.2" y="586.8" font-size="11" text-anchor="middle" fill="#111827">oscilla</text>
+<circle cx="166.5" cy="529.2" r="8.5" fill="#e87ba4"/>
+<text x="166.5" y="550.7" font-size="11" text-anchor="middle" fill="#111827">osint-case-ratcliffe-moscow-2026</text>
+<circle cx="118.6" cy="487.5" r="8.5" fill="#e87ba4"/>
+<text x="118.6" y="509" font-size="11" text-anchor="middle" fill="#111827">past</text>
+<circle cx="83.5" cy="439.9" r="8.5" fill="#e87ba4"/>
+<text x="83.5" y="461.4" font-size="11" text-anchor="middle" fill="#111827">prism</text>
+<circle cx="639.6" cy="121.3" r="11.5" fill="#2a78d6"/>
+<text x="639.6" y="145.8" font-size="11" text-anchor="middle" fill="#111827">prismatic-boxer</text>
+<circle cx="63.9" cy="389.1" r="10.354101966249685" fill="#2a78d6"/>
+<text x="63.9" y="412.5" font-size="11" text-anchor="middle" fill="#111827">prismatic-flipperzero</text>
+<circle cx="430.5" cy="219.7" r="14.937253933193773" fill="#2a78d6"/>
+<text x="430.5" y="247.6" font-size="11" text-anchor="middle" fill="#111827">prismatic-majordomus</text>
+<circle cx="60" cy="336.3" r="10" fill="#2a78d6"/>
+<text x="60" y="359.3" font-size="11" text-anchor="middle" fill="#111827">prismatic-site</text>
+<circle cx="705.1" cy="151.3" r="9.598076211353316" fill="#2a78d6"/>
+<text x="705.1" y="173.9" font-size="11" text-anchor="middle" fill="#111827">sig</text>
+<circle cx="758.9" cy="189.7" r="10.354101966249685" fill="#2a78d6"/>
+<text x="758.9" y="213.1" font-size="11" text-anchor="middle" fill="#111827">sonic-playground</text>
+<circle cx="71.7" cy="284.2" r="9.121320343559642" fill="#e87ba4"/>
+<text x="71.7" y="306.3" font-size="11" text-anchor="middle" fill="#111827">the-psycho</text>
+<circle cx="99.1" cy="234.7" r="8.5" fill="#e87ba4"/>
+<text x="99.1" y="256.2" font-size="11" text-anchor="middle" fill="#111827">the-shit</text>
+<circle cx="141.1" cy="189.7" r="8.5" fill="#e87ba4"/>
+<text x="141.1" y="211.2" font-size="11" text-anchor="middle" fill="#111827">tinder-nomics</text>
+<circle cx="194.9" cy="151.3" r="8.5" fill="#e87ba4"/>
+<text x="194.9" y="172.8" font-size="11" text-anchor="middle" fill="#111827">u-tygra</text>
+<circle cx="260.4" cy="121.3" r="8.5" fill="#e87ba4"/>
+<text x="260.4" y="142.8" font-size="11" text-anchor="middle" fill="#111827">unable.cz</text>
+<circle cx="332.7" cy="100.4" r="8.5" fill="#e87ba4"/>
+<text x="332.7" y="121.9" font-size="11" text-anchor="middle" fill="#111827">vomaste.cz</text>
+<circle cx="800.9" cy="234.7" r="10" fill="#2a78d6"/>
+<text x="800.9" y="257.7" font-size="11" text-anchor="middle" fill="#111827">waveglass</text>
+<circle cx="828.3" cy="284.2" r="10.968626966596887" fill="#2a78d6"/>
+<text x="828.3" y="308.2" font-size="11" text-anchor="middle" fill="#111827">znojemska-trzni-ochrana</text>
 </svg>

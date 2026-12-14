@@ -10,25 +10,6 @@
 <path d="M50 50.5L880 50.5" fill="none" pointer-events="visible" stroke="#e5e7eb" class="zr0-cls-0"></path>
 <text dominant-baseline="central" text-anchor="middle" style="font-size:12px;font-family:Inter, Segoe UI, Helvetica, Arial, sans-serif;" y="-6" transform="translate(50 35)" fill="#6b7280">ms</text>
 <path d="M50 270.5L880 270.5" fill="none" pointer-events="visible" stroke="#e5e7eb" stroke-linecap="round" class="zr0-cls-0"></path>
-<path d="M50.5 270L50.5 275" fill="none" pointer-events="visible" stroke="#e5e7eb" class="zr0-cls-0"></path>
-<path d="M96.5 270L96.5 275" fill="none" pointer-events="visible" stroke="#e5e7eb" class="zr0-cls-0"></path>
-<path d="M142.5 270L142.5 275" fill="none" pointer-events="visible" stroke="#e5e7eb" class="zr0-cls-0"></path>
-<path d="M188.5 270L188.5 275" fill="none" pointer-events="visible" stroke="#e5e7eb" class="zr0-cls-0"></path>
-<path d="M234.5 270L234.5 275" fill="none" pointer-events="visible" stroke="#e5e7eb" class="zr0-cls-0"></path>
-<path d="M280.5 270L280.5 275" fill="none" pointer-events="visible" stroke="#e5e7eb" class="zr0-cls-0"></path>
-<path d="M326.5 270L326.5 275" fill="none" pointer-events="visible" stroke="#e5e7eb" class="zr0-cls-0"></path>
-<path d="M373.5 270L373.5 275" fill="none" pointer-events="visible" stroke="#e5e7eb" class="zr0-cls-0"></path>
-<path d="M419.5 270L419.5 275" fill="none" pointer-events="visible" stroke="#e5e7eb" class="zr0-cls-0"></path>
-<path d="M465.5 270L465.5 275" fill="none" pointer-events="visible" stroke="#e5e7eb" class="zr0-cls-0"></path>
-<path d="M511.5 270L511.5 275" fill="none" pointer-events="visible" stroke="#e5e7eb" class="zr0-cls-0"></path>
-<path d="M557.5 270L557.5 275" fill="none" pointer-events="visible" stroke="#e5e7eb" class="zr0-cls-0"></path>
-<path d="M603.5 270L603.5 275" fill="none" pointer-events="visible" stroke="#e5e7eb" class="zr0-cls-0"></path>
-<path d="M649.5 270L649.5 275" fill="none" pointer-events="visible" stroke="#e5e7eb" class="zr0-cls-0"></path>
-<path d="M695.5 270L695.5 275" fill="none" pointer-events="visible" stroke="#e5e7eb" class="zr0-cls-0"></path>
-<path d="M741.5 270L741.5 275" fill="none" pointer-events="visible" stroke="#e5e7eb" class="zr0-cls-0"></path>
-<path d="M788.5 270L788.5 275" fill="none" pointer-events="visible" stroke="#e5e7eb" class="zr0-cls-0"></path>
-<path d="M834.5 270L834.5 275" fill="none" pointer-events="visible" stroke="#e5e7eb" class="zr0-cls-0"></path>
-<path d="M880.5 270L880.5 275" fill="none" pointer-events="visible" stroke="#e5e7eb" class="zr0-cls-0"></path>
 <text dominant-baseline="central" text-anchor="end" style="font-size:12px;font-family:Inter, Segoe UI, Helvetica, Arial, sans-serif;" transform="translate(42 270)" fill="#6b7280">0</text>
 <text dominant-baseline="central" text-anchor="end" style="font-size:12px;font-family:Inter, Segoe UI, Helvetica, Arial, sans-serif;" transform="translate(42 238.5714)" fill="#6b7280">5</text>
 <text dominant-baseline="central" text-anchor="end" style="font-size:12px;font-family:Inter, Segoe UI, Helvetica, Arial, sans-serif;" transform="translate(42 207.1429)" fill="#6b7280">10</text>
@@ -80,7 +61,7 @@
 <text dominant-baseline="central" text-anchor="middle" style="font-size:10px;font-family:Inter, Segoe UI, Helvetica, Arial, sans-serif;" y="-5" transform="translate(764.7222 168.8571)" fill="#111827">14.5</text>
 <text dominant-baseline="central" text-anchor="middle" style="font-size:10px;font-family:Inter, Segoe UI, Helvetica, Arial, sans-serif;" y="-5" transform="translate(810.8333 70.8)" fill="#111827">30.1</text>
 <text dominant-baseline="central" text-anchor="middle" style="font-size:10px;font-family:Inter, Segoe UI, Helvetica, Arial, sans-serif;" y="-5" transform="translate(856.9445 172)" fill="#111827">14</text>
-<path d="M-5 -5l566.5 0l0 24l-566.5 0Z" transform="translate(15 11)" fill="rgb(0,0,0)" fill-opacity="0" stroke="#ccc" stroke-width="0" class="zr0-cls-0"></path>
+<path d="M-5 -5l566.5 0l0 24l-566.5 0Z" transform="translate(15 11)" fill="rgb(0,0,0)" fill-opacity="0" stroke="#3c3c41" stroke-width="0" class="zr0-cls-0"></path>
 <text dominant-baseline="central" text-anchor="start" style="font-size:14px;font-family:Inter, Segoe UI, Helvetica, Arial, sans-serif;font-weight:bold;" xml:space="preserve" y="7" transform="translate(15 11)" fill="#111827">The way out: 17 hops from core to the internet (traceroute; unnamed hops are numbered)</text>
 <defs >
 <clipPath id="zr0-1">

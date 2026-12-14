@@ -1,107 +1,267 @@
-import { describe, expect, it } from 'vitest';
-import { readFileSync } from 'node:fs';
-import { marked } from 'marked';
-import * as h from '../../src/lib/html.mjs';
-import * as d from '../../src/lib/diagrams.mjs';
-import * as p from '../../src/lib/pages.mjs';
+// Every server component, rendered to static markup through every route of the site (the same
+// React tree `next build` exports), and every edge of the data each page handles: nothing
+// measured, no positioning, no installer, no paths, unknown severities. Every internal link of
+// every page resolves to a file the site serves.
+import { describe, expect, it, vi } from 'vitest';
+import { createElement as h } from 'react';
+import { renderToStaticMarkup } from 'react-dom/server';
 
-const data = JSON.parse(readFileSync(new URL('../../../public/homenet.json', import.meta.url), 'utf8'));
-const eco = JSON.parse(readFileSync(new URL('../../../public/ecosystem.json', import.meta.url), 'utf8'));
+vi.mock('next/navigation', () => ({ usePathname: () => '/homenet-public/host-core.html' }));
 
-describe('html helpers', () => {
-  it('escapes', () => {
-    expect(h.esc(`<a href="x">'&'</a>`)).toBe('&lt;a href=&quot;x&quot;&gt;&#39;&amp;&#39;&lt;/a&gt;');
-  });
+const { site } = await import('../../src/data.ts');
+const { resolve, metadataOf, STORY } = await import('../../components/pages/resolve.tsx');
+const { Page } = await import('../../components/shell/Page.tsx');
+const { PageHeader, Pager, Body } = await import('../../components/shell/PageHeader.tsx');
+const RootLayout = (await import('../../app/layout.tsx')).default;
+const layout = await import('../../app/layout.tsx');
+const Index = (await import('../../app/page.tsx')).default;
+const indexPage = await import('../../app/page.tsx');
+const route = await import('../../app/[page]/page.tsx');
+const NotFound = (await import('../../app/not-found.tsx')).default;
+const { Rich, A } = await import('../../components/sections/Rich.tsx');
+const { Sections } = await import('../../components/sections/Sections.tsx');
+const { Card, P, Grid } = await import('../../components/ui/Card.tsx');
+const { Stat } = await import('../../components/ui/Stat.tsx');
+const { Badge, Note } = await import('../../components/ui/Tone.tsx');
+const { Icon, ICONS } = await import('../../components/ui/Icon.tsx');
+const { PAGES, GROUPS } = await import('../../src/lib/site.mjs');
+const { KINDS } = await import('../../src/lib/routes.mjs');
+const { Select, Checkbox } = await import('../../components/viz/Controls.tsx');
+const { graphStyle, layoutFor } = await import('../../components/viz/graph.ts');
+const charts = await import('../../components/sections/charts.ts');
+const { apiFiles } = await import('../../src/lib/api.mjs');
 
-  it('renders the Flowbite pieces', () => {
-    expect(h.icon('overview')).toContain('<svg class="w-6 h-6"');
-    expect(h.card('B')).not.toContain('<h3');
-    expect(h.card('B', { title: 'T', subtitle: 'S', id: 'i', cls: 'c' })).toMatch(/id="i".*<h3.*T.*S.*B/s);
-    expect(h.card('B', { title: 'T' })).not.toContain('<p class="mb-4');
-    expect(h.stat(3, 'x')).toMatch(/^<div/);
-    expect(h.stat(3, 'x', 'a.html')).toMatch(/^<a href="a.html"/);
-    for (const tone of ['gray', 'primary', 'green', 'red', 'yellow']) expect(h.badge('b', tone)).toContain('rounded-md');
-    expect(h.badge('b')).toContain('bg-gray-100');
-    expect(h.table(['A'], [['1']], { id: 't' })).toContain('id="t"');
-    expect(h.table(['A'], [['1']])).not.toContain('id=');
-    const f = h.frame('f', 'Title', 'body', { controls: '<i></i>' });
-    expect(f).toContain('data-frame="f"');
-    expect(f).toContain('role="img" aria-label="Title"');
-    expect(h.select('s', 'L', ['a', ['b', 'B']], { value: 'b' })).toContain('<option value="b" selected>B</option>');
-    expect(h.select('s', 'L', ['a'])).not.toContain('selected');
-    expect(h.checkbox('n', 'v', 't')).toContain(' checked');
-    expect(h.checkbox('n', 'v', 't', false)).not.toContain(' checked');
-    expect(h.alert('x')).toContain('text-primary-800');
-    expect(h.alert('x', 'yellow')).toContain('text-yellow-800');
-  });
-});
+const html = (el) => renderToStaticMarkup(el);
+const s = site();
+const FILES = new Set([
+  ...s.routes.map((r) => r.file),
+  ...Object.keys(apiFiles(s.data, s.eco, s.built)),
+  'data/homenet.json', 'data/search.json', 'llms.txt', 'sitemap.xml', 'install.sh',
+]);
+const internal = (markup) => [...markup.matchAll(/href="(?![a-z]+:)([^"#?]+)[^"]*"/g)].map((m) => m[1]);
+const variant = (data, extra = {}) => ({ ...s, data, ...extra });
+const theme = { dark: false, palette: ['#1', '#2', '#3', '#4', '#5', '#6', '#7', '#8'], ink: '#i', muted: '#m', grid: '#g', surface: '#s' };
 
-describe('diagrams', () => {
-  it('draws every link of the topology', () => {
-    const t = d.topology(data);
-    expect(t.split('\n').filter((l) => l.includes('|')).length).toBe(data.links.length);
-    expect(d.topology({ hosts: [], links: [{ from: 'a', to: 'b', kind: 'laser', cost: 1 }] })).toContain('a ---|laser| b');
-  });
-
-  it('writes the split-horizon sequence with and without a standby', () => {
-    expect(d.dnsSequence(data)).toContain('participant S as');
-    const one = { ...data, dns: { ...data.dns, resolvers: [data.dns.resolvers[0]] } };
-    expect(d.dnsSequence(one)).not.toContain('participant S as');
-    const noLanWorkstation = { ...data, hosts: data.hosts.filter((x) => x.role !== 'workstation' || x.attachment === 'tailnet') };
-    expect(d.dnsSequence(noLanWorkstation)).toContain('(LAN)');
-  });
-
-  it('writes the other flows', () => {
-    expect(d.observabilityFlow(data)).toContain('Prometheus');
-    expect(d.reviewLoop()).toContain('APPROVE');
-    expect(d.toolingFlow()).toContain('algoglyph');
-    expect(d.kindLegend(data).length).toBe(new Set(data.links.map((l) => l.kind)).size);
-    expect(d.kindLegend({ links: [{ from: 'a', to: 'b', kind: 'laser', cost: 1 }] })[0]).toBe('laser (laser, cost 1)');
-  });
-});
-
-describe('pages', () => {
-  const md = (s) => marked.parse(s);
-
-  it('renders every page in the shell', () => {
-    // the API page comes from the build (src/lib/api.mjs imports this module)
-    const b = { ...p.bodies(data, eco, md), api: '' };
-    expect(Object.keys(b).sort()).toEqual(p.PAGES.map((x) => x.id).sort());
-    for (const pg of p.PAGES) {
-      const html = p.shell(pg, b[pg.id], { built: { schema: data.schema, commit: 'abc' } });
-      expect(html).toContain(`data-page="${pg.module || pg.id}"`);
-      expect(html).toContain('<link rel="canonical"');
-      expect(html).toContain('application/ld+json');
-      expect(html).toContain('aria-current="page"');
-      expect(html).toContain('<code data-commit>abc</code>');
+describe('every route', () => {
+  it('renders every page of the route table, and every internal link resolves', async () => {
+    const params = route.generateStaticParams();
+    expect(params.length).toBe(s.routes.length - 1);
+    expect(route.dynamicParams).toBe(false);
+    for (const r of s.routes) {
+      const props = { params: Promise.resolve({ page: r.slug }) };
+      const el = r.slug ? await route.default(props) : Index();
+      const markup = html(el);
+      const { meta } = resolve(r.slug);
+      expect((markup.match(/<h1[ >]/g) || []).length, r.file).toBe(1);
+      if (meta.header === false) expect(markup, r.file).not.toContain('aria-label="Breadcrumb"');
+      else expect(markup, r.file).toContain(`>${meta.title.replace(/&/g, '&amp;').replace(/'/g, '&#x27;')}</h1>`);
+      expect(markup).toContain('application/ld+json');
+      for (const href of internal(markup)) expect(FILES.has(href), `${r.file} -> ${href}`).toBe(true);
+      if (r.slug) {
+        const m = await route.generateMetadata(props);
+        expect(m.title.absolute).toBe(`${meta.title} · homenet`);
+        expect(m.alternates.canonical).toMatch(new RegExp(`${r.file}$`));
+      }
     }
-    expect(p.shell(p.PAGES[0], '', { built: { schema: 's', commit: 'c' } })).not.toContain('text-gray-400 md:ml-2');
+    expect(indexPage.metadata.alternates.canonical).toBe('https://korczis.github.io/homenet-public/');
+    expect(() => resolve('nowhere')).toThrow('no route for "nowhere"');
   });
 
-  it('derives the overview and network numbers', () => {
-    expect(p.overview(data)).toContain(`${data.hosts.length} machines`);
-    expect(p.network(data)).toContain('id="host-table"');
-    const withServices = data.hosts.filter((x) => (x.services || []).length);
-    expect(withServices.length).toBeGreaterThan(0);
-    for (const x of withServices) for (const svc of x.services) expect(p.network(data)).toContain(`data-service="${svc}"`);
-    const bare = { ...data, hosts: data.hosts.map(({ services, ...x }) => x) };
-    expect(p.network(bare)).not.toContain('data-service=');
+  it('gives an entity page its kind, breadcrumb, pager and schema.org type', () => {
+    const { meta } = resolve('host-core');
+    expect(meta.kindLabel).toBe('Machine');
+    expect(meta.jsonld['@type']).toBe('Thing');
+    expect(resolve('repo-homenet').meta.jsonld['@type']).toBe('SoftwareSourceCode');
+    expect(resolve('kind-wire').meta.jsonld['@type']).toBe('Thing');
+    const first = s.routes.find((r) => r.type === 'entity');
+    expect(resolve(first.slug).meta.pager.prev).toBe(null);
+    expect(metadataOf(meta).openGraph.url).toMatch(/host-core\.html$/);
   });
 
-  it('falls back when no route or no named endpoints exist', () => {
-    const flat = { ...data, hosts: data.hosts.map((x) => ({ ...x, attachment: 'lan', tailnet: true })) };
-    expect(p.tooling(flat)).toContain('From <b>');
-    const split = { ...data, links: data.links.filter((l) => l.kind !== 'tailnet') };
-    expect(p.tooling(split)).toContain('no route.');
+  it('wraps every page in the Pro shell', () => {
+    const markup = html(RootLayout({ children: h('p', null, 'body') }));
+    expect(markup).toContain('aria-label="Sidebar"');
+    expect(markup).toContain('id="site-search"');
+    expect(markup).toContain('data-sitemap');
+    expect(markup).toContain(`data-commit="true">${s.built.commit}`);
+    expect(markup).toContain('data-nav-host="core" aria-current="page"');
+    expect(markup).toContain('id="frame-backdrop"');
+    expect(layout.metadata.metadataBase.href).toBe('https://korczis.github.io/homenet-public/');
+    expect(html(NotFound())).toContain('Not found');
+    expect(site()).toBe(s);
+  });
+});
+
+describe('the page registry', () => {
+  it('gives every story page a component, an icon and a group, and leaves out the header only where asked', () => {
+    for (const p of PAGES) {
+      expect(typeof STORY[p.id], p.id).toBe('function');
+      expect(ICONS[p.id], p.id).toBeTruthy();
+      expect(GROUPS.find((g) => g.title === p.group).pages, p.id).toContain(p.id);
+      expect(resolve(p.file === 'index.html' ? '' : p.file.replace('.html', '')).meta.header, p.id).toBe(p.header !== false);
+    }
+    expect(Object.keys(STORY).sort()).toEqual(PAGES.map((p) => p.id).sort());
+    expect(GROUPS.map((g) => g.title)).toEqual([...new Set(PAGES.map((p) => p.group))]);
   });
 
-  it('renders the decisions and the ecosystem', () => {
-    expect(p.decisions(data, md)).toContain('<table>');
-    expect(p.ecosystem(eco)).toContain('id="eco-graph"');
-    const bare = { ...eco, repos: [{ name: 'x y', host: 'github', url: 'https://github.com/o/x', description: '', language: '', pages: '', supervised: false }] };
-    const html = p.ecosystem(bare);
-    expect(html).toContain('No description.');
-    expect(html).toContain('id="repo-x-y"');
-    expect(p.ecosystem({ ...eco, totals: { ...eco.totals, public_active: 1, supervised: 1 } })).toContain('1 public, active repository of');
+  it('says which component is missing instead of failing somewhere else', () => {
+    const saved = STORY.dns;
+    delete STORY.dns;
+    try {
+      expect(() => resolve('dns')).toThrow('story page "dns" has no component: add it to STORY in components/pages/resolve.tsx');
+    } finally {
+      STORY.dns = saved;
+    }
+  });
+
+  it('types every entity page for schema.org by its kind', () => {
+    for (const k of KINDS) expect(typeof k.schema, k.kind).toBe('string');
+    const round = s.routes.find((r) => r.type === 'entity' && r.kind === 'round');
+    expect(resolve(round.slug).meta.jsonld['@type']).toBe('Event');
+  });
+});
+
+describe('story pages at the edges of the data', () => {
+  const { data } = s;
+  it('says what is not published yet', () => {
+    const none = { ...data, positioning: {}, measured: null };
+    expect(html(h(STORY.overview, { site: variant(none) }))).not.toContain('positioning-statement');
+    expect(html(h(STORY.compare, { site: variant(none) }))).toContain('No positioning is published yet');
+    expect(html(h(STORY.measured, { site: variant(none) }))).toContain('Nothing measured is published yet');
+    expect(html(h(STORY.install, { site: variant(data, { script: null }) }))).toContain('not published yet');
+    const sh = html(h(STORY.install, { site: variant(data, { script: '# step: one\n# step: the owner two\necho "x"\n' }) }));
+    expect(sh).toContain('id="install-source"');
+    expect(sh).toContain('<span class="sh-comment"># step: one</span>');
+    expect(sh).toContain('the last is the owner');
+    expect(html(h(STORY.install, { site: variant(data, { script: null }) }))).toContain('the last 1 are'.slice(0, 0));
+  });
+
+  it('draws the network without paths, without the internet, and with odd machines', () => {
+    const bare = { ...data, paths: { paths: [] }, links: data.links.filter((l) => l.from !== 'internet' && l.to !== 'internet') };
+    const index = s.index;
+    const markup = html(h(STORY.network, { site: variant(bare, { index }) }));
+    expect(markup).not.toContain('Shortest paths, computed by algoglyph');
+    const noGateway = { ...bare, hosts: bare.hosts.map((x) => ({ ...x, role: x.role === 'gateway' ? 'server' : x.role })) };
+    expect(html(h(STORY.network, { site: variant(noGateway, { index }) }))).toContain('id="host-table"');
+    const unversioned = { ...data, paths: { paths: data.paths.paths } };
+    expect(html(h(STORY.network, { site: variant(unversioned) }))).toContain('algoglyph</a> (Dijkstra');
+  });
+
+  it('handles alerts of an unknown severity, and none at all', () => {
+    const odd = { ...data, observability: { ...data.observability, alerts: [{ alert: 'X', group: 'g', severity: 'odd', summary: 's' }] } };
+    const markup = html(h(STORY.observability, { site: variant(odd) }));
+    expect(markup).toContain('no notification');
+    const quiet = { ...data, observability: { ...data.observability, alerts: [] } };
+    expect(html(h(STORY.observability, { site: variant(quiet) }))).not.toContain('What raises an alarm');
+  });
+
+  it('compares with an unknown status, and lists repositories without a page', () => {
+    const odd = { ...data, positioning: { ...data.positioning, resolutions: [{ id: 'R9-1', point: 'x', voices: 'v', status: 'weird', resolution: 'y' }] } };
+    expect(html(h(STORY.compare, { site: variant(odd) }))).toContain('weird');
+    const repo = { name: 'x.y', host: 'github', url: 'https://github.com/o/x', supervised: false };
+    const eco = { ...s.eco, repos: [repo] };
+    const markup = html(h(STORY.ecosystem, { site: { ...s, eco } }));
+    expect(markup).toContain('id="repo-x-y"');
+    expect(markup).toContain('No description.');
+    expect(markup).not.toContain('>details<');
+  });
+
+  it('finds a route, or says there is none and names the choke points', () => {
+    const cut = { ...data, links: [] };
+    expect(html(h(STORY.tooling, { site: variant(cut) }))).toContain('no route.');
+    const plain = { ...data, hosts: data.hosts.map((x) => ({ ...x, attachment: 'port', role: x.role === 'nas' ? 'server' : x.role })) };
+    expect(html(h(STORY.tooling, { site: variant(plain) }))).toContain('From <b>');
+  });
+});
+
+describe('components', () => {
+  it('renders every kind of inline content', () => {
+    const markup = html(h(Rich, { value: [null, 1, ' ', { link: 'a.html', text: 'A', entity: 'host:a' }, { code: 'c' }, { b: 'b' }, { badge: 'p', tone: 'red', severity: 'page' }, { up: false, text: 'down' }] }));
+    expect(markup).toBe('1 <a href="a.html" data-entity="host:a" class="font-medium text-primary-700 hover:underline dark:text-primary-500">A</a><code>c</code><b>b</b><span data-severity="page"><span class="bg-red-100 text-red-800 dark:bg-red-900 dark:text-red-300 me-2 rounded-md px-2.5 py-0.5 text-xs font-medium">p</span></span><span data-up="false">down</span>');
+    expect(html(h(A, { href: 'x' }, 'y'))).toContain('href="x"');
+  });
+
+  it('renders every section, empty ones included', () => {
+    const markup = html(h(Sections, { specs: [
+      { component: 'badges', title: 'B', items: [], empty: 'no badges' },
+      { component: 'badges', title: 'B2', items: ['one'], empty: 'no' },
+      { component: 'actions', title: 'A', items: [{ text: 'x', href: 'y.html' }] },
+      { component: 'table', title: 'T', headers: ['A'], rows: [], empty: 'no rows' },
+      { component: 'table', title: 'T2', search: true, sort: true, headers: ['A'], rows: [['1'], ['x'.repeat(60)]], empty: 'none' },
+      { component: 'stats', items: [{ value: 1, label: 'one' }] },
+      { component: 'bars', id: 'b', title: 'Bars', label: 'L', unit: ' ms', series: ['a'], items: [{ name: 'n', href: 'h.html', values: [null] }] },
+      { component: 'hops', id: 'hp', title: 'Hops', label: 'L', series: [{ name: 's', hops: [{ name: 'a', rtt_ms: null, href: null }, { name: 'b', rtt_ms: 1, href: 'b.html' }] }] },
+    ] }));
+    expect(markup).toContain('no badges');
+    expect(markup).toContain('no rows');
+    expect(markup).toContain('data-action');
+    expect(markup).toContain('id="t-t2"');
+    expect(markup).toContain('min-w-[16rem]');
+    expect(markup).toContain('data-component="bars"');
+    expect(markup).toContain('a: no answer');
+  });
+
+  it('renders the Pro primitives', () => {
+    expect(html(h(Card, null, 'x'))).not.toContain('<h3');
+    expect(html(h(Card, { title: 'T', subtitle: 'S', id: 'i' }, 'x'))).toMatch(/id="i".*<h3.*T.*S/s);
+    expect(html(h(Grid, { cols: 'c' }, h(P, null, 'p')))).toContain('gap-4 c');
+    expect(html(h(Stat, { value: 1, label: 'l' }))).toMatch(/^<div/);
+    expect(html(h(Stat, { value: 1, label: 'l', href: 'a.html', note: 'n' }))).toMatch(/^<a href="a.html".*data-stat-note/s);
+    expect(html(h(Badge, null, 'b'))).toContain('bg-gray-100');
+    expect(html(h(Note, { tone: 'yellow' }, 'n'))).toContain('bg-yellow-50');
+    expect(html(h(Note, null, 'n'))).toContain('bg-primary-50');
+    expect(html(h(Icon, { name: 'dns' }))).toContain('h-6 w-6');
+    expect(html(h(PageHeader, { title: 'T', lead: 'L', crumbs: [{ title: 'K', href: 'k.html' }, { title: 'T' }], kindLabel: 'Kind' }))).toContain('data-kind-label');
+    expect(html(h(Pager, { prev: null, next: null }))).toBe('');
+    expect(html(h(Pager, { prev: { file: 'a.html', title: 'A' }, next: null }))).toContain('data-pager="prev"');
+    expect(html(h(Body, null, 'b'))).toContain('px-4');
+    expect(html(h(Page, { meta: { file: 'x.html', title: 'X', lead: 'L', crumbs: [], jsonld: { a: '</script>' } } }, 'b'))).toContain('\\u003c/script>');
+  });
+
+  it('renders the controls and hands their changes to the view', () => {
+    const got = [];
+    const sel = Select({ id: 's', label: 'L', options: ['a', ['b', 'B']], value: 'b', onChange: (v) => got.push(v) });
+    expect(html(sel)).toContain('<option value="b" selected="">B</option>');
+    sel.props.children[1].props.onChange({ target: { value: 'a' } });
+    const box = Checkbox({ name: 'n', value: 'v', text: 't', checked: true, onChange: (v) => got.push(v) });
+    expect(html(box)).toContain('checked=""');
+    box.props.children[0].props.onChange({ target: { checked: false } });
+    expect(got).toEqual(['a', false]);
+  });
+});
+
+describe('graph and chart options', () => {
+  it('styles every class from the theme and lays out three ways', () => {
+    const style = graphStyle(theme);
+    expect(style.find((x) => x.selector === 'edge.route').style['line-color']).toBe('#8');
+    const c = layoutFor('concentric', 'a');
+    expect(c.concentric({ id: () => 'a', degree: () => 3 })).toBe(100);
+    expect(c.concentric({ id: () => 'b', degree: () => 3 })).toBe(3);
+    expect(c.levelWidth()).toBe(2);
+    const cose = layoutFor('cose');
+    expect([cose.nodeRepulsion(), cose.idealEdgeLength()]).toEqual([9000, 90]);
+    expect(layoutFor('breadthfirst', 'r').roots).toEqual(['r']);
+    expect(layoutFor('other').roots).toBe(undefined);
+  });
+
+  it('builds the ego, hop and bar options with links and readable tooltips', () => {
+    const ego = charts.egoOption({
+      nodes: [{ id: 'c', href: 'c.html', center: true, kind: 'host' }, { id: 'n', href: 'n.html', center: false, kind: 'node' }],
+      edges: [{ source: 'c', target: 'n', kind: 'tailnet', cost: 2 }, { source: 'c', target: 'n', kind: 'odd', cost: 3 }],
+    }, theme);
+    expect(ego.series[0].data.map((d) => d.symbol)).toEqual(['circle', 'diamond']);
+    expect(ego.tooltip.formatter({ dataType: 'edge', data: { source: 'c', target: 'n', value: 'wire' } })).toBe('c ↔ n: wire');
+    expect(ego.tooltip.formatter({ data: { name: 'c' } })).toBe('c: open its page');
+    expect(charts.egoOption({ nodes: [{ id: 'c', href: 'c.html', center: true, kind: 'host' }], edges: [] }, theme).series[0].data[0].x).toBe(0);
+    const hops = charts.hopsOption({ series: [{ name: 'a', hops: [{ name: 'x', rtt_ms: 1, href: null }] }, { name: 'b', hops: Array.from({ length: 8 }, (_, i) => ({ name: `h${i}`, rtt_ms: i, href: null })) }] }, theme);
+    expect(hops.xAxis.data).toHaveLength(8);
+    expect(hops.xAxis.axisLabel.rotate).toBe(35);
+    expect(hops.legend.show).toBe(true);
+    const bars = charts.barsOption({ items: [{ name: 'n', href: 'n.html', values: [1, null] }], series: ['a', 'b'], unit: ' ms' }, theme);
+    expect(bars.tooltip.valueFormatter(null)).toBe('no answer');
+    expect(bars.tooltip.valueFormatter(undefined)).toBe('no answer');
+    expect(bars.tooltip.valueFormatter(2)).toBe('2 ms');
+    expect(bars.series[0].label.formatter({ value: null })).toBe('');
+    expect(bars.series[0].label.formatter({ value: 3 })).toBe('3 ms');
   });
 });

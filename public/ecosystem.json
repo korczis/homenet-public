@@ -2,31 +2,36 @@
   "schema": "homenet.ecosystem/v1",
   "owner": "korczis",
   "center": "homenet",
+  "scan": {
+    "at": "2026-12-14",
+    "public": 33,
+    "private": 19
+  },
   "totals": {
-    "public_active": 461,
-    "github": 204,
+    "public_active": 463,
+    "github": 206,
     "gitlab": 416,
-    "supervised": 17,
+    "supervised": 18,
     "languages": [
       {
         "language": "JavaScript",
-        "repos": 39
+        "repos": 41
       },
       {
         "language": "Ruby",
         "repos": 25
       },
       {
-        "language": "Elixir",
-        "repos": 16
-      },
-      {
         "language": "Shell",
         "repos": 16
       },
       {
+        "language": "Elixir",
+        "repos": 15
+      },
+      {
         "language": "Rust",
-        "repos": 13
+        "repos": 14
       },
       {
         "language": "C",
@@ -60,6 +65,19 @@
   },
   "repos": [
     {
+      "name": "OpenTTD",
+      "host": "gitlab",
+      "url": "https://gitlab.com/korczis/OpenTTD",
+      "description": "OpenTTD is an open source simulation game based upon Transport Tycoon Deluxe (private research fork, see AGENTS.md)",
+      "language": "",
+      "topics": [],
+      "pages": "",
+      "mirrors": [],
+      "public": true,
+      "local": true,
+      "supervised": true
+    },
+    {
       "name": "algoglyph",
       "host": "github",
       "url": "https://github.com/korczis/algoglyph",
@@ -82,7 +100,21 @@
       "pages": "https://korczis.github.io/algoglyph/",
       "mirrors": [],
       "public": true,
+      "local": true,
       "supervised": true
+    },
+    {
+      "name": "astronomists",
+      "host": "github",
+      "url": "https://github.com/korczis/astronomists",
+      "description": "",
+      "language": "Python",
+      "topics": [],
+      "pages": "https://korczis.github.io/astronomists/",
+      "mirrors": [],
+      "public": true,
+      "local": true,
+      "supervised": false
     },
     {
       "name": "catharsis-as-a-service",
@@ -94,7 +126,36 @@
       "pages": "https://korczis.github.io/catharsis-as-a-service/",
       "mirrors": [],
       "public": true,
+      "local": true,
       "supervised": true
+    },
+    {
+      "name": "crisis-map",
+      "host": "github",
+      "url": "https://github.com/korczis/crisis-map",
+      "description": "Mini crisis map: incident reports normalised, geocoded via local Nominatim, stored as PostGIS geography, served from one capability registry (LiveView, REST, OpenAPI, MCP, CLI)",
+      "language": "Elixir",
+      "topics": [],
+      "pages": "https://korczis.github.io/crisis-map/",
+      "mirrors": [],
+      "public": true,
+      "local": true,
+      "supervised": false
+    },
+    {
+      "name": "csv2psql",
+      "host": "github",
+      "url": "https://github.com/korczis/csv2psql",
+      "description": "Tool for transforming CSV into SQL statements for insert or update into DB",
+      "language": "Ruby",
+      "topics": [],
+      "pages": "https://korczis.github.io/csv2psql/",
+      "mirrors": [
+        "https://gitlab.com/korczis/csv2psql"
+      ],
+      "public": true,
+      "local": true,
+      "supervised": false
     },
     {
       "name": "data-atlas",
@@ -115,19 +176,49 @@
       "pages": "https://korczis.github.io/data-atlas/",
       "mirrors": [],
       "public": true,
+      "local": true,
       "supervised": true
+    },
+    {
+      "name": "gists-search",
+      "host": "github",
+      "url": "https://github.com/korczis/gists-search",
+      "description": "Catalogue, enrichment and search for a mirror of korczis's GitHub gists",
+      "language": "Python",
+      "topics": [],
+      "pages": "https://korczis.github.io/gists-search/",
+      "mirrors": [],
+      "public": true,
+      "local": true,
+      "supervised": false
+    },
+    {
+      "name": "happ",
+      "host": "github",
+      "url": "https://github.com/korczis/happ",
+      "description": "Playground App created during my Hospital Stay",
+      "language": "C++",
+      "topics": [],
+      "pages": "",
+      "mirrors": [
+        "https://gitlab.com/korczis/happ"
+      ],
+      "public": true,
+      "local": true,
+      "supervised": false
     },
     {
       "topics": [],
       "mirrors": [],
+      "pages": "https://korczis.github.io/homenet-public/",
       "name": "homenet",
       "host": "github",
       "repo": "homenet-public",
       "url": "https://github.com/korczis/homenet-public",
-      "pages": "https://korczis.github.io/homenet-public/",
       "description": "A home network kept as code: one inventory, split-horizon DNS, a tailnet and a monitoring node, published as an anonymised public view.",
       "language": "JavaScript",
       "public": true,
+      "local": false,
       "supervised": true
     },
     {
@@ -150,6 +241,7 @@
       "pages": "https://korczis.github.io/kompendium-epistemicke-anihilace/",
       "mirrors": [],
       "public": true,
+      "local": true,
       "supervised": true
     },
     {
@@ -162,6 +254,7 @@
       "pages": "",
       "mirrors": [],
       "public": true,
+      "local": false,
       "supervised": false
     },
     {
@@ -189,6 +282,7 @@
       "pages": "https://korczis.github.io/",
       "mirrors": [],
       "public": true,
+      "local": true,
       "supervised": true
     },
     {
@@ -208,7 +302,23 @@
       "pages": "https://korczis.github.io/majordomus-reel/",
       "mirrors": [],
       "public": true,
+      "local": true,
       "supervised": true
+    },
+    {
+      "name": "maze-rs",
+      "host": "github",
+      "url": "https://github.com/korczis/maze-rs",
+      "description": "Maze for Programmers (Rust)",
+      "language": "Rust",
+      "topics": [],
+      "pages": "https://korczis.github.io/maze-rs/",
+      "mirrors": [
+        "https://gitlab.com/korczis/maze-rs"
+      ],
+      "public": true,
+      "local": true,
+      "supervised": false
     },
     {
       "name": "meilisearch",
@@ -222,7 +332,21 @@
       "pages": "",
       "mirrors": [],
       "public": true,
+      "local": true,
       "supervised": true
+    },
+    {
+      "name": "openttd-prismatic-bridge",
+      "host": "gitlab",
+      "url": "https://gitlab.com/korczis/openttd-prismatic-bridge",
+      "description": "REST/Swagger bridge onto OpenTTD's Admin Network, for prismatic-platform",
+      "language": "",
+      "topics": [],
+      "pages": "",
+      "mirrors": [],
+      "public": true,
+      "local": true,
+      "supervised": false
     },
     {
       "name": "oscilla",
@@ -244,7 +368,52 @@
       "pages": "https://korczis.github.io/oscilla/",
       "mirrors": [],
       "public": true,
+      "local": true,
       "supervised": true
+    },
+    {
+      "name": "osint-case-ratcliffe-moscow-2026",
+      "host": "github",
+      "url": "https://github.com/korczis/osint-case-ratcliffe-moscow-2026",
+      "description": "Open-source intelligence assessment of the CIA Director's unannounced Moscow visit (2026-08-25) — maintained with Claude Code skills; reusable OSINT case toolkit",
+      "language": "HTML",
+      "topics": [
+        "claude-code",
+        "intelligence-analysis",
+        "open-source-intelligence",
+        "osint"
+      ],
+      "pages": "https://korczis.github.io/osint-case-ratcliffe-moscow-2026/",
+      "mirrors": [],
+      "public": true,
+      "local": true,
+      "supervised": false
+    },
+    {
+      "name": "past",
+      "host": "gitlab",
+      "url": "https://gitlab.com/korczis/past",
+      "description": "",
+      "language": "",
+      "topics": [],
+      "pages": "",
+      "mirrors": [],
+      "public": true,
+      "local": true,
+      "supervised": false
+    },
+    {
+      "name": "prism",
+      "host": "gitlab",
+      "url": "https://gitlab.com/korczis/prism",
+      "description": "",
+      "language": "",
+      "topics": [],
+      "pages": "",
+      "mirrors": [],
+      "public": true,
+      "local": true,
+      "supervised": false
     },
     {
       "name": "prismatic-boxer",
@@ -263,6 +432,7 @@
       "pages": "https://korczis.github.io/prismatic-boxer/",
       "mirrors": [],
       "public": true,
+      "local": true,
       "supervised": true
     },
     {
@@ -275,6 +445,7 @@
       "pages": "https://korczis.github.io/prismatic-flipperzero/",
       "mirrors": [],
       "public": true,
+      "local": true,
       "supervised": true
     },
     {
@@ -307,25 +478,7 @@
       "pages": "https://korczis.github.io/prismatic-majordomus/",
       "mirrors": [],
       "public": true,
-      "supervised": true
-    },
-    {
-      "name": "prismatic-platform",
-      "host": "github",
-      "url": "https://github.com/korczis/prismatic-platform",
-      "description": "Prismatic: decision-support and OSINT workspace for due diligence, investigation and M&A analysis. Elixir/Phoenix umbrella. Public mirror of the private repository, history scrubbed.",
-      "language": "Elixir",
-      "topics": [
-        "due-diligence",
-        "elixir",
-        "majordomus",
-        "osint",
-        "phoenix-liveview",
-        "umbrella"
-      ],
-      "pages": "https://korczis.github.io/prismatic-platform/",
-      "mirrors": [],
-      "public": true,
+      "local": true,
       "supervised": true
     },
     {
@@ -347,6 +500,7 @@
       "pages": "https://korczis.github.io/prismatic-site/",
       "mirrors": [],
       "public": true,
+      "local": true,
       "supervised": true
     },
     {
@@ -354,7 +508,7 @@
       "host": "github",
       "url": "https://github.com/korczis/sig",
       "description": "SIG: OSINT platform for Czech public registries (Elixir/Phoenix LiveView, blackboard multi-agent system) and the Rust SIG agent (wasm32, Rhai)",
-      "language": "Elixir",
+      "language": "Rust",
       "topics": [
         "blackboard",
         "czech",
@@ -369,6 +523,7 @@
       "pages": "https://korczis.github.io/sig/",
       "mirrors": [],
       "public": true,
+      "local": true,
       "supervised": true
     },
     {
@@ -381,7 +536,47 @@
       "pages": "https://korczis.github.io/sonic-playground/",
       "mirrors": [],
       "public": true,
+      "local": true,
       "supervised": true
+    },
+    {
+      "name": "the-psycho",
+      "host": "gitlab",
+      "url": "https://gitlab.com/korczis/the-psycho",
+      "description": "",
+      "language": "",
+      "topics": [],
+      "pages": "",
+      "mirrors": [],
+      "public": true,
+      "local": true,
+      "supervised": false
+    },
+    {
+      "name": "the-shit",
+      "host": "gitlab",
+      "url": "https://gitlab.com/korczis/the-shit",
+      "description": "",
+      "language": "",
+      "topics": [],
+      "pages": "",
+      "mirrors": [],
+      "public": true,
+      "local": true,
+      "supervised": false
+    },
+    {
+      "name": "tinder-nomics",
+      "host": "gitlab",
+      "url": "https://gitlab.com/korczis/tinder-nomics",
+      "description": "",
+      "language": "",
+      "topics": [],
+      "pages": "",
+      "mirrors": [],
+      "public": true,
+      "local": true,
+      "supervised": false
     },
     {
       "name": "u-tygra",
@@ -395,6 +590,55 @@
         "https://gitlab.com/korczis/u-tygra"
       ],
       "public": true,
+      "local": true,
+      "supervised": false
+    },
+    {
+      "name": "unable.cz",
+      "host": "github",
+      "url": "https://github.com/korczis/unable.cz",
+      "description": "",
+      "language": "JavaScript",
+      "topics": [],
+      "pages": "",
+      "mirrors": [],
+      "public": true,
+      "local": true,
+      "supervised": false
+    },
+    {
+      "name": "vomaste.cz",
+      "host": "github",
+      "url": "https://github.com/korczis/vomaste.cz",
+      "description": "",
+      "language": "JavaScript",
+      "topics": [],
+      "pages": "https://korczis.github.io/vomaste.cz/",
+      "mirrors": [],
+      "public": true,
+      "local": true,
+      "supervised": false
+    },
+    {
+      "name": "waveglass",
+      "host": "github",
+      "url": "https://github.com/korczis/waveglass",
+      "description": "A software-defined radio in your browser: spectrum, waterfall and a WFM/NFM/AM receiver for HackRF and SoapySDR, with an HTTP API and an MCP server",
+      "language": "JavaScript",
+      "topics": [
+        "echarts",
+        "fm-radio",
+        "hackrf",
+        "mcp",
+        "sdr",
+        "soapysdr",
+        "software-defined-radio",
+        "webaudio"
+      ],
+      "pages": "https://korczis.github.io/waveglass/",
+      "mirrors": [],
+      "public": true,
+      "local": true,
       "supervised": true
     },
     {
@@ -407,6 +651,7 @@
       "pages": "https://korczis.github.io/znojemska-trzni-ochrana/",
       "mirrors": [],
       "public": true,
+      "local": true,
       "supervised": true
     }
   ],
@@ -447,6 +692,13 @@
       "derived": true
     },
     {
+      "from": "algoglyph",
+      "to": "maze-rs",
+      "kind": "uses",
+      "why": "a dependency in crates/algoglyph-kernels/Cargo.toml",
+      "derived": true
+    },
+    {
       "from": "catharsis-as-a-service",
       "to": "prismatic-majordomus",
       "kind": "supervised by",
@@ -458,6 +710,13 @@
       "to": "prismatic-majordomus",
       "kind": "supervised by",
       "why": ".ai/manifest.yaml in the repository",
+      "derived": true
+    },
+    {
+      "from": "data-atlas",
+      "to": "prismatic-majordomus",
+      "kind": "links to",
+      "why": "named in .ai/repo/sessions/README.md",
       "derived": true
     },
     {
@@ -475,10 +734,234 @@
       "derived": true
     },
     {
+      "from": "korczis.github.io",
+      "to": "prismatic-majordomus",
+      "kind": "links to",
+      "why": "named in .ai/repo/project/issues/I0004.yaml",
+      "derived": true
+    },
+    {
+      "from": "korczis.github.io",
+      "to": "prismatic-site",
+      "kind": "links to",
+      "why": "named in content/skills/audit-trail.cs.md",
+      "derived": true
+    },
+    {
+      "from": "korczis.github.io",
+      "to": "catharsis-as-a-service",
+      "kind": "links to",
+      "why": "named in content/skills/audit-trail.cs.md",
+      "derived": true
+    },
+    {
+      "from": "korczis.github.io",
+      "to": "sig",
+      "kind": "links to",
+      "why": "named in content/skills/audit-trail.cs.md",
+      "derived": true
+    },
+    {
+      "from": "korczis.github.io",
+      "to": "openttd-prismatic-bridge",
+      "kind": "links to",
+      "why": "named in content/skills/decision-support.cs.md",
+      "derived": true
+    },
+    {
+      "from": "korczis.github.io",
+      "to": "crisis-map",
+      "kind": "links to",
+      "why": "named in content/skills/decision-support.cs.md",
+      "derived": true
+    },
+    {
+      "from": "korczis.github.io",
+      "to": "data-atlas",
+      "kind": "links to",
+      "why": "named in content/skills/document-extraction.cs.md",
+      "derived": true
+    },
+    {
+      "from": "korczis.github.io",
+      "to": "vomaste.cz",
+      "kind": "links to",
+      "why": "named in content/skills/due-diligence.cs.md",
+      "derived": true
+    },
+    {
+      "from": "korczis.github.io",
+      "to": "algoglyph",
+      "kind": "links to",
+      "why": "named in content/skills/interactive-visualisation.cs.md",
+      "derived": true
+    },
+    {
+      "from": "korczis.github.io",
+      "to": "astronomists",
+      "kind": "links to",
+      "why": "named in content/skills/interactive-visualisation.cs.md",
+      "derived": true
+    },
+    {
+      "from": "korczis.github.io",
+      "to": "waveglass",
+      "kind": "links to",
+      "why": "named in content/skills/llm-agents.cs.md",
+      "derived": true
+    },
+    {
+      "from": "korczis.github.io",
+      "to": "osint-case-ratcliffe-moscow-2026",
+      "kind": "links to",
+      "why": "named in content/skills/narrative-analysis.cs.md",
+      "derived": true
+    },
+    {
+      "from": "korczis.github.io",
+      "to": "kompendium-epistemicke-anihilace",
+      "kind": "links to",
+      "why": "named in content/skills/ownership-analysis.cs.md",
+      "derived": true
+    },
+    {
+      "from": "korczis.github.io",
+      "to": "majordomus-reel",
+      "kind": "links to",
+      "why": "named in content/skills/policy-as-code.cs.md",
+      "derived": true
+    },
+    {
+      "from": "korczis.github.io",
+      "to": "csv2psql",
+      "kind": "links to",
+      "why": "named in content/work/csv2psql.cs.md",
+      "derived": true
+    },
+    {
+      "from": "korczis.github.io",
+      "to": "gists-search",
+      "kind": "links to",
+      "why": "named in content/work/gists-search.cs.md",
+      "derived": true
+    },
+    {
+      "from": "korczis.github.io",
+      "to": "happ",
+      "kind": "links to",
+      "why": "named in content/work/happ.cs.md",
+      "derived": true
+    },
+    {
+      "from": "korczis.github.io",
+      "to": "homenet",
+      "kind": "links to",
+      "why": "named in content/work/homenet-public.cs.md",
+      "derived": true
+    },
+    {
+      "from": "korczis.github.io",
+      "to": "maze-rs",
+      "kind": "links to",
+      "why": "named in content/work/maze-rs.cs.md",
+      "derived": true
+    },
+    {
+      "from": "korczis.github.io",
+      "to": "oscilla",
+      "kind": "links to",
+      "why": "named in content/work/oscilla.cs.md",
+      "derived": true
+    },
+    {
+      "from": "korczis.github.io",
+      "to": "past",
+      "kind": "links to",
+      "why": "named in content/work/past.cs.md",
+      "derived": true
+    },
+    {
+      "from": "korczis.github.io",
+      "to": "prism",
+      "kind": "links to",
+      "why": "named in content/work/prism.cs.md",
+      "derived": true
+    },
+    {
+      "from": "korczis.github.io",
+      "to": "prismatic-boxer",
+      "kind": "links to",
+      "why": "named in content/work/prismatic-boxer.cs.md",
+      "derived": true
+    },
+    {
+      "from": "korczis.github.io",
+      "to": "prismatic-flipperzero",
+      "kind": "links to",
+      "why": "named in content/work/prismatic-flipperzero.cs.md",
+      "derived": true
+    },
+    {
+      "from": "korczis.github.io",
+      "to": "sonic-playground",
+      "kind": "links to",
+      "why": "named in content/work/sonic-playground.cs.md",
+      "derived": true
+    },
+    {
+      "from": "korczis.github.io",
+      "to": "the-psycho",
+      "kind": "links to",
+      "why": "named in content/work/the-psycho.cs.md",
+      "derived": true
+    },
+    {
+      "from": "korczis.github.io",
+      "to": "tinder-nomics",
+      "kind": "links to",
+      "why": "named in content/work/tinder-nomics.cs.md",
+      "derived": true
+    },
+    {
+      "from": "korczis.github.io",
+      "to": "u-tygra",
+      "kind": "links to",
+      "why": "named in content/work/u-tygra.cs.md",
+      "derived": true
+    },
+    {
+      "from": "korczis.github.io",
+      "to": "znojemska-trzni-ochrana",
+      "kind": "links to",
+      "why": "named in content/work/znojemska-trzni-ochrana.cs.md",
+      "derived": true
+    },
+    {
+      "from": "korczis.github.io",
+      "to": "unable.cz",
+      "kind": "links to",
+      "why": "named in data/index.json",
+      "derived": true
+    },
+    {
+      "from": "korczis.github.io",
+      "to": "the-shit",
+      "kind": "links to",
+      "why": "named in data/index.json",
+      "derived": true
+    },
+    {
       "from": "majordomus-reel",
       "to": "prismatic-majordomus",
       "kind": "supervised by",
       "why": ".ai/manifest.yaml in the repository",
+      "derived": true
+    },
+    {
+      "from": "majordomus-reel",
+      "to": "prismatic-majordomus",
+      "kind": "links to",
+      "why": "named in site/build.mjs",
       "derived": true
     },
     {
@@ -489,10 +972,31 @@
       "derived": true
     },
     {
+      "from": "OpenTTD",
+      "to": "prismatic-majordomus",
+      "kind": "supervised by",
+      "why": ".ai/manifest.yaml in the repository",
+      "derived": true
+    },
+    {
+      "from": "OpenTTD",
+      "to": "algoglyph",
+      "kind": "uses",
+      "why": "a dependency in .gitmodules",
+      "derived": true
+    },
+    {
       "from": "oscilla",
       "to": "prismatic-majordomus",
       "kind": "supervised by",
       "why": ".ai/manifest.yaml in the repository",
+      "derived": true
+    },
+    {
+      "from": "oscilla",
+      "to": "prismatic-majordomus",
+      "kind": "links to",
+      "why": "named in .github/workflows/ci.yml",
       "derived": true
     },
     {
@@ -503,6 +1007,48 @@
       "derived": true
     },
     {
+      "from": "prismatic-boxer",
+      "to": "algoglyph",
+      "kind": "links to",
+      "why": "named in .ai/repo/project/consultations/2026-12-06-roadmap-consultation.md",
+      "derived": true
+    },
+    {
+      "from": "prismatic-boxer",
+      "to": "sonic-playground",
+      "kind": "links to",
+      "why": "named in docs/ai.md",
+      "derived": true
+    },
+    {
+      "from": "prismatic-boxer",
+      "to": "oscilla",
+      "kind": "links to",
+      "why": "named in docs/ai.md",
+      "derived": true
+    },
+    {
+      "from": "prismatic-boxer",
+      "to": "prismatic-site",
+      "kind": "links to",
+      "why": "named in README.md",
+      "derived": true
+    },
+    {
+      "from": "prismatic-boxer",
+      "to": "prismatic-majordomus",
+      "kind": "links to",
+      "why": "named in README.md",
+      "derived": true
+    },
+    {
+      "from": "prismatic-boxer",
+      "to": "prismatic-flipperzero",
+      "kind": "links to",
+      "why": "named in README.md",
+      "derived": true
+    },
+    {
       "from": "prismatic-flipperzero",
       "to": "prismatic-majordomus",
       "kind": "supervised by",
@@ -510,10 +1056,31 @@
       "derived": true
     },
     {
-      "from": "prismatic-platform",
-      "to": "prismatic-majordomus",
-      "kind": "supervised by",
-      "why": ".ai/manifest.yaml in the repository",
+      "from": "prismatic-flipperzero",
+      "to": "kompendium-epistemicke-anihilace",
+      "kind": "links to",
+      "why": "named in knowledge/LICENSE.md",
+      "derived": true
+    },
+    {
+      "from": "prismatic-majordomus",
+      "to": "oscilla",
+      "kind": "links to",
+      "why": "named in .ai/repo/project/issues/I2054.yaml",
+      "derived": true
+    },
+    {
+      "from": "prismatic-majordomus",
+      "to": "korczis.github.io",
+      "kind": "links to",
+      "why": "named in .ai/repo/project/issues/I3161.yaml",
+      "derived": true
+    },
+    {
+      "from": "prismatic-majordomus",
+      "to": "majordomus-reel",
+      "kind": "links to",
+      "why": "named in README.md",
       "derived": true
     },
     {
@@ -531,6 +1098,13 @@
       "derived": true
     },
     {
+      "from": "sig",
+      "to": "algoglyph",
+      "kind": "links to",
+      "why": "named in share/config.example.yaml",
+      "derived": true
+    },
+    {
       "from": "sonic-playground",
       "to": "prismatic-majordomus",
       "kind": "supervised by",
@@ -538,10 +1112,45 @@
       "derived": true
     },
     {
-      "from": "u-tygra",
+      "from": "sonic-playground",
+      "to": "prismatic-majordomus",
+      "kind": "links to",
+      "why": "named in .ai/repo/knowledge/curated/owner-answers-2026-11-12.md",
+      "derived": true
+    },
+    {
+      "from": "sonic-playground",
+      "to": "algoglyph",
+      "kind": "links to",
+      "why": "named in .ai/repo/knowledge/curated/owner-answers-2026-11-24.md",
+      "derived": true
+    },
+    {
+      "from": "the-psycho",
+      "to": "meilisearch",
+      "kind": "uses",
+      "why": "a dependency in mix.exs",
+      "derived": true
+    },
+    {
+      "from": "waveglass",
       "to": "prismatic-majordomus",
       "kind": "supervised by",
       "why": ".ai/manifest.yaml in the repository",
+      "derived": true
+    },
+    {
+      "from": "waveglass",
+      "to": "algoglyph",
+      "kind": "uses",
+      "why": "a dependency in native/Cargo.toml",
+      "derived": true
+    },
+    {
+      "from": "waveglass",
+      "to": "oscilla",
+      "kind": "links to",
+      "why": "named in README.md",
       "derived": true
     },
     {
@@ -549,6 +1158,41 @@
       "to": "prismatic-majordomus",
       "kind": "supervised by",
       "why": ".ai/manifest.yaml in the repository",
+      "derived": true
+    },
+    {
+      "from": "znojemska-trzni-ochrana",
+      "to": "algoglyph",
+      "kind": "links to",
+      "why": "named in content/technologie/algoglyph/_index.md",
+      "derived": true
+    },
+    {
+      "from": "znojemska-trzni-ochrana",
+      "to": "prismatic-majordomus",
+      "kind": "links to",
+      "why": "named in data/technologie.toml",
+      "derived": true
+    },
+    {
+      "from": "znojemska-trzni-ochrana",
+      "to": "prismatic-site",
+      "kind": "links to",
+      "why": "named in data/technologie.toml",
+      "derived": true
+    },
+    {
+      "from": "znojemska-trzni-ochrana",
+      "to": "prismatic-boxer",
+      "kind": "links to",
+      "why": "named in data/technologie.toml",
+      "derived": true
+    },
+    {
+      "from": "znojemska-trzni-ochrana",
+      "to": "prismatic-flipperzero",
+      "kind": "links to",
+      "why": "named in data/technologie.toml",
       "derived": true
     }
   ]

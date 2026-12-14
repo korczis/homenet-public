@@ -11,10 +11,10 @@ const ip6 = (...p) => p.join(':');
 
 function tree() {
   const dir = mkdtempSync(join(tmpdir(), 'leak-'));
-  mkdirSync(join(dir, 'vendor'));
+  mkdirSync(join(dir, '_next/static'), { recursive: true });
   mkdirSync(join(dir, 'node_modules'));
   writeFileSync(join(dir, 'clean.html'), '<p>core and pi at 12:30:45, a::before {}</p>');
-  writeFileSync(join(dir, 'vendor', 'lib.mjs'), `const v = "${ip(1, 2, 3, 4)}";`);
+  writeFileSync(join(dir, '_next/static', 'lib.js'), `const v = "${ip(1, 2, 3, 4)}";`);
   writeFileSync(join(dir, 'node_modules', 'x.js'), ip(10, 0, 0, 1));
   writeFileSync(join(dir, 'logo.png'), ip(10, 0, 0, 1));
   return dir;
@@ -46,10 +46,10 @@ describe('addresses', () => {
 });
 
 describe('walking and scanning', () => {
-  it('skips dependencies and binaries, exempts vendor bundles', () => {
+  it('skips dependencies and binaries, exempts build bundles', () => {
     const dir = tree();
-    expect(g.scanPaths([dir])).toEqual({ files: 1, skipped: 1, findings: [] });
-    expect(g.exempt(join(dir, 'vendor', 'lib.mjs'), dir).dir).toBe('vendor');
+    expect(g.scanPaths([dir])).toEqual({ files: 1, skipped: { _next: 1, '.next': 0 }, findings: [] });
+    expect(g.exempt(join(dir, '_next/static', 'lib.js'), dir).dir).toBe('_next');
     expect(g.exempt(join(dir, 'clean.html'), dir)).toBeNull();
     writeFileSync(join(dir, 'leak.md'), `at ${ip(10, 1, 2, 3)}`);
     expect(g.scanPaths([dir]).findings).toEqual([{ file: join(dir, 'leak.md'), ipv4: 1, ipv6: 0, mac: 0 }]);
@@ -72,7 +72,8 @@ describe('main', () => {
     const io = { log: (m) => log.push(m), err: (m) => err.push(m) };
     expect(g.main([dir, '--quiet'], io)).toBe(0);
     expect(log.at(-1)).toMatch(/1 files, 0 with findings/);
-    expect(log[0]).toMatch(/exempt: \*\/vendor\/ .*, 1 files/);
+    expect(log[0]).toMatch(/exempt: \*\/_next\/ .*, 1 files/);
+    expect(log[1]).toMatch(/exempt: \*\/\.next\/ .*, 0 files/);
     const addr = ip6('fd7a', '115c', 'a1e0', '', 'ab12');
     writeFileSync(join(dir, 'leak.md'), `the ${addr}`);
     expect(g.main([dir], io)).toBe(1);

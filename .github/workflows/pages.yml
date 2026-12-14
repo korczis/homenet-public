@@ -60,7 +60,7 @@ jobs:
         run: yarn e2e
       - uses: actions/upload-pages-artifact@v3
         with:
-          path: site/dist
+          path: site/out
 
   deploy:
     needs: verify

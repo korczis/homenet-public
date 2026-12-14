@@ -1,0 +1,84 @@
+// Ecosystem (ecosystem.html): homenet among the owner's related public projects, as the scan of
+// the workspace found them (scripts/ecosystem.mjs, rule project.ecosystem-derived): the relation
+// graph with its relation filter, the languages, one card per repository and every relation with
+// its evidence. A private repository is only ever counted.
+import { ecosystemGraph } from '../../src/lib/model.mjs';
+import { linkTo } from '../../src/lib/routes.mjs';
+import { plural } from '../../src/lib/site.mjs';
+import type { Site } from '../../src/data';
+import { A, LINK } from '../sections/Rich';
+import { Sections } from '../sections/Sections';
+import { Card, Grid, P } from '../ui/Card';
+import { Stat } from '../ui/Stat';
+import { Badge } from '../ui/Tone';
+import { EcoGraph } from './ecosystem/EcoGraph.client';
+import { Languages } from './ecosystem/Languages.client';
+
+type Repo = { name: string; description?: string; language?: string; supervised: boolean; local?: boolean; host: string; url: string; pages?: string };
+type Edge = { from: string; to: string; kind: string; why?: string; derived?: boolean };
+
+// What each kind of relation means and where its evidence comes from.
+export const KIND_TEXT: Record<string, string> = {
+  'supervised by': 'the repository tracks .ai/manifest.yaml: Majordomus owns its rules, gates and task lifecycle',
+  uses: 'a dependency manifest of the repository (package.json, Cargo.toml, mix.exs, .gitmodules and the like) names the other one',
+  'links to': 'a tracked file of the repository names the other one\'s public address',
+};
+
+export const cardId = (name: string) => `repo-${name.replace(/[^A-Za-z0-9-]/g, '-')}`;
+
+export function Ecosystem({ site }: { site: Site }) {
+  const { eco, index } = site;
+  const g = ecosystemGraph(eco, eco.center) as { nodes: (Repo & { degree: number; center: boolean })[]; edges: Edge[]; kinds: { key: string; value: number }[] };
+  const scan = eco.scan as { at: string; public: number; private: number };
+  const repos = eco.repos as Repo[];
+  const file = (name: string) => index.get(`repo:${name}`)?.file as string | undefined;
+  const nodes = g.nodes.map((n) => ({ name: n.name, degree: n.degree, center: n.center, supervised: n.supervised, file: file(n.name) }));
+  const kinds = g.kinds.map((k) => ({ key: k.key, value: k.value, text: KIND_TEXT[k.key] || 'reviewed by a person in public/relations.json' }));
+  const rows = g.edges.map((e) => [
+    linkTo(index, 'repo', e.from), e.kind, linkTo(index, 'repo', e.to),
+    e.derived ? { badge: 'derived', tone: 'primary' } : { badge: 'reviewed', tone: 'green' }, e.why || '',
+  ]);
+  return (
+    <>
+      <Grid cols="sm:grid-cols-2 xl:grid-cols-4">
+        <Stat value={scan.public} label="public repositories in the workspace" note={`scanned ${scan.at}`} />
+        <Stat value={scan.private} label="private projects, never named" note="counted, not shown" />
+        <Stat value={g.edges.length} label="relations" note={`${g.edges.filter((e) => e.derived).length} derived from the repositories themselves`} />
+        <Stat value={eco.totals.public_active} label="public, active repositories of the owner" note={`${eco.totals.github} on GitHub, ${eco.totals.gitlab} on GitLab`} />
+      </Grid>
+      <Card title="Where homenet sits">
+        <P>The owner keeps every project in one workspace folder. On {scan.at} a scan of that folder found {plural(scan.public, 'public repository', 'public repositories')} of the owner, and {plural(scan.private, 'private project')}, which are counted and never named. A repository counts as public only when an anonymous <code>git ls-remote</code> of it succeeds and the GitHub or GitLab public listing names it too. Worktree folders and client work are skipped without looking inside.</P>
+        <P>Each relation comes from evidence in the repositories themselves, or from a person&apos;s review in <code>public/relations.json</code>:</P>
+        <ul className="mb-4 ml-5 list-disc space-y-1 text-gray-500 dark:text-gray-400" id="relation-kinds">
+          {kinds.map((k) => <li key={k.key}><b className="text-gray-900 dark:text-white">{k.key}</b> ({k.value}): {k.text}.</li>)}
+        </ul>
+        <P>In the graph, homenet sits in the middle and every repository on a ring by its distance from it. Untick a kind of relation to hide it; click a repository to find its card below; each card leads to the repository&apos;s own page, which lists its relations both ways.</P>
+      </Card>
+      <EcoGraph center={eco.center} nodes={nodes} edges={g.edges.map(({ from, to, kind }) => ({ from, to, kind }))}
+        kinds={kinds.map(({ key, value }) => ({ key, value }))} label={`Graph of ${repos.length} related repositories around ${eco.center}`} />
+      <Languages items={eco.totals.languages} />
+      <Grid cols="md:grid-cols-2 xl:grid-cols-3">
+        {repos.map((r) => (
+          <Card key={r.name} title={r.name} id={cardId(r.name)} className="transition-shadow">
+            <p className="mb-3 text-sm text-gray-500 dark:text-gray-400">{r.description || 'No description.'}</p>
+            <div className="mb-3">
+              {r.language ? <Badge tone="primary">{r.language}</Badge> : null}
+              {r.supervised ? <Badge tone="green">Majordomus</Badge> : null}
+              {r.local ? <Badge tone="yellow">in the workspace</Badge> : null}
+              <Badge>{r.host}</Badge>
+            </div>
+            <div className="flex flex-wrap gap-3 text-sm">
+              {file(r.name) ? <A href={file(r.name)!} entity={`repo:${r.name}`}>details</A> : null}
+              <a className={LINK} href={r.url}>source</a>
+              {r.pages ? <a className={LINK} href={r.pages}>site</a> : null}
+            </div>
+          </Card>
+        ))}
+      </Grid>
+      <Sections specs={[{
+        component: 'table', id: 'relation-table', title: 'Every relation, with its evidence',
+        headers: ['From', 'Relation', 'To', 'Source', 'Evidence'], rows, empty: 'No relation.',
+      }]} />
+    </>
+  );
+}

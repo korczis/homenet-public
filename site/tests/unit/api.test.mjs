@@ -4,8 +4,8 @@ import { join } from 'node:path';
 import { tmpdir } from 'node:os';
 import * as a from '../../src/lib/api.mjs';
 import { alertRules, nodes } from '../../src/lib/model.mjs';
-import { PAGES, PAGES_URL } from '../../src/lib/pages.mjs';
-import { readData } from '../../scripts/build.mjs';
+import { PAGES, PAGES_URL } from '../../src/lib/site.mjs';
+import { readData } from '../../src/lib/source.mjs';
 import { writeApi } from '../../scripts/api.mjs';
 import { scanText } from '../../scripts/leak-gate.mjs';
 
@@ -134,13 +134,13 @@ describe('api functions', () => {
     const named = alertRules(data).rules.find((r) => !/\$labels\.public_name/.test(r.summary)
       && data.hosts.some((h) => new RegExp(`\\b${h.name}\\b`).test(r.summary)));
     const host = data.hosts.find((h) => new RegExp(`\\b${h.name}\\b`).test(named.summary));
-    expect(a.alertsFor(data, host.name).map((x) => x.alert)).toContain(named.alert);
+    expect(a.hostAlerts(data, host.name).map((x) => x.alert)).toContain(named.alert);
     const quiet = data.hosts.find((h) => !h.pages);
     const loud = data.hosts.find((h) => h.pages);
-    const pageRule = a.alertsFor(data, quiet.name).find((x) => x.severity === 'page');
+    const pageRule = a.hostAlerts(data, quiet.name).find((x) => x.severity === 'page');
     expect(pageRule.pages).toBe(false);
-    expect(a.alertsFor(data, loud.name).find((x) => x.alert === pageRule.alert).pages).toBe(true);
-    expect(a.alertsFor(data, quiet.name).every((x) => !x.text.includes('‹machine›'))).toBe(true);
+    expect(a.hostAlerts(data, loud.name).find((x) => x.alert === pageRule.alert).pages).toBe(true);
+    expect(a.hostAlerts(data, quiet.name).every((x) => !x.text.includes('‹machine›'))).toBe(true);
   });
 
   it('routes, answers DNS, filters alerts, and summarises decisions', () => {

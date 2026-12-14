@@ -1,28 +1,16 @@
 <svg width="720" height="360" xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" version="1.1" baseProfile="full" viewBox="0 0 720 360">
 <rect width="720" height="360" x="0" y="0" fill="#ffffff"></rect>
 <path d="M90.5 40L90.5 336" fill="none" pointer-events="visible" stroke="#e5e7eb" class="zr0-cls-0"></path>
-<path d="M237.5 40L237.5 336" fill="none" pointer-events="visible" stroke="#e5e7eb" class="zr0-cls-0"></path>
-<path d="M385.5 40L385.5 336" fill="none" pointer-events="visible" stroke="#e5e7eb" class="zr0-cls-0"></path>
-<path d="M532.5 40L532.5 336" fill="none" pointer-events="visible" stroke="#e5e7eb" class="zr0-cls-0"></path>
+<path d="M208.5 40L208.5 336" fill="none" pointer-events="visible" stroke="#e5e7eb" class="zr0-cls-0"></path>
+<path d="M326.5 40L326.5 336" fill="none" pointer-events="visible" stroke="#e5e7eb" class="zr0-cls-0"></path>
+<path d="M444.5 40L444.5 336" fill="none" pointer-events="visible" stroke="#e5e7eb" class="zr0-cls-0"></path>
+<path d="M562.5 40L562.5 336" fill="none" pointer-events="visible" stroke="#e5e7eb" class="zr0-cls-0"></path>
 <path d="M680.5 40L680.5 336" fill="none" pointer-events="visible" stroke="#e5e7eb" class="zr0-cls-0"></path>
 <path d="M90.5 40L90.5 336" fill="none" pointer-events="visible" stroke="#e5e7eb" stroke-linecap="round" class="zr0-cls-0"></path>
-<path d="M90 40.5L85 40.5" fill="none" pointer-events="visible" stroke="#e5e7eb" class="zr0-cls-0"></path>
-<path d="M90 64.5L85 64.5" fill="none" pointer-events="visible" stroke="#e5e7eb" class="zr0-cls-0"></path>
-<path d="M90 89.5L85 89.5" fill="none" pointer-events="visible" stroke="#e5e7eb" class="zr0-cls-0"></path>
-<path d="M90 114.5L85 114.5" fill="none" pointer-events="visible" stroke="#e5e7eb" class="zr0-cls-0"></path>
-<path d="M90 138.5L85 138.5" fill="none" pointer-events="visible" stroke="#e5e7eb" class="zr0-cls-0"></path>
-<path d="M90 163.5L85 163.5" fill="none" pointer-events="visible" stroke="#e5e7eb" class="zr0-cls-0"></path>
-<path d="M90 188.5L85 188.5" fill="none" pointer-events="visible" stroke="#e5e7eb" class="zr0-cls-0"></path>
-<path d="M90 212.5L85 212.5" fill="none" pointer-events="visible" stroke="#e5e7eb" class="zr0-cls-0"></path>
-<path d="M90 237.5L85 237.5" fill="none" pointer-events="visible" stroke="#e5e7eb" class="zr0-cls-0"></path>
-<path d="M90 262.5L85 262.5" fill="none" pointer-events="visible" stroke="#e5e7eb" class="zr0-cls-0"></path>
-<path d="M90 286.5L85 286.5" fill="none" pointer-events="visible" stroke="#e5e7eb" class="zr0-cls-0"></path>
-<path d="M90 311.5L85 311.5" fill="none" pointer-events="visible" stroke="#e5e7eb" class="zr0-cls-0"></path>
-<path d="M90 336.5L85 336.5" fill="none" pointer-events="visible" stroke="#e5e7eb" class="zr0-cls-0"></path>
 <text dominant-baseline="central" text-anchor="end" style="font-size:12px;font-family:Inter, Segoe UI, Helvetica, Arial, sans-serif;" transform="translate(82 52.3333)" fill="#6b7280">JavaScript</text>
 <text dominant-baseline="central" text-anchor="end" style="font-size:12px;font-family:Inter, Segoe UI, Helvetica, Arial, sans-serif;" transform="translate(82 77)" fill="#6b7280">Ruby</text>
-<text dominant-baseline="central" text-anchor="end" style="font-size:12px;font-family:Inter, Segoe UI, Helvetica, Arial, sans-serif;" transform="translate(82 101.6667)" fill="#6b7280">Elixir</text>
-<text dominant-baseline="central" text-anchor="end" style="font-size:12px;font-family:Inter, Segoe UI, Helvetica, Arial, sans-serif;" transform="translate(82 126.3333)" fill="#6b7280">Shell</text>
+<text dominant-baseline="central" text-anchor="end" style="font-size:12px;font-family:Inter, Segoe UI, Helvetica, Arial, sans-serif;" transform="translate(82 101.6667)" fill="#6b7280">Shell</text>
+<text dominant-baseline="central" text-anchor="end" style="font-size:12px;font-family:Inter, Segoe UI, Helvetica, Arial, sans-serif;" transform="translate(82 126.3333)" fill="#6b7280">Elixir</text>
 <text dominant-baseline="central" text-anchor="end" style="font-size:12px;font-family:Inter, Segoe UI, Helvetica, Arial, sans-serif;" transform="translate(82 151)" fill="#6b7280">Rust</text>
 <text dominant-baseline="central" text-anchor="end" style="font-size:12px;font-family:Inter, Segoe UI, Helvetica, Arial, sans-serif;" transform="translate(82 175.6667)" fill="#6b7280">C</text>
 <text dominant-baseline="central" text-anchor="end" style="font-size:12px;font-family:Inter, Segoe UI, Helvetica, Arial, sans-serif;" transform="translate(82 200.3333)" fill="#6b7280">C++</text>
@@ -32,35 +20,36 @@
 <text dominant-baseline="central" text-anchor="end" style="font-size:12px;font-family:Inter, Segoe UI, Helvetica, Arial, sans-serif;" transform="translate(82 299)" fill="#6b7280">HTML</text>
 <text dominant-baseline="central" text-anchor="end" style="font-size:12px;font-family:Inter, Segoe UI, Helvetica, Arial, sans-serif;" transform="translate(82 323.6667)" fill="#6b7280">Swift</text>
 <text dominant-baseline="central" text-anchor="middle" style="font-size:12px;font-family:Inter, Segoe UI, Helvetica, Arial, sans-serif;" y="6" transform="translate(90 344)" fill="#6b7280">0</text>
-<text dominant-baseline="central" text-anchor="middle" style="font-size:12px;font-family:Inter, Segoe UI, Helvetica, Arial, sans-serif;" y="6" transform="translate(237.5 344)" fill="#6b7280">10</text>
-<text dominant-baseline="central" text-anchor="middle" style="font-size:12px;font-family:Inter, Segoe UI, Helvetica, Arial, sans-serif;" y="6" transform="translate(385 344)" fill="#6b7280">20</text>
-<text dominant-baseline="central" text-anchor="middle" style="font-size:12px;font-family:Inter, Segoe UI, Helvetica, Arial, sans-serif;" y="6" transform="translate(532.5 344)" fill="#6b7280">30</text>
-<text dominant-baseline="central" text-anchor="middle" style="font-size:12px;font-family:Inter, Segoe UI, Helvetica, Arial, sans-serif;" y="6" transform="translate(680 344)" fill="#6b7280">40</text>
-<path d="M90 43.8l575.3 0l0 17l-575.2 0Z" fill="#2a78d6" ecmeta_series_index="0" ecmeta_data_index="0" ecmeta_ssr_type="chart" class="zr0-cls-1"></path>
-<path d="M90 68.5l368.8 0l0 17l-368.7 0Z" fill="#2a78d6" ecmeta_series_index="0" ecmeta_data_index="1" ecmeta_ssr_type="chart" class="zr0-cls-1"></path>
-<path d="M90 93.2l236 0l0 17l-236 0Z" fill="#2a78d6" ecmeta_series_index="0" ecmeta_data_index="2" ecmeta_ssr_type="chart" class="zr0-cls-1"></path>
-<path d="M90 117.8l236 0l0 17l-236 0Z" fill="#2a78d6" ecmeta_series_index="0" ecmeta_data_index="3" ecmeta_ssr_type="chart" class="zr0-cls-1"></path>
-<path d="M90 142.5l191.8 0l0 17l-191.7 0Z" fill="#2a78d6" ecmeta_series_index="0" ecmeta_data_index="4" ecmeta_ssr_type="chart" class="zr0-cls-1"></path>
-<path d="M90 167.2l103.3 0l0 17l-103.2 0Z" fill="#2a78d6" ecmeta_series_index="0" ecmeta_data_index="5" ecmeta_ssr_type="chart" class="zr0-cls-1"></path>
-<path d="M90 191.8l103.3 0l0 17l-103.2 0Z" fill="#2a78d6" ecmeta_series_index="0" ecmeta_data_index="6" ecmeta_ssr_type="chart" class="zr0-cls-1"></path>
-<path d="M90 216.5l59 0l0 17l-59 0Z" fill="#2a78d6" ecmeta_series_index="0" ecmeta_data_index="7" ecmeta_ssr_type="chart" class="zr0-cls-1"></path>
-<path d="M90 241.2l44.3 0l0 17l-44.2 0Z" fill="#2a78d6" ecmeta_series_index="0" ecmeta_data_index="8" ecmeta_ssr_type="chart" class="zr0-cls-1"></path>
-<path d="M90 265.8l44.3 0l0 17l-44.2 0Z" fill="#2a78d6" ecmeta_series_index="0" ecmeta_data_index="9" ecmeta_ssr_type="chart" class="zr0-cls-1"></path>
-<path d="M90 290.5l44.3 0l0 17l-44.2 0Z" fill="#2a78d6" ecmeta_series_index="0" ecmeta_data_index="10" ecmeta_ssr_type="chart" class="zr0-cls-1"></path>
-<path d="M90 315.2l44.3 0l0 17l-44.2 0Z" fill="#2a78d6" ecmeta_series_index="0" ecmeta_data_index="11" ecmeta_ssr_type="chart" class="zr0-cls-1"></path>
-<text dominant-baseline="central" text-anchor="start" style="font-size:12px;font-family:Inter, Segoe UI, Helvetica, Arial, sans-serif;" transform="translate(670.25 52.3333)" fill="#333" stroke="rgb(255,255,255)" stroke-width="2" paint-order="stroke" stroke-miterlimit="2">39</text>
-<text dominant-baseline="central" text-anchor="start" style="font-size:12px;font-family:Inter, Segoe UI, Helvetica, Arial, sans-serif;" transform="translate(463.75 77)" fill="#333" stroke="rgb(255,255,255)" stroke-width="2" paint-order="stroke" stroke-miterlimit="2">25</text>
-<text dominant-baseline="central" text-anchor="start" style="font-size:12px;font-family:Inter, Segoe UI, Helvetica, Arial, sans-serif;" transform="translate(331 101.6667)" fill="#333" stroke="rgb(255,255,255)" stroke-width="2" paint-order="stroke" stroke-miterlimit="2">16</text>
-<text dominant-baseline="central" text-anchor="start" style="font-size:12px;font-family:Inter, Segoe UI, Helvetica, Arial, sans-serif;" transform="translate(331 126.3333)" fill="#333" stroke="rgb(255,255,255)" stroke-width="2" paint-order="stroke" stroke-miterlimit="2">16</text>
-<text dominant-baseline="central" text-anchor="start" style="font-size:12px;font-family:Inter, Segoe UI, Helvetica, Arial, sans-serif;" transform="translate(286.75 151)" fill="#333" stroke="rgb(255,255,255)" stroke-width="2" paint-order="stroke" stroke-miterlimit="2">13</text>
-<text dominant-baseline="central" text-anchor="start" style="font-size:12px;font-family:Inter, Segoe UI, Helvetica, Arial, sans-serif;" transform="translate(198.25 175.6667)" fill="#333" stroke="rgb(255,255,255)" stroke-width="2" paint-order="stroke" stroke-miterlimit="2">7</text>
-<text dominant-baseline="central" text-anchor="start" style="font-size:12px;font-family:Inter, Segoe UI, Helvetica, Arial, sans-serif;" transform="translate(198.25 200.3333)" fill="#333" stroke="rgb(255,255,255)" stroke-width="2" paint-order="stroke" stroke-miterlimit="2">7</text>
-<text dominant-baseline="central" text-anchor="start" style="font-size:12px;font-family:Inter, Segoe UI, Helvetica, Arial, sans-serif;" transform="translate(154 225)" fill="#333" stroke="rgb(255,255,255)" stroke-width="2" paint-order="stroke" stroke-miterlimit="2">4</text>
-<text dominant-baseline="central" text-anchor="start" style="font-size:12px;font-family:Inter, Segoe UI, Helvetica, Arial, sans-serif;" transform="translate(139.25 249.6667)" fill="#333" stroke="rgb(255,255,255)" stroke-width="2" paint-order="stroke" stroke-miterlimit="2">3</text>
-<text dominant-baseline="central" text-anchor="start" style="font-size:12px;font-family:Inter, Segoe UI, Helvetica, Arial, sans-serif;" transform="translate(139.25 274.3333)" fill="#333" stroke="rgb(255,255,255)" stroke-width="2" paint-order="stroke" stroke-miterlimit="2">3</text>
-<text dominant-baseline="central" text-anchor="start" style="font-size:12px;font-family:Inter, Segoe UI, Helvetica, Arial, sans-serif;" transform="translate(139.25 299)" fill="#333" stroke="rgb(255,255,255)" stroke-width="2" paint-order="stroke" stroke-miterlimit="2">3</text>
-<text dominant-baseline="central" text-anchor="start" style="font-size:12px;font-family:Inter, Segoe UI, Helvetica, Arial, sans-serif;" transform="translate(139.25 323.6667)" fill="#333" stroke="rgb(255,255,255)" stroke-width="2" paint-order="stroke" stroke-miterlimit="2">3</text>
-<path d="M-5 -5l330.9 0l0 24l-330.9 0Z" transform="translate(15 11)" fill="rgb(0,0,0)" fill-opacity="0" stroke="#ccc" stroke-width="0" class="zr0-cls-0"></path>
+<text dominant-baseline="central" text-anchor="middle" style="font-size:12px;font-family:Inter, Segoe UI, Helvetica, Arial, sans-serif;" y="6" transform="translate(208 344)" fill="#6b7280">10</text>
+<text dominant-baseline="central" text-anchor="middle" style="font-size:12px;font-family:Inter, Segoe UI, Helvetica, Arial, sans-serif;" y="6" transform="translate(326 344)" fill="#6b7280">20</text>
+<text dominant-baseline="central" text-anchor="middle" style="font-size:12px;font-family:Inter, Segoe UI, Helvetica, Arial, sans-serif;" y="6" transform="translate(444 344)" fill="#6b7280">30</text>
+<text dominant-baseline="central" text-anchor="middle" style="font-size:12px;font-family:Inter, Segoe UI, Helvetica, Arial, sans-serif;" y="6" transform="translate(562 344)" fill="#6b7280">40</text>
+<text dominant-baseline="central" text-anchor="middle" style="font-size:12px;font-family:Inter, Segoe UI, Helvetica, Arial, sans-serif;" y="6" transform="translate(680 344)" fill="#6b7280">50</text>
+<path d="M90 43.8l483.8 0l0 17l-483.8 0Z" fill="#2a78d6" ecmeta_series_index="0" ecmeta_data_index="0" ecmeta_ssr_type="chart" class="zr0-cls-1"></path>
+<path d="M90 68.5l295 0l0 17l-295 0Z" fill="#2a78d6" ecmeta_series_index="0" ecmeta_data_index="1" ecmeta_ssr_type="chart" class="zr0-cls-1"></path>
+<path d="M90 93.2l188.8 0l0 17l-188.8 0Z" fill="#2a78d6" ecmeta_series_index="0" ecmeta_data_index="2" ecmeta_ssr_type="chart" class="zr0-cls-1"></path>
+<path d="M90 117.8l177 0l0 17l-177 0Z" fill="#2a78d6" ecmeta_series_index="0" ecmeta_data_index="3" ecmeta_ssr_type="chart" class="zr0-cls-1"></path>
+<path d="M90 142.5l165.2 0l0 17l-165.2 0Z" fill="#2a78d6" ecmeta_series_index="0" ecmeta_data_index="4" ecmeta_ssr_type="chart" class="zr0-cls-1"></path>
+<path d="M90 167.2l82.6 0l0 17l-82.6 0Z" fill="#2a78d6" ecmeta_series_index="0" ecmeta_data_index="5" ecmeta_ssr_type="chart" class="zr0-cls-1"></path>
+<path d="M90 191.8l82.6 0l0 17l-82.6 0Z" fill="#2a78d6" ecmeta_series_index="0" ecmeta_data_index="6" ecmeta_ssr_type="chart" class="zr0-cls-1"></path>
+<path d="M90 216.5l47.2 0l0 17l-47.2 0Z" fill="#2a78d6" ecmeta_series_index="0" ecmeta_data_index="7" ecmeta_ssr_type="chart" class="zr0-cls-1"></path>
+<path d="M90 241.2l35.4 0l0 17l-35.4 0Z" fill="#2a78d6" ecmeta_series_index="0" ecmeta_data_index="8" ecmeta_ssr_type="chart" class="zr0-cls-1"></path>
+<path d="M90 265.8l35.4 0l0 17l-35.4 0Z" fill="#2a78d6" ecmeta_series_index="0" ecmeta_data_index="9" ecmeta_ssr_type="chart" class="zr0-cls-1"></path>
+<path d="M90 290.5l35.4 0l0 17l-35.4 0Z" fill="#2a78d6" ecmeta_series_index="0" ecmeta_data_index="10" ecmeta_ssr_type="chart" class="zr0-cls-1"></path>
+<path d="M90 315.2l35.4 0l0 17l-35.4 0Z" fill="#2a78d6" ecmeta_series_index="0" ecmeta_data_index="11" ecmeta_ssr_type="chart" class="zr0-cls-1"></path>
+<text dominant-baseline="central" text-anchor="start" style="font-size:12px;font-family:Inter, Segoe UI, Helvetica, Arial, sans-serif;" transform="translate(578.8 52.3333)" fill="#333" stroke="rgb(255,255,255)" stroke-width="2" paint-order="stroke" stroke-miterlimit="2">41</text>
+<text dominant-baseline="central" text-anchor="start" style="font-size:12px;font-family:Inter, Segoe UI, Helvetica, Arial, sans-serif;" transform="translate(390 77)" fill="#333" stroke="rgb(255,255,255)" stroke-width="2" paint-order="stroke" stroke-miterlimit="2">25</text>
+<text dominant-baseline="central" text-anchor="start" style="font-size:12px;font-family:Inter, Segoe UI, Helvetica, Arial, sans-serif;" transform="translate(283.8 101.6667)" fill="#333" stroke="rgb(255,255,255)" stroke-width="2" paint-order="stroke" stroke-miterlimit="2">16</text>
+<text dominant-baseline="central" text-anchor="start" style="font-size:12px;font-family:Inter, Segoe UI, Helvetica, Arial, sans-serif;" transform="translate(272 126.3333)" fill="#333" stroke="rgb(255,255,255)" stroke-width="2" paint-order="stroke" stroke-miterlimit="2">15</text>
+<text dominant-baseline="central" text-anchor="start" style="font-size:12px;font-family:Inter, Segoe UI, Helvetica, Arial, sans-serif;" transform="translate(260.2 151)" fill="#333" stroke="rgb(255,255,255)" stroke-width="2" paint-order="stroke" stroke-miterlimit="2">14</text>
+<text dominant-baseline="central" text-anchor="start" style="font-size:12px;font-family:Inter, Segoe UI, Helvetica, Arial, sans-serif;" transform="translate(177.6 175.6667)" fill="#333" stroke="rgb(255,255,255)" stroke-width="2" paint-order="stroke" stroke-miterlimit="2">7</text>
+<text dominant-baseline="central" text-anchor="start" style="font-size:12px;font-family:Inter, Segoe UI, Helvetica, Arial, sans-serif;" transform="translate(177.6 200.3333)" fill="#333" stroke="rgb(255,255,255)" stroke-width="2" paint-order="stroke" stroke-miterlimit="2">7</text>
+<text dominant-baseline="central" text-anchor="start" style="font-size:12px;font-family:Inter, Segoe UI, Helvetica, Arial, sans-serif;" transform="translate(142.2 225)" fill="#333" stroke="rgb(255,255,255)" stroke-width="2" paint-order="stroke" stroke-miterlimit="2">4</text>
+<text dominant-baseline="central" text-anchor="start" style="font-size:12px;font-family:Inter, Segoe UI, Helvetica, Arial, sans-serif;" transform="translate(130.4 249.6667)" fill="#333" stroke="rgb(255,255,255)" stroke-width="2" paint-order="stroke" stroke-miterlimit="2">3</text>
+<text dominant-baseline="central" text-anchor="start" style="font-size:12px;font-family:Inter, Segoe UI, Helvetica, Arial, sans-serif;" transform="translate(130.4 274.3333)" fill="#333" stroke="rgb(255,255,255)" stroke-width="2" paint-order="stroke" stroke-miterlimit="2">3</text>
+<text dominant-baseline="central" text-anchor="start" style="font-size:12px;font-family:Inter, Segoe UI, Helvetica, Arial, sans-serif;" transform="translate(130.4 299)" fill="#333" stroke="rgb(255,255,255)" stroke-width="2" paint-order="stroke" stroke-miterlimit="2">3</text>
+<text dominant-baseline="central" text-anchor="start" style="font-size:12px;font-family:Inter, Segoe UI, Helvetica, Arial, sans-serif;" transform="translate(130.4 323.6667)" fill="#333" stroke="rgb(255,255,255)" stroke-width="2" paint-order="stroke" stroke-miterlimit="2">3</text>
+<path d="M-5 -5l330.9 0l0 24l-330.9 0Z" transform="translate(15 11)" fill="rgb(0,0,0)" fill-opacity="0" stroke="#3c3c41" stroke-width="0" class="zr0-cls-0"></path>
 <text dominant-baseline="central" text-anchor="start" style="font-size:14px;font-family:Inter, Segoe UI, Helvetica, Arial, sans-serif;font-weight:bold;" xml:space="preserve" y="7" transform="translate(15 11)" fill="#111827">Primary languages of the public GitHub repositories</text>
 <style ><![CDATA[
 .zr0-cls-0:hover {

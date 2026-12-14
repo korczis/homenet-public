@@ -1,122 +1,172 @@
-// The route layer is the law of the site: every entity of the data has its own page, every page is
-// composed from data-driven components, and every internal link on every page resolves to a page
-// that exists. These tests hold that over the real public data and over edge cases.
-import { describe, expect, it } from 'vitest';
+// The route layer against the data (rule project.every-entity-has-a-page): one page per entity
+// of each kind, counted from the data on its own and proven able to fail (drop one entity and
+// the count check names its kind); the pages at the edges of the data; the head an exported
+// entity page carries; and the host page and the API saying the same thing about every machine
+// (one alertsFor, one measuredOf, in model.mjs).
+import { describe, expect, it, vi } from 'vitest';
 import { readFileSync } from 'node:fs';
+import { renderToStaticMarkup } from 'react-dom/server';
+import { createElement as h } from 'react';
 import * as r from '../../src/lib/routes.mjs';
-import * as c from '../../src/lib/components.mjs';
-import { apiPage } from '../../src/lib/apipage.mjs';
-import { measuredPage } from '../../src/lib/measuredpage.mjs';
-import { PAGES } from '../../src/lib/pages.mjs';
+import * as m from '../../src/lib/model.mjs';
+import { hostDetail } from '../../src/lib/api.mjs';
+import { headProblems } from '../../scripts/build.mjs';
 
-const data = JSON.parse(readFileSync(new URL('../../../public/homenet.json', import.meta.url), 'utf8'));
-const eco = JSON.parse(readFileSync(new URL('../../../public/ecosystem.json', import.meta.url), 'utf8'));
+vi.mock('next/navigation', () => ({ usePathname: () => '/homenet-public/host-core.html' }));
+
+const read = (f) => JSON.parse(readFileSync(new URL(`../../../public/${f}`, import.meta.url), 'utf8'));
+const data = read('homenet.json');
+const eco = read('ecosystem.json');
 const index = r.entities(data, eco);
-const files = new Set([...PAGES.map((p) => p.file), ...r.KINDS.map((k) => k.index), ...[...index.values()].map((e) => e.file)]);
-const pageOf = (e) => c.renderSections(r.COMPOSE[e.kind](e, data, index, eco));
-const internal = (html) => [...html.matchAll(/href="([^"#?]+\.html)[^"]*"/g)].map((m) => m[1]);
+const section = (specs, title) => specs.find((s) => s.title === title);
 
-describe('routes', () => {
-  it('gives every entity of the data its own page', () => {
+describe('one source for what a machine is watched by and what was measured', () => {
+  it('gives the host page and the API entity the same alert rules and measurement, for every machine', () => {
+    for (const h of data.hosts) {
+      const specs = r.COMPOSE.host(index.get(r.key('host', h.name)), data, index, eco);
+      const api = hostDetail(data, h.name);
+      const onPage = section(specs, 'Alert rules that can fire here').rows.map((row) => r.plain(row[0]));
+      expect(onPage, h.name).toEqual(api.alerts.map((a) => a.alert));
+      expect(onPage, h.name).toEqual(m.alertsFor(data, h.name).map((a) => a.alert));
+      const measured = specs.find((s) => /^Measured from /.test(s.title || ''));
+      expect(Boolean(measured), h.name).toBe(api.measured !== null);
+      if (api.measured) {
+        expect(measured.rows.find(([k]) => k === 'Open TCP ports')[1], h.name).toBe(String(api.measured.services.length));
+      }
+    }
+  });
+
+  it('matches a machine by its whole name only, or a rule templated over every machine', () => {
+    const rule = (text) => ({ text });
+    expect(m.watches(rule('core is down'), 'core')).toBe(true);
+    expect(m.watches(rule('score is down'), 'core')).toBe(false);
+    expect(m.watches(rule('core-2 is down'), 'core')).toBe(false);
+    expect(m.watches(rule('‹machine› is down'), 'anything')).toBe(true);
+    expect(m.watches(rule('a.b is down'), 'a.b')).toBe(true);
+    expect(m.watches(rule('axb is down'), 'a.b')).toBe(false);
+    expect(m.measuredOf({ ...data, measured: null }, data.hosts[0].name)).toBe(null);
+    expect(m.measuredOf(data, 'nowhere')).toBe(null);
+  });
+});
+
+// How many entities of each kind the data holds, counted without the route layer.
+function expected(d, e) {
+  const hosts = new Set(d.hosts.map((x) => x.name));
+  const distinct = (xs) => new Set(xs).size;
+  return {
+    host: d.hosts.length,
+    link: d.links.length,
+    service: distinct([...d.hosts.flatMap((x) => x.services || []), ...((d.observability || {}).services || []).map((x) => x.name)]),
+    alert: ((d.observability || {}).alerts || []).length,
+    adr: (d.adrs || []).length,
+    round: (d.consensus || []).length,
+    tool: ((d.positioning || {}).market || []).length,
+    repo: ((e && e.repos) || []).length,
+    role: distinct(d.hosts.map((x) => x.role)),
+    kind: distinct(d.links.map((l) => l.kind)),
+    port: distinct(((d.measured || {}).hosts || []).flatMap((x) => x.services.map((sv) => sv.port))),
+    node: distinct(d.links.flatMap((l) => [l.from, l.to]).filter((n) => !hosts.has(n))),
+  };
+}
+// The kinds whose page count differs from the data, with both numbers; [] when every one agrees.
+const mismatches = (idx, d, e) => {
+  const n = r.counts(idx);
+  const want = expected(d, e);
+  return r.KINDS.filter((k) => n[k.kind] !== want[k.kind]).map((k) => `${k.kind}: ${n[k.kind]} pages, ${want[k.kind]} in the data`);
+};
+const text = (specs) => JSON.stringify(specs);
+
+describe('one page per entity', () => {
+  it('gives every entity of the data its own page, kind by kind', () => {
+    expect(mismatches(index, data, eco)).toEqual([]);
     const n = r.counts(index);
-    expect(n.host).toBe(data.hosts.length);
-    expect(n.link).toBe(data.links.length);
-    expect(n.alert).toBe(data.observability.alerts.length);
-    expect(n.adr).toBe(data.adrs.length);
-    expect(n.round).toBe(data.consensus.length);
-    expect(n.tool).toBe(data.positioning.market.length);
-    expect(n.repo).toBe(eco.repos.length);
-    expect(n.node).toBe(2);
-    expect(n.port).toBe(new Set(data.measured.hosts.flatMap((h) => h.services.map((s) => s.port))).size);
     for (const k of r.KINDS) expect(n[k.kind], k.kind).toBeGreaterThan(0);
+    expect(n.node).toBe(2);
     expect(new Set([...index.values()].map((e) => e.file)).size).toBe(index.size);
   });
 
-  it('composes every page from components, and every internal link resolves', () => {
-    for (const e of index.values()) {
-      const html = pageOf(e);
-      expect(html.length, e.file).toBeGreaterThan(200);
-      for (const href of internal(html)) expect(files.has(href), `${e.file} -> ${href}`).toBe(true);
-    }
+  it('fails when one entity of any kind loses its page (the negative control)', () => {
     for (const k of r.KINDS) {
-      const html = c.renderSections([r.catalogue(index, k.kind)]);
-      expect(html).toContain(`id="catalogue-${k.kind}"`);
-      for (const href of internal(html)) expect(files.has(href), `${k.index} -> ${href}`).toBe(true);
+      const dropped = new Map(index);
+      dropped.delete([...index.keys()].find((x) => x.startsWith(`${k.kind}:`)));
+      expect(mismatches(dropped, data, eco), k.kind).toEqual([expect.stringMatching(new RegExp(`^${k.kind}: `))]);
     }
   });
 
-  it('names, links, crumbs, pages and searches', () => {
-    expect(r.slug('A b/C')).toBe('a-b-c');
-    expect(r.file('host', 'core')).toBe('host-core.html');
-    expect(r.vertexKind(data, 'core')).toBe('host');
-    expect(r.vertexKind(data, 'internet')).toBe('node');
-    expect(r.linkTo(index, 'host', 'core')).toContain('href="host-core.html"');
-    expect(r.linkTo(index, 'host', 'nowhere', '<x>')).toBe('&lt;x&gt;');
-    const hosts = [...index.values()].filter((e) => e.kind === 'host');
-    expect(r.pager(index, hosts[0]).prev).toBe(null);
-    expect(r.pager(index, hosts.at(-1)).next).toBe(null);
-    expect(r.pager(index, hosts[1]).prev.id).toBe(hosts[0].id);
-    expect(r.crumbs(hosts[0])).toEqual([{ title: 'Machines', href: 'machines.html' }, { title: hosts[0].title }]);
-    const s = r.searchIndex(index, PAGES);
-    expect(s.length).toBe(PAGES.length + r.KINDS.length + index.size);
-    expect(s.find((x) => x.h === 'host-core.html').k).toBe('Machine');
-    const core = data.hosts.find((h) => h.name === 'core');
-    expect(r.alertsFor(data, core).length).toBeGreaterThan(0);
-    expect(r.measuredOf(data, 'core').name).toBe('core');
-    expect(r.measuredOf({ ...data, measured: null }, 'core')).toBe(null);
+  it('holds at the edges: nothing measured, an offline machine, a system with null fields', () => {
+    const bare = { ...data, measured: null };
+    const bi = r.entities(bare, eco);
+    expect(mismatches(bi, bare, eco)).toEqual([]);
+    expect(r.counts(bi).port).toBe(0);
+    for (const h of data.hosts) expect(text(r.COMPOSE.host(bi.get(r.key('host', h.name)), bare, bi, eco))).not.toContain('Open ports (nmap');
+
+    const name = data.measured.hosts[0].name;
+    const offline = { ...data, measured: { ...data.measured, hosts: data.measured.hosts.map((x) => (x.name === name ? { ...x, up: false, services: [] } : x)) } };
+    const oi = r.entities(offline, eco);
+    expect(mismatches(oi, offline, eco)).toEqual([]);
+    const page = text(r.COMPOSE.host(oi.get(r.key('host', name)), offline, oi, eco));
+    expect(page).toContain('does not answer');
+    expect(page).toContain('Not scanned: the machine did not answer.');
+
+    const blank = { kernel: null, machine: null, os: null, cores: null, mem_gb: null, disk_gb: null, disk_used_pct: null, load1: null, uptime_days: null };
+    const nulls = { ...data, measured: { ...data.measured, hosts: data.measured.hosts.map((x) => ({ ...x, system: x.name === name ? blank : x.system })) } };
+    const ni = r.entities(nulls, eco);
+    const sys = text(r.COMPOSE.host(ni.get(r.key('host', name)), nulls, ni, eco));
+    expect(sys).toContain('withheld: it carries a private name');
+    expect(sys).toContain('of ? GB disk used');
   });
 
-  it('covers the edges: nothing measured, offline, empty sections', () => {
-    const bare = { ...data, measured: null, paths: { paths: [] } };
-    const idx = r.entities(bare, { repos: [], relations: [] });
-    expect(r.counts(idx).port).toBe(0);
-    for (const e of idx.values()) expect(c.renderSections(r.COMPOSE[e.kind](e, bare, idx, { relations: [] }))).not.toContain('Open ports (nmap');
-    const lone = { ...data, hosts: data.hosts.map((h) => ({ ...h, services: undefined, agent: false })), observability: { ...data.observability, alerts: [] } };
-    const li = r.entities(lone, eco);
-    const host = li.get('host:core');
-    expect(c.renderSections(r.COMPOSE.host(host, lone, li, eco))).toContain('No declared services.');
-    const offline = data.measured.hosts.find((h) => !h.up);
-    expect(c.renderSections(r.COMPOSE.host(index.get(`host:${offline.name}`), data, index, eco))).toContain('does not answer');
-    const silent = { ...data, measured: { ...data.measured, hosts: data.measured.hosts.map((h) => ({ ...h, lan: h.lan && { ...h.lan, hops: [] }, tailnet: null, system: h.system && { ...h.system, kernel: null, disk_used_pct: null, cores: null } })) } };
-    const si = r.entities(silent, eco);
-    const html = c.renderSections(r.COMPOSE.host(si.get('host:core'), silent, si, eco));
-    expect(html).not.toContain('data-component="hops"');
-    expect(html).toContain('withheld: it carries a private name');
-    const solo = { ...data, positioning: { ...data.positioning, market: [data.positioning.market[0]], round: 99 } };
-    const so = r.entities(solo, eco);
-    expect(c.renderSections(r.COMPOSE.tool(so.get(`tool:${solo.positioning.market[0].tool}`), solo, so, eco))).toContain('The only tool of its category.');
-    expect(c.renderSections(r.COMPOSE.round(so.get('round:1'), solo, so, eco))).toContain('No resolutions published for this round.');
-    const loneRepo = { repos: [{ name: 'x', host: 'github', url: 'https://github.com/o/x', description: '', language: '', pages: '', supervised: false }], relations: [] };
-    const ri = r.entities(data, loneRepo);
-    expect(c.renderSections(r.COMPOSE.repo(ri.get('repo:x'), data, ri, loneRepo))).toContain('No reviewed relation.');
+  it('holds at the edges: a solo tool, a round with no resolutions, a repository with no relations', () => {
+    const first = data.positioning.market[0];
+    const solo = { ...data, positioning: { ...data.positioning, market: [first], date: 'no-such-round' } };
+    const si = r.entities(solo, eco);
+    expect(mismatches(si, solo, eco)).toEqual([]);
+    expect(text(r.COMPOSE.tool(si.get(r.key('tool', first.tool)), solo, si, eco))).toContain('The only tool of its category.');
+    expect(text(r.COMPOSE.round(si.get(r.key('round', '1')), solo, si, eco))).toContain('No resolutions published for this round.');
+
+    const lone = { repos: [{ name: 'x', host: 'github', url: 'https://github.com/o/x', description: '', language: '', pages: '', supervised: false }], relations: [] };
+    const li = r.entities(data, lone);
+    expect(mismatches(li, data, lone)).toEqual([]);
+    expect(text(r.COMPOSE.repo(li.get('repo:x'), data, li, lone))).toContain('No reviewed relation.');
   });
 });
 
-describe('components', () => {
-  it('renders every component, empty ones included', () => {
-    expect(c.dataTable({ title: 'T', headers: ['A'], rows: [], empty: 'none' })).toContain('data-empty');
-    const t = c.dataTable({ title: 'T', search: true, sort: true, headers: ['A'], rows: [['1'], ['x'.repeat(60)]] });
-    expect(t).toContain('data-table-search');
-    expect(t).toContain('data-sort="0"');
-    expect(t).toContain('min-w-[16rem]');
-    expect(c.dataTable({ title: 'T', subtitle: 'S', headers: ['A'], rows: [['1']] })).not.toContain('data-table-search');
-    const html = c.renderSections([
-      { component: 'badges', title: 'B', items: [], empty: 'no' },
-      { component: 'actions', title: 'A', items: [['x', 'y.html']] },
-      { component: 'bars', id: 'b', title: 'Bars', label: 'L', unit: ' ms', series: ['a'], items: [{ name: 'n', href: 'h.html', values: [null] }] },
-      { component: 'hops', id: 'h', title: 'Hops', label: 'L', series: [{ name: 's', hops: [{ name: 'a', rtt_ms: null, href: null }, { name: 'b', rtt_ms: 1, href: 'b.html' }] }] },
-    ]);
-    expect(html).toContain('data-component="bars"');
-    expect(html).toContain('a: no answer');
-    expect(html).toContain('n</a>: a none');
+describe('the resolutions of a round', () => {
+  const rounds = [...index.values()].filter((e) => e.kind === 'round');
+  const rows = (d, idx, id) => section(r.COMPOSE.round(idx.get(r.key('round', id)), d, idx, eco), 'What was agreed and done').rows.length;
+
+  it('shows them on the round the positioning came from (its folder), and on no other', () => {
+    expect(rounds.length).toBeGreaterThan(1);
+    expect(rounds.filter((e) => e.round.date === data.positioning.date)).toHaveLength(1);
+    for (const e of rounds) expect(rows(data, index, e.id) > 0, e.id).toBe(e.round.date === data.positioning.date);
+  });
+
+  it('shows them on the newest round when they came from it, and not on an older one', () => {
+    const [older, newest] = [rounds[0], rounds.at(-1)];
+    const d = { ...data, positioning: { ...data.positioning, date: newest.round.date } };
+    const idx = r.entities(d, eco);
+    expect(rows(d, idx, newest.id)).toBe(data.positioning.resolutions.length);
+    expect(rows(d, idx, older.id)).toBe(0);
+    const none = { ...data, positioning: { ...data.positioning, date: undefined } };
+    expect(rounds.map((e) => rows(none, r.entities(none, eco), e.id))).toEqual(rounds.map(() => 0));
   });
 });
 
-describe('derived pages', () => {
-  it('lists every endpoint and tool, and what was measured', () => {
-    expect(apiPage(data)).toContain('data-endpoint');
-    expect(apiPage(data)).toContain('data-tool');
-    expect(measuredPage(data, index)).toContain('data-component="hops"');
-    expect(measuredPage({ ...data, measured: null }, index)).toContain('Nothing measured is published yet');
+describe('the head of an exported entity page', () => {
+  it('carries the canonical address, OpenGraph title and url, and JSON-LD of the same address', async () => {
+    const { resolve, metadataOf } = await import('../../components/pages/resolve.tsx');
+    const { Page } = await import('../../components/shell/Page.tsx');
+    const file = index.get(r.key('host', data.hosts[0].name)).file;
+    const { meta, body } = resolve(file.replace(/\.html$/, ''));
+    const md = metadataOf(meta);
+    // The head as next build writes it from this metadata, and the body from the same Page.
+    const html = `<link rel="canonical" href="${md.alternates.canonical}"/>`
+      + `<meta property="og:title" content="${md.openGraph.title}"/><meta property="og:url" content="${md.openGraph.url}"/>`
+      + renderToStaticMarkup(h(Page, { meta }, body));
+    expect(headProblems(html, file)).toEqual([]);
+    expect(md.openGraph.title).toBe(`${data.hosts[0].name} · homenet`);
+    const ld = JSON.parse(/<script type="application\/ld\+json">([\s\S]*?)<\/script>/.exec(html)[1]);
+    expect(ld).toMatchObject({ '@type': r.KIND.host.schema, name: data.hosts[0].name, url: md.alternates.canonical });
+    expect(headProblems(html.replace(/<link rel="canonical"[^>]*>/, ''), file)).toEqual([`${file}: canonical`]);
   });
 });

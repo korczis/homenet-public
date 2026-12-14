@@ -1,95 +1,123 @@
+// The browser coverage gate, on a small fake export: a chunk with a sectioned source map whose
+// sources are a client component and a shared module, V8 coverage of it, the unit suite's
+// coverage, exemptions with and without a reason, and a client component no test loaded.
 import { describe, expect, it } from 'vitest';
-import { mkdtempSync, mkdirSync, readFileSync, writeFileSync, existsSync } from 'node:fs';
+import { existsSync, mkdirSync, mkdtempSync, writeFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { tmpdir } from 'node:os';
-import * as c from '../../scripts/e2e-coverage.mjs';
+import { encode } from '@jridgewell/sourcemap-codec';
+import * as g from '../../scripts/e2e-coverage.mjs';
 
-const file = join(c.SITE, 'src/client/pages/overview.mjs');
-const source = readFileSync(file, 'utf8');
+const CHUNK = 'function a(){return 1}\nfunction b(){return 2}\na();\nfunction c(){return 3}\nc();\n';
 
-function raw(count) {
-  const dir = mkdtempSync(join(tmpdir(), 'cov-'));
-  mkdirSync(join(dir, 'raw'));
-  const entry = (url) => ({ url, source, functions: [{ functionName: '', isBlockCoverage: true, ranges: [{ startOffset: 0, endOffset: source.length, count }] }] });
-  writeFileSync(join(dir, 'raw', 'a.json'), JSON.stringify([
-    entry('http://localhost:4173/homenet-public/js/client/pages/overview.mjs'),
-    entry('http://localhost:4173/homenet-public/js/client/pages/gone.mjs'),
-    entry('http://localhost:4173/homenet-public/vendor/echarts.mjs'),
-  ]));
-  return join(dir, 'raw');
+// A site with components/x.client.tsx (lines 1-3 shipped), src/lib/s.mjs (lines 1-2 shipped)
+// and components/never.client.tsx (not shipped).
+function fakeSite({ reason = 'a reason', unit = true } = {}) {
+  const site = mkdtempSync(join(tmpdir(), 'cov-'));
+  const chunks = join(site, 'out/_next/static/chunks');
+  mkdirSync(chunks, { recursive: true });
+  mkdirSync(join(site, 'components'), { recursive: true });
+  mkdirSync(join(site, 'src/lib'), { recursive: true });
+  writeFileSync(join(site, 'components/x.client.tsx'), `const a = 1;\nconst b = 2;\n/* v8 ignore next -- ${reason} */\nconst c = 3;\n`.replace(' -- a reason', reason ? ` -- ${reason}` : ''));
+  writeFileSync(join(site, 'components/never.client.tsx'), 'export const n = 1;\n/* c8 ignore start -- kept */\nx;\n/* c8 ignore stop */\n');
+  writeFileSync(join(site, 'src/lib/s.mjs'), 'export const c = 3;\nc();\n');
+  writeFileSync(join(chunks, 'k.js'), `${CHUNK}//# sourceMappingURL=k.js.map\n`);
+  writeFileSync(join(chunks, 'nomap.js'), CHUNK);
+  writeFileSync(join(chunks, 'lost.js'), `${CHUNK}//# sourceMappingURL=gone.map\n`);
+  const own = { version: 3, sources: ['turbopack:///[project]/components/x.client.tsx', 'turbopack:///[project]/node_modules/y/index.js'], sourcesContent: ['const a = 1;\nconst b = 2;\n/* v8 ignore next -- r */\nconst c = 3;\n', 'y'], names: ['a'], mappings: encode([[[0, 0, 0, 0, 0]], [[0, 0, 1, 0]], [[0, 1, 0, 0]]]) };
+  const shared = { version: 3, sources: ['turbopack:///[project]/src/lib/s.mjs'], sourcesContent: ['export const c = 3;\nc();\n'], mappings: encode([[[0, 0, 0, 0]], [[0, 0, 1, 0]]]) };
+  writeFileSync(join(chunks, 'k.js.map'), JSON.stringify({ version: 3, sources: [], sections: [{ offset: { line: 0, column: 0 }, map: own }, { offset: { line: 3, column: 0 }, map: shared }] }));
+  const raw = join(site, 'coverage/e2e/raw');
+  mkdirSync(raw, { recursive: true });
+  const at = (s) => CHUNK.indexOf(s);
+  const entry = (file) => ({
+    url: `http://localhost:4173/homenet-public/_next/static/chunks/${file}`, source: `${CHUNK}//# sourceMappingURL=k.js.map\n`,
+    functions: [
+      { functionName: '', isBlockCoverage: true, ranges: [{ startOffset: 0, endOffset: CHUNK.length, count: 1 }] },
+      { functionName: 'b', isBlockCoverage: true, ranges: [{ startOffset: at('function b'), endOffset: at('a();'), count: 0 }] },
+      { functionName: 'c', isBlockCoverage: true, ranges: [{ startOffset: at('function c'), endOffset: at('c();'), count: 0 }] },
+    ],
+  });
+  writeFileSync(join(raw, '1.json'), JSON.stringify([entry('k.js'), entry('nomap.js'), entry('lost.js'), entry('missing.js')]));
+  writeFileSync(join(raw, '2.json'), JSON.stringify([entry('k.js')]));
+  if (unit) {
+    writeFileSync(join(site, 'unit.json'), JSON.stringify({
+      [join(site, 'src/lib/s.mjs')]: { statementMap: { 0: { start: { line: 1 } }, 1: { start: { line: 2 } } }, s: { 0: 1, 1: 0 } },
+    }));
+  }
+  return { site, raw, out: join(site, 'out'), unit: join(site, 'unit.json') };
 }
 
 describe('e2e coverage', () => {
-  it('maps served modules to their sources', () => {
-    expect(c.toSource('http://h/base/js/client/app.mjs')).toBe(join(c.SITE, 'src/client/app.mjs'));
-    expect(c.toSource('http://h/base/vendor/p5.mjs')).toBeNull();
-    expect(c.sourceFiles()).toContain(file);
+  it('finds every client component, shipped or not', () => {
+    const { site } = fakeSite();
+    expect(g.clientFiles(site)).toEqual([join(site, 'components/never.client.tsx'), join(site, 'components/x.client.tsx')]);
+    expect(g.clientFiles().length).toBeGreaterThan(10);
+    expect(g.isClient('a.client.ts')).toBe(true);
+    expect(g.isClient('a.ts')).toBe(false);
   });
 
-  it('computes line coverage, counting a module never loaded as 0%', async () => {
-    const rows = await c.lineCoverage(raw(1), [file, join(c.SITE, 'src/client/app.mjs')]);
-    expect(rows[0]).toMatchObject({ file, pct: 100, missing: [] });
-    expect(rows[1]).toMatchObject({ pct: 0, missing: ['not loaded'] });
-    const none = await c.lineCoverage(join(tmpdir(), 'no-such-dir'), [file]);
-    expect(none[0].pct).toBe(0);
+  it('maps a chunk through its own sourceMappingURL, flattening a sectioned map', () => {
+    const { out } = fakeSite();
+    const map = g.sourceMapOf('http://h/homenet-public/_next/static/chunks/k.js', out);
+    expect(map.sources).toHaveLength(3);
+    expect(map.mappings.split(';')).toHaveLength(5);
+    expect(g.sourceMapOf('http://h/other.js', out)).toBe(null);
+    expect(g.sourceMapOf('http://h/_next/static/chunks/missing.js', out)).toBe(null);
+    expect(g.sourceMapOf('http://h/_next/static/chunks/nomap.js', out)).toBe(null);
+    expect(g.sourceMapOf('http://h/_next/static/chunks/lost.js', out)).toBe(null);
+    const plain = { version: 3, sources: ['a'], mappings: 'AAAA' };
+    expect(g.flatten(plain)).toBe(plain);
+    expect(g.sourcePath('turbopack:///[project]/components/a.tsx', '/s')).toBe('/s/components/a.tsx');
+    expect(g.sourcePath('turbopack:///[project]/node_modules/a.js', '/s')).toBe(null);
+    expect(g.sourcePath('webpack://x', '/s')).toBe(null);
   });
 
-  it('gates, skips production runs, and cleans up', async () => {
+  it('reads exemptions with their reasons', () => {
+    const { site } = fakeSite();
+    expect(g.exemptions(join(site, 'components/x.client.tsx'))).toEqual([{ file: join(site, 'components/x.client.tsx'), line: 3, reason: 'a reason', lines: [4] }]);
+    expect(g.exemptions(join(site, 'components/never.client.tsx'))[0]).toMatchObject({ line: 2, reason: 'kept', lines: [3] });
+  });
+
+  it('gates client components on the browser, shared sources on browser plus unit', async () => {
+    const { site, raw, out, unit } = fakeSite();
+    const rows = await g.lineCoverage({ raw, out, site, unit });
+    const by = Object.fromEntries(rows.map((r) => [r.file.slice(site.length + 1), r]));
+    expect(by['components/never.client.tsx']).toMatchObject({ pct: 0, missing: ['not loaded'] });
+    expect(by['components/x.client.tsx'].missing).toEqual([2]);
+    expect(by['src/lib/s.mjs']).toMatchObject({ pct: 100, missing: [], client: false });
+    expect(g.unitMissing(null, 'x')).toBe(null);
+    const none = await g.lineCoverage({ raw: join(site, 'nothing'), out, site, unit: join(site, 'no.json') });
+    expect(none.every((r) => r.pct === 0)).toBe(true);
+  });
+
+  it('fails a shared source no test ran, and one the unit suite never saw', async () => {
+    const { site, raw, out, unit } = fakeSite();
+    writeFileSync(unit, JSON.stringify({ [join(site, 'src/lib/s.mjs')]: { statementMap: { 0: { start: { line: 1 } }, 1: { start: { line: 1 } }, 2: { start: { line: 9 } } }, s: { 0: 0, 1: 1, 2: 0 } } }));
+    const rows = await g.lineCoverage({ raw, out, site, unit });
+    expect(rows.find((r) => r.file.endsWith('s.mjs'))).toMatchObject({ missing: [9] });
+    const bare = fakeSite({ unit: false });
+    const r2 = await g.lineCoverage({ raw: bare.raw, out: bare.out, site: bare.site, unit: bare.unit });
+    expect(r2.find((r) => r.file.endsWith('s.mjs')).missing[0]).toMatch(/run yarn test first/);
+  });
+
+  it('prints every exemption, refuses one without a reason, and cleans up', async () => {
     const log = [];
-    const io = { env: {}, log: (m) => log.push(m), err: (m) => log.push(m) };
-    expect(await c.main([], { ...io, raw: raw(1), files: [file] })).toBe(0);
-    const zero = raw(0);
-    expect(await c.main(['--min', '50', '--clean'], { ...io, raw: zero, files: [file] })).toBe(1);
-    expect(log.join('\n')).toMatch(/BELOW src\/client\/pages\/overview\.mjs: 0\.0% \(missing/);
-    expect(existsSync(zero)).toBe(false);
-    expect(await c.main([], { ...io, env: { BASE_URL: 'https://x/' } })).toBe(0);
-    expect(await c.main([], { log: () => {}, err: () => {}, env: {}, raw: raw(1) })).toBe(1);
-  });
-
-  it('gates what the build serves, shared modules with the unit suite', async () => {
-    const dist = mkdtempSync(join(tmpdir(), 'dist-'));
-    mkdirSync(join(dist, 'js/lib'), { recursive: true });
-    writeFileSync(join(dist, 'js/lib/model.mjs'), '');
-    const gated = c.gatedFiles(dist);
-    const model = join(c.SITE, 'src/lib/model.mjs');
-    expect(gated).toContain(model);
-    expect(gated).toContain(file);
-    expect(c.toSource('/js/lib/model.mjs')).toBe(model);
-    expect(c.isShared(model)).toBe(true);
-    const noUnit = await c.lineCoverage(raw(1), [model], join(tmpdir(), 'no-such.json'));
-    expect(noUnit[0].missing[0]).toMatch(/run yarn test first/);
-    const dir = mkdtempSync(join(tmpdir(), 'unit-'));
-    const fc = (count) => ({
-      path: model, statementMap: { 0: { start: { line: 1, column: 0 }, end: { line: 1, column: 5 } }, 1: { start: { line: 2, column: 0 }, end: { line: 2, column: 5 } } },
-      fnMap: {}, branchMap: {}, s: { 0: count, 1: 0 }, f: {}, b: {},
-    });
-    writeFileSync(join(dir, 'u.json'), JSON.stringify({ [model]: fc(1) }));
-    const [row] = await c.lineCoverage(join(tmpdir(), 'no-such-dir'), [model], join(dir, 'u.json'));
-    expect(row).toMatchObject({ shared: true, browser: 0, missing: [2] });
-    writeFileSync(join(dir, 'other.json'), JSON.stringify({ '/elsewhere.mjs': { ...fc(1), path: '/elsewhere.mjs' } }));
-    const [empty] = await c.lineCoverage(join(tmpdir(), 'no-such-dir'), [model], join(dir, 'other.json'));
-    expect(empty.pct).toBe(100);
-  });
-
-  it('lists every exemption with its reason and refuses one without', async () => {
-    const dir = mkdtempSync(join(tmpdir(), 'ex-'));
-    const good = join(dir, 'good.mjs');
-    const bad = join(dir, 'bad.mjs');
-    writeFileSync(good, 'a;\n/* c8 ignore next -- a written reason */\nb;\n');
-    writeFileSync(bad, '/* c8 ignore next */\nb;\n');
-    expect(c.exemptions([good, bad])).toEqual([
-      { file: good, line: 2, reason: 'a written reason' },
-      { file: bad, line: 1, reason: '' },
-    ]);
-    const log = [];
-    const io = { env: {}, log: (m) => log.push(m), err: (m) => log.push(m), raw: raw(1) };
-    expect(await c.main([], { ...io, files: [file, good] })).toBe(1);
-    expect(log.join('\n')).toMatch(/exemptions: 1\nexempt .*good\.mjs:2 -- a written reason/);
-    log.length = 0;
-    expect(await c.main([], { ...io, files: [bad] })).toBe(1);
-    expect(log.join('\n')).toMatch(/EXEMPTION WITHOUT A REASON .*bad\.mjs:1/);
-    log.length = 0;
-    expect(await c.main([], { ...io, files: [file] })).toBe(0);
-    expect(log[0]).toBe('exemptions: none');
+    const err = [];
+    const io = { log: (m) => log.push(m), err: (m) => err.push(m) };
+    const a = fakeSite();
+    expect(await g.main(['--min', '50'], { env: {}, ...io, ...a })).toBe(1);
+    expect(log).toContain('exempt components/x.client.tsx:3 -- a reason');
+    expect(err.some((m) => m.startsWith('BELOW components/never.client.tsx: 0.0%'))).toBe(true);
+    expect(log.some((m) => m.startsWith('components/x.client.tsx: 50.0%'))).toBe(true);
+    expect(log.at(-1)).toMatch(/2 client components and 1 shared sources, 1 failing \(min 50%\)/);
+    const b = fakeSite({ reason: '' });
+    expect(await g.main(['--clean'], { env: {}, ...io, ...b })).toBe(1);
+    expect(err.some((m) => m.startsWith('EXEMPTION WITHOUT A REASON components/x.client.tsx:3'))).toBe(true);
+    expect(existsSync(b.raw)).toBe(false);
+    expect(await g.main([], { env: { BASE_URL: 'https://x' }, ...io })).toBe(0);
+    expect(log.at(-1)).toBe('e2e coverage: production run, nothing collected');
+    const c = fakeSite();
+    expect(await g.main(['--clean'], { env: {}, log: () => {}, err: () => {}, site: c.site, out: c.out, unit: c.unit })).toBe(1);
   });
 });

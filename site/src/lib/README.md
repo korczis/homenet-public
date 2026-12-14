@@ -1,18 +1,29 @@
 ---
 title: lib
-description: Pure derivations over the public data, Mermaid sources, HTML helpers and the page registry.
+description: Pure derivations over the public data, the route and page registry, Mermaid sources, the search ranking and the API.
 audience: developers; anyone checking how a number on the site is computed
 ---
 
 # src/lib/
 
+Plain ES modules, importable by Node without a build step. The Next.js app, the build scripts,
+the README generator and the MCP server all use them.
+
 | File | Runs in | What it does |
 | --- | --- | --- |
-| `model.mjs` | Node and browser | counts, Dijkstra and single points of failure, split-horizon answers, chart series, URL state, ecosystem graph and radial layout, the monitoring pipeline with its failure model, layered DAG layout, installer steps, the palette |
-| `diagrams.mjs` | Node | Mermaid sources (topology, DNS sequence, pipeline, review loop, tooling) |
-| `html.mjs` | Node | Flowbite-style markup helpers (cards, stats, tables, frames, controls) and the shell highlighter |
-| `pages.mjs` | Node | the page registry, the shell and every page body |
-| `api.mjs` | Node | the static JSON API (`api/*.json`), its OpenAPI 3.1 document and the validator every file passes, `llms.txt`, and the MCP tool table |
+| `model.mjs` | Node and browser | counts, Dijkstra and single points of failure, split-horizon answers, chart series, URL state, ecosystem graph and radial layout, the monitoring pipeline and its failure model, layered DAG layout, installer steps, shell tokens, the palette |
+| `routes.mjs` | Node and browser | every entity, its route, breadcrumbs, pager, search entry and page sections, the catalogues, and the rich inline content their text is made of |
+| `site.mjs` | Node and browser | the story pages (each with its sidebar group; the groups are derived), the route table of every exported file, canonical addresses, the sidebar's current item |
+| `links.mjs` | Node and browser | the one link layer: `pageHref` (a story page by id), `fileHref` (a route file, checked against the route table), `linkTo` and `file` |
+| `deploy.mjs` | Node and browser | the one deployment configuration: the repository, the Pages address and base path, raw files and the published data, checked to agree before every build |
+| `search.mjs` | Node and browser | the ranking of the global search |
+| `diagrams.mjs` | Node | Mermaid sources (topology, DNS sequence, pipeline, review loop, tooling, install flow) |
+| `source.mjs` | Node | reads the public data, the installer and the commit the build is made from |
+| `docs.mjs` | Node | renders the public repository's Markdown as site pages: slugs, anchored headings, table of contents, rewritten links, Mermaid segments, search entries |
+| `docs-source.mjs` | Node | lists the public tree in either repository (the tree the export writes) and reads its documents |
+| `views.mjs` | Node and browser | the views the API files and the tools answer with: a machine with everything known about it, the machine list, a route, a DNS answer, the alert rules, measured hops, decisions |
+| `registry.mjs` | Node and browser | `TOOLS`, the one place a tool is declared (MCP, WebMCP, `llms.txt`), the entity tables, SQL over them, example queries, what-if |
+| `api.mjs` | Node and browser | assembles the static JSON API (`api/*.json`), its OpenAPI 3.1 document and the validator every file passes, and `llms.txt`; `callTool` runs a tool of `TOOLS` |
 
 No number on the site is typed by hand: each comes from a function here.
 
@@ -21,13 +32,17 @@ No number on the site is typed by hand: each comes from a function here.
 <!-- gen:contents:begin -->
 | Entry | What it is |
 |---|---|
-| [`api.mjs`](api.mjs) | The machine-readable surfaces of the public site: a static JSON API under api/, the OpenAPI 3.1 document that describes exactly those files, and llms.txt for AI agents. |
-| [`apipage.mjs`](apipage.mjs) | The "API & MCP" page: every endpoint, every MCP tool and the llms.txt, derived from the same tables the files and the server are generated from (src/lib/api.mjs). |
-| [`components.mjs`](components.mjs) | Server rendering of the data-driven components an entity page is made of (src/lib/routes.mjs composes them). |
+| [`api.mjs`](api.mjs) | The machine-readable surfaces of the public site, assembled: a static JSON API under api/, the |
+| [`deploy.mjs`](deploy.mjs) | The one deployment configuration: where the public repository and its GitHub Pages site live. next.config.mjs (the base path), src/lib/site.mjs (canonical addresses, the installer line), src/lib/docs.mjs (links and images into the repository), mcp/server.mjs (the published data), playwright.config.mjs and scripts/serve.mjs (the base the export is served under) read it, so a move of the repository or the site is one edit here. checkDeploy() refuses a configuration whose site address and base path disagree; next.config.mjs runs it, so such a change fails `next build`. |
 | [`diagrams.mjs`](diagrams.mjs) | Mermaid sources derived from the public data. |
-| [`html.mjs`](html.mjs) | Small HTML helpers adapted from the Flowbite Pro admin dashboard markup (shell, page header, cards, stat cards, badges, tables). |
-| [`measuredpage.mjs`](measuredpage.mjs) | The "Measured" page: what the core saw with nmap, traceroute and fping, composed from the same data-driven components as every entity page. |
+| [`docs-source.mjs`](docs-source.mjs) | Where the site's documentation comes from, at build time (Node only): the Markdown files of the public repository's tree, read in either tree. |
+| [`docs.mjs`](docs.mjs) | The documentation the public repository publishes, as site pages: one page per Markdown file of the public tree (src/lib/docs-source.mjs lists them), rendered at build time by marked with anchored headings, an on-page table of contents, relative links rewritten to site routes (or to the file on GitHub, or to plain text when the file is not public), and Mermaid blocks kept apart for components/viz/Mermaid.client.tsx. |
+| [`links.mjs`](links.mjs) | The one link layer of the site. |
 | [`model.mjs`](model.mjs) | Pure derivations over public/homenet.json and public/ecosystem.json. |
-| [`pages.mjs`](pages.mjs) | The page registry and every page's server-rendered body. |
+| [`registry.mjs`](registry.mjs) | The one registry of the machine-facing surfaces: every entity kind of the route table (KINDS in routes.mjs) becomes one tool, one API file (api/entities/<tool>.json) and one SQL table; `query` runs SQL over those tables, `what_if` takes nodes and links down. |
 | [`routes.mjs`](routes.mjs) | Every entity of the public data gets its own route, its own page and its own link, all derived: the route table, the breadcrumbs, the search index, the sidebar counts and every cross-link come from here, never from a typed list. |
+| [`search.mjs`](search.mjs) | The ranking of the global search over data/search.json (routes.mjs searchIndex): every word of the query must appear in the title, kind or text; an exact title ranks first, then a title that starts with the first word, then one that contains it. |
+| [`site.mjs`](site.mjs) | The site's own registry, shared by the Next.js app, the build script, the README generators and the API: the story pages and their sidebar groups, the public addresses, and the route table that maps every exported X.html file to what it shows. |
+| [`source.mjs`](source.mjs) | Where the site's data comes from, at build time (Node only): the public data files with their schema checked, the optional installer, and the commit the build is made from. |
+| [`views.mjs`](views.mjs) | The views of the API and the tools: one machine with everything known about it, the list of machines, a route, a DNS answer, the alert rules, the measured hops and the decisions. |
 <!-- gen:contents:end -->

@@ -3,7 +3,7 @@ import { cpSync, mkdirSync, mkdtempSync, readFileSync, writeFileSync } from 'nod
 import { join } from 'node:path';
 import { tmpdir } from 'node:os';
 import * as pr from '../../scripts/private-readme.mjs';
-import { readData } from '../../scripts/build.mjs';
+import { readData } from '../../src/lib/source.mjs';
 
 const PUBLIC = new URL('../../../public/', import.meta.url);
 
