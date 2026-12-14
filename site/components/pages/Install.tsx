@@ -4,12 +4,12 @@
 import { installSteps } from '../../src/lib/model.mjs';
 import { INSTALL, plural } from '../../src/lib/site.mjs';
 import type { Site } from '../../src/data';
-import { LINK } from '../sections/Rich';
 import { Card, P } from '../ui/Card';
 import { Note } from '../ui/Tone';
 import { Copy } from '../sections/Copy.client';
 import { sourceLines, stepRanges } from './install/lines';
 import { Walk, type Step } from './install/Walk.client';
+import { A } from '../ui/Link';
 
 const HUB: [string, string][] = [
   ['A place on the board.', 'Every agent session on the machine announces what it works on, so sessions on different machines do not collide.'],
@@ -32,9 +32,9 @@ export function Install({ site }: { site: Site }) {
       </Card>
       {script ? null : <Note tone="yellow">The installer script is not published yet. This page shows it as soon as public/install.sh exists; the steps below are the design it follows.</Note>}
       <Walk steps={steps} lines={script ? sourceLines(script) : null}
-        source={<>Served as <a className={LINK} href="install.sh">install.sh</a>; read it before you run it. The lit lines are the chosen step&apos;s.</>} />
+        source={<>Served as <A href="install.sh">install.sh</A>; read it before you run it. The lit lines are the chosen step&apos;s.</>} />
       <Card title="Majordomus hosting">
-        <P>The {core} server also hosts the shared <a className={LINK} href="https://majordomus.dev">Majordomus</a> mesh hub. It is reachable only over the tailnet, never from the internet.</P>
+        <P>The {core} server also hosts the shared <A href="https://majordomus.dev">Majordomus</A> mesh hub. It is reachable only over the tailnet, never from the internet.</P>
         <ul className="ms-5 list-disc space-y-2 text-gray-500 dark:text-gray-400" id="hub-gets">
           {HUB.map(([b, t]) => <li key={b}><b className="text-gray-900 dark:text-white">{b}</b> {t}</li>)}
         </ul>

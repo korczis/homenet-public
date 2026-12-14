@@ -6,6 +6,7 @@ import { useEffect, useState } from 'react';
 import { Select } from '../../viz/Controls';
 import { getState, setState } from '../../viz/url-state.client';
 import { Card } from '../../ui/Card';
+import { Button } from '../../ui/Button';
 
 export interface Endpoint { path: string; file: string }
 
@@ -29,10 +30,7 @@ export function TryIt({ endpoints }: { endpoints: Endpoint[] }) {
     <Card title="Try it" subtitle="GET any endpoint from this site; the answer is the static file the OpenAPI document describes.">
       <div className="mb-4 flex flex-wrap items-center gap-3">
         <Select id="try-endpoint" label="Endpoint" options={endpoints.map((e) => [e.file, e.path])} value={file} onChange={pick} />
-        <button type="button" id="try-send" onClick={send}
-          className="rounded-lg bg-primary-700 px-5 py-2.5 text-sm font-medium text-white hover:bg-primary-800 focus:ring-4 focus:ring-primary-300 dark:bg-primary-600 dark:hover:bg-primary-700 dark:focus:ring-primary-800">
-          GET {file}
-        </button>
+        <Button id="try-send" onClick={send} size="md">GET {file}</Button>
       </div>
       {out ? (
         <>

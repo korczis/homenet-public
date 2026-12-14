@@ -11,6 +11,7 @@ import { onThemeChange, reducedMotion } from '../../viz/layer.client';
 import { getState, setState } from '../../viz/url-state.client';
 import { useGraph } from '../../viz/use-graph.client';
 import { HOLDS, TIMING, clock, timeline, type Kind, type Pipeline } from './timeline';
+import { Button } from '../../ui/Button';
 
 // The room the labels take around the outermost nodes, in the layout's units.
 const LABEL = { x: 200, y: 140 };
@@ -158,10 +159,7 @@ export function Simulator({ p, positions, options }: {
           {tl.events.length ? (
             <>
               <div className="mb-4 flex items-center gap-3">
-                <button type="button" id="play" onClick={() => setPlaying(true)} disabled={playing}
-                  className="inline-flex items-center rounded-lg bg-primary-700 px-3 py-2 text-sm font-medium text-white hover:bg-primary-800 focus:ring-4 focus:ring-primary-300 disabled:opacity-50 dark:bg-primary-600 dark:hover:bg-primary-700 dark:focus:ring-primary-800">
-                  {playing ? 'Playing' : 'Play'}
-                </button>
+                <Button id="play" onClick={() => setPlaying(true)} disabled={playing}>{playing ? 'Playing' : 'Play'}</Button>
                 <label htmlFor="at" className="sr-only">Time after the break</label>
                 <input type="range" id="at" min={0} max={tl.end} step={5} value={at}
                   onChange={(e) => update({ at: Number(e.target.value) >= tl.end ? '' : e.target.value })}

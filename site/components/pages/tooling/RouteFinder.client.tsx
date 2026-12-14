@@ -12,11 +12,11 @@ import { layoutFor } from '../../viz/graph';
 import { getState, setState } from '../../viz/url-state.client';
 import { useGraph } from '../../viz/use-graph.client';
 import { Note } from '../../ui/Tone';
+import { Button } from '../../ui/Button';
 
 type Link = { from: string; to: string; kind: string; cost: number };
 type Best = { path: string[]; cost: number; expansions: number; hops: Link[] } | null;
 
-const BUTTON = 'inline-flex items-center rounded-lg border border-gray-200 bg-white px-3 py-2 text-sm font-medium text-gray-900 hover:bg-gray-100 hover:text-primary-700 focus:ring-4 focus:ring-gray-100 dark:border-gray-600 dark:bg-gray-800 dark:text-gray-300 dark:hover:bg-gray-700 dark:hover:text-white dark:focus:ring-gray-700';
 
 export function RouteFinder({ elements, names, links, kinds, root, from: from0, to: to0 }: {
   elements: object[]; names: string[]; links: Link[]; kinds: string[]; root?: string; from: string; to: string;
@@ -66,8 +66,8 @@ export function RouteFinder({ elements, names, links, kinds, root, from: from0, 
   const controls = (
     <>
       <Select id="route-from" label="From" options={names} value={s.from} onChange={(from) => update({ from })} />
-      <button type="button" id="route-swap" className={BUTTON} aria-label="Swap the endpoints" title="Swap the endpoints"
-        onClick={() => update({ from: s.to, to: s.from })}>⇄</button>
+      <Button id="route-swap" variant="alternative" aria-label="Swap the endpoints" title="Swap the endpoints"
+        onClick={() => update({ from: s.to, to: s.from })}>⇄</Button>
       <Select id="route-to" label="To" options={names} value={s.to} onChange={(to) => update({ to })} />
       <div className="flex flex-wrap gap-3" role="group" aria-label="Allowed link kinds">
         {kinds.map((k) => (

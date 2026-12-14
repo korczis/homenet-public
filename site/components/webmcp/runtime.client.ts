@@ -7,21 +7,22 @@ import { webmcpTools } from '../../src/lib/registry.mjs';
 import { loadSql } from './sql.client';
 
 type Data = Record<string, unknown>;
-let context: Promise<{ data: Data; eco: Data }> | null = null;
+let context: Promise<{ data: Data; eco: Data; docs: Data[] }> | null = null;
 
 const json = async (path: string) => (await fetch(path)).json();
 
-// The public data and the ecosystem, fetched once per page from the export.
+// The public data, the ecosystem and the documents' index, fetched once per page from the export.
 export function loadContext() {
-  context ??= Promise.all([json('data/homenet.json'), json('data/ecosystem.json')]).then(([data, eco]) => ({ data, eco }));
+  context ??= Promise.all([json('data/homenet.json'), json('data/ecosystem.json'), json('data/docs.json')])
+    .then(([data, eco, docs]) => ({ data, eco, docs }));
   return context;
 }
 
 // Run one tool in the page; `query` loads the SQLite engine first.
 export async function call(name: string, args: Record<string, unknown>) {
-  const { data, eco } = await loadContext();
+  const { data, eco, docs } = await loadContext();
   const SQL = name === 'query' ? await loadSql() : undefined;
-  return callTool(data, name, args, { eco, SQL });
+  return callTool(data, name, args, { eco, docs, SQL });
 }
 
 export type Descriptor = ReturnType<typeof webmcpTools>[number];

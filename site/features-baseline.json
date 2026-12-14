@@ -1,0 +1,4 @@
+{
+  "description": "The gaps of the feature existence matrix (scripts/features.mjs) its gate tolerates, as feature: [columns]. The list only shrinks: write it with --shrink, never by hand.",
+  "gaps": {}
+}

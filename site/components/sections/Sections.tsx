@@ -10,6 +10,7 @@ import { DataTable, type TableSpec } from './DataTable.client';
 import { Ego } from './Ego.client';
 import { Hops } from './Hops.client';
 import { Rich, type Inline } from './Rich';
+import { ButtonLink } from '../ui/Button';
 
 /* eslint-disable @typescript-eslint/no-explicit-any */
 export type Spec = { component: string; title?: string; [key: string]: any };
@@ -52,10 +53,7 @@ export function Actions({ title, items }: { title: string; items: { text: string
     <Card title={title}>
       <div className="flex flex-wrap gap-3">
         {items.map((a) => (
-          <a key={a.href} href={a.href} data-action
-            className="inline-flex items-center rounded-lg border border-gray-300 bg-white px-3 py-2 text-center text-sm font-medium text-gray-900 hover:bg-gray-100 focus:ring-4 focus:ring-primary-300 dark:border-gray-600 dark:bg-gray-800 dark:text-white dark:hover:bg-gray-700 dark:focus:ring-gray-700">
-            {a.text}
-          </a>
+          <ButtonLink key={a.href} href={a.href} data-action variant="alternative">{a.text}</ButtonLink>
         ))}
       </div>
     </Card>

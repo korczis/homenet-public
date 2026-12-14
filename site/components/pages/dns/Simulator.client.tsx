@@ -8,9 +8,9 @@ import { dnsAnswer } from '../../../src/lib/model.mjs';
 import { Checkbox, Select } from '../../viz/Controls';
 import { Frame } from '../../viz/Frame.client';
 import { getState, setState } from '../../viz/url-state.client';
-import { LINK } from '../../sections/Rich';
 import { Card } from '../../ui/Card';
 import { Note } from '../../ui/Tone';
+import { A } from '../../ui/Link';
 
 type Host = { name: string; attachment: string; tailnet: boolean };
 type Dns = { zone: string; resolvers: string[]; upstream: string[]; views: string[] };
@@ -179,7 +179,7 @@ export function Simulator({ hosts, dns, files, client: client0, target: target0 
           {r.resolver ? null : <li data-leg="none">Every resolver is down: {s.client} gets no answer, and the name does not resolve.</li>}
         </ol>
         <p className="mt-4 text-sm text-gray-500 dark:text-gray-400">
-          The machines: <a className={LINK} href={files[s.client]}>{s.client}</a> asks, <a className={LINK} href={files[s.target]}>{s.target}</a> is asked for.
+          The machines: <A href={files[s.client]}>{s.client}</A> asks, <A href={files[s.target]}>{s.target}</A> is asked for.
         </p>
       </Card>
     </>

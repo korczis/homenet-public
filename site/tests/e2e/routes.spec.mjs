@@ -1,30 +1,112 @@
-// Every route of the site in a real browser: each entity page and catalogue loads without an
-// error and mounts every component; the charts navigate when clicked; tables filter and sort;
+// Every route of the site in a real browser, reached as a reader reaches it: a walk that follows
+// the links from the served index loads every page of the sitemap without an error and mounts
+// every component; the charts navigate when clicked; tables filter and sort;
 // the global search works from the keyboard and the mouse; every entity page as served carries
 // its canonical address, OpenGraph and JSON-LD.
-import { test, expect, ready, save, open, point, data, eco } from './fixtures.mjs';
+import { test, expect, ready, save, open, point, data, eco, docs, siteFile, LIVE } from './fixtures.mjs';
 import { KINDS, entities } from '../../src/lib/routes.mjs';
+import { PAGES_URL } from '../../src/lib/deploy.mjs';
 import { headProblems } from '../../scripts/build.mjs';
 
-const index = entities(data, eco);
+const index = entities(data, eco, docs);
 
-test.describe('every route', () => {
-  for (const k of KINDS) {
-    test(`the ${k.plural.toLowerCase()} catalogue and every page of it`, async ({ page }) => {
-      test.setTimeout(240_000);
-      await open(page, k.index);
-      await expect(page.locator(`[data-nav-kind="${k.kind}"]`)).toHaveAttribute('aria-current', 'page');
-      const list = [...index.values()].filter((e) => e.kind === k.kind);
-      await expect(page.locator(`#catalogue-${k.kind} tbody tr`)).toHaveCount(list.length);
-      for (const e of list) {
-        await open(page, e.file);
-        await expect(page.locator('h1')).toContainText(e.title);
-        await expect(page.locator('nav[aria-label="Breadcrumb"]')).toContainText(k.plural);
-        const charts = await page.locator('[data-component]').evaluateAll((els) => els.map((el) => el.id));
-        for (const id of charts) expect(await page.evaluate((i) => Boolean(window.__charts[i]), id), `${e.file} ${id}`).toBe(true);
+// The walk, as a reader moves: from the served index, follow every link of every page reached
+// (the sidebar, the catalogues, the entity pages, the story pages) with a visited set, staying
+// under the base path. Never a typed list: on production a typed list misses what the pages
+// actually link to. Every page reached must answer 200 without a console error and mount every
+// chart; an entity page carries its title and its kind's breadcrumb; a catalogue lists every
+// entity of its kind; every other file a page links to (the API, the data, the installer) must
+// answer 200. Finally every route of the build's own sitemap must have been reached.
+// WALKERS tabs walk at once; each records its coverage as the fixture's page does.
+const WALKERS = 4;
+
+test.describe('the walk', () => {
+  test('every page of the sitemap is reached by following links from the index, and each mounts', async ({ page, context, request, baseURL }) => {
+    test.setTimeout(LIVE ? 900_000 : 300_000);
+    const byFile = new Map([...index.values()].map((e) => [e.file, e]));
+    const catalogues = new Map(KINDS.map((k) => [k.index, k]));
+    const plural = new Map(KINDS.map((k) => [k.kind, k.plural]));
+    const queue = ['index.html'];
+    const seen = new Set(queue);
+    const problems = [];
+    let busy = 0;
+
+    async function visit(tab, file) {
+      if (!file.endsWith('.html')) {
+        const res = await request.get(file);
+        if (!res.ok()) problems.push(`${file}: HTTP ${res.status()}`);
+        return;
       }
-    });
-  }
+      await save(tab);
+      tab.walking = file;
+      const res = await tab.goto(file);
+      if (res.status() !== 200) {
+        problems.push(`${file}: HTTP ${res.status()}`);
+        return;
+      }
+      await ready(tab);
+      const found = await tab.evaluate(() => ({
+        h1: document.querySelector('h1')?.textContent ?? '',
+        crumbs: document.querySelector('nav[aria-label="Breadcrumb"]')?.textContent ?? '',
+        charts: [...document.querySelectorAll('[data-component]')].map((el) => [el.id, Boolean(window.__charts?.[el.id])]),
+        current: [...document.querySelectorAll('[data-nav-kind][aria-current="page"]')].map((el) => el.dataset.navKind),
+        rows: Object.fromEntries([...document.querySelectorAll('table[id^="catalogue-"]')].map((t) => [t.id, t.querySelectorAll('tbody tr').length])),
+        hrefs: [...document.querySelectorAll('a[href]')].map((a) => new URL(a.getAttribute('href'), document.baseURI).href),
+      }));
+      for (const [id, mounted] of found.charts) if (!mounted) problems.push(`${file}: chart ${id} did not mount`);
+      const e = byFile.get(file);
+      if (e && !found.h1.includes(e.title)) problems.push(`${file}: h1 "${found.h1}" lacks "${e.title}"`);
+      if (e && !found.crumbs.includes(plural.get(e.kind))) problems.push(`${file}: breadcrumb lacks ${plural.get(e.kind)}`);
+      const k = catalogues.get(file);
+      if (k) {
+        const count = [...index.values()].filter((x) => x.kind === k.kind).length;
+        if (!found.current.includes(k.kind)) problems.push(`${file}: the sidebar does not mark ${k.kind} current`);
+        if (found.rows[`catalogue-${k.kind}`] !== count) problems.push(`${file}: ${found.rows[`catalogue-${k.kind}`]} rows, ${count} entities`);
+      }
+      for (const href of found.hrefs) {
+        const next = siteFile(href, baseURL);
+        if (next && !seen.has(next)) {
+          seen.add(next);
+          queue.push(next);
+        }
+      }
+    }
+
+    async function walker(tab) {
+      for (;;) {
+        const file = queue.shift();
+        if (file === undefined) {
+          if (!busy) return;
+          await new Promise((ok) => setTimeout(ok, 25));
+          continue;
+        }
+        busy += 1;
+        try {
+          await visit(tab, file);
+        } finally {
+          busy -= 1;
+        }
+      }
+    }
+
+    // the fixture's page is one tab; the others fail the walk on a console error or an uncaught
+    // exception as it does, and save their coverage the same way
+    const tabs = [page];
+    for (let i = 1; i < WALKERS; i += 1) {
+      const tab = await context.newPage();
+      tab.on('pageerror', (err) => problems.push(`${tab.walking}: ${err}`));
+      tab.on('console', (m) => { if (m.type() === 'error') problems.push(`${tab.walking}: ${m.text()}`); });
+      if (!LIVE) await tab.coverage.startJSCoverage({ resetOnNavigation: false });
+      tabs.push(tab);
+    }
+    await Promise.all(tabs.map(walker));
+    for (const tab of tabs.slice(1)) await save(tab, false);
+    expect.soft(problems, 'what the pages reached showed').toEqual([]);
+    const sitemap = await (await request.get('sitemap.xml')).text();
+    const routes = [...sitemap.matchAll(/<loc>([^<]+)<\/loc>/g)].map((m) => m[1].slice(PAGES_URL.length) || 'index.html');
+    expect(routes.length).toBeGreaterThan(KINDS.length);
+    expect(routes.filter((f) => !seen.has(f)), 'routes of the sitemap that no link leads to').toEqual([]);
+  });
 });
 
 test.describe('the exported head', () => {

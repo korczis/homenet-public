@@ -1,9 +1,9 @@
 // The footer: a sitemap of every story page and catalogue (with counts) and the machine-readable
 // surfaces, then the data source, the commit the site was built from, and the licence.
 import { blob, REPO_URL } from '../../src/lib/deploy.mjs';
-import { LINK } from '../sections/Rich';
 import { Freshness } from './Freshness.client';
 import type { Nav } from './Sidebar.client';
+import { A } from '../ui/Link';
 
 function Column({ title, links }: { title: string; links: [string, string][] }) {
   return (
@@ -26,11 +26,11 @@ export function Footer({ nav, built }: { nav: Nav; built: { schema: string; comm
       </div>
       <div className="border-t border-gray-200 pt-4 md:flex md:items-center md:justify-between dark:border-gray-700">
         <p className="mb-4 text-center text-sm text-gray-500 md:mb-0 dark:text-gray-400">
-          Derived from <a className={LINK} href="data/homenet.json">public/homenet.json</a> ({built.schema}), built from
+          Derived from <A href="data/homenet.json">public/homenet.json</A> ({built.schema}), built from
           commit <code data-commit>{built.commit}</code>.{' '}
-          <a className={LINK} href={blob('LICENSE.md')} data-licence>General Honest License (GHL)</a>.
+          <A href={blob('LICENSE.md')} data-licence>General Honest License (GHL)</A>.
         </p>
-        <a href={REPO_URL} className={`text-sm ${LINK}`}>{REPO_URL.replace('https://', '')}</a>
+        <A href={REPO_URL} className="text-sm">{REPO_URL.replace('https://', '')}</A>
       </div>
       <Freshness commit={built.commit} />
     </footer>

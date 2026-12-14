@@ -4,10 +4,12 @@
 import { countBy, plural } from './model.mjs';
 import { KINDS } from './routes.mjs';
 import { PAGES_URL, REPO_URL } from './deploy.mjs';
+// links.mjs imports this module too; siteUrl is a function declaration, so the cycle is safe.
+import { siteUrl } from './links.mjs';
 
 // Re-exported for the components that read them here; the values live in deploy.mjs.
 export { PAGES_URL, REPO_URL };
-export const INSTALL = `curl -fsSL ${PAGES_URL}install.sh | sh`;
+export const INSTALL = `curl -fsSL ${siteUrl('install.sh')} | sh`;
 
 // The story pages, the one page registry. `id` names the page component (STORY in
 // components/pages/resolve.tsx) and its icon (components/ui/Icon.tsx); `group` is its sidebar
@@ -27,6 +29,7 @@ export const PAGES = [
   { id: 'api', group: 'Join and integrate', file: 'api.html', title: 'API & MCP', lead: 'The same data for programs and AI agents: a JSON API, OpenAPI, llms.txt and an MCP server.' },
   { id: 'query', group: 'Join and integrate', file: 'query.html', title: 'Query', lead: 'Ask the data in SQL, in your browser: every kind of entity is a table, answered by SQLite compiled to WebAssembly.' },
   { id: 'agents', group: 'Join and integrate', file: 'agents.html', title: 'For AI agents', lead: 'WebMCP tools in every page, llms.txt, the JSON API with OpenAPI and the stdio MCP server, all generated from one registry.' },
+  { id: 'features', group: 'Read the docs', file: 'features.html', title: 'Features', lead: 'Every capability of homenet against what it needs to exist: tested, documented, enforced, visible, deployed, explained, interactive and served to programs.' },
   { id: 'docs', group: 'Read the docs', file: 'docs.html', title: 'Docs', lead: 'The documentation the public repository publishes, rendered: the publishing contract, the site\'s conventions and every folder guide.' },
 ];
 
@@ -42,21 +45,17 @@ const ROLE_NOUN = { gateway: ['ISP gateway'], nas: ['NAS', 'NASes'], 'switch-ap'
 export const roleText = (role, n) => plural(n, ...(ROLE_NOUN[role] || [role]));
 export const roles = (data) => countBy(data.hosts, 'role').map((r) => roleText(r.key, r.value)).join(', ');
 
-// The route table: every exported file, in sitemap order (story pages, catalogues, entities,
-// documents). `slug` is the Next.js route segment ('' for the index), `file` the exported X.html.
-// `docs` are the rendered documents of the public tree (src/lib/docs-source.mjs).
-export function routeTable(index, docs = []) {
+// The route table: every exported file, in sitemap order (story pages, catalogues, entities).
+// `slug` is the Next.js route segment ('' for the index), `file` the exported X.html. The rendered
+// documents of the public tree are entities of the kind `doc` (src/lib/routes.mjs).
+export function routeTable(index) {
   const slug = (file) => (file === 'index.html' ? '' : file.replace(/\.html$/, ''));
   return [
     ...PAGES.map((p) => ({ type: 'page', id: p.id, file: p.file, slug: slug(p.file) })),
     ...KINDS.map((k) => ({ type: 'catalogue', kind: k.kind, file: k.index, slug: slug(k.index) })),
     ...[...index.values()].map((e) => ({ type: 'entity', key: `${e.kind}:${e.id}`, kind: e.kind, file: e.file, slug: slug(e.file) })),
-    ...docs.map((d) => ({ type: 'doc', id: d.slug, file: d.file, slug: slug(d.file) })),
   ];
 }
-
-// The canonical address of an exported file.
-export const canonical = (file) => `${PAGES_URL}${file === 'index.html' ? '' : file}`;
 
 // What the sidebar marks as current for an address: the story page, the catalogue kind and the
 // machine. `nav` carries the story pages, the kinds and the machines with their files.
@@ -66,7 +65,7 @@ export function activeOf(pathname, nav) {
   if (page) return { page: page.id, kind: null, host: null, catalogue: false };
   const cat = nav.kinds.find((k) => k.index === file);
   if (cat) return { page: null, kind: cat.kind, host: null, catalogue: true };
-  const kind = nav.kinds.find((k) => file.startsWith(`${k.kind}-`));
+  const kind = nav.kinds.find((k) => file.startsWith(`${k.prefix || k.kind}-`));
   const host = nav.hosts.find((h) => h.file === file);
   return { page: null, kind: kind ? kind.kind : null, host: host ? host.id : null, catalogue: false };
 }

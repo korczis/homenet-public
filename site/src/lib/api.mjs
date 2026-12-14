@@ -4,8 +4,11 @@
 // is declared here: the tools come from registry.mjs and the views from views.mjs, which the
 // stdio MCP server (mcp/server.mjs) and the browser's WebMCP tools answer with too.
 import { SCHEMA, alertRules, algoglyphPaths, linkKinds, nodes, summary } from './model.mjs';
-import { PAGES, PAGES_URL } from './site.mjs';
-import { TOOLS, entityTools } from './registry.mjs';
+import { KINDS, counts, entities } from './routes.mjs';
+import { BRANCH, REPO_URL, VERIFY_JOB } from './deploy.mjs';
+import { PAGES } from './site.mjs';
+import { canonical, pageUrl, siteUrl } from './links.mjs';
+import { TOOLS, entityTools, toolName } from './registry.mjs';
 import { alertList, decisions, hostDetail, hostList } from './views.mjs';
 
 // The tools are declared in registry.mjs (the one place); the views they answer with live in
@@ -126,6 +129,17 @@ export function schemas() {
       columns: arr(obj({ name: str, type: { type: 'string', enum: ['INTEGER', 'REAL', 'TEXT'] } })),
       rows: arr({ type: 'object', required: ['id', 'title', 'lead', 'page'] }),
     }),
+    Project: obj({
+      name: str, url: str, repo: str, trunk: str, revision: str,
+      verify: { ...str, description: 'The name (a prefix) of the job that checks production after each deployment.' },
+      summary: str,
+      stack: arr(obj({ name: str, version: str })),
+      kinds: arr(obj({
+        kind: str, label: str, plural: str, count: int,
+        catalogue: { ...str, description: 'The catalogue page that lists every entity of the kind.' },
+        api: { ...str, description: 'The API file with every entity of the kind as a table.' },
+      })),
+    }),
     OpenAPI: { type: 'object', required: ['openapi', 'info', 'paths', 'components'] },
   };
 }
@@ -181,63 +195,162 @@ export function validate(schema, value, defs, where = '$') {
   return null;
 }
 
-// ---- The files.
+// ---- The files: the one table.
+//
+// FILES is the only list of the API's fixed paths. Each entry is one OpenAPI path, one llms.txt
+// line and the files it writes, so a file cannot be published without its path and its line:
+//   path       the OpenAPI path; a {name} or {kind} segment is described by `param`
+//   component  the schema of its body (schemas() above)
+//   tag        the OpenAPI tag
+//   summary    what it returns: the OpenAPI summary, the llms.txt line and the API page's row
+//   when(data) leaves the path out when the data has nothing for it (measured)
+//   param      { name, description, values(ctx), missing }: the segment's values and its 404
+//   write(ctx, done) the files it writes, { 'api/x.json': body }; `done` lists those before it
+// ctx is { data, eco, built, docs, stack }. The order is the OpenAPI and llms.txt order; the index
+// is written last because it lists every other file.
 
-const PATHS = [
-  ['/api/index.json', 'Index', 'The API\'s files, its revision, and where llms.txt and the MCP server are'],
-  ['/api/health.json', 'Health', 'The commit the site was built from'],
-  ['/api/hosts.json', 'HostList', 'Every machine with its facts'],
-  ['/api/hosts/{name}.json', 'HostDetail', 'One machine: facts, neighbours, paths, alerts, measurements'],
-  ['/api/links.json', 'LinkList', 'Every link, the link kinds and the nodes they join'],
-  ['/api/paths.json', 'PathList', 'Shortest paths computed with algoglyph'],
-  ['/api/alerts.json', 'AlertList', 'Every alert rule'],
-  ['/api/decisions.json', 'Decisions', 'Architecture decisions and consensus rounds'],
-  ['/api/measured.json', 'Measured', 'What a vantage point measured: reachability, latency, hops'],
-  ['/api/entities/{kind}.json', 'EntityTable', 'Every entity of one kind as a table (columns and rows), the answer of its MCP and WebMCP tool'],
-  ['/api/openapi.json', 'OpenAPI', 'This document'],
+const entityKinds = () => entityTools().map((t) => t.name);
+
+export const FILES = [
+  {
+    path: '/api/index.json', component: 'Index', tag: 'site', last: true,
+    summary: 'The API\'s files, its revision, and where llms.txt and the MCP server are',
+    write: ({ built }, done) => ({
+      'api/index.json': {
+        name: 'homenet static JSON API', revision: built.commit, openapi: 'api/openapi.json',
+        llms: 'llms.txt', mcp: MCP_COMMAND, files: [...done, 'api/index.json', 'llms.txt'].sort(),
+      },
+    }),
+  },
+  {
+    path: '/api/health.json', component: 'Health', tag: 'site', summary: 'The commit the site was built from',
+    write: ({ data, built }) => ({ 'api/health.json': { status: 'ok', service: SERVICE, schema: data.schema, commit: built.commit } }),
+  },
+  {
+    path: '/api/project.json', component: 'Project', tag: 'site',
+    summary: 'The project for a fleet hub: name, site, repository, trunk, revision, the production check, stack and every kind of entity',
+    write: (ctx) => ({ 'api/project.json': project(ctx) }),
+  },
+  {
+    path: '/api/hosts.json', component: 'HostList', tag: 'hosts', summary: 'Every machine with its facts',
+    write: ({ data }) => ({ 'api/hosts.json': hostList(data) }),
+  },
+  {
+    path: '/api/hosts/{name}.json', component: 'HostDetail', tag: 'hosts',
+    summary: 'One machine: facts, neighbours, paths, alerts, measurements',
+    param: { name: 'name', description: 'A machine\'s public name.', values: ({ data }) => data.hosts.map((h) => h.name), missing: 'No machine has that name (the Pages 404 page).' },
+    write: ({ data }) => Object.fromEntries(data.hosts.map((h) => {
+      if (!NAME.test(h.name)) throw new Error(`host name ${JSON.stringify(h.name)} cannot name a file`);
+      return [`api/hosts/${h.name}.json`, hostDetail(data, h.name)];
+    })),
+  },
+  {
+    path: '/api/links.json', component: 'LinkList', tag: 'site', summary: 'Every link, the link kinds and the nodes they join',
+    write: ({ data }) => ({
+      'api/links.json': {
+        total: data.links.length, kinds: linkKinds(data),
+        nodes: nodes(data).map((n) => ({ name: n.name, virtual: n.virtual })), links: data.links,
+      },
+    }),
+  },
+  {
+    path: '/api/paths.json', component: 'PathList', tag: 'site', summary: 'Shortest paths computed with algoglyph',
+    write: ({ data }) => {
+      const p = algoglyphPaths(data);
+      return { 'api/paths.json': { algoglyph: p.version, total: p.routes.length, sources: p.from, targets: p.to, paths: p.routes } };
+    },
+  },
+  {
+    path: '/api/alerts.json', component: 'AlertList', tag: 'site', summary: 'Every alert rule',
+    write: ({ data }) => ({ 'api/alerts.json': alertList(data) }),
+  },
+  {
+    path: '/api/decisions.json', component: 'Decisions', tag: 'site', summary: 'Architecture decisions and consensus rounds',
+    write: ({ data }) => ({ 'api/decisions.json': decisions(data) }),
+  },
+  {
+    path: '/api/measured.json', component: 'Measured', tag: 'site', when: (data) => Boolean(data.measured),
+    summary: 'What a vantage point measured: reachability, latency, hops',
+    write: ({ data }) => ({ 'api/measured.json': data.measured }),
+  },
+  {
+    path: '/api/entities/{kind}.json', component: 'EntityTable', tag: 'site',
+    summary: 'Every entity of one kind as a table (columns and rows), the answer of its MCP and WebMCP tool',
+    param: { name: 'kind', description: 'An entity kind, as its tool names it.', values: entityKinds, missing: 'No entity kind has that name (the Pages 404 page).' },
+    write: ({ data, eco, docs }) => Object.fromEntries(entityTools().map((t) => [`api/entities/${t.name}.json`, t.run(data, {}, { eco, docs })])),
+  },
+  {
+    path: '/api/openapi.json', component: 'OpenAPI', tag: 'site', summary: 'This document',
+    write: (ctx) => ({ 'api/openapi.json': openapi(ctx.data, ctx.built, ctx) }),
+  },
 ];
 
+// The entries of FILES that apply to the data.
+export const filesOf = (data) => FILES.filter((f) => !f.when || f.when(data));
+
+// [path, component, summary] of every path that applies to the data (the API page's rows).
 export function paths(data) {
-  return PATHS.filter(([p]) => p !== '/api/measured.json' || data.measured);
+  return filesOf(data).map((f) => [f.path, f.component, f.summary]);
 }
 
 export function componentOf(rel) {
   const path = `/${rel}`;
-  const hit = PATHS.find(([p]) => {
+  const hit = FILES.find(({ path: p }) => {
     const [pre, post] = p.split(/\{\w+\}/);
     if (post === undefined) return p === path;
     const name = path.slice(pre.length, path.length - post.length);
     return path.startsWith(pre) && path.endsWith(post) && NAME.test(name);
   });
-  return hit ? hit[1] : null;
+  return hit ? hit.component : null;
 }
 
-export function openapi(data, built) {
+// The stack, from the site's package.json: every runtime dependency with its pinned version.
+export function stackOf(pkg) {
+  return Object.entries((pkg && pkg.dependencies) || {}).map(([name, version]) => ({ name, version }))
+    .sort((a, b) => a.name.localeCompare(b.name));
+}
+
+// api/project.json: what a fleet hub needs to list this project and judge its deployment.
+export function project({ data, eco, built, docs = [], stack = [] }) {
+  const index = entities(data, eco, docs);
+  const n = counts(index);
+  return {
+    name: SERVICE,
+    url: siteUrl(),
+    repo: REPO_URL,
+    trunk: BRANCH,
+    revision: built.commit,
+    verify: VERIFY_JOB,
+    summary: data.positioning?.statement || STATEMENT,
+    stack,
+    kinds: KINDS.map((k) => ({
+      kind: k.kind, label: k.label, plural: k.plural, count: n[k.kind],
+      catalogue: canonical(k.index), api: siteUrl(`api/entities/${toolName(k)}.json`),
+    })),
+  };
+}
+
+const STATEMENT = 'homenet documents one owner\'s home and lab network from a single inventory.';
+
+export function openapi(data, built, ctx = { data, built }) {
   const doc = {};
-  for (const [path, component, summary] of paths(data)) {
+  for (const f of filesOf(data)) {
     const get = {
-      summary,
-      operationId: component.charAt(0).toLowerCase() + component.slice(1),
-      tags: [path.includes('{name}') || path.endsWith('hosts.json') ? 'hosts' : 'site'],
+      summary: f.summary,
+      operationId: f.component.charAt(0).toLowerCase() + f.component.slice(1),
+      tags: [f.tag],
       responses: {
-        200: { description: summary, content: { 'application/json': { schema: ref(component) } } },
+        200: { description: f.summary, content: { 'application/json': { schema: ref(f.component) } } },
       },
     };
-    if (path.includes('{name}')) {
+    if (f.param) {
       get.parameters = [{
-        name: 'name', in: 'path', required: true, description: 'A machine\'s public name.',
-        schema: { type: 'string', enum: data.hosts.map((h) => h.name) },
+        name: f.param.name, in: 'path', required: true, description: f.param.description,
+        schema: { type: 'string', enum: f.param.values({ ...ctx, data }) },
       }];
-      get.responses[404] = { description: 'No machine has that name (the Pages 404 page).' };
+      get.responses[404] = { description: f.param.missing };
     }
-    if (path.includes('{kind}')) {
-      get.parameters = [{
-        name: 'kind', in: 'path', required: true, description: 'An entity kind, as its tool names it.',
-        schema: { type: 'string', enum: entityTools().map((t) => t.name) },
-      }];
-      get.responses[404] = { description: 'No entity kind has that name (the Pages 404 page).' };
-    }
-    doc[path] = { get };
+    doc[f.path] = { get };
   }
   return {
     openapi: '3.1.0',
@@ -248,20 +361,23 @@ export function openapi(data, built) {
         + 'generated with the site (site/src/lib/api.mjs). The same answers, and routes and DNS '
         + `computed on request, come from the stdio MCP server: ${MCP_COMMAND}.`,
     },
-    servers: [{ url: PAGES_URL }],
+    servers: [{ url: siteUrl() }],
     paths: doc,
     components: { schemas: schemas() },
     'x-revision': built.commit,
   };
 }
 
-export function llmsTxt(data, eco, built) {
+// The llms.txt line of one entry of FILES: a link to a fixed file, or the values of a segment.
+export function llmsLine(f, ctx) {
+  const rel = f.path.slice(1);
+  return f.param ? `- ${rel} for ${f.param.values(ctx).join(', ')}` : `- [${rel}](${siteUrl(rel)}): ${f.summary}`;
+}
+
+export function llmsTxt(data, eco, built, extra = {}) {
+  const ctx = { data, eco, built, docs: [], stack: [], ...extra };
   const s = summary(data);
-  const statement = data.positioning?.statement
-    || `homenet documents one owner's home and lab network from a single inventory.`;
-  const api = (file, text) => `- [${file}](${PAGES_URL}${file}): ${text}`;
-  const files = paths(data).filter(([p]) => !p.includes('{'))
-    .map(([p, , text]) => api(p.slice(1), text));
+  const statement = data.positioning?.statement || STATEMENT;
   return [
     '# homenet',
     '',
@@ -274,15 +390,14 @@ export function llmsTxt(data, eco, built) {
     '',
     '## Pages',
     '',
-    ...PAGES.map((pg) => `- [${pg.title}](${PAGES_URL}${pg.file}): ${pg.lead}`),
+    ...PAGES.map((pg) => `- [${pg.title}](${pageUrl(pg.id)}): ${pg.lead}`),
     '',
     '## API',
     '',
-    `Static JSON under ${PAGES_URL}api/, every file checked against the OpenAPI 3.1 document.`,
+    `Static JSON under ${siteUrl('api/')}, every file checked against the OpenAPI 3.1 document.`,
     '',
-    ...files,
-    `- api/hosts/{name}.json for ${data.hosts.map((h) => h.name).join(', ')}`,
-    `- api/entities/{kind}.json for ${entityTools().map((t) => t.name).join(', ')}`,
+    ...filesOf(data).filter((f) => !f.param).map((f) => llmsLine(f, ctx)),
+    ...filesOf(data).filter((f) => f.param).map((f) => llmsLine(f, ctx)),
     '',
     '## MCP',
     '',
@@ -293,42 +408,23 @@ export function llmsTxt(data, eco, built) {
     '',
     '## Optional',
     '',
-    `- [data/homenet.json](${PAGES_URL}data/homenet.json): the whole public data file`,
-    `- [data/ecosystem.json](${PAGES_URL}data/ecosystem.json): ${eco.repos.length} related public repositories`,
+    `- [data/homenet.json](${siteUrl('data/homenet.json')}): the whole public data file`,
+    `- [data/ecosystem.json](${siteUrl('data/ecosystem.json')}): ${eco.repos.length} related public repositories`,
     '',
   ].join('\n');
 }
 
-// Every file, keyed by its path under the site's root. Host names must be safe file names.
-export function apiFiles(data, eco, built) {
+// Every file, keyed by its path under the site's root, written by the entries of FILES in their
+// order (the index last). `extra` carries what the data files do not: the rendered documents
+// (`docs`) and the stack (`stack`, from package.json).
+export function apiFiles(data, eco, built, extra = {}) {
+  const ctx = { data, eco, built, docs: [], stack: [], ...extra };
   const out = {};
-  out['api/health.json'] = { status: 'ok', service: SERVICE, schema: data.schema, commit: built.commit };
-  out['api/hosts.json'] = hostList(data);
-  for (const h of data.hosts) {
-    if (!NAME.test(h.name)) throw new Error(`host name ${JSON.stringify(h.name)} cannot name a file`);
-    out[`api/hosts/${h.name}.json`] = hostDetail(data, h.name);
+  const entries = filesOf(data);
+  for (const f of [...entries.filter((x) => !x.last), ...entries.filter((x) => x.last)]) {
+    Object.assign(out, f.write(ctx, Object.keys(out)));
   }
-  out['api/links.json'] = {
-    total: data.links.length,
-    kinds: linkKinds(data),
-    nodes: nodes(data).map((n) => ({ name: n.name, virtual: n.virtual })),
-    links: data.links,
-  };
-  const p = algoglyphPaths(data);
-  out['api/paths.json'] = {
-    algoglyph: p.version, total: p.routes.length, sources: p.from, targets: p.to, paths: p.routes,
-  };
-  out['api/alerts.json'] = alertList(data);
-  out['api/decisions.json'] = decisions(data);
-  if (data.measured) out['api/measured.json'] = data.measured;
-  for (const t of entityTools()) out[`api/entities/${t.name}.json`] = t.run(data, {}, { eco });
-  out['api/openapi.json'] = openapi(data, built);
-  const listed = [...Object.keys(out), 'api/index.json', 'llms.txt'].sort();
-  out['api/index.json'] = {
-    name: 'homenet static JSON API', revision: built.commit, openapi: 'api/openapi.json',
-    llms: 'llms.txt', mcp: MCP_COMMAND, files: listed,
-  };
-  out['llms.txt'] = llmsTxt(data, eco, built);
+  out['llms.txt'] = llmsTxt(data, eco, built, extra);
   return out;
 }
 

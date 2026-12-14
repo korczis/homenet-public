@@ -1,0 +1,1271 @@
+{
+  "description": "The feature existence matrix of homenet, judged by site/scripts/features.mjs from the feature registry (.ai/repo/features/), the tests, the documents, the rules, the build and the registries of the API and MCP tools. Do not edit: run yarn features.",
+  "columns": [
+    {
+      "key": "tested",
+      "title": "Tested"
+    },
+    {
+      "key": "documented",
+      "title": "Documented"
+    },
+    {
+      "key": "enforced",
+      "title": "Enforced"
+    },
+    {
+      "key": "landing",
+      "title": "On the landing",
+      "built": true
+    },
+    {
+      "key": "deployed",
+      "title": "Deployed and checked",
+      "built": true
+    },
+    {
+      "key": "explained",
+      "title": "Explained in the UI",
+      "built": true
+    },
+    {
+      "key": "interactive",
+      "title": "Interactive view"
+    },
+    {
+      "key": "api",
+      "title": "API and MCP"
+    }
+  ],
+  "features": [
+    {
+      "id": "api-and-mcp",
+      "title": "JSON API and MCP server",
+      "short": "API and MCP",
+      "summary": "Writes the JSON API, its OpenAPI document and llms.txt from one table of paths, and serves the same tools over a stdio MCP server.",
+      "page": "api.html",
+      "cells": {
+        "tested": {
+          "state": "ok",
+          "evidence": [
+            {
+              "text": "site/tests/unit/api.test.mjs",
+              "href": "https://github.com/korczis/homenet-public/blob/main/site/tests/unit/api.test.mjs"
+            },
+            {
+              "text": "site/tests/unit/mcp.test.mjs",
+              "href": "https://github.com/korczis/homenet-public/blob/main/site/tests/unit/mcp.test.mjs"
+            }
+          ],
+          "looked": "a named test file that exists and names the page, a view or a tool"
+        },
+        "documented": {
+          "state": "ok",
+          "evidence": [
+            {
+              "text": "site/README.md",
+              "href": "https://github.com/korczis/homenet-public/blob/main/site/README.md"
+            }
+          ],
+          "looked": "every named document exists and names the feature"
+        },
+        "enforced": {
+          "state": "ok",
+          "evidence": [
+            {
+              "text": "project.webmcp-every-entity"
+            },
+            {
+              "text": "project.site-static-only"
+            }
+          ],
+          "looked": "every rule of `rules:` exists under .ai/repo/rules/"
+        },
+        "landing": {
+          "state": "ok",
+          "evidence": [
+            {
+              "text": "index.html",
+              "page": "index.html"
+            }
+          ],
+          "looked": "the landing page links api.html"
+        },
+        "deployed": {
+          "state": "ok",
+          "evidence": [
+            {
+              "text": "api.html",
+              "page": "api.html"
+            },
+            {
+              "text": "publish/.github/workflows/pages.yml: Verify production",
+              "href": "https://github.com/korczis/homenet-public/blob/main/.github/workflows/pages.yml"
+            }
+          ],
+          "looked": "the sitemap lists api.html and the Pages workflow runs \"Verify production\""
+        },
+        "explained": {
+          "state": "ok",
+          "evidence": [
+            {
+              "text": "api.html",
+              "page": "api.html"
+            }
+          ],
+          "looked": "the <main> of api.html names the feature"
+        },
+        "interactive": {
+          "state": "ok",
+          "evidence": [
+            {
+              "text": "site/components/pages/api/TryIt.client.tsx",
+              "href": "https://github.com/korczis/homenet-public/blob/main/site/components/pages/api/TryIt.client.tsx"
+            }
+          ],
+          "looked": "every named view is a client component the page imports"
+        },
+        "api": {
+          "state": "ok",
+          "evidence": [
+            {
+              "text": "tool list_hosts"
+            },
+            {
+              "text": "tool get_host"
+            },
+            {
+              "text": "api/openapi.json",
+              "api": "api/openapi.json"
+            },
+            {
+              "text": "api/index.json",
+              "api": "api/index.json"
+            },
+            {
+              "text": "api/project.json",
+              "api": "api/project.json"
+            }
+          ],
+          "looked": "every named tool in TOOLS and every named API file written by FILES"
+        }
+      }
+    },
+    {
+      "id": "dns-simulator",
+      "title": "DNS simulator",
+      "short": "DNS simulator",
+      "summary": "Walks a DNS question from a chosen client through its view and resolvers to the answer, with the resolvers and views as their own pages.",
+      "page": "dns.html",
+      "cells": {
+        "tested": {
+          "state": "ok",
+          "evidence": [
+            {
+              "text": "site/tests/e2e/dns.spec.mjs",
+              "href": "https://github.com/korczis/homenet-public/blob/main/site/tests/e2e/dns.spec.mjs"
+            }
+          ],
+          "looked": "a named test file that exists and names the page, a view or a tool"
+        },
+        "documented": {
+          "state": "ok",
+          "evidence": [
+            {
+              "text": "site/README.md",
+              "href": "https://github.com/korczis/homenet-public/blob/main/site/README.md"
+            }
+          ],
+          "looked": "every named document exists and names the feature"
+        },
+        "enforced": {
+          "state": "ok",
+          "evidence": [
+            {
+              "text": "project.site-static-only"
+            },
+            {
+              "text": "project.every-entity-has-a-page"
+            }
+          ],
+          "looked": "every rule of `rules:` exists under .ai/repo/rules/"
+        },
+        "landing": {
+          "state": "ok",
+          "evidence": [
+            {
+              "text": "index.html",
+              "page": "index.html"
+            }
+          ],
+          "looked": "the landing page links dns.html"
+        },
+        "deployed": {
+          "state": "ok",
+          "evidence": [
+            {
+              "text": "dns.html",
+              "page": "dns.html"
+            },
+            {
+              "text": "publish/.github/workflows/pages.yml: Verify production",
+              "href": "https://github.com/korczis/homenet-public/blob/main/.github/workflows/pages.yml"
+            }
+          ],
+          "looked": "the sitemap lists dns.html and the Pages workflow runs \"Verify production\""
+        },
+        "explained": {
+          "state": "ok",
+          "evidence": [
+            {
+              "text": "dns.html",
+              "page": "dns.html"
+            }
+          ],
+          "looked": "the <main> of dns.html names the feature"
+        },
+        "interactive": {
+          "state": "ok",
+          "evidence": [
+            {
+              "text": "site/components/pages/dns/Simulator.client.tsx",
+              "href": "https://github.com/korczis/homenet-public/blob/main/site/components/pages/dns/Simulator.client.tsx"
+            }
+          ],
+          "looked": "every named view is a client component the page imports"
+        },
+        "api": {
+          "state": "ok",
+          "evidence": [
+            {
+              "text": "tool dns_answer"
+            },
+            {
+              "text": "tool dns_views"
+            },
+            {
+              "text": "api/entities/dns_views.json",
+              "api": "api/entities/dns_views.json"
+            }
+          ],
+          "looked": "every named tool in TOOLS and every named API file written by FILES"
+        }
+      }
+    },
+    {
+      "id": "docs-on-site",
+      "title": "Documents on the site",
+      "short": "Documents",
+      "summary": "Renders each public Markdown document as a page with its table of contents, lists them in one catalogue and serves them to agents as a tool and a table.",
+      "page": "docs.html",
+      "cells": {
+        "tested": {
+          "state": "ok",
+          "evidence": [
+            {
+              "text": "site/tests/e2e/docs.spec.mjs",
+              "href": "https://github.com/korczis/homenet-public/blob/main/site/tests/e2e/docs.spec.mjs"
+            },
+            {
+              "text": "site/tests/unit/docs.test.mjs",
+              "href": "https://github.com/korczis/homenet-public/blob/main/site/tests/unit/docs.test.mjs"
+            }
+          ],
+          "looked": "a named test file that exists and names the page, a view or a tool"
+        },
+        "documented": {
+          "state": "ok",
+          "evidence": [
+            {
+              "text": "site/README.md",
+              "href": "https://github.com/korczis/homenet-public/blob/main/site/README.md"
+            }
+          ],
+          "looked": "every named document exists and names the feature"
+        },
+        "enforced": {
+          "state": "ok",
+          "evidence": [
+            {
+              "text": "project.every-entity-has-a-page"
+            }
+          ],
+          "looked": "every rule of `rules:` exists under .ai/repo/rules/"
+        },
+        "landing": {
+          "state": "ok",
+          "evidence": [
+            {
+              "text": "index.html",
+              "page": "index.html"
+            }
+          ],
+          "looked": "the landing page links docs.html"
+        },
+        "deployed": {
+          "state": "ok",
+          "evidence": [
+            {
+              "text": "docs.html",
+              "page": "docs.html"
+            },
+            {
+              "text": "publish/.github/workflows/pages.yml: Verify production",
+              "href": "https://github.com/korczis/homenet-public/blob/main/.github/workflows/pages.yml"
+            }
+          ],
+          "looked": "the sitemap lists docs.html and the Pages workflow runs \"Verify production\""
+        },
+        "explained": {
+          "state": "ok",
+          "evidence": [
+            {
+              "text": "docs.html",
+              "page": "docs.html"
+            }
+          ],
+          "looked": "the <main> of docs.html names the feature"
+        },
+        "interactive": {
+          "state": "ok",
+          "evidence": [
+            {
+              "text": "site/components/sections/DataTable.client.tsx",
+              "href": "https://github.com/korczis/homenet-public/blob/main/site/components/sections/DataTable.client.tsx"
+            }
+          ],
+          "looked": "every named view is a client component the page imports"
+        },
+        "api": {
+          "state": "ok",
+          "evidence": [
+            {
+              "text": "tool documents"
+            },
+            {
+              "text": "api/entities/documents.json",
+              "api": "api/entities/documents.json"
+            }
+          ],
+          "looked": "every named tool in TOOLS and every named API file written by FILES"
+        }
+      }
+    },
+    {
+      "id": "ecosystem",
+      "title": "The ecosystem around homenet",
+      "short": "Ecosystem",
+      "summary": "Derives the related repositories, their links and their languages from public metadata, with a graph and a page per repository.",
+      "page": "ecosystem.html",
+      "cells": {
+        "tested": {
+          "state": "ok",
+          "evidence": [
+            {
+              "text": "site/tests/e2e/ecosystem.spec.mjs",
+              "href": "https://github.com/korczis/homenet-public/blob/main/site/tests/e2e/ecosystem.spec.mjs"
+            }
+          ],
+          "looked": "a named test file that exists and names the page, a view or a tool"
+        },
+        "documented": {
+          "state": "ok",
+          "evidence": [
+            {
+              "text": "site/README.md",
+              "href": "https://github.com/korczis/homenet-public/blob/main/site/README.md"
+            }
+          ],
+          "looked": "every named document exists and names the feature"
+        },
+        "enforced": {
+          "state": "ok",
+          "evidence": [
+            {
+              "text": "project.ecosystem-derived"
+            }
+          ],
+          "looked": "every rule of `rules:` exists under .ai/repo/rules/"
+        },
+        "landing": {
+          "state": "ok",
+          "evidence": [
+            {
+              "text": "index.html",
+              "page": "index.html"
+            }
+          ],
+          "looked": "the landing page links ecosystem.html"
+        },
+        "deployed": {
+          "state": "ok",
+          "evidence": [
+            {
+              "text": "ecosystem.html",
+              "page": "ecosystem.html"
+            },
+            {
+              "text": "publish/.github/workflows/pages.yml: Verify production",
+              "href": "https://github.com/korczis/homenet-public/blob/main/.github/workflows/pages.yml"
+            }
+          ],
+          "looked": "the sitemap lists ecosystem.html and the Pages workflow runs \"Verify production\""
+        },
+        "explained": {
+          "state": "ok",
+          "evidence": [
+            {
+              "text": "ecosystem.html",
+              "page": "ecosystem.html"
+            }
+          ],
+          "looked": "the <main> of ecosystem.html names the feature"
+        },
+        "interactive": {
+          "state": "ok",
+          "evidence": [
+            {
+              "text": "site/components/pages/ecosystem/EcoGraph.client.tsx",
+              "href": "https://github.com/korczis/homenet-public/blob/main/site/components/pages/ecosystem/EcoGraph.client.tsx"
+            },
+            {
+              "text": "site/components/pages/ecosystem/Languages.client.tsx",
+              "href": "https://github.com/korczis/homenet-public/blob/main/site/components/pages/ecosystem/Languages.client.tsx"
+            }
+          ],
+          "looked": "every named view is a client component the page imports"
+        },
+        "api": {
+          "state": "ok",
+          "evidence": [
+            {
+              "text": "tool repositories"
+            },
+            {
+              "text": "api/entities/repositories.json",
+              "api": "api/entities/repositories.json"
+            }
+          ],
+          "looked": "every named tool in TOOLS and every named API file written by FILES"
+        }
+      }
+    },
+    {
+      "id": "install",
+      "title": "Install on a machine",
+      "short": "Install",
+      "summary": "Serves the installer as install.sh, walks through its steps with the lines each one runs, and copies the one-line command.",
+      "page": "install.html",
+      "cells": {
+        "tested": {
+          "state": "ok",
+          "evidence": [
+            {
+              "text": "site/tests/e2e/install.spec.mjs",
+              "href": "https://github.com/korczis/homenet-public/blob/main/site/tests/e2e/install.spec.mjs"
+            }
+          ],
+          "looked": "a named test file that exists and names the page, a view or a tool"
+        },
+        "documented": {
+          "state": "ok",
+          "evidence": [
+            {
+              "text": "site/README.md",
+              "href": "https://github.com/korczis/homenet-public/blob/main/site/README.md"
+            }
+          ],
+          "looked": "every named document exists and names the feature"
+        },
+        "enforced": {
+          "state": "ok",
+          "evidence": [
+            {
+              "text": "project.headless-change-safety"
+            },
+            {
+              "text": "project.inventory-is-source-of-truth"
+            }
+          ],
+          "looked": "every rule of `rules:` exists under .ai/repo/rules/"
+        },
+        "landing": {
+          "state": "ok",
+          "evidence": [
+            {
+              "text": "index.html",
+              "page": "index.html"
+            }
+          ],
+          "looked": "the landing page links install.html"
+        },
+        "deployed": {
+          "state": "ok",
+          "evidence": [
+            {
+              "text": "install.html",
+              "page": "install.html"
+            },
+            {
+              "text": "publish/.github/workflows/pages.yml: Verify production",
+              "href": "https://github.com/korczis/homenet-public/blob/main/.github/workflows/pages.yml"
+            }
+          ],
+          "looked": "the sitemap lists install.html and the Pages workflow runs \"Verify production\""
+        },
+        "explained": {
+          "state": "ok",
+          "evidence": [
+            {
+              "text": "install.html",
+              "page": "install.html"
+            }
+          ],
+          "looked": "the <main> of install.html names the feature"
+        },
+        "interactive": {
+          "state": "ok",
+          "evidence": [
+            {
+              "text": "site/components/pages/install/Walk.client.tsx",
+              "href": "https://github.com/korczis/homenet-public/blob/main/site/components/pages/install/Walk.client.tsx"
+            }
+          ],
+          "looked": "every named view is a client component the page imports"
+        },
+        "api": {
+          "state": "na",
+          "evidence": [],
+          "reason": "the installer is a shell script (install.sh) the machine runs; it holds no data and computes no answer a program could ask for"
+        }
+      }
+    },
+    {
+      "id": "network-what-if",
+      "title": "Network what-if",
+      "short": "Network what-if",
+      "summary": "Stops nodes and cuts links on the topology graph and recomputes every machine's cheapest path to the internet and to DNS, in the browser.",
+      "page": "network.html",
+      "cells": {
+        "tested": {
+          "state": "ok",
+          "evidence": [
+            {
+              "text": "site/tests/e2e/network.spec.mjs",
+              "href": "https://github.com/korczis/homenet-public/blob/main/site/tests/e2e/network.spec.mjs"
+            }
+          ],
+          "looked": "a named test file that exists and names the page, a view or a tool"
+        },
+        "documented": {
+          "state": "ok",
+          "evidence": [
+            {
+              "text": "site/README.md",
+              "href": "https://github.com/korczis/homenet-public/blob/main/site/README.md"
+            }
+          ],
+          "looked": "every named document exists and names the feature"
+        },
+        "enforced": {
+          "state": "ok",
+          "evidence": [
+            {
+              "text": "project.inventory-is-source-of-truth"
+            },
+            {
+              "text": "project.site-static-only"
+            }
+          ],
+          "looked": "every rule of `rules:` exists under .ai/repo/rules/"
+        },
+        "landing": {
+          "state": "ok",
+          "evidence": [
+            {
+              "text": "index.html",
+              "page": "index.html"
+            }
+          ],
+          "looked": "the landing page links network.html"
+        },
+        "deployed": {
+          "state": "ok",
+          "evidence": [
+            {
+              "text": "network.html",
+              "page": "network.html"
+            },
+            {
+              "text": "publish/.github/workflows/pages.yml: Verify production",
+              "href": "https://github.com/korczis/homenet-public/blob/main/.github/workflows/pages.yml"
+            }
+          ],
+          "looked": "the sitemap lists network.html and the Pages workflow runs \"Verify production\""
+        },
+        "explained": {
+          "state": "ok",
+          "evidence": [
+            {
+              "text": "network.html",
+              "page": "network.html"
+            }
+          ],
+          "looked": "the <main> of network.html names the feature"
+        },
+        "interactive": {
+          "state": "ok",
+          "evidence": [
+            {
+              "text": "site/components/pages/network/WhatIf.client.tsx",
+              "href": "https://github.com/korczis/homenet-public/blob/main/site/components/pages/network/WhatIf.client.tsx"
+            },
+            {
+              "text": "site/components/pages/network/Lab.client.tsx",
+              "href": "https://github.com/korczis/homenet-public/blob/main/site/components/pages/network/Lab.client.tsx"
+            }
+          ],
+          "looked": "every named view is a client component the page imports"
+        },
+        "api": {
+          "state": "ok",
+          "evidence": [
+            {
+              "text": "tool what_if"
+            },
+            {
+              "text": "tool shortest_path"
+            },
+            {
+              "text": "api/paths.json",
+              "api": "api/paths.json"
+            },
+            {
+              "text": "api/links.json",
+              "api": "api/links.json"
+            }
+          ],
+          "looked": "every named tool in TOOLS and every named API file written by FILES"
+        }
+      }
+    },
+    {
+      "id": "observability-simulator",
+      "title": "Observability simulator",
+      "short": "Observability",
+      "summary": "Plays a failure through the probes, the alert rules and the watchdogs on a timeline, and lists every probe, rule and watchdog as a page.",
+      "page": "observability.html",
+      "cells": {
+        "tested": {
+          "state": "ok",
+          "evidence": [
+            {
+              "text": "site/tests/e2e/observability.spec.mjs",
+              "href": "https://github.com/korczis/homenet-public/blob/main/site/tests/e2e/observability.spec.mjs"
+            }
+          ],
+          "looked": "a named test file that exists and names the page, a view or a tool"
+        },
+        "documented": {
+          "state": "ok",
+          "evidence": [
+            {
+              "text": "site/README.md",
+              "href": "https://github.com/korczis/homenet-public/blob/main/site/README.md"
+            }
+          ],
+          "looked": "every named document exists and names the feature"
+        },
+        "enforced": {
+          "state": "ok",
+          "evidence": [
+            {
+              "text": "project.site-static-only"
+            },
+            {
+              "text": "project.every-entity-has-a-page"
+            }
+          ],
+          "looked": "every rule of `rules:` exists under .ai/repo/rules/"
+        },
+        "landing": {
+          "state": "ok",
+          "evidence": [
+            {
+              "text": "index.html",
+              "page": "index.html"
+            }
+          ],
+          "looked": "the landing page links observability.html"
+        },
+        "deployed": {
+          "state": "ok",
+          "evidence": [
+            {
+              "text": "observability.html",
+              "page": "observability.html"
+            },
+            {
+              "text": "publish/.github/workflows/pages.yml: Verify production",
+              "href": "https://github.com/korczis/homenet-public/blob/main/.github/workflows/pages.yml"
+            }
+          ],
+          "looked": "the sitemap lists observability.html and the Pages workflow runs \"Verify production\""
+        },
+        "explained": {
+          "state": "ok",
+          "evidence": [
+            {
+              "text": "observability.html",
+              "page": "observability.html"
+            }
+          ],
+          "looked": "the <main> of observability.html names the feature"
+        },
+        "interactive": {
+          "state": "ok",
+          "evidence": [
+            {
+              "text": "site/components/pages/observability/Simulator.client.tsx",
+              "href": "https://github.com/korczis/homenet-public/blob/main/site/components/pages/observability/Simulator.client.tsx"
+            }
+          ],
+          "looked": "every named view is a client component the page imports"
+        },
+        "api": {
+          "state": "ok",
+          "evidence": [
+            {
+              "text": "tool list_alerts"
+            },
+            {
+              "text": "tool alert_rules"
+            },
+            {
+              "text": "tool blackbox_probes"
+            },
+            {
+              "text": "tool watchdogs"
+            },
+            {
+              "text": "api/alerts.json",
+              "api": "api/alerts.json"
+            },
+            {
+              "text": "api/entities/blackbox_probes.json",
+              "api": "api/entities/blackbox_probes.json"
+            }
+          ],
+          "looked": "every named tool in TOOLS and every named API file written by FILES"
+        }
+      }
+    },
+    {
+      "id": "offline",
+      "title": "Works offline",
+      "short": "Offline",
+      "summary": "A service worker keeps the pages, the data and the query engine, serves them offline and announces a newer build to an open page.",
+      "page": "index.html",
+      "cells": {
+        "tested": {
+          "state": "ok",
+          "evidence": [
+            {
+              "text": "site/tests/e2e/offline.spec.mjs",
+              "href": "https://github.com/korczis/homenet-public/blob/main/site/tests/e2e/offline.spec.mjs"
+            }
+          ],
+          "looked": "a named test file that exists and names the page, a view or a tool"
+        },
+        "documented": {
+          "state": "ok",
+          "evidence": [
+            {
+              "text": "site/README.md",
+              "href": "https://github.com/korczis/homenet-public/blob/main/site/README.md"
+            }
+          ],
+          "looked": "every named document exists and names the feature"
+        },
+        "enforced": {
+          "state": "ok",
+          "evidence": [
+            {
+              "text": "project.site-static-only"
+            }
+          ],
+          "looked": "every rule of `rules:` exists under .ai/repo/rules/"
+        },
+        "landing": {
+          "state": "ok",
+          "evidence": [
+            {
+              "text": "index.html",
+              "page": "index.html"
+            }
+          ],
+          "looked": "the landing page links index.html"
+        },
+        "deployed": {
+          "state": "ok",
+          "evidence": [
+            {
+              "text": "index.html",
+              "page": "index.html"
+            },
+            {
+              "text": "publish/.github/workflows/pages.yml: Verify production",
+              "href": "https://github.com/korczis/homenet-public/blob/main/.github/workflows/pages.yml"
+            }
+          ],
+          "looked": "the sitemap lists index.html and the Pages workflow runs \"Verify production\""
+        },
+        "explained": {
+          "state": "ok",
+          "evidence": [
+            {
+              "text": "index.html",
+              "page": "index.html"
+            }
+          ],
+          "looked": "the <main> of index.html names the feature"
+        },
+        "interactive": {
+          "state": "ok",
+          "evidence": [
+            {
+              "text": "site/components/offline/Offline.client.tsx",
+              "href": "https://github.com/korczis/homenet-public/blob/main/site/components/offline/Offline.client.tsx"
+            }
+          ],
+          "looked": "every named view is a client component the page imports"
+        },
+        "api": {
+          "state": "na",
+          "evidence": [],
+          "reason": "offline is how the site is served, not data or computation: it adds no answer a program could ask for"
+        }
+      }
+    },
+    {
+      "id": "page-per-entity",
+      "title": "Every entity has its own page",
+      "short": "A page per entity",
+      "summary": "Derives one route per entity of the data, with its facts, its neighbours, its catalogue, canonical and JSON-LD, all reached by following links.",
+      "page": "machines.html",
+      "cells": {
+        "tested": {
+          "state": "ok",
+          "evidence": [
+            {
+              "text": "site/tests/e2e/routes.spec.mjs",
+              "href": "https://github.com/korczis/homenet-public/blob/main/site/tests/e2e/routes.spec.mjs"
+            },
+            {
+              "text": "site/tests/unit/routes.test.mjs",
+              "href": "https://github.com/korczis/homenet-public/blob/main/site/tests/unit/routes.test.mjs"
+            }
+          ],
+          "looked": "a named test file that exists and names the page, a view or a tool"
+        },
+        "documented": {
+          "state": "ok",
+          "evidence": [
+            {
+              "text": "site/README.md",
+              "href": "https://github.com/korczis/homenet-public/blob/main/site/README.md"
+            }
+          ],
+          "looked": "every named document exists and names the feature"
+        },
+        "enforced": {
+          "state": "ok",
+          "evidence": [
+            {
+              "text": "project.every-entity-has-a-page"
+            },
+            {
+              "text": "fleet.every-entity-has-a-page"
+            }
+          ],
+          "looked": "every rule of `rules:` exists under .ai/repo/rules/"
+        },
+        "landing": {
+          "state": "ok",
+          "evidence": [
+            {
+              "text": "index.html",
+              "page": "index.html"
+            }
+          ],
+          "looked": "the landing page links machines.html"
+        },
+        "deployed": {
+          "state": "ok",
+          "evidence": [
+            {
+              "text": "machines.html",
+              "page": "machines.html"
+            },
+            {
+              "text": "publish/.github/workflows/pages.yml: Verify production",
+              "href": "https://github.com/korczis/homenet-public/blob/main/.github/workflows/pages.yml"
+            }
+          ],
+          "looked": "the sitemap lists machines.html and the Pages workflow runs \"Verify production\""
+        },
+        "explained": {
+          "state": "ok",
+          "evidence": [
+            {
+              "text": "machines.html",
+              "page": "machines.html"
+            }
+          ],
+          "looked": "the <main> of machines.html names the feature"
+        },
+        "interactive": {
+          "state": "ok",
+          "evidence": [
+            {
+              "text": "site/components/sections/DataTable.client.tsx",
+              "href": "https://github.com/korczis/homenet-public/blob/main/site/components/sections/DataTable.client.tsx"
+            },
+            {
+              "text": "site/components/sections/Ego.client.tsx",
+              "href": "https://github.com/korczis/homenet-public/blob/main/site/components/sections/Ego.client.tsx"
+            }
+          ],
+          "looked": "every named view is a client component the page imports"
+        },
+        "api": {
+          "state": "ok",
+          "evidence": [
+            {
+              "text": "tool machines"
+            },
+            {
+              "text": "tool links"
+            },
+            {
+              "text": "tool services"
+            },
+            {
+              "text": "api/entities/machines.json",
+              "api": "api/entities/machines.json"
+            },
+            {
+              "text": "api/entities/links.json",
+              "api": "api/entities/links.json"
+            }
+          ],
+          "looked": "every named tool in TOOLS and every named API file written by FILES"
+        }
+      }
+    },
+    {
+      "id": "route-finder",
+      "title": "Route finder",
+      "short": "Route finder",
+      "summary": "Runs the shortest-path search over the topology with the link kinds the reader allows, keeping the question in the address.",
+      "page": "tooling.html",
+      "cells": {
+        "tested": {
+          "state": "ok",
+          "evidence": [
+            {
+              "text": "site/tests/e2e/tooling.spec.mjs",
+              "href": "https://github.com/korczis/homenet-public/blob/main/site/tests/e2e/tooling.spec.mjs"
+            }
+          ],
+          "looked": "a named test file that exists and names the page, a view or a tool"
+        },
+        "documented": {
+          "state": "ok",
+          "evidence": [
+            {
+              "text": "site/README.md",
+              "href": "https://github.com/korczis/homenet-public/blob/main/site/README.md"
+            }
+          ],
+          "looked": "every named document exists and names the feature"
+        },
+        "enforced": {
+          "state": "ok",
+          "evidence": [
+            {
+              "text": "project.inventory-is-source-of-truth"
+            },
+            {
+              "text": "project.site-static-only"
+            }
+          ],
+          "looked": "every rule of `rules:` exists under .ai/repo/rules/"
+        },
+        "landing": {
+          "state": "ok",
+          "evidence": [
+            {
+              "text": "index.html",
+              "page": "index.html"
+            }
+          ],
+          "looked": "the landing page links tooling.html"
+        },
+        "deployed": {
+          "state": "ok",
+          "evidence": [
+            {
+              "text": "tooling.html",
+              "page": "tooling.html"
+            },
+            {
+              "text": "publish/.github/workflows/pages.yml: Verify production",
+              "href": "https://github.com/korczis/homenet-public/blob/main/.github/workflows/pages.yml"
+            }
+          ],
+          "looked": "the sitemap lists tooling.html and the Pages workflow runs \"Verify production\""
+        },
+        "explained": {
+          "state": "ok",
+          "evidence": [
+            {
+              "text": "tooling.html",
+              "page": "tooling.html"
+            }
+          ],
+          "looked": "the <main> of tooling.html names the feature"
+        },
+        "interactive": {
+          "state": "ok",
+          "evidence": [
+            {
+              "text": "site/components/pages/tooling/RouteFinder.client.tsx",
+              "href": "https://github.com/korczis/homenet-public/blob/main/site/components/pages/tooling/RouteFinder.client.tsx"
+            }
+          ],
+          "looked": "every named view is a client component the page imports"
+        },
+        "api": {
+          "state": "ok",
+          "evidence": [
+            {
+              "text": "tool shortest_path"
+            },
+            {
+              "text": "api/paths.json",
+              "api": "api/paths.json"
+            }
+          ],
+          "looked": "every named tool in TOOLS and every named API file written by FILES"
+        }
+      }
+    },
+    {
+      "id": "sql-console",
+      "title": "SQL console",
+      "short": "SQL console",
+      "summary": "Loads every entity table into SQLite compiled to WebAssembly and runs the reader's query, with a chart of the answer and the query in the address.",
+      "page": "query.html",
+      "cells": {
+        "tested": {
+          "state": "ok",
+          "evidence": [
+            {
+              "text": "site/tests/e2e/query.spec.mjs",
+              "href": "https://github.com/korczis/homenet-public/blob/main/site/tests/e2e/query.spec.mjs"
+            }
+          ],
+          "looked": "a named test file that exists and names the page, a view or a tool"
+        },
+        "documented": {
+          "state": "ok",
+          "evidence": [
+            {
+              "text": "site/README.md",
+              "href": "https://github.com/korczis/homenet-public/blob/main/site/README.md"
+            }
+          ],
+          "looked": "every named document exists and names the feature"
+        },
+        "enforced": {
+          "state": "ok",
+          "evidence": [
+            {
+              "text": "project.site-static-only"
+            },
+            {
+              "text": "project.webmcp-every-entity"
+            }
+          ],
+          "looked": "every rule of `rules:` exists under .ai/repo/rules/"
+        },
+        "landing": {
+          "state": "ok",
+          "evidence": [
+            {
+              "text": "index.html",
+              "page": "index.html"
+            }
+          ],
+          "looked": "the landing page links query.html"
+        },
+        "deployed": {
+          "state": "ok",
+          "evidence": [
+            {
+              "text": "query.html",
+              "page": "query.html"
+            },
+            {
+              "text": "publish/.github/workflows/pages.yml: Verify production",
+              "href": "https://github.com/korczis/homenet-public/blob/main/.github/workflows/pages.yml"
+            }
+          ],
+          "looked": "the sitemap lists query.html and the Pages workflow runs \"Verify production\""
+        },
+        "explained": {
+          "state": "ok",
+          "evidence": [
+            {
+              "text": "query.html",
+              "page": "query.html"
+            }
+          ],
+          "looked": "the <main> of query.html names the feature"
+        },
+        "interactive": {
+          "state": "ok",
+          "evidence": [
+            {
+              "text": "site/components/pages/query/Console.client.tsx",
+              "href": "https://github.com/korczis/homenet-public/blob/main/site/components/pages/query/Console.client.tsx"
+            }
+          ],
+          "looked": "every named view is a client component the page imports"
+        },
+        "api": {
+          "state": "ok",
+          "evidence": [
+            {
+              "text": "tool query"
+            },
+            {
+              "text": "api/entities/machines.json",
+              "api": "api/entities/machines.json"
+            }
+          ],
+          "looked": "every named tool in TOOLS and every named API file written by FILES"
+        }
+      }
+    },
+    {
+      "id": "webmcp",
+      "title": "WebMCP tools for agents",
+      "short": "WebMCP",
+      "summary": "Registers every tool of the registry with the browser's model context (WebMCP), and lets a reader call each one in the page as an agent would.",
+      "page": "agents.html",
+      "cells": {
+        "tested": {
+          "state": "ok",
+          "evidence": [
+            {
+              "text": "site/tests/e2e/agents.spec.mjs",
+              "href": "https://github.com/korczis/homenet-public/blob/main/site/tests/e2e/agents.spec.mjs"
+            },
+            {
+              "text": "site/tests/unit/webmcp-every-entity.test.mjs",
+              "href": "https://github.com/korczis/homenet-public/blob/main/site/tests/unit/webmcp-every-entity.test.mjs"
+            }
+          ],
+          "looked": "a named test file that exists and names the page, a view or a tool"
+        },
+        "documented": {
+          "state": "ok",
+          "evidence": [
+            {
+              "text": "site/README.md",
+              "href": "https://github.com/korczis/homenet-public/blob/main/site/README.md"
+            }
+          ],
+          "looked": "every named document exists and names the feature"
+        },
+        "enforced": {
+          "state": "ok",
+          "evidence": [
+            {
+              "text": "project.webmcp-every-entity"
+            }
+          ],
+          "looked": "every rule of `rules:` exists under .ai/repo/rules/"
+        },
+        "landing": {
+          "state": "ok",
+          "evidence": [
+            {
+              "text": "index.html",
+              "page": "index.html"
+            }
+          ],
+          "looked": "the landing page links agents.html"
+        },
+        "deployed": {
+          "state": "ok",
+          "evidence": [
+            {
+              "text": "agents.html",
+              "page": "agents.html"
+            },
+            {
+              "text": "publish/.github/workflows/pages.yml: Verify production",
+              "href": "https://github.com/korczis/homenet-public/blob/main/.github/workflows/pages.yml"
+            }
+          ],
+          "looked": "the sitemap lists agents.html and the Pages workflow runs \"Verify production\""
+        },
+        "explained": {
+          "state": "ok",
+          "evidence": [
+            {
+              "text": "agents.html",
+              "page": "agents.html"
+            }
+          ],
+          "looked": "the <main> of agents.html names the feature"
+        },
+        "interactive": {
+          "state": "ok",
+          "evidence": [
+            {
+              "text": "site/components/pages/agents/Harness.client.tsx",
+              "href": "https://github.com/korczis/homenet-public/blob/main/site/components/pages/agents/Harness.client.tsx"
+            }
+          ],
+          "looked": "every named view is a client component the page imports"
+        },
+        "api": {
+          "state": "ok",
+          "evidence": [
+            {
+              "text": "tool list_hosts"
+            },
+            {
+              "text": "tool get_host"
+            },
+            {
+              "text": "tool machines"
+            },
+            {
+              "text": "tool documents"
+            },
+            {
+              "text": "api/index.json",
+              "api": "api/index.json"
+            }
+          ],
+          "looked": "every named tool in TOOLS and every named API file written by FILES"
+        }
+      }
+    }
+  ]
+}

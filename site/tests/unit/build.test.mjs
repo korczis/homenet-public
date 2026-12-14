@@ -6,13 +6,14 @@ import { join } from 'node:path';
 import { tmpdir } from 'node:os';
 import * as b from '../../scripts/build.mjs';
 import { entities } from '../../src/lib/routes.mjs';
-import { canonical, routeTable } from '../../src/lib/site.mjs';
+import { routeTable } from '../../src/lib/site.mjs';
+import { canonical } from '../../src/lib/links.mjs';
 import { readData } from '../../src/lib/source.mjs';
 import { readDocs } from '../../src/lib/docs-source.mjs';
 
 const { data, eco } = readData();
 const docs = readDocs('..');
-const files = routeTable(entities(data, eco), docs).map((r) => r.file);
+const files = routeTable(entities(data, eco, docs)).map((r) => r.file);
 
 // The head Next.js writes for a page: canonical, OpenGraph and the page's JSON-LD.
 const head = (f) => `<html><head><link rel="canonical" href="${canonical(f)}"/><meta property="og:title" content="${f} · homenet"/>`
@@ -29,19 +30,25 @@ function exported() {
 
 describe('build', () => {
   it('writes the sitemap of every page', () => {
-    expect(b.sitemap(['index.html', 'a.html'])).toMatch(/<loc>https:\/\/korczis\.github\.io\/homenet-public\/<\/loc>[\s\S]*a\.html/);
+    expect(b.sitemap(['index.html', 'dns.html'])).toMatch(/<loc>https:\/\/korczis\.github\.io\/homenet-public\/<\/loc>[\s\S]*dns\.html/);
+    expect(() => b.sitemap(['nowhere.html'])).toThrow('not a file of the route table');
   });
 
   it('completes an export with everything that is not a page', () => {
     const out = exported();
     const r = b.build({ out, env: { SITE_COMMIT: 'abc' } });
     expect(r).toMatchObject({ out, pages: files.length, commit: 'abc' });
-    for (const f of ['sitemap.xml', 'robots.txt', 'data/search.json', 'api/openapi.json', 'api/health.json', 'llms.txt', 'data/homenet.json', 'data/ecosystem.json', 'revision.txt', '.nojekyll']) {
+    for (const f of ['sitemap.xml', 'robots.txt', 'data/search.json', 'api/openapi.json', 'api/health.json', 'api/project.json', 'llms.txt', 'data/homenet.json', 'data/ecosystem.json', 'data/docs.json', 'revision.txt', '.nojekyll']) {
       expect(existsSync(join(out, f)), f).toBe(true);
     }
     expect(readFileSync(join(out, 'revision.txt'), 'utf8')).toBe('abc\n');
     const search = JSON.parse(readFileSync(join(out, 'data/search.json'), 'utf8'));
-    expect(search.filter((x) => x.k === 'Doc').map((x) => x.h)).toEqual(docs.map((d) => d.file));
+    expect(search.filter((x) => x.k === 'Document').map((x) => x.h)).toEqual(docs.map((d) => d.file));
+    expect(search.find((x) => x.h === docs[0].file).x).toContain(docs[0].text);
+    expect(JSON.parse(readFileSync(join(out, 'data/docs.json'), 'utf8')).map((x) => x.slug)).toEqual(docs.map((d) => d.slug));
+    const project = JSON.parse(readFileSync(join(out, 'api/project.json'), 'utf8'));
+    expect(project.stack.find((x) => x.name === 'next')).toBeDefined();
+    expect(project.kinds.find((k) => k.kind === 'doc').count).toBe(docs.length);
     expect(readFileSync(join(out, 'sitemap.xml'), 'utf8').match(/<loc>/g)).toHaveLength(files.length);
   });
 

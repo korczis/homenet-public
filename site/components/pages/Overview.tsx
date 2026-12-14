@@ -11,13 +11,16 @@ import { pageHref } from '../../src/lib/links.mjs';
 import { KINDS, join, linkTo, vertexKind } from '../../src/lib/routes.mjs';
 import { INSTALL, PAGES, plural, roles } from '../../src/lib/site.mjs';
 import type { Site } from '../../src/data';
-import { LINK, Rich, type Inline } from '../sections/Rich';
+import { Rich, type Inline } from '../sections/Rich';
 import { Card, Grid, P } from '../ui/Card';
 import { Icon, type IconName } from '../ui/Icon';
 import { Stat } from '../ui/Stat';
 import { Copy } from '../sections/Copy.client';
 import { scenarioHref, singlePoints, type Link, type Net } from '../sections/what-if';
 import { Preview } from './overview/Preview.client';
+import { A } from '../ui/Link';
+import { ButtonLink } from '../ui/Button';
+import { Badge } from '../ui/Tone';
 
 const CULTURE: [string, string][] = [
   ['One source of truth', 'Every machine is described once, in a private inventory. Configs, diagrams, this site and its README are generated from it; nothing is typed twice.'],
@@ -25,27 +28,21 @@ const CULTURE: [string, string][] = [
   ['Measured, not remembered', 'A check compares the inventory with the live network and fails on any difference.'],
   ['Consensus first', 'A change starts as a written decision, reviewed by independent models and by the other sessions that run on the same machines.'],
   ['Every script tested', 'Generators and gates run with full line coverage, in CI, on every change.'],
+  ['Works offline', 'Once visited, this site keeps its pages, its data and its SQL engine in the browser, so it answers without a network; an open page says when a newer build is out.'],
   ['Safe on headless machines', 'A network change on a machine without a screen carries an automatic revert, so a mistake cannot lock it out.'],
   ['Nothing private published', 'This site shows pseudonyms and design only: no addresses, no real names. A leak gate refuses anything else.'],
 ];
 
-const BUTTON = 'inline-flex items-center justify-center rounded-lg px-5 py-3 text-center text-base font-medium focus:outline-none focus:ring-4';
-const PRIMARY = `${BUTTON} bg-primary-700 text-white hover:bg-primary-800 focus:ring-primary-300 dark:bg-primary-600 dark:hover:bg-primary-700 dark:focus:ring-primary-800`;
-const SECONDARY = `${BUTTON} border border-gray-300 bg-white text-gray-900 hover:bg-gray-100 focus:ring-gray-100 dark:border-gray-600 dark:bg-gray-800 dark:text-white dark:hover:bg-gray-700 dark:focus:ring-gray-700`;
 const DT = 'text-sm text-gray-500 dark:text-gray-400';
 const DD = 'text-lg font-semibold text-gray-900 dark:text-white';
-const CHIP = 'inline-flex items-center rounded-sm px-2.5 py-0.5 text-xs font-medium';
-const TONE = {
-  red: 'bg-red-100 text-red-800 dark:bg-red-900 dark:text-red-300',
-  yellow: 'bg-yellow-100 text-yellow-800 dark:bg-yellow-900 dark:text-yellow-300',
-  green: 'bg-green-100 text-green-800 dark:bg-green-900 dark:text-green-300',
-  primary: 'bg-primary-100 text-primary-800 dark:bg-primary-900 dark:text-primary-300',
-};
 
 type Host = { name: string; role: string; attachment: string; tailnet: boolean };
 type Measured = { vantage: string; measured_at: string; tools: Record<string, string>; hosts: { up: boolean; services: unknown[] }[] };
 type Part = { id: string; label: string; host: string };
-type Tone = keyof typeof TONE;
+// A kind's label inside a sentence: lowercase, an acronym kept (DNS view).
+const lower = (k: { label: string }) => k.label.replace(/^[A-Z](?=[a-z])/, (c) => c.toLowerCase());
+
+type Tone = 'red' | 'yellow' | 'green' | 'primary';
 type Demo = {
   id: string; page: IconName; title: string; what: string; scenario: Inline;
   result: [string, Tone][]; href: string; action: string;
@@ -148,13 +145,12 @@ function Demos({ site }: { site: Site }) {
             <div className="mb-6 rounded-lg border border-gray-200 bg-gray-50 p-4 text-sm dark:border-gray-600 dark:bg-gray-700" data-demo-scenario>
               <p className="mb-3 text-gray-900 dark:text-white"><Rich value={d.scenario} /></p>
               <div className="flex flex-wrap gap-2">
-                {d.result.map(([t, tone]) => <span key={t} className={`${CHIP} ${TONE[tone]}`} data-demo-result>{t}</span>)}
+                {d.result.map(([t, tone]) => <span key={t} data-demo-result><Badge tone={tone}>{t}</Badge></span>)}
               </div>
             </div>
-            <a href={d.href} data-demo-open={d.id}
-              className="mt-auto inline-flex items-center justify-center rounded-lg bg-primary-700 px-4 py-2.5 text-sm font-medium text-white hover:bg-primary-800 focus:outline-none focus:ring-4 focus:ring-primary-300 dark:bg-primary-600 dark:hover:bg-primary-700 dark:focus:ring-primary-800">
+            <ButtonLink href={d.href} data-demo-open={d.id} size="md" className="mt-auto">
               {d.action} <Icon name="arrowRight" className="ms-2 h-4 w-4" />
-            </a>
+            </ButtonLink>
           </article>
         ))}
       </div>
@@ -181,7 +177,7 @@ function Latest({ site }: { site: Site }) {
       <p className="mb-4 text-sm text-gray-500 dark:text-gray-400" data-source>
         Source: {Object.entries(m.tools).map(([t, v]) => `${t} ${v}`).join(', ')}, run by <code>just measure</code> on the private side; only public names leave it.
       </p>
-      <a href={pageHref('measured')} className={LINK}>Every measurement</a>
+      <A href={pageHref('measured')}>Every measurement</A>
     </Card>
   );
 }
@@ -205,17 +201,18 @@ export function Overview({ site }: { site: Site }) {
             homenet is one owner&apos;s home and lab network of {plural(s.hosts, 'machine')} ({roles(data)}) and {plural(s.links, 'link')}, described once in a private inventory and published here under pseudonyms: measured, explained and queryable, with no server of its own.
           </p>
           <div className="mb-8 flex flex-col gap-3 sm:flex-row sm:justify-center">
-            <a href={pageHref('install')} className={PRIMARY} data-cta="install"><Icon name="install" className="me-2 h-5 w-5" />Install on a machine</a>
-            <a href="#demos" className={SECONDARY} data-cta="demos">Try the simulators <Icon name="arrowRight" className="ms-2 h-5 w-5" /></a>
+            <ButtonLink href={pageHref('install')} size="lg" data-cta="install"><Icon name="install" className="me-2 h-5 w-5" />Install on a machine</ButtonLink>
+            <ButtonLink href="#demos" variant="alternative" size="lg" data-cta="demos">Try the simulators <Icon name="arrowRight" className="ms-2 h-5 w-5" /></ButtonLink>
           </div>
           <div className="mx-auto max-w-2xl text-start" id="hero-install">
             <p className="mb-2 text-sm font-medium text-gray-900 dark:text-white">Join a machine with one line. Every step checks first, so it is safe to run again.</p>
             <Copy command={INSTALL} />
           </div>
           <div className="mt-8 flex flex-wrap justify-center gap-x-6 gap-y-2 text-sm">
-            <a href={pageHref('network')} className={LINK} data-cta="network">Explore the network</a>
-            <a href={pageHref('query')} className={LINK} data-cta="query">Ask it in SQL</a>
-            <a href={pageHref('agents')} className={LINK} data-cta="agents">For AI agents</a>
+            <A href={pageHref('network')} data-cta="network">Explore the network</A>
+            <A href={pageHref('query')} data-cta="query">Ask it in SQL</A>
+            <A href={pageHref('agents')} data-cta="agents">For AI agents</A>
+            <A href={pageHref('features')} data-cta="features">Every feature, proven</A>
           </div>
         </div>
       </section>
@@ -249,7 +246,7 @@ export function Overview({ site }: { site: Site }) {
         </div>
       </Card>
       <Card title="Everything has its own page">
-        <P>Every machine, link, service, alert rule, decision, open port and related project has its own page, derived from the data and linked from every place that names it. Find any of them with the search in the navbar (or press <kbd className="rounded-sm border border-gray-200 bg-gray-100 px-1.5 py-0.5 text-xs font-semibold text-gray-800 dark:border-gray-500 dark:bg-gray-600 dark:text-gray-100">/</kbd> on a keyboard), or ask them all in <a className={LINK} href={pageHref('query')}>SQL</a>.</P>
+        <P>Every {KINDS.slice(0, -1).map(lower).join(', ')} and {lower(KINDS[KINDS.length - 1])} has its own page, derived from the data and linked from every place that names it. Find any of them with the search in the navbar (or press <kbd className="rounded-sm border border-gray-200 bg-gray-100 px-1.5 py-0.5 text-xs font-semibold text-gray-800 dark:border-gray-500 dark:bg-gray-600 dark:text-gray-100">/</kbd> on a keyboard), or ask them all in <A href={pageHref('query')}>SQL</A>.</P>
         <div className="grid grid-cols-2 gap-3 md:grid-cols-3 xl:grid-cols-6" id="catalogue-grid">
           {KINDS.map((k) => (
             <a key={k.kind} href={k.index} data-catalogue-link={k.kind} className="block rounded-lg border border-gray-200 p-3 hover:bg-gray-100 dark:border-gray-700 dark:hover:bg-gray-700">

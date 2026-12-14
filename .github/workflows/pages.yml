@@ -1,18 +1,19 @@
-# Build, gate, test, deploy to GitHub Pages, then check production at the deployed commit.
-# Runs on every push to main (a refreshed public/homenet.json from the private repository is
-# such a push), on demand, and when the daily ecosystem refresh calls it with its new commit.
+# Build, gate, test, deploy to GitHub Pages, then verify production at the deployed commit.
+# Runs on every push to main (a synced export from the private repository is such a push) and
+# on dispatch: the daily refresh dispatches it after pushing its commit (`gh workflow run
+# pages.yml --ref main`), so every deploy run sits on the commit it serves and its job names
+# are not prefixed by a caller.
+#
+# The job `Verify production` is what the fleet hub reads (korczis.github.io scripts/deployed.mjs):
+# the newest run of the commit that production's revision.txt names must have that job green. It
+# runs after the deploy on every deploy and nothing needs it. Rerun it alone with
+# `gh run rerun <run-id> --job <job-id>`, or the whole run with `gh workflow run pages.yml --ref main`.
 name: pages
 
 on:
   push:
     branches: [main]
   workflow_dispatch:
-  workflow_call:
-    inputs:
-      ref:
-        description: Commit to build (the refresh job's new commit)
-        type: string
-        required: true
 
 permissions:
   contents: read
@@ -23,56 +24,47 @@ concurrency:
   group: pages
   cancel-in-progress: false
 
-env:
-  REF: ${{ inputs.ref || github.sha }}
-  PAGES_URL: https://korczis.github.io/homenet-public/
-
 jobs:
   verify:
+    name: Build and test
     runs-on: ubuntu-latest
     defaults:
       run:
         working-directory: site
     steps:
       - uses: actions/checkout@v4
-        with:
-          ref: ${{ env.REF }}
       - uses: actions/setup-node@v4
         with:
           node-version-file: site/.node-version
           cache: yarn
           cache-dependency-path: site/yarn.lock
       - run: yarn install --frozen-lockfile
-      - name: Ecosystem snapshot is public-only and consistent
-        run: node scripts/ecosystem.mjs --check
-      - name: Build the site
-        run: yarn build
-        env:
-          SITE_COMMIT: ${{ env.REF }}
-      - name: README and figures are current
-        run: node scripts/readme.mjs --check
-      - name: Leak gate over the whole tree and the built site
-        run: node scripts/leak-gate.mjs ..
-      - name: Unit tests (100% line coverage)
-        run: yarn test
       - run: npx playwright install --with-deps chromium
-      - name: End-to-end tests in a real browser (100% line coverage of client code)
-        run: yarn e2e
+      # The one gate, as package.json defines it: ecosystem snapshot, build, README and leak gate,
+      # typecheck, unit tests and the browser suite, each with its coverage gate.
+      - name: yarn verify
+        run: yarn verify
+        env:
+          SITE_COMMIT: ${{ github.sha }}
       - uses: actions/upload-pages-artifact@v3
         with:
           path: site/out
 
   deploy:
+    name: Deploy
     needs: verify
     runs-on: ubuntu-latest
     environment:
       name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    outputs:
       url: ${{ steps.deployment.outputs.page_url }}
     steps:
       - id: deployment
         uses: actions/deploy-pages@v4
 
   production:
+    name: Verify production
     needs: deploy
     runs-on: ubuntu-latest
     defaults:
@@ -80,8 +72,6 @@ jobs:
         working-directory: site
     steps:
       - uses: actions/checkout@v4
-        with:
-          ref: ${{ env.REF }}
       - uses: actions/setup-node@v4
         with:
           node-version-file: site/.node-version
@@ -89,10 +79,14 @@ jobs:
           cache-dependency-path: site/yarn.lock
       - run: yarn install --frozen-lockfile
       - name: Production serves this commit (bounded wait)
-        run: node scripts/served.mjs --url "$PAGES_URL" --commit "$REF" --tries 30 --delay 10
-      - run: npx playwright install --with-deps chromium
-      - name: Playwright against the live site
-        run: yarn e2e
+        run: node scripts/served.mjs --url "$PAGES_URL" --commit "$GITHUB_SHA" --tries 30 --delay 10
         env:
-          BASE_URL: ${{ env.PAGES_URL }}
-          EXPECT_COMMIT: ${{ env.REF }}
+          PAGES_URL: ${{ needs.deploy.outputs.url }}
+      - run: npx playwright install --with-deps chromium
+      # The browser suite against the live site, bracketed by revision.txt: void when production
+      # redeploys meanwhile. It passes on its exit code and final failure list.
+      - name: Playwright against production
+        run: yarn e2e:production
+        env:
+          BASE_URL: ${{ needs.deploy.outputs.url }}
+          EXPECT_COMMIT: ${{ github.sha }}

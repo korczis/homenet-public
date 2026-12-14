@@ -1,6 +1,7 @@
 // Measured (measured.html): what the core saw with nmap, traceroute and fping, composed from the
 // same data-driven sections as every entity page. Without a measured section it says so.
 import { key, linkTo, vertexKind } from '../../src/lib/routes.mjs';
+import { entityFile } from '../../src/lib/links.mjs';
 import type { Site } from '../../src/data';
 import { Rich } from '../sections/Rich';
 import { Sections } from '../sections/Sections';
@@ -17,7 +18,8 @@ export function Measured({ site }: { site: Site }) {
   if (!m) return <Note tone="yellow">Nothing measured is published yet: the export has no measured section.</Note>;
   const hosts = m.hosts as { name: string; up: boolean; lan: Path; tailnet: Path; services: unknown[]; system: { os?: string; machine?: string } | null }[];
   const up = hosts.filter((h) => h.up);
-  const href = (name: string) => (index.get(key(vertexKind(data, name), name)) || { file: null }).file;
+  // A hop that belongs to nobody here (a numbered hop of the ISP) has no page.
+  const href = (name: string) => (index.has(key(vertexKind(data, name), name)) ? entityFile(index, vertexKind(data, name), name) : null);
   const tools = Object.entries(m.tools).map(([t, v]) => `${t} ${v}`).join(', ');
   return (
     <>

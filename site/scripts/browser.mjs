@@ -14,6 +14,7 @@ import { copyFileSync, mkdirSync, readdirSync, writeFileSync } from 'node:fs';
 import { createRequire } from 'node:module';
 import { dirname, join, relative, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
+import { pageHref } from '../src/lib/links.mjs';
 
 export const SITE = resolve(fileURLToPath(new URL('..', import.meta.url)));
 export const ENGINE = ['sql-wasm-browser.js', 'sql-wasm-browser.wasm'];
@@ -41,9 +42,10 @@ function walk(dir) {
 const SKIP = /(\.map$|^\.nojekyll$|^sw\.js$)/;
 const KEEP_TXT = new Set(['revision.txt', 'robots.txt', 'llms.txt']);
 export const LAZY = ENGINE.map((f) => `${VENDOR}/${f}`);
-export const CONSOLE = 'query.html';
+export const CONSOLE = pageHref('query');
 // What a reader who asked the browser to save data (Save-Data) gets up front: the landing page
 // and the page for a missing address; every other page and chunk is saved as it is visited.
+// 404.html is GitHub Pages' answer to an unknown address, not a route of the table.
 export const CORE = ['./', '404.html'];
 export function precache(out) {
   return walk(out).map((f) => relative(out, f).split('\\').join('/'))

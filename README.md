@@ -27,6 +27,7 @@ audience: anyone curious how a small network can be run with the discipline of a
 | [API & MCP](https://korczis.github.io/homenet-public/api.html) | The same data for programs and AI agents: a JSON API, OpenAPI, llms.txt and an MCP server. |
 | [Query](https://korczis.github.io/homenet-public/query.html) | Ask the data in SQL, in your browser: every kind of entity is a table, answered by SQLite compiled to WebAssembly. |
 | [For AI agents](https://korczis.github.io/homenet-public/agents.html) | WebMCP tools in every page, llms.txt, the JSON API with OpenAPI and the stdio MCP server, all generated from one registry. |
+| [Features](https://korczis.github.io/homenet-public/features.html) | Every capability of homenet against what it needs to exist: tested, documented, enforced, visible, deployed, explained, interactive and served to programs. |
 | [Docs](https://korczis.github.io/homenet-public/docs.html) | The documentation the public repository publishes, rendered: the publishing contract, the site's conventions and every folder guide. |
 
 **Contents:** [What this is, in plain words](#what-this-is-in-plain-words) · [The network](#the-network) · [Measured, not remembered](#measured-not-remembered) · [DNS: one name, two answers](#dns-one-name-two-answers) · [Observability](#observability) · [Decisions](#decisions) · [Tooling: Majordomus and algoglyph](#tooling-majordomus-and-algoglyph) · [How it compares](#how-it-compares) · [Ecosystem](#ecosystem) · [Join homenet](#join-homenet) · [Every thing has its own page](#every-thing-has-its-own-page) · [How this repository works](#how-this-repository-works) · [Repository map](#repository-map) · [Run it yourself](#run-it-yourself)
@@ -394,7 +395,7 @@ flowchart TB
 
 ## Every thing has its own page
 
-The site derives one page per entity of the data (158 in all) and links it from every place that names it; each kind has a searchable, sortable catalogue, and a global search (`/`) reaches any of them.
+The site derives one page per entity of the data (180 in all) and links it from every place that names it; each kind has a searchable, sortable catalogue, and a global search (`/`) reaches any of them.
 
 ![Pages per kind](docs/figures/catalogue.svg)
 
@@ -404,6 +405,8 @@ The site derives one page per entity of the data (158 in all) and links it from 
 | [Links](https://korczis.github.io/homenet-public/links.html) | Every cable, Wi-Fi association and tailnet tunnel between two nodes. |
 | [Services](https://korczis.github.io/homenet-public/services.html) | What runs on the machines and in the monitoring stack. |
 | [Alert rules](https://korczis.github.io/homenet-public/alerts.html) | Every rule Prometheus evaluates, with who hears about it. |
+| [Blackbox probes](https://korczis.github.io/homenet-public/probes.html) | Every check the blackbox exporter runs from outside a service (HTTP, TCP and DNS): what it reaches, what it expects and whether it pages. |
+| [Watchdogs](https://korczis.github.io/homenet-public/watchdogs.html) | The independent checks off the core that page by themselves when it, or its alert pipeline, goes silent. |
 | [Decision records](https://korczis.github.io/homenet-public/adrs.html) | The architecture decisions, one page each. |
 | [Consensus rounds](https://korczis.github.io/homenet-public/rounds.html) | The review rounds and the voices in each. |
 | [Tools compared](https://korczis.github.io/homenet-public/tools.html) | The tools that solve parts of the same problem, and what each does better. |
@@ -412,6 +415,8 @@ The site derives one page per entity of the data (158 in all) and links it from 
 | [Link kinds](https://korczis.github.io/homenet-public/link-kinds.html) | How two nodes can be joined, and what each kind costs a route. |
 | [Open ports](https://korczis.github.io/homenet-public/ports.html) | Every TCP port nmap found open from the core, with the machines that answer on it. |
 | [Virtual nodes](https://korczis.github.io/homenet-public/virtual-nodes.html) | The networks machines meet in: the internet and the tailnet. |
+| [DNS views](https://korczis.github.io/homenet-public/dns-views.html) | The answers of split-horizon DNS: which machines ask in each view, and what each name is answered with there. |
+| [Documents](https://korczis.github.io/homenet-public/documents.html) | Every Markdown document the public repository publishes, rendered as a page. |
 
 For programs: [the JSON API](https://korczis.github.io/homenet-public/api.html) with its [OpenAPI document](https://korczis.github.io/homenet-public/api/openapi.json), [llms.txt](https://korczis.github.io/homenet-public/llms.txt), and an MCP server: `claude mcp add homenet -- node site/mcp/server.mjs`.
 
@@ -466,7 +471,7 @@ Every folder has a `README.md` with frontmatter (`title`, `description`, `audien
 | [`site/components/pages/tooling/`](site/components/pages/tooling/) | **tooling**: The route finder of the Tooling page. | developers changing the Tooling page |
 | [`site/components/sections/`](site/components/sections/) | **sections**: The data-driven sections an entity page is composed of: facts, stats, badges, actions, tables, the ego graph, hop charts and bars. | developers adding a kind of section or a fact to a page |
 | [`site/components/shell/`](site/components/shell/) | **shell**: The Flowbite Pro admin shell: navbar with search and theme toggle, sidebar drawer, page header with breadcrumb, pager, footer and freshness banner. | developers changing the chrome around every page |
-| [`site/components/ui/`](site/components/ui/) | **ui**: Flowbite Pro primitives: card, grid, stat card, badge, note and the icon set. | developers building a page |
+| [`site/components/ui/`](site/components/ui/) | **ui**: Flowbite Pro primitives: card, grid, stat card, badge, note, button, button group, table, link, accordion and the icon set. | developers building a page |
 | [`site/components/viz/`](site/components/viz/) | **viz**: The viz layer: the one door to ECharts, the Cytoscape graph hook and style, the maximizable frame, URL state, Mermaid and the form controls of a view. | developers drawing a chart, a graph or a diagram |
 | [`site/components/webmcp/`](site/components/webmcp/) | **webmcp**: The browser side of the one tool registry - WebMCP registration, the in-page tool runtime and the self-hosted SQLite engine. | developers changing the tools agents call |
 | [`site/mcp/`](site/mcp/) | **mcp**: A stdio MCP server that answers questions about homenet from the public data. | AI agents and the developers who register them |

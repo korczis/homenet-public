@@ -5,6 +5,8 @@ import { tmpdir } from 'node:os';
 import * as a from '../../src/lib/api.mjs';
 import { alertRules, nodes } from '../../src/lib/model.mjs';
 import { PAGES, PAGES_URL } from '../../src/lib/site.mjs';
+import { pageUrl } from '../../src/lib/links.mjs';
+import { KINDS, entities } from '../../src/lib/routes.mjs';
 import { readData } from '../../src/lib/source.mjs';
 import { writeApi } from '../../scripts/api.mjs';
 import { scanText } from '../../scripts/leak-gate.mjs';
@@ -102,7 +104,7 @@ describe('api files', () => {
   it('writes llms.txt from the pages, the API and the tools', () => {
     const txt = files['llms.txt'];
     expect(txt.startsWith('# homenet\n\n> ')).toBe(true);
-    for (const pg of PAGES) expect(txt).toContain(`(${PAGES_URL}${pg.file})`);
+    for (const pg of PAGES) expect(txt).toContain(`(${pageUrl(pg.id)})`);
     for (const t of a.TOOLS) expect(txt).toContain(`- ${t.name}(`);
     expect(txt).toContain(a.MCP_COMMAND);
     expect(txt).toContain(`${eco.repos.length} related public repositories`);
@@ -117,6 +119,82 @@ describe('api files', () => {
     expect(JSON.parse(readFileSync(join(out, 'api/hosts.json'), 'utf8'))).toEqual(files['api/hosts.json']);
     expect(readFileSync(join(out, 'api/health.json'), 'utf8').endsWith('}\n')).toBe(true);
     expect(readFileSync(join(out, 'llms.txt'), 'utf8')).toBe(files['llms.txt']);
+  });
+});
+
+describe('one table of API paths (FILES)', () => {
+  // A file is published only with its OpenAPI path and its llms.txt line: the three are compared.
+  const check = (d) => {
+    const f = a.apiFiles(d, eco, built);
+    const doc = f['api/openapi.json'];
+    const txt = f['llms.txt'];
+    const json = Object.keys(f).filter((x) => x.endsWith('.json'));
+    const declared = a.filesOf(d).map((x) => x.path);
+    expect(Object.keys(doc.paths)).toEqual(declared);
+    for (const rel of json) {
+      const owner = a.FILES.find((x) => x.component === a.componentOf(rel));
+      expect(owner, rel).toBeDefined();
+      expect(declared, rel).toContain(owner.path);
+    }
+    for (const p of declared) {
+      const fixed = !p.includes('{');
+      expect(txt, p).toContain(fixed ? `- [${p.slice(1)}](${PAGES_URL}${p.slice(1)}): ` : `- ${p.slice(1)} for `);
+      if (fixed) expect(f[p.slice(1)], p).toBeDefined();
+      else expect(json.some((rel) => a.componentOf(rel) === a.FILES.find((x) => x.path === p).component), p).toBe(true);
+    }
+    expect(a.paths(d).map(([p]) => p)).toEqual(declared);
+  };
+
+  it('writes, describes and lists the same paths, with or without a measured section', () => {
+    check(data);
+    check(withMeasured(data));
+    expect(a.filesOf(data).some((x) => x.path === '/api/measured.json')).toBe(false);
+  });
+
+  it('declares every path once, with its schema, summary and tag', () => {
+    expect(new Set(a.FILES.map((x) => x.path)).size).toBe(a.FILES.length);
+    const defs = a.schemas();
+    for (const x of a.FILES) {
+      expect(defs[x.component], x.path).toBeDefined();
+      expect(x.summary.length, x.path).toBeGreaterThan(5);
+      expect(['site', 'hosts'], x.path).toContain(x.tag);
+    }
+    expect(a.FILES.filter((x) => x.last).map((x) => x.path)).toEqual(['/api/index.json']);
+  });
+});
+
+describe('api/project.json', () => {
+  const pkg = JSON.parse(readFileSync(new URL('../../package.json', import.meta.url), 'utf8'));
+  const stack = a.stackOf(pkg);
+  const files = a.check(a.apiFiles(published, eco, built, { stack }));
+  const p = files['api/project.json'];
+
+  it('names the project for a fleet hub: site, public repository, trunk, revision and production check', () => {
+    expect(p).toMatchObject({
+      name: 'homenet', url: PAGES_URL, repo: 'https://github.com/korczis/homenet-public', trunk: 'main',
+      revision: 'c0ffee', verify: 'Verify production', summary: published.positioning.statement,
+    });
+  });
+
+  it('derives the stack from package.json', () => {
+    expect(p.stack.map((x) => x.name)).toEqual(Object.keys(pkg.dependencies).sort());
+    expect(p.stack.find((x) => x.name === 'next').version).toBe(pkg.dependencies.next);
+    expect(a.stackOf({})).toEqual([]);
+    expect(a.stackOf(null)).toEqual([]);
+    expect(a.apiFiles(data, eco, built)['api/project.json'].stack).toEqual([]);
+  });
+
+  it('gives every kind its count, its catalogue page and its API file', () => {
+    expect(p.kinds.map((k) => k.kind)).toEqual(KINDS.map((k) => k.kind));
+    const index = entities(published, eco);
+    for (const k of p.kinds) {
+      expect(k.count, k.kind).toBe([...index.values()].filter((e) => e.kind === k.kind).length);
+      expect(k.catalogue).toBe(`${PAGES_URL}${KINDS.find((x) => x.kind === k.kind).index}`);
+      expect(files[k.api.slice(PAGES_URL.length)], k.api).toBeDefined();
+    }
+    expect(files['llms.txt']).toContain(`- [api/project.json](${PAGES_URL}api/project.json): `);
+    expect(files['api/openapi.json'].paths['/api/project.json'].get.responses[200].content['application/json'].schema.$ref).toBe('#/components/schemas/Project');
+    expect(a.project({ data: { ...data, positioning: undefined }, eco, built }).summary).toMatch(/^homenet documents one owner/);
   });
 });
 

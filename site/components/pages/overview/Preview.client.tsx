@@ -9,6 +9,7 @@ import { Frame } from '../../viz/Frame.client';
 import { layoutFor } from '../../viz/graph';
 import { getState, setState } from '../../viz/url-state.client';
 import { useGraph } from '../../viz/use-graph.client';
+import { A } from '../../ui/Link';
 
 const LAYOUTS: [string, string][] = [['breadthfirst', 'Tree'], ['concentric', 'Rings'], ['cose', 'Physics']];
 const DEFAULTS = { preview: 'breadthfirst' };
@@ -32,7 +33,7 @@ export function Preview({ elements, label, nodes }: { elements: object[]; label:
     <Frame id="preview" title="The network, live" label={label} height="h-[26rem]" boxRef={box}
       controls={<>
         <Select id="preview-layout" label="Layout" options={LAYOUTS} value={state.preview} onChange={update} />
-        <a href={pageHref('network')} data-preview-open className="text-sm font-medium text-primary-700 hover:underline dark:text-primary-500">Open the Network page</a>
+        <A href={pageHref('network')} data-preview-open className="text-sm">Open the Network page</A>
       </>}>
       <ul className="sr-only">{nodes.map((n) => <li key={n}><a href={focus(n)}>{n}</a></li>)}</ul>
     </Frame>

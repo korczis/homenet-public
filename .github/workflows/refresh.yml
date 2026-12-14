@@ -1,6 +1,7 @@
 # Refresh public/ecosystem.json from the public GitHub and GitLab APIs once a day. When it
-# changed, commit it and call the pages workflow with the new commit (a push made with
-# GITHUB_TOKEN does not start other workflows by itself).
+# changed, commit and push it, then dispatch the pages workflow on main (a push made with
+# GITHUB_TOKEN does not start other workflows by itself; a dispatch does). The pages run then
+# sits on the refresh commit it builds and serves, which is what the fleet hub reads.
 name: refresh-ecosystem
 
 on:
@@ -10,8 +11,7 @@ on:
 
 permissions:
   contents: write
-  pages: write
-  id-token: write
+  actions: write
 
 concurrency:
   group: refresh
@@ -20,9 +20,6 @@ concurrency:
 jobs:
   refresh:
     runs-on: ubuntu-latest
-    outputs:
-      changed: ${{ steps.commit.outputs.changed }}
-      sha: ${{ steps.commit.outputs.sha }}
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4
@@ -43,11 +40,10 @@ jobs:
       - name: Leak gate on the snapshot and the README
         working-directory: site
         run: node scripts/leak-gate.mjs ../public ../README.md ../docs
-      - id: commit
-        name: Commit when changed
+      - name: Commit, push, and dispatch the pages workflow when changed
         run: |
           if git diff --quiet -- public/ecosystem.json README.md docs/figures; then
-            echo "changed=false" >> "$GITHUB_OUTPUT"
+            echo "unchanged: nothing to deploy"
             exit 0
           fi
           git config user.name 'github-actions[bot]'
@@ -55,12 +51,7 @@ jobs:
           git add public/ecosystem.json README.md docs/figures
           git commit -m 'chore(ecosystem): daily refresh of the public ecosystem snapshot'
           git push
-          echo "changed=true" >> "$GITHUB_OUTPUT"
-          echo "sha=$(git rev-parse HEAD)" >> "$GITHUB_OUTPUT"
-
-  pages:
-    needs: refresh
-    if: needs.refresh.outputs.changed == 'true'
-    uses: ./.github/workflows/pages.yml
-    with:
-      ref: ${{ needs.refresh.outputs.sha }}
+          gh workflow run pages.yml --ref main --repo "$GITHUB_REPOSITORY"
+          echo "pushed $(git rev-parse HEAD) and dispatched pages.yml on main"
+        env:
+          GH_TOKEN: ${{ github.token }}

@@ -4,15 +4,16 @@
 // its evidence. A private repository is only ever counted.
 import { ecosystemGraph } from '../../src/lib/model.mjs';
 import { linkTo } from '../../src/lib/routes.mjs';
+import { entityFile } from '../../src/lib/links.mjs';
 import { plural } from '../../src/lib/site.mjs';
 import type { Site } from '../../src/data';
-import { A, LINK } from '../sections/Rich';
 import { Sections } from '../sections/Sections';
 import { Card, Grid, P } from '../ui/Card';
 import { Stat } from '../ui/Stat';
 import { Badge } from '../ui/Tone';
 import { EcoGraph } from './ecosystem/EcoGraph.client';
 import { Languages } from './ecosystem/Languages.client';
+import { A } from '../ui/Link';
 
 type Repo = { name: string; description?: string; language?: string; supervised: boolean; local?: boolean; host: string; url: string; pages?: string };
 type Edge = { from: string; to: string; kind: string; why?: string; derived?: boolean };
@@ -31,7 +32,7 @@ export function Ecosystem({ site }: { site: Site }) {
   const g = ecosystemGraph(eco, eco.center) as { nodes: (Repo & { degree: number; center: boolean })[]; edges: Edge[]; kinds: { key: string; value: number }[] };
   const scan = eco.scan as { at: string; public: number; private: number };
   const repos = eco.repos as Repo[];
-  const file = (name: string) => index.get(`repo:${name}`)?.file as string | undefined;
+  const file = (name: string) => entityFile(index, 'repo', name) as string;
   const nodes = g.nodes.map((n) => ({ name: n.name, degree: n.degree, center: n.center, supervised: n.supervised, file: file(n.name) }));
   const kinds = g.kinds.map((k) => ({ key: k.key, value: k.value, text: KIND_TEXT[k.key] || 'reviewed by a person in public/relations.json' }));
   const rows = g.edges.map((e) => [
@@ -68,9 +69,9 @@ export function Ecosystem({ site }: { site: Site }) {
               <Badge>{r.host}</Badge>
             </div>
             <div className="flex flex-wrap gap-3 text-sm">
-              {file(r.name) ? <A href={file(r.name)!} entity={`repo:${r.name}`}>details</A> : null}
-              <a className={LINK} href={r.url}>source</a>
-              {r.pages ? <a className={LINK} href={r.pages}>site</a> : null}
+              <A href={file(r.name)} entity={`repo:${r.name}`}>details</A>
+              <A href={r.url}>source</A>
+              {r.pages ? <A href={r.pages}>site</A> : null}
             </div>
           </Card>
         ))}

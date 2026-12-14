@@ -5,15 +5,15 @@
 // apart for components/viz/Mermaid.client.tsx. Pure: the caller gives the files and the tree.
 import { Marked } from 'marked';
 import { RAW, blob, tree as folder } from './deploy.mjs';
-
-export const DOCS_INDEX = 'docs.html';
+import { file } from './routes.mjs';
 
 // 'docs/publishing.md' -> 'publishing', 'site/app/README.md' -> 'site-app', 'LICENSE.md' -> 'license'.
 export function docSlug(path) {
   const bare = path.replace(/\.md$/i, '').replace(/(^|\/)README$/i, '').replace(/^docs\/(?=.)/, '');
   return bare.toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '');
 }
-export const docFile = (slug) => `docs-${slug}.html`;
+// A document is an entity of the kind `doc`; its page is named by routes.mjs (docs-<slug>.html).
+export const docFile = (slug) => file('doc', slug);
 export const anchorOf = (text) => text.toLowerCase().replace(/<[^>]+>/g, '').replace(/[^a-z0-9 -]/g, '').trim().replace(/\s+/g, '-');
 
 // Front matter (title, description, audience) and the body after it.
@@ -121,7 +121,8 @@ export function renderDoc(doc, bySource, tree) {
 export const plainText = (body) => body.replace(/```[\s\S]*?```/g, ' ').replace(/<!--[\s\S]*?-->/g, ' ')
   .replace(/\]\([^)]*\)/g, ' ').replace(/[#*`|>[\]_]/g, ' ').replace(/\s+/g, ' ').trim();
 
-// Every document, by public path: slug, page, title, description, audience and its rendering.
+// Every document, by public path: slug, page, title, description, audience, the words a reader
+// might search for (`text`, data/search.json) and its rendering.
 // `files` are { path, text } with public paths; `tree` is every public path of the tree.
 export function docsModel(files, tree) {
   const docs = [...files].sort((a, b) => a.path.localeCompare(b.path)).map(({ path, text }) => {
@@ -130,6 +131,7 @@ export function docsModel(files, tree) {
     return {
       path, slug, file: docFile(slug), title: title(body, meta, path), body,
       description: meta.description || '', audience: meta.audience || '',
+      text: `${path} ${meta.description || ''} ${plainText(body)}`.slice(0, 8000),
     };
   });
   const slugs = new Set();
@@ -140,16 +142,3 @@ export function docsModel(files, tree) {
   const bySource = new Map(docs.map((d) => [d.path, d]));
   return docs.map((d) => ({ ...d, ...renderDoc(d, bySource, tree) }));
 }
-
-// The search entries of the documents (data/search.json).
-export const docSearch = (docs) => docs.map((d) => ({ t: d.title, k: 'Doc', h: d.file, x: `${d.path} ${d.description} ${plainText(d.body)}`.slice(0, 8000) }));
-
-// Previous and next document, in path order.
-export function docPager(docs, slug) {
-  const i = docs.findIndex((d) => d.slug === slug);
-  const at = (j) => (docs[j] ? { file: docs[j].file, title: docs[j].title } : null);
-  return { prev: at(i - 1), next: at(i + 1) };
-}
-
-// The section a document belongs to, for the index and the sidebar.
-export const docSection = (path) => (path.startsWith('site/') ? 'The site and its code' : 'The public repository');

@@ -25,7 +25,7 @@ const { Stat } = await import('../../components/ui/Stat.tsx');
 const { Badge, Note } = await import('../../components/ui/Tone.tsx');
 const { Icon, ICONS } = await import('../../components/ui/Icon.tsx');
 const { PAGES, GROUPS } = await import('../../src/lib/site.mjs');
-const { KINDS } = await import('../../src/lib/routes.mjs');
+const { KINDS, entities } = await import('../../src/lib/routes.mjs');
 const { Select, Checkbox } = await import('../../components/viz/Controls.tsx');
 const { graphStyle, layoutFor } = await import('../../components/viz/graph.ts');
 const charts = await import('../../components/sections/charts.ts');
@@ -155,15 +155,16 @@ describe('story pages at the edges of the data', () => {
     expect(html(h(STORY.observability, { site: variant(quiet) }))).not.toContain('What raises an alarm');
   });
 
-  it('compares with an unknown status, and lists repositories without a page', () => {
+  it('compares with an unknown status, and refuses a repository without a page', () => {
     const odd = { ...data, positioning: { ...data.positioning, resolutions: [{ id: 'R9-1', point: 'x', voices: 'v', status: 'weird', resolution: 'y' }] } };
     expect(html(h(STORY.compare, { site: variant(odd) }))).toContain('weird');
     const repo = { name: 'x.y', host: 'github', url: 'https://github.com/o/x', supervised: false };
     const eco = { ...s.eco, repos: [repo] };
-    const markup = html(h(STORY.ecosystem, { site: { ...s, eco } }));
+    expect(() => html(h(STORY.ecosystem, { site: { ...s, eco } }))).toThrow('entityFile: no repo "x.y"');
+    const markup = html(h(STORY.ecosystem, { site: { ...s, eco, index: entities(s.data, eco) } }));
     expect(markup).toContain('id="repo-x-y"');
     expect(markup).toContain('No description.');
-    expect(markup).not.toContain('>details<');
+    expect(markup).toContain('href="repo-x-y.html" data-entity="repo:x.y"');
   });
 
   it('finds a route, or says there is none and names the choke points', () => {

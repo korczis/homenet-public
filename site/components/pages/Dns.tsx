@@ -2,7 +2,9 @@
 // simulator (client, name, resolvers down) that animates a query's path and fails over, and the
 // conversation as a sequence diagram.
 import { dnsSequence } from '../../src/lib/diagrams.mjs';
-import { key } from '../../src/lib/routes.mjs';
+import { entityFile } from '../../src/lib/links.mjs';
+import { join, linkTo } from '../../src/lib/routes.mjs';
+import { Rich } from '../sections/Rich';
 import { plural } from '../../src/lib/site.mjs';
 import type { Site } from '../../src/data';
 import { Card, P } from '../ui/Card';
@@ -15,13 +17,13 @@ export function Dns({ site }: { site: Site }) {
   const { data, index } = site;
   const { dns } = data;
   const hosts = (data.hosts as Host[]).map(({ name, attachment, tailnet }) => ({ name, attachment, tailnet }));
-  const files = Object.fromEntries(hosts.map((h) => [h.name, index.get(key('host', h.name))?.file as string]));
+  const files = Object.fromEntries(hosts.map((h) => [h.name, entityFile(index, 'host', h.name) as string]));
   const away = hosts.find((h) => h.attachment === 'tailnet') || hosts.find((h) => h.tailnet) || hosts[0];
   return (
     <>
       <Card title="One name, two answers">
         <P>Every machine has a name under <code>{dns.zone}</code>, the zone reserved for home networks. Two resolvers ({dns.resolvers.join(' and ')}) run Unbound and answer for it; everything else is forwarded to {dns.upstream.join(' and ')} over encrypted DNS.</P>
-        <P>The same name has two answers. At home a machine gets the <em>LAN</em> address; away, over Tailscale, it gets the <em>tailnet</em> address. This is called split-horizon DNS: the resolver has {plural(dns.views.length, 'view')} ({dns.views.join(', ')}) and picks one by where the question comes from.</P>
+        <P>The same name has two answers. At home a machine gets the <em>LAN</em> address; away, over Tailscale, it gets the <em>tailnet</em> address. This is called split-horizon DNS: the resolver has {plural(dns.views.length, 'view')} (<Rich value={join(dns.views.map((v: string) => linkTo(index, 'dns-view', v)), ', ')} />) and picks one by where the question comes from.</P>
         <P>Try it below: pick the machine that asks and the name it asks for, and take a resolver down. The simulator answers by view, fails over to the next resolver, and names the subnet router a machine away from home reaches a LAN-only machine through. The address keeps the scenario, so it can be shared.</P>
       </Card>
       <Simulator hosts={hosts} dns={dns} files={files} client={away.name} target={dns.resolvers[0]} />

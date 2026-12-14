@@ -3,7 +3,7 @@
 // layer's refusals, the maximize deep link and the topology graph work with real clicks, keys
 // and wheels (the overview and the theme are in overview.spec.mjs). The same file runs against
 // production with BASE_URL (and EXPECT_COMMIT to pin the served commit).
-import { test, expect, ready, save, open, query, data } from './fixtures.mjs';
+import { test, expect, ready, save, open, query, data, servedCommit } from './fixtures.mjs';
 import { PAGES } from '../../src/lib/site.mjs';
 
 test.describe('shell', () => {
@@ -48,12 +48,11 @@ test.describe('shell', () => {
     await expect(page.locator('#main-content')).toHaveClass(/lg:ms-64/);
   });
 
-  test('the served commit is the expected one', async ({ page }) => {
-    test.skip(!process.env.EXPECT_COMMIT, 'only when a commit is pinned');
-    const res = await page.request.get('revision.txt');
-    expect((await res.text()).trim()).toBe(process.env.EXPECT_COMMIT);
+  test('the page names the commit that revision.txt serves', async ({ page, request }) => {
+    // served.setup.mjs pins revision.txt to EXPECT_COMMIT; the page must name the same build
+    const commit = await servedCommit(request);
     await open(page, '');
-    await expect(page.locator('[data-commit]')).toHaveText(process.env.EXPECT_COMMIT);
+    await expect(page.locator('[data-commit]')).toHaveText(process.env.EXPECT_COMMIT || commit);
   });
 
   test('a newer build is announced, the same build is not', async ({ page }) => {

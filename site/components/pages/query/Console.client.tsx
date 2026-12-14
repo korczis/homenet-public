@@ -13,6 +13,7 @@ import { Frame } from '../../viz/Frame.client';
 import { getState, setState } from '../../viz/url-state.client';
 import { useEChart } from '../../viz/use-echart.client';
 import { loadSql } from '../../webmcp/sql.client';
+import { Button } from '../../ui/Button';
 
 export interface QueryTable { name: string; file: string }
 export interface Example { title: string; sql: string }
@@ -95,10 +96,7 @@ export function Console({ list, examples }: { list: QueryTable[]; examples: Exam
           onKeyDown={(e) => { if (e.key === 'Enter' && (e.ctrlKey || e.metaKey)) run(sql); }}
           className="mb-4 block w-full rounded-lg border border-gray-300 bg-gray-50 p-2.5 font-mono text-sm text-gray-900 focus:border-primary-500 focus:ring-primary-500 dark:border-gray-600 dark:bg-gray-700 dark:text-white" />
         <div className="mb-4 flex flex-wrap items-center gap-3">
-          <button type="button" id="sql-run" onClick={() => run(sql)} disabled={busy}
-            className="rounded-lg bg-primary-700 px-5 py-2.5 text-sm font-medium text-white hover:bg-primary-800 focus:ring-4 focus:ring-primary-300 disabled:opacity-60 dark:bg-primary-600 dark:hover:bg-primary-700 dark:focus:ring-primary-800">
-            Run
-          </button>
+          <Button id="sql-run" onClick={() => run(sql)} disabled={busy} size="md">Run</Button>
           <span className="text-sm text-gray-500 dark:text-gray-400" data-sql-status>
             {busy ? 'Running…' : result ? `${plural(result.total, 'row')}${result.truncated ? ', the first 1000 shown' : ''}` : ''}
           </span>
@@ -106,10 +104,7 @@ export function Console({ list, examples }: { list: QueryTable[]; examples: Exam
         <h4 className="mb-2 text-sm font-semibold text-gray-900 dark:text-white">Examples, derived from the tables</h4>
         <div className="flex flex-wrap gap-2">
           {examples.map((x) => (
-            <button key={x.sql} type="button" data-example={x.sql} onClick={() => pick(x.sql)}
-              className="rounded-lg border border-gray-200 bg-white px-3 py-1.5 text-xs font-medium text-gray-900 hover:bg-gray-100 hover:text-primary-700 dark:border-gray-600 dark:bg-gray-800 dark:text-gray-400 dark:hover:bg-gray-700 dark:hover:text-white">
-              {x.title}
-            </button>
+            <Button key={x.sql} variant="alternative" size="xs" data-example={x.sql} onClick={() => pick(x.sql)}>{x.title}</Button>
           ))}
         </div>
       </Card>

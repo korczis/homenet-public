@@ -32,11 +32,10 @@ describe('site registry', () => {
   it('maps every route to one flat file and one slug', () => {
     const routes = st.routeTable(index);
     expect(routes.length).toBe(st.PAGES.length + KINDS.length + index.size);
+    expect(routes.filter((r) => r.file === 'documents.html')).toEqual([{ type: 'catalogue', kind: 'doc', file: 'documents.html', slug: 'documents' }]);
     expect(new Set(routes.map((r) => r.file)).size).toBe(routes.length);
     expect(routes[0]).toEqual({ type: 'page', id: 'overview', file: 'index.html', slug: '' });
     expect(routes.find((r) => r.file === 'host-core.html')).toMatchObject({ type: 'entity', key: 'host:core', slug: 'host-core' });
-    expect(st.canonical('index.html')).toBe(st.PAGES_URL);
-    expect(st.canonical('dns.html')).toBe(`${st.PAGES_URL}dns.html`);
   });
 
   it('marks the current page, catalogue and machine from the address', () => {

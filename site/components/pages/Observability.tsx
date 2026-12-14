@@ -4,8 +4,9 @@
 // their severity filter, and the charts of what is watched (observability/Charts.client.tsx).
 import { alertRules, groupHosts, layered, observability, pipeline, summary } from '../../src/lib/model.mjs';
 import { observabilityFlow } from '../../src/lib/diagrams.mjs';
-import { pageHref } from '../../src/lib/links.mjs';
-import { linkTo, SEVERITY_TEXT, SEVERITY_TONE } from '../../src/lib/routes.mjs';
+import { fileHref, pageHref } from '../../src/lib/links.mjs';
+import { join, KIND, linkTo, SEVERITY_TEXT, SEVERITY_TONE } from '../../src/lib/routes.mjs';
+import { A, Rich } from '../sections/Rich';
 import { plural } from '../../src/lib/site.mjs';
 import type { Site } from '../../src/data';
 import { Sections } from '../sections/Sections';
@@ -60,9 +61,9 @@ export function Observability({ site }: { site: Site }) {
   return (
     <>
       <Card title="Measured, stored, alerted">
-        <P>One server collects metrics from {plural(s.agents, 'agent')} and {plural(s.probes, 'probe')}, keeps them in Prometheus, rolls them up hourly into TimescaleDB for reports, and draws them in Grafana. Alerts go to a phone through ntfy, a push service that does not depend on the home network.</P>
+        <P>One server collects metrics from {plural(s.agents, 'agent')} and <A href={fileHref(KIND.probe.index)}>{plural(s.probes, 'blackbox probe')}</A>, keeps them in Prometheus, rolls them up hourly into TimescaleDB for reports, and draws them in Grafana. Alerts go to a phone through ntfy, a push service that does not depend on the home network.</P>
         <P>Only some machines may wake someone up: roles {data.monitoring.page_roles.map((r: string, i: number) => <span key={r}>{i ? ', ' : ''}<code>{r}</code></span>)} page, workstations never do. A second machine watches the first, and the alert pipeline itself, so silence never means &quot;all good&quot; by accident.</P>
-        <P>Below, break any part, or a whole machine, and the simulator shows what goes silent and when who gets paged. Play runs the clock; the slider scrubs it. Prometheus scrapes every {TIMING.scrape} s, Alertmanager waits {TIMING.groupWait} s before it sends, and the watchdog checks every {TIMING.checkEvery} s and pages after {TIMING.checkFails} failed checks or {clock(TIMING.silence)} without a heartbeat; how long a rule holds before it fires is yours to choose. Click a part to read what it does; only then does it label its watch lines.</P>
+        <P>Below, break any part, or a whole machine, and the simulator shows what goes silent and when who gets paged. Play runs the clock; the slider scrubs it. Prometheus scrapes every {TIMING.scrape} s, Alertmanager waits {TIMING.groupWait} s before it sends, and the watchdog (<Rich value={join(((data.observability || {}).watchdogs || []).map((w: string) => linkTo(index, 'watchdog', w, `on ${w}`)), ', ')} />) checks every {TIMING.checkEvery} s and pages after {TIMING.checkFails} failed checks or {clock(TIMING.silence)} without a heartbeat; how long a rule holds before it fires is yours to choose. Click a part to read what it does; only then does it label its watch lines.</P>
       </Card>
       <Simulator p={p} positions={layered(p) as Record<string, { x: number; y: number }>} options={options} />
       <Sections specs={[{

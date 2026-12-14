@@ -8,6 +8,7 @@ import { useEffect, useState } from 'react';
 import { Select } from '../../viz/Controls';
 import { getState, setState } from '../../viz/url-state.client';
 import { Card } from '../../ui/Card';
+import { Button } from '../../ui/Button';
 
 export interface HarnessTool { name: string; description: string; example: string }
 
@@ -55,10 +56,7 @@ export function Harness({ tools }: { tools: HarnessTool[] }) {
       <label htmlFor="harness-args" className="mb-2 block text-sm font-medium text-gray-900 dark:text-white">Arguments (JSON)</label>
       <textarea id="harness-args" rows={4} value={args} onChange={(e) => setArgs(e.target.value)} spellCheck={false}
         className="mb-4 block w-full rounded-lg border border-gray-300 bg-gray-50 p-2.5 font-mono text-sm text-gray-900 focus:border-primary-500 focus:ring-primary-500 dark:border-gray-600 dark:bg-gray-700 dark:text-white" />
-      <button type="button" id="harness-run" onClick={run}
-        className="mb-4 rounded-lg bg-primary-700 px-5 py-2.5 text-sm font-medium text-white hover:bg-primary-800 focus:ring-4 focus:ring-primary-300 dark:bg-primary-600 dark:hover:bg-primary-700 dark:focus:ring-primary-800">
-        Call {tool}
-      </button>
+      <Button id="harness-run" onClick={run} size="md" className="mb-4">Call {tool}</Button>
       {out ? (
         <pre id="harness-output" data-error={out.error} className={`max-h-[32rem] overflow-auto rounded-lg p-4 text-sm ${out.error ? 'bg-red-50 text-red-800 dark:bg-gray-900 dark:text-red-400' : 'bg-gray-100 text-gray-900 dark:bg-gray-900 dark:text-gray-100'}`}>{out.text}</pre>
       ) : null}

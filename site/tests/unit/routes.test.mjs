@@ -11,13 +11,15 @@ import * as r from '../../src/lib/routes.mjs';
 import * as m from '../../src/lib/model.mjs';
 import { hostDetail } from '../../src/lib/api.mjs';
 import { headProblems } from '../../scripts/build.mjs';
+import { readDocs } from '../../src/lib/docs-source.mjs';
 
 vi.mock('next/navigation', () => ({ usePathname: () => '/homenet-public/host-core.html' }));
 
 const read = (f) => JSON.parse(readFileSync(new URL(`../../../public/${f}`, import.meta.url), 'utf8'));
 const data = read('homenet.json');
 const eco = read('ecosystem.json');
-const index = r.entities(data, eco);
+const docs = readDocs(new URL('../../..', import.meta.url).pathname);
+const index = r.entities(data, eco, docs);
 const section = (specs, title) => specs.find((s) => s.title === title);
 
 describe('one source for what a machine is watched by and what was measured', () => {
@@ -50,7 +52,7 @@ describe('one source for what a machine is watched by and what was measured', ()
 });
 
 // How many entities of each kind the data holds, counted without the route layer.
-function expected(d, e) {
+function expected(d, e, ds = []) {
   const hosts = new Set(d.hosts.map((x) => x.name));
   const distinct = (xs) => new Set(xs).size;
   return {
@@ -66,19 +68,23 @@ function expected(d, e) {
     kind: distinct(d.links.map((l) => l.kind)),
     port: distinct(((d.measured || {}).hosts || []).flatMap((x) => x.services.map((sv) => sv.port))),
     node: distinct(d.links.flatMap((l) => [l.from, l.to]).filter((n) => !hosts.has(n))),
+    probe: ((d.monitoring || {}).blackbox || []).length,
+    watchdog: ((d.observability || {}).watchdogs || []).length,
+    'dns-view': (d.dns.views || []).length,
+    doc: ds.length,
   };
 }
 // The kinds whose page count differs from the data, with both numbers; [] when every one agrees.
-const mismatches = (idx, d, e) => {
+const mismatches = (idx, d, e, ds = []) => {
   const n = r.counts(idx);
-  const want = expected(d, e);
+  const want = expected(d, e, ds);
   return r.KINDS.filter((k) => n[k.kind] !== want[k.kind]).map((k) => `${k.kind}: ${n[k.kind]} pages, ${want[k.kind]} in the data`);
 };
 const text = (specs) => JSON.stringify(specs);
 
 describe('one page per entity', () => {
   it('gives every entity of the data its own page, kind by kind', () => {
-    expect(mismatches(index, data, eco)).toEqual([]);
+    expect(mismatches(index, data, eco, docs)).toEqual([]);
     const n = r.counts(index);
     for (const k of r.KINDS) expect(n[k.kind], k.kind).toBeGreaterThan(0);
     expect(n.node).toBe(2);
@@ -89,7 +95,7 @@ describe('one page per entity', () => {
     for (const k of r.KINDS) {
       const dropped = new Map(index);
       dropped.delete([...index.keys()].find((x) => x.startsWith(`${k.kind}:`)));
-      expect(mismatches(dropped, data, eco), k.kind).toEqual([expect.stringMatching(new RegExp(`^${k.kind}: `))]);
+      expect(mismatches(dropped, data, eco, docs), k.kind).toEqual([expect.stringMatching(new RegExp(`^${k.kind}: `))]);
     }
   });
 
@@ -128,6 +134,66 @@ describe('one page per entity', () => {
     const li = r.entities(data, lone);
     expect(mismatches(li, data, lone)).toEqual([]);
     expect(text(r.COMPOSE.repo(li.get('repo:x'), data, li, lone))).toContain('No reviewed relation.');
+  });
+});
+
+describe('probes, watchdogs, DNS views and documents', () => {
+  const compose = (idx, d, kind, id) => text(r.COMPOSE[kind](idx.get(r.key(kind, id)), d, idx, eco));
+
+  it('gives each blackbox probe its page, with the machine it reaches or where it runs', () => {
+    const probes = data.monitoring.blackbox;
+    expect(probes.length).toBe(Object.values(data.monitoring.probes).reduce((n, x) => n + x, 0));
+    const reach = probes.find((p) => p.host);
+    expect(index.get(r.key('probe', reach.name)).lead).toContain(reach.host);
+    expect(compose(index, data, 'probe', reach.name)).toContain(`"entity":"host:${reach.host}"`);
+    const local = probes.find((p) => p.local);
+    expect(index.get(r.key('probe', local.name)).lead).toContain('the monitoring stack');
+    const odd = { ...data, monitoring: { ...data.monitoring, blackbox: [{ name: 'far', kind: 'icmp', host: null, local: false, pages: false, grace: '', check: 'an echo' }] } };
+    const oi = r.entities(odd, eco);
+    expect(oi.get('probe:far').lead).toBe('A icmp probe that expects an echo, against a service beyond this network.');
+    expect(compose(oi, odd, 'probe', 'far')).toContain('"May page","no"');
+    expect(r.counts(r.entities({ ...data, monitoring: { ...data.monitoring, blackbox: undefined } }, eco)).probe).toBe(0);
+  });
+
+  it('gives each watchdog its page, from its details or from the names alone', () => {
+    const [w] = data.observability.watchdog_details;
+    const page = compose(index, data, 'watchdog', w.host);
+    expect(page).toContain(`"entity":"host:${data.dns.resolvers[0]}"`);
+    expect(page).toContain('"entity":"watchdog:');
+    const names = { ...data, observability: { ...data.observability, watchdog_details: undefined, watchdogs: [w.host] } };
+    const ni = r.entities(names, eco);
+    expect(ni.get(r.key('watchdog', w.host)).watchdog.runtime).toBe('');
+    expect(compose(ni, names, 'watchdog', w.host)).toContain('The only watchdog.');
+    expect(r.counts(r.entities({ ...data, observability: undefined }, eco)).watchdog).toBe(0);
+  });
+
+  it('gives each DNS view its page: who asks in it and what each name is answered with', () => {
+    for (const v of data.dns.views) {
+      const e = index.get(r.key('dns-view', v));
+      expect(e.view.clients.length, v).toBeGreaterThan(0);
+      expect(e.lead).not.toContain(`The ${v} view of`);
+      const rows = section(r.COMPOSE['dns-view'](e, data, index, eco), `What each name is answered with, asked by ${e.view.clients[0]}`).rows;
+      expect(rows.length).toBe(data.hosts.length);
+    }
+    const odd = { ...data, dns: { ...data.dns, views: ['guest'] } };
+    const oi = r.entities(odd, eco);
+    expect(oi.get('dns-view:guest').lead).toBe(`The guest view of ${data.dns.zone}.`);
+    expect(compose(oi, odd, 'dns-view', 'guest')).toContain('No machine asks in this view.');
+    expect(r.counts(r.entities({ ...data, dns: { ...data.dns, views: undefined } }, eco))['dns-view']).toBe(0);
+  });
+
+  it('makes every document an entity of the route table, named by its prefix', () => {
+    const docEntities = [...index.values()].filter((e) => e.kind === 'doc');
+    expect(docEntities.map((e) => e.file)).toEqual(docs.map((d) => d.file));
+    expect(r.file('doc', 'a-b')).toBe('docs-a-b.html');
+    const [d] = docs;
+    const bare = r.entities(data, eco, r.docIndex([{ ...d, description: '' }]));
+    const e = bare.get(r.key('doc', d.slug));
+    expect(e.lead).toBe(`${d.path} in the public repository.`);
+    expect(e.text).toBe(`${d.path} `);
+    expect(r.docSection('site/x.md')).toBe('The site and its code');
+    expect(r.docSection('docs/x.md')).toBe('The public repository');
+    expect(r.docIndex([d])).toEqual([{ slug: d.slug, path: d.path, title: d.title, description: d.description, audience: d.audience }]);
   });
 });
 

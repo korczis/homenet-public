@@ -2,6 +2,7 @@
 // entity link, an external link, code, bold, a badge and a measured state. No HTML strings: what
 // the data says is rendered as React elements, so it is escaped and every link is one component.
 import type { ReactNode } from 'react';
+import { A } from '../ui/Link';
 import { Badge, type ToneName } from '../ui/Tone';
 
 export type Inline =
@@ -11,12 +12,8 @@ export type Inline =
   | { badge: string; tone: string; severity?: string }
   | { up: boolean; text: string };
 
-export const LINK = 'font-medium text-primary-700 hover:underline dark:text-primary-500';
-
-// The one anchor of the site: an entity page (data-entity="kind:id"), a page or a URL.
-export function A({ href, entity, children }: { href: string; entity?: string; children: ReactNode }) {
-  return <a href={href} data-entity={entity} className={LINK}>{children}</a>;
-}
+// The one anchor of the site (components/ui/Link.tsx), re-exported for the pages that render rich text.
+export { A };
 
 export function Rich({ value }: { value: Inline }): ReactNode {
   if (value === null || value === undefined) return null;

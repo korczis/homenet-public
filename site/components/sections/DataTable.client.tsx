@@ -7,6 +7,7 @@ import { useMemo, useState, type ReactNode } from 'react';
 import { plain } from '../../src/lib/routes.mjs';
 import { Card } from '../ui/Card';
 import { Icon } from '../ui/Icon';
+import { Table, Td, Tr } from '../ui/Table';
 import { Rich, type Inline } from './Rich';
 
 export interface TableSpec {
@@ -48,36 +49,19 @@ export function DataTable({ spec, keep, controls }: { spec: TableSpec; keep?: (i
           <span className="text-sm text-gray-500 dark:text-gray-400" data-table-count={id}>{shown} of {spec.rows.length}</span>
         </div>
       ) : null}
-      <div className="overflow-x-auto rounded-lg">
-        <table id={id} data-table className="min-w-full divide-y divide-gray-200 dark:divide-gray-600">
-          <thead className="bg-gray-50 dark:bg-gray-700">
-            <tr>
-              {spec.headers.map((h, i) => (
-                <th key={h} scope="col" className="p-4 text-left text-xs font-medium uppercase tracking-wider text-gray-500 dark:text-gray-400">
-                  {spec.sort ? (
-                    <button type="button" data-sort={i} data-dir={sort?.col === i ? sort.dir : undefined} aria-label={`Sort by ${h}`}
-                      onClick={() => setSort({ col: i, dir: sort?.col === i && sort.dir === 'asc' ? 'desc' : 'asc' })}
-                      className="inline-flex items-center gap-1 uppercase hover:text-gray-900 dark:hover:text-white">
-                      {h}<Icon name="sort" className="h-3 w-3" />
-                    </button>
-                  ) : h}
-                </th>
-              ))}
-            </tr>
-          </thead>
-          <tbody className="divide-y divide-gray-200 bg-white dark:divide-gray-700 dark:bg-gray-800">
-            {order.map((i) => (
-              <tr key={i} {...spec.rowAttrs?.[i]} hidden={!hit(i)} className="hover:bg-gray-100 dark:hover:bg-gray-700">
-                {spec.rows[i].map((c, j) => (
-                  <td key={j} className={`p-4 text-sm font-normal text-gray-900 dark:text-white ${texts[i][j].length > 48 ? 'min-w-[16rem] max-w-xl' : 'whitespace-nowrap'}`}>
-                    <Rich value={c} />
-                  </td>
-                ))}
-              </tr>
-            ))}
-          </tbody>
-        </table>
-      </div>
+      <Table id={id} data-table head={spec.headers.map((h, i) => (spec.sort ? (
+        <button type="button" data-sort={i} data-dir={sort?.col === i ? sort.dir : undefined} aria-label={`Sort by ${h}`}
+          onClick={() => setSort({ col: i, dir: sort?.col === i && sort.dir === 'asc' ? 'desc' : 'asc' })}
+          className="inline-flex items-center gap-1 uppercase hover:text-gray-900 dark:hover:text-white">
+          {h}<Icon name="sort" className="h-3 w-3" />
+        </button>
+      ) : h))}>
+        {order.map((i) => (
+          <Tr key={i} {...spec.rowAttrs?.[i]} hidden={!hit(i)} hover>
+            {spec.rows[i].map((c, j) => <Td key={j} wide={texts[i][j].length > 48}><Rich value={c} /></Td>)}
+          </Tr>
+        ))}
+      </Table>
     </Card>
   );
 }

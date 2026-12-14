@@ -2,17 +2,17 @@
 // way to the neighbour's panel or a what-if cut, and the node itself a what-if stop. Without a
 // chosen node it is an empty state that says how to choose one.
 import { KIND_TEXT } from '../../../src/lib/model.mjs';
-import { LINK } from '../../sections/Rich';
 import { Card } from '../../ui/Card';
 import { Note } from '../../ui/Tone';
 import { linkId, type Link } from '../../sections/what-if';
+import { A } from '../../ui/Link';
+import { Button, ButtonLink } from '../../ui/Button';
 
 export type PanelHost = {
   name: string; role: string; os: string; arch?: string; attachment: string; tailnet: boolean;
   dns_resolver?: boolean; agent?: boolean; pages?: boolean; services?: string[];
 };
 
-const BUTTON = 'inline-flex items-center rounded-lg border border-gray-200 bg-white px-3 py-1.5 text-xs font-medium text-gray-900 hover:bg-gray-100 hover:text-primary-700 focus:ring-4 focus:ring-gray-100 dark:border-gray-600 dark:bg-gray-800 dark:text-gray-300 dark:hover:bg-gray-700 dark:hover:text-white dark:focus:ring-gray-700';
 
 export function NodePanel({ name, host, links, files, stopped, cut, onNode, onStop, onCut }: {
   name: string; host?: PanelHost; links: Link[]; files: Record<string, string>; stopped: string[]; cut: string[];
@@ -45,21 +45,21 @@ export function NodePanel({ name, host, links, files, stopped, cut, onNode, onSt
         {mine.map((l) => (
           <li key={l.id} className="flex flex-wrap items-center justify-between gap-2">
             <span>
-              <a href={`?node=${encodeURIComponent(l.other)}`} data-node-link={l.other} className={LINK}
-                onClick={(e) => { e.preventDefault(); onNode(l.other); }}>{l.other}</a>
+              <A href={`?node=${encodeURIComponent(l.other)}`} data-node-link={l.other}
+                onClick={(e) => { e.preventDefault(); onNode(l.other); }}>{l.other}</A>
               {' '}over {KIND_TEXT[l.kind as keyof typeof KIND_TEXT] || l.kind} (cost {l.cost})
             </span>
-            <button type="button" className={BUTTON} data-cut-link={l.id} onClick={() => onCut(l.id)}>
+            <Button variant="alternative" size="xs" data-cut-link={l.id} onClick={() => onCut(l.id)}>
               {cut.includes(l.id) ? 'restore link' : 'cut link'}
-            </button>
+            </Button>
           </li>
         ))}
       </ul>
       <div className="flex flex-wrap gap-2">
-        <a href={files[name]} className={BUTTON}>Open the page of {name}</a>
-        <button type="button" className={BUTTON} data-panel-stop={name} onClick={() => onStop(name)}>
+        <ButtonLink href={files[name]} variant="alternative" size="xs">Open the page of {name}</ButtonLink>
+        <Button variant="alternative" size="xs" data-panel-stop={name} onClick={() => onStop(name)}>
           {off ? `Start ${name} again` : `Stop ${name}`}
-        </button>
+        </Button>
       </div>
     </Card>
   );

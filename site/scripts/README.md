@@ -30,6 +30,7 @@ audience: developers and CI
 | [`build.mjs`](build.mjs) | Complete the Next.js static export in site/out/ with everything that is not a page: the JSON |
 | [`e2e-coverage.mjs`](e2e-coverage.mjs) | Gate the site's own browser code on line coverage from the Playwright suite. |
 | [`ecosystem.mjs`](ecosystem.mjs) | Derive public/ecosystem.json: homenet among the owner's related public repositories, found by scanning the workspace on the owner's Mac (rule project.ecosystem-derived). |
+| [`features.mjs`](features.mjs) | The feature existence matrix and its gate (fleet rule fleet.capability-exists-on-every-surface, project rule project.capability-exists-on-every-surface). |
 | [`figures.mjs`](figures.mjs) | Figures for the public README, rendered at build time from the public data: ECharts server-side rendering (SVG) for charts, Cytoscape (headless layout) for graphs. |
 | [`flowbite-classes.mjs`](flowbite-classes.mjs) | Write .flowbite-react/class-list.json: the Tailwind classes of exactly the flowbite-react components the app imports, which app/globals.css hands to Tailwind with @source. |
 | [`leak-gate.mjs`](leak-gate.mjs) | Generic public leak gate: refuse any IPv4 literal, IPv6 literal or MAC address (any of the separators `:` `-` or the dotted xxxx.xxxx.xxxx form). |

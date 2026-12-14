@@ -1,5 +1,11 @@
 // End-to-end tests in a real browser. Locally and in CI they run against the static export out/
-// served under the Pages base path; with BASE_URL set they run against production.
+// served under the Pages base path; with BASE_URL set they run against production (the job
+// `Verify production` of the pages workflow, `yarn e2e:production`).
+//
+// Every run is bracketed by the served commit: the setup project `served` reads revision.txt
+// before the first test (and checks it against EXPECT_COMMIT when one is pinned); the teardown
+// project `void` reads it again after the last test and fails the run when it changed, because
+// the tests then saw two builds. The run passes on its exit code and its final failure list.
 import { defineConfig, devices } from '@playwright/test';
 import { BASE_PATH } from './src/lib/deploy.mjs';
 
@@ -19,7 +25,11 @@ export default defineConfig({
     // and tests/e2e/offline.spec.mjs allows it to test the worker itself.
     serviceWorkers: 'block',
   },
-  projects: [{ name: 'chromium', use: { ...devices['Desktop Chrome'] } }],
+  projects: [
+    { name: 'served', testMatch: /served\.setup\.mjs$/, teardown: 'void' },
+    { name: 'void', testMatch: /served\.teardown\.mjs$/ },
+    { name: 'chromium', use: { ...devices['Desktop Chrome'] }, dependencies: ['served'] },
+  ],
   webServer: live ? undefined : {
     command: `node scripts/serve.mjs --port ${PORT} --dir out --base ${BASE_PATH}/`,
     url: `http://localhost:${PORT}${BASE_PATH}/`,

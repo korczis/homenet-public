@@ -6,6 +6,7 @@
 import type cytoscape from 'cytoscape';
 import { useEffect, useRef, useState, type ReactNode } from 'react';
 import { shortestPath } from '../../../src/lib/model.mjs';
+import { ButtonGroup } from '../../ui/ButtonGroup.client';
 import { Checkbox, Select } from '../../viz/Controls';
 import { Frame } from '../../viz/Frame.client';
 import { layoutFor } from '../../viz/graph';
@@ -163,14 +164,8 @@ export function Lab({ elements, root, label, files, linkFiles, hosts, links, res
         ))}
       </div>
       <Select id="layout" label="Layout" options={LAYOUTS} value={view.layout} onChange={(layout) => update({ layout })} />
-      <div id="tool" role="group" aria-label="What a click does" className="inline-flex rounded-md shadow-xs">
-        {TOOLS.map(([v, t], i) => (
-          <button key={v} type="button" data-tool={v} aria-pressed={view.tool === v} onClick={() => update({ tool: v })}
-            className={`border border-gray-200 px-3 py-2 text-sm font-medium focus:z-10 focus:ring-2 focus:ring-primary-700 dark:border-gray-600 ${i === 0 ? 'rounded-s-lg' : ''} ${i === TOOLS.length - 1 ? 'rounded-e-lg' : ''} ${view.tool === v ? 'bg-primary-700 text-white dark:bg-primary-600' : 'bg-white text-gray-900 hover:bg-gray-100 hover:text-primary-700 dark:bg-gray-800 dark:text-white dark:hover:bg-gray-700'}`}>
-            {t}
-          </button>
-        ))}
-      </div>
+      <ButtonGroup id="tool" label="What a click does" value={view.tool} onChange={(tool) => update({ tool })}
+        items={TOOLS.map(([v, t]) => ({ value: v, text: t, attrs: { 'data-tool': v } }))} />
     </>
   );
   const host = hosts.find((h) => h.name === view.node);

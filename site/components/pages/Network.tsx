@@ -2,15 +2,16 @@
 // shortest paths, and the "cut a link / stop a machine" what-if), what a single loss cuts off,
 // how to read the graph, and every machine with its links. Static markup carries every fact.
 import { graphElements, linkKinds, neighbours, nodes, algoglyphPaths, ALGOGLYPH_URL } from '../../src/lib/model.mjs';
-import { join, key, linkTo, vertexKind } from '../../src/lib/routes.mjs';
-import { pageHref } from '../../src/lib/links.mjs';
+import { join, linkTo, vertexKind } from '../../src/lib/routes.mjs';
+import { entityFile, pageHref } from '../../src/lib/links.mjs';
 import { plural } from '../../src/lib/site.mjs';
 import type { Site } from '../../src/data';
-import { LINK, Rich } from '../sections/Rich';
+import { Rich } from '../sections/Rich';
 import { Sections } from '../sections/Sections';
 import { Card, P } from '../ui/Card';
 import { Lab } from './network/Lab.client';
 import { linkId, scenarioHref, singlePoints, type Link, type Net } from '../sections/what-if';
+import { A } from '../ui/Link';
 
 type Host = {
   name: string; role: string; os: string; arch?: string; attachment: string; tailnet: boolean;
@@ -24,9 +25,8 @@ export function Network({ site }: { site: Site }) {
   const hosts = data.hosts as Host[];
   const links = data.links as Link[];
   const g = algoglyphPaths(data);
-  const fileOf = (kind: string, id: string) => index.get(key(kind, id))?.file as string | undefined;
-  const files = Object.fromEntries(all.map((n) => [n.name, fileOf(vertexKind(data, n.name), n.name) || '']));
-  const linkFiles = Object.fromEntries(links.map((l) => [linkId(l), fileOf('link', linkId(l)) || '']));
+  const files = Object.fromEntries(all.map((n) => [n.name, entityFile(index, vertexKind(data, n.name), n.name) as string]));
+  const linkFiles = Object.fromEntries(links.map((l) => [linkId(l), entityFile(index, 'link', linkId(l)) as string]));
   const root = all.some((n) => n.name === 'internet') ? 'internet' : hosts.find((h) => h.role === 'gateway')?.name;
   const net: Net = { hosts, links, resolvers: data.dns.resolvers };
   const who = (names: string[]) => (names.length ? join(names.map((n) => linkTo(index, 'host', n)), ', ') : '-');
@@ -46,7 +46,7 @@ export function Network({ site }: { site: Site }) {
     { link: scenarioHref(p.removed), text: 'try it' },
   ]);
   const intro = g.routes.length ? (
-    <P>{plural(g.routes.length, 'shortest path')} from every machine to {join(g.to.map((x: string) => <code key={x}>{x}</code>), ', ')}, computed by <a className={LINK} href={ALGOGLYPH_URL}>algoglyph</a>{g.version ? ` ${g.version}` : ''} (Dijkstra over the link costs, called as a tool over MCP when the data is exported). Pick a machine: its path lights up on the topology, and every other node and link fades.</P>
+    <P>{plural(g.routes.length, 'shortest path')} from every machine to {join(g.to.map((x: string) => <code key={x}>{x}</code>), ', ')}, computed by <A href={ALGOGLYPH_URL}>algoglyph</A>{g.version ? ` ${g.version}` : ''} (Dijkstra over the link costs, called as a tool over MCP when the data is exported). Pick a machine: its path lights up on the topology, and every other node and link fades.</P>
   ) : null;
   return (
     <>

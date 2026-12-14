@@ -4,7 +4,7 @@
 // address. Where navigator.modelContext exists (faked here in both shapes of the proposal),
 // every page registers every tool with it, and a registered tool answers.
 import initSqlJs from 'sql.js';
-import { test, expect, open, reload, query, data, eco } from './fixtures.mjs';
+import { test, expect, open, reload, query, data, eco, docs } from './fixtures.mjs';
 import { TOOLS, callTool } from '../../src/lib/api.mjs';
 
 const SQL = await initSqlJs();
@@ -20,11 +20,11 @@ test.describe('agents page', () => {
       await page.locator('#harness-tool').selectOption(t.name);
       await expect(page.locator('[data-harness-description]')).toHaveText(t.description);
       const args = JSON.parse(await page.locator('#harness-args').inputValue());
-      expect(args).toEqual(t.example(data, eco));
+      expect(args).toEqual(t.example(data, eco, docs));
       await page.locator('#harness-run').click();
       await expect(output(page)).toHaveAttribute('data-error', 'false');
       await expect(output(page)).not.toHaveText('Calling…');
-      expect(JSON.parse(await output(page).textContent()), t.name).toEqual(callTool(data, t.name, args, { eco, SQL }));
+      expect(JSON.parse(await output(page).textContent()), t.name).toEqual(callTool(data, t.name, args, { eco, docs, SQL }));
     }
     expect(query(page).get('tool')).toBe(TOOLS.at(-1).name);
   });

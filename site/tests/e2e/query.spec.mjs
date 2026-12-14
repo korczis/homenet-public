@@ -3,10 +3,10 @@
 // gives in Node; the query lives in the address; examples come from the tables; SQLite's own
 // errors and refusals reach the reader; a bar opens its entity; a missing engine is reported.
 import initSqlJs from 'sql.js';
-import { test, expect, ready, save, open, reload, query, point, maximizeAndEscape, data, eco } from './fixtures.mjs';
+import { test, expect, ready, save, open, reload, query, point, maximizeAndEscape, data, eco, docs } from './fixtures.mjs';
 import { queryExamples, runQuery, tables } from '../../src/lib/registry.mjs';
 
-const list = tables(data, eco);
+const list = tables(data, eco, docs);
 const examples = queryExamples(list);
 const SQL = await initSqlJs();
 const expected = (sql) => runQuery(SQL, list, sql);

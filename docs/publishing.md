@@ -28,10 +28,11 @@ flowchart LR
   SNAP --> TREE["site/scripts/export-tree.mjs<br/>allowlisted tree"]
   TREE --> G2{"private gate (real words)<br/>+ generic gate<br/>on the exact tree"}
   G2 -- pass --> PUSH["push to homenet-public"]
-  PUSH --> CI["pages workflow:<br/>build, gates, tests, deploy,<br/>production check"]
+  PUSH --> CI["pages workflow:<br/>Build and test, Deploy,<br/>Verify production"]
   SCAN["workspace scan on the owner's Mac<br/>(public repositories only)"] --> SNAP
   API["public GitHub and GitLab APIs"] -- daily --> REF["refresh workflow:<br/>public/ecosystem.json"]
-  REF --> CI
+  REF -- "push, then dispatch" --> CI
+  CI --> HUB["fleet hub: revision.txt<br/>and the Verify production job"]
 ```
 
 ## What may cross
@@ -89,26 +90,83 @@ pushes only when the export changed (otherwise it says "already current").
 regenerates the README and its figures, then runs both gates on that tree and fails on any
 finding.
 
-A change that alters the export is not finished until it is live: the finish gate
-(`scripts/published.py`) compares the served `data/homenet.json` with `public/homenet.json` and
-refuses "done" (exit 10) until they are equal. No credential for this push is stored anywhere; a
-person, or a supervised session with its own access, makes it.
+A change that alters the export is not finished until it is live and verified. The finish gate
+(`scripts/published.py`, `just published`) refuses "done" (exit 10 not yet, 12 cannot tell)
+until all of these hold:
+
+1. **export**: the public repository's `main` head carries this commit's export. The gate writes
+   the export into a temporary folder and compares it, file by file as git would commit it, with
+   the head's tree; the files the daily refresh rewrites (`public/ecosystem.json`, `README.md`,
+   `docs/figures/`) are left out. A change to the site's code alone counts: it changes the tree.
+2. **served**: the live site's `revision.txt` names that head commit.
+3. **verified**: the newest workflow run of that commit that has a `Verify production` job has it
+   completed and green (read through `gh api`).
+4. **public**: the live `data/homenet.json` equals `public/homenet.json`, an extra check.
+
+No credential for this push is stored anywhere; a person, or a supervised session with its own
+access, makes it.
 
 ## What the public repository does by itself
 
-- **On every push to `main`** (a synced snapshot is one), the `pages` workflow:
-  1. checks the ecosystem snapshot, builds the site and checks that the README is current;
-  2. runs the generic leak gate over the whole tree and the built site;
-  3. runs the unit tests and the Playwright browser tests, with their coverage gates;
-  4. deploys to GitHub Pages, waits (for a bounded time) until the live site serves that commit,
-     and runs the Playwright tests against the live site.
+- **On every push to `main`** (a synced snapshot is one) and on dispatch, the `pages` workflow
+  runs three jobs, one after the other:
+  1. `Build and test` runs `yarn verify`, the site's one gate (`site/package.json`): the
+     ecosystem snapshot, the build, the README and the generic leak gate over the whole tree and
+     the built site, the typecheck, the unit tests and the Playwright browser tests, with their
+     coverage gates. The private repository's `just site-test` runs the same gate without its
+     `verify:public` half, which only means something in this repository.
+  2. `Deploy` publishes that build to GitHub Pages.
+  3. `Verify production` waits (for a bounded time) until the live site's `revision.txt` names
+     the commit, then runs the Playwright suite against the live site (`yarn e2e:production`).
 - **Every day** the `refresh-ecosystem` workflow re-reads the public GitHub and GitLab listings,
   refreshes what they say about the repositories in `public/ecosystem.json` (the set of
   repositories and their relations change only with a new scan from the private side), regenerates
-  the README, runs the gates, commits when something
-  changed, and starts the `pages` workflow on the new commit.
+  the README and runs the gates. When something changed it commits and pushes, then dispatches the
+  `pages` workflow on `main` (`gh workflow run pages.yml --ref main`, which needs the token's
+  `actions: write`). A push made with the workflow's own token starts no workflow; a dispatch
+  does, and its run sits on the refresh commit, the commit it deploys.
 
-## Done means served
+## The production check
+
+`Verify production` reads the live site as a reader does:
+
+- **Pinned to one build.** Before the first test it reads `revision.txt`, which must name the
+  commit under test; after the last test it reads it again. When the two differ, production
+  redeployed during the run, the tests saw two builds, and the run is void: it fails.
+- **A walk, not a list.** From the served index it follows every link of every page it reaches
+  (the sidebar, the catalogues, the entity pages), with a visited set, under the base path. Every
+  page must load and mount its charts, every other linked file must answer, and every route in
+  the served `sitemap.xml` must have been reached.
+- **What only production can say.** An unknown address at any depth gets `404.html` with status
+  404, its `<base>` makes the shell, the search and the links resolve under the base, and the
+  service worker registers with the site's scope from `sw.js` at the base. The SQLite engine is
+  served as `application/wasm`.
+- It passes on its exit code and its final failure list.
+
+## What the fleet hub reads
+
+The fleet hub (korczis.github.io, `scripts/deployed.mjs`) judges this site from production:
+
+- the commit that `https://korczis.github.io/homenet-public/revision.txt` names;
+- whether the trunk has moved past that commit;
+- the newest workflow run of that commit that has a job named `Verify production` (the name is
+  `VERIFY_JOB` in `site/src/lib/deploy.mjs`, also published in `api/project.json`): that job must
+  be completed and green.
+
+## Rerunning the check
+
+A red, cancelled or void `Verify production` is rerun on the commit production serves:
+
+```sh
+just public-verify                               # from the private repository
+gh run rerun <run-id> --job <job-id>             # the same, by hand
+gh workflow run pages.yml --ref main             # rebuild, redeploy and verify main
+```
+
+Locally, the same suite runs against any served copy of the site:
+`BASE_URL=<site>/ EXPECT_COMMIT=<sha> yarn e2e:production` (in `site/`).
+
+## Done means served and verified
 
 A change is done when it is on `main` of the public repository, `revision.txt` on the live site
-names its commit, and the Playwright run against the live site passed on that commit.
+names its commit, and that commit's `Verify production` job passed.

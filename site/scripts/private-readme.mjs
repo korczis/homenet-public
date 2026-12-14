@@ -9,7 +9,7 @@ import { dirname, join, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { summary } from '../src/lib/model.mjs';
 import { KINDS, entities } from '../src/lib/routes.mjs';
-import { PAGES_URL } from '../src/lib/site.mjs';
+import { canonical, pageUrl, siteUrl } from '../src/lib/links.mjs';
 import { figures } from './figures.mjs';
 import { readData } from '../src/lib/source.mjs';
 
@@ -34,7 +34,7 @@ export function glance(data, eco) {
     lines.push(
       `Measured from ${m.vantage} on ${m.measured_at} (\`just measure\`: fping, traceroute, nmap, uname): ${up} of ${m.hosts.length} machines answered, `
         + `${m.hosts.reduce((n, h) => n + h.services.length, 0)} TCP ports were open, the way out is ${m.internet.hops.length} hops. `
-        + `[Every number, by machine](${PAGES_URL}measured.html).`,
+        + `[Every number, by machine](${pageUrl('measured')}).`,
       '',
       '<p><img src="docs/figures/measured.svg" alt="Round trip per machine (ECharts)" width="49%"> '
         + '<img src="docs/figures/ports.svg" alt="Open ports per machine (ECharts heatmap)" width="49%"></p>',
@@ -47,8 +47,8 @@ export function glance(data, eco) {
     '<p><img src="docs/figures/roles.svg" alt="Machines, agents and paging by role (ECharts)" width="62%"> '
       + '<img src="docs/figures/os.svg" alt="Operating systems and architectures (ECharts sunburst)" width="36%"></p>',
     '',
-    `Every entity has its own page on [the public site](${PAGES_URL}) (rule \`project.every-entity-has-a-page\`): `
-      + `${KINDS.map((k) => `[${k.plural.toLowerCase()}](${PAGES_URL}${k.index})`).join(', ')}.`,
+    `Every entity has its own page on [the public site](${siteUrl()}) (rule \`project.every-entity-has-a-page\`): `
+      + `${KINDS.map((k) => `[${k.plural.toLowerCase()}](${canonical(k.index)})`).join(', ')}.`,
     '',
     '![Pages per kind (ECharts)](docs/figures/catalogue.svg)',
   );

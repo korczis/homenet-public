@@ -12,16 +12,16 @@ import { REPO_URL } from '../../src/lib/site.mjs';
 import { Icon } from '../ui/Icon';
 import { Search } from './Search.client';
 import { useSidebar } from './SidebarState.client';
+import { Button, ButtonLink } from '../ui/Button';
 
-const ICON_BUTTON = 'cursor-pointer rounded-lg p-2 text-gray-500 hover:bg-gray-100 hover:text-gray-900 focus:outline-none focus:ring-4 focus:ring-gray-200 dark:text-gray-400 dark:hover:bg-gray-700 dark:hover:text-white dark:focus:ring-gray-700';
 
 export function ThemeToggle() {
   const { toggleMode } = useThemeMode();
   return (
-    <button id="theme-toggle" type="button" onClick={toggleMode} aria-label="Toggle dark mode" title="Toggle dark mode" className={`${ICON_BUTTON} text-sm`}>
+    <Button id="theme-toggle" variant="icon" size="icon" onClick={toggleMode} aria-label="Toggle dark mode" title="Toggle dark mode">
       <Icon name="moon" id="theme-toggle-dark-icon" className="h-5 w-5 dark:hidden" />
       <Icon name="sun" id="theme-toggle-light-icon" className="hidden h-5 w-5 dark:block" />
-    </button>
+    </Button>
   );
 }
 
@@ -49,16 +49,16 @@ export function Navbar() {
       <div className="px-3 py-3 lg:px-5 lg:ps-3">
         <div className="flex items-center justify-between">
           <div className="flex items-center justify-start">
-            <button id="toggleSidebar" type="button" onClick={toggleCollapsed} aria-expanded={!collapsed} aria-controls="sidebar"
-              className="me-3 hidden cursor-pointer rounded p-2 text-gray-600 hover:bg-gray-100 hover:text-gray-900 lg:inline dark:text-gray-400 dark:hover:bg-gray-700 dark:hover:text-white">
-              <span className="sr-only">Collapse the sidebar</span>
-              <Icon name="menu" />
-            </button>
-            <button id="toggleSidebarMobile" type="button" onClick={toggleOpen} aria-expanded={open} aria-controls="sidebar"
-              className="me-2 cursor-pointer rounded p-2 text-gray-600 hover:bg-gray-100 hover:text-gray-900 focus:bg-gray-100 focus:ring-2 focus:ring-gray-100 lg:hidden dark:text-gray-400 dark:hover:bg-gray-700 dark:hover:text-white dark:focus:bg-gray-700 dark:focus:ring-gray-700">
+            <span className="me-3 hidden lg:inline">
+              <Button id="toggleSidebar" variant="icon" size="icon" onClick={toggleCollapsed} aria-expanded={!collapsed} aria-controls="sidebar">
+                <span className="sr-only">Collapse the sidebar</span>
+                <Icon name="menu" />
+              </Button>
+            </span>
+            <Button id="toggleSidebarMobile" variant="icon" size="icon" onClick={toggleOpen} aria-expanded={open} aria-controls="sidebar" className="me-2 lg:hidden">
               <span className="sr-only">Open the menu</span>
               <Icon name={open ? 'close' : 'menu'} />
-            </button>
+            </Button>
             <a href={pageHref('overview')} className="me-4 flex items-center md:me-14">
               <span className="me-3 inline-flex h-8 w-8 items-center justify-center rounded-lg bg-primary-700 font-bold text-white">h</span>
               <span className="self-center whitespace-nowrap text-2xl font-semibold dark:text-white">homenet</span>
@@ -66,12 +66,12 @@ export function Navbar() {
             <Search />
           </div>
           <div className="flex items-center">
-            <button id="search-toggle" type="button" onClick={() => setSearching(!searching)} aria-expanded={searching}
+            <Button id="search-toggle" variant="icon" size="icon" onClick={() => setSearching(!searching)} aria-expanded={searching}
               aria-controls="site-search-form" aria-label={searching ? 'Close the search' : 'Search (or press /)'} title="Search (/)"
-              className={`${ICON_BUTTON} md:hidden`}>
+              className="md:hidden">
               <Icon name={searching ? 'close' : 'search'} className="h-5 w-5" />
-            </button>
-            <a href={REPO_URL} className={`${ICON_BUTTON} hidden text-sm font-medium sm:inline-flex`}>GitHub</a>
+            </Button>
+            <span className="hidden sm:inline-flex"><ButtonLink href={REPO_URL} variant="icon" size="icon">GitHub</ButtonLink></span>
             <ThemeToggle />
           </div>
         </div>

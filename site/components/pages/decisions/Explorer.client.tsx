@@ -5,34 +5,21 @@
 // keeps the ADRs of one status; ?adr= and ?round= open (and scroll to) one record, so every
 // view is a link. Every record and voice is in the static markup.
 import { useCallback, useEffect, useRef, useState } from 'react';
+import { AccordionItem } from '../../ui/Accordion.client';
 import { Card } from '../../ui/Card';
+import { Table, Td, Tr } from '../../ui/Table';
 import { Badge } from '../../ui/Tone';
 import { Select } from '../../viz/Controls';
 import { Frame } from '../../viz/Frame.client';
 import { getState, setState } from '../../viz/url-state.client';
 import { useEChart } from '../../viz/use-echart.client';
 import { BUCKETS, verdictsOption, type RoundView } from './model';
+import { A } from '../../ui/Link';
 
 type Adr = { id: string; title: string; status: string; href: string };
 const DEFAULTS = { verdict: '', status: '', adr: '', round: '' };
 type State = typeof DEFAULTS;
 
-const ITEM = 'flex w-full items-center justify-between gap-3 border border-gray-200 p-4 text-left font-medium text-gray-500 hover:bg-gray-100 focus:ring-4 focus:ring-gray-200 dark:border-gray-700 dark:text-gray-400 dark:hover:bg-gray-800 dark:focus:ring-gray-800';
-const LINK = 'font-medium text-primary-700 hover:underline dark:text-primary-500';
-
-function Item({ id, open, onToggle, head, children }: { id: string; open: boolean; onToggle: () => void; head: React.ReactNode; children: React.ReactNode }) {
-  return (
-    <div id={id} data-record={id} className="scroll-mt-24">
-      <h4>
-        <button type="button" aria-expanded={open} aria-controls={`${id}-body`} onClick={onToggle} className={`${ITEM}${open ? ' bg-gray-100 text-gray-900 dark:bg-gray-800 dark:text-white' : ''}`}>
-          <span>{head}</span>
-          <svg className={`h-3 w-3 shrink-0 ${open ? '' : 'rotate-180'}`} aria-hidden="true" fill="none" viewBox="0 0 10 6"><path stroke="currentColor" strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M9 5 5 1 1 5" /></svg>
-        </button>
-      </h4>
-      <div id={`${id}-body`} hidden={!open} className="border border-t-0 border-gray-200 p-4 dark:border-gray-700">{children}</div>
-    </div>
-  );
-}
 
 export function Explorer({ adrs, rounds, statuses }: { adrs: Adr[]; rounds: RoundView[]; statuses: string[] }) {
   const [state, set] = useState<State>(DEFAULTS);
@@ -76,12 +63,12 @@ export function Explorer({ adrs, rounds, statuses }: { adrs: Adr[]; rounds: Roun
           <div id="adr-list">
             {adrs.map((a) => (
               <div key={a.id} hidden={Boolean(state.status) && a.status !== state.status} data-status={a.status}>
-                <Item id={`adr-${a.id}`} open={state.adr === a.id} onToggle={() => update({ adr: state.adr === a.id ? '' : a.id })}
+                <AccordionItem id={`adr-${a.id}`} open={state.adr === a.id} onToggle={() => update({ adr: state.adr === a.id ? '' : a.id })}
                   head={<>ADR {a.id}: <span className="text-gray-900 dark:text-white">{a.title}</span></>}>
                   <p className="mb-2 text-sm text-gray-500 dark:text-gray-400">Status: <Badge tone={a.status === 'accepted' ? 'green' : 'yellow'}>{a.status}</Badge></p>
-                  <p className="mb-2 text-sm text-gray-500 dark:text-gray-400">Reviewed in {rounds.length ? rounds.map((r, i) => <span key={r.n}>{i ? ', ' : ''}<a className={LINK} href={`?round=${r.n}`} onClick={(e) => { e.preventDefault(); update({ round: r.n }); document.getElementById(`round-${r.n}`)!.scrollIntoView({ block: 'start' }); }}>round {r.n}</a></span>) : 'no round yet'}.</p>
-                  <a className={LINK} href={a.href} data-entity={`adr:${a.id}`}>The record&apos;s page</a>
-                </Item>
+                  <p className="mb-2 text-sm text-gray-500 dark:text-gray-400">Reviewed in {rounds.length ? rounds.map((r, i) => <span key={r.n}>{i ? ', ' : ''}<A href={`?round=${r.n}`} onClick={(e) => { e.preventDefault(); update({ round: r.n }); document.getElementById(`round-${r.n}`)!.scrollIntoView({ block: 'start' }); }}>round {r.n}</A></span>) : 'no round yet'}.</p>
+                  <A href={a.href} data-entity={`adr:${a.id}`}>The record&apos;s page</A>
+                </AccordionItem>
               </div>
             ))}
           </div>
@@ -91,7 +78,7 @@ export function Explorer({ adrs, rounds, statuses }: { adrs: Adr[]; rounds: Roun
           {rounds.map((r) => {
             const shown = r.voices.filter((v) => keepVoice(v.buckets)).length;
             return (
-              <Item key={r.n} id={`round-${r.n}`} open={state.round === r.n} onToggle={() => update({ round: state.round === r.n ? '' : r.n })}
+              <AccordionItem key={r.n} id={`round-${r.n}`} open={state.round === r.n} onToggle={() => update({ round: state.round === r.n ? '' : r.n })}
                 head={<>Round {r.n} ({r.date}): <span className="text-gray-900 dark:text-white">{r.resolutions} resolutions</span></>}>
                 <div className="mb-3 flex flex-wrap gap-y-2">
                   {BUCKETS.map((b) => (
@@ -101,24 +88,17 @@ export function Explorer({ adrs, rounds, statuses }: { adrs: Adr[]; rounds: Roun
                   ))}
                 </div>
                 <p className="mb-2 text-sm text-gray-500 dark:text-gray-400" data-voice-count={r.n}>{shown} of {r.voices.length} voices</p>
-                <div className="overflow-x-auto rounded-lg">
-                  <table className="min-w-full divide-y divide-gray-200 text-sm dark:divide-gray-600" data-voices={r.n}>
-                    <thead className="bg-gray-50 dark:bg-gray-700">
-                      <tr>{['Voice', 'Verdicts', 'Read as'].map((h) => <th key={h} scope="col" className="p-3 text-left text-xs font-medium uppercase tracking-wider text-gray-500 dark:text-gray-400">{h}</th>)}</tr>
-                    </thead>
-                    <tbody className="divide-y divide-gray-200 bg-white dark:divide-gray-700 dark:bg-gray-800">
-                      {r.voices.map((v, i) => (
-                        <tr key={i} hidden={!keepVoice(v.buckets)} data-buckets={v.buckets.join(' ')}>
-                          <td className="min-w-[10rem] p-3 text-gray-900 dark:text-white">{v.kind}</td>
-                          <td className="min-w-[12rem] p-3 text-gray-500 dark:text-gray-400">{v.verdicts}</td>
-                          <td className="p-3">{v.buckets.map((b) => <Badge key={b}>{b}</Badge>)}</td>
-                        </tr>
-                      ))}
-                    </tbody>
-                  </table>
-                </div>
-                <a className={`${LINK} mt-3 inline-block text-sm`} href={r.href} data-entity={`round:${r.n}`}>The round&apos;s page</a>
-              </Item>
+                <Table data-voices={r.n} head={['Voice', 'Verdicts', 'Read as']}>
+                  {r.voices.map((v, i) => (
+                    <Tr key={i} hidden={!keepVoice(v.buckets)} data-buckets={v.buckets.join(' ')}>
+                      <Td wide>{v.kind}</Td>
+                      <Td wide muted>{v.verdicts}</Td>
+                      <Td>{v.buckets.map((b) => <Badge key={b}>{b}</Badge>)}</Td>
+                    </Tr>
+                  ))}
+                </Table>
+                <A className="mt-3 inline-block text-sm" href={r.href} data-entity={`round:${r.n}`}>The round&apos;s page</A>
+              </AccordionItem>
             );
           })}
         </Card>

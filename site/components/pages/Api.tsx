@@ -5,10 +5,10 @@ import { paths, TOOLS, MCP_COMMAND } from '../../src/lib/api.mjs';
 import { entityTools } from '../../src/lib/registry.mjs';
 import { pageHref } from '../../src/lib/links.mjs';
 import type { Site } from '../../src/data';
-import { LINK } from '../sections/Rich';
 import { Sections } from '../sections/Sections';
 import { Card, P } from '../ui/Card';
 import { TryIt } from './api/TryIt.client';
+import { A } from '../ui/Link';
 
 type Tool = { name: string; description: string; inputSchema: { properties: Record<string, unknown> } };
 
@@ -25,7 +25,7 @@ export function Api({ site }: { site: Site }) {
   return (
     <>
       <Card title="For programs and AI agents">
-        <P>Everything this site shows is also served for programs and AI agents: static JSON files described by an <a className={LINK} href="api/openapi.json">OpenAPI 3.1 document</a>, an <a className={LINK} href="llms.txt">llms.txt</a> that tells a language model what is here, and a stdio MCP server that answers the same questions and computes routes and DNS answers on request. Every file is checked against its schema before it is published. Agents in the browser get the same tools through WebMCP (<a className={LINK} href={pageHref('agents')}>For AI agents</a>), and SQL over every table runs on the <a className={LINK} href={pageHref('query')}>Query</a> page.</P>
+        <P>Everything this site shows is also served for programs and AI agents: static JSON files described by an <A href="api/openapi.json">OpenAPI 3.1 document</A>, an <A href="llms.txt">llms.txt</A> that tells a language model what is here, and a stdio MCP server that answers the same questions and computes routes and DNS answers on request. Every file is checked against its schema before it is published. Agents in the browser get the same tools through WebMCP (<A href={pageHref('agents')}>For AI agents</A>), and SQL over every table runs on the <A href={pageHref('query')}>Query</A> page.</P>
         <code id="mcp-cmd" className="block overflow-x-auto whitespace-nowrap rounded-lg bg-gray-100 p-3 text-sm dark:bg-gray-700">{MCP_COMMAND}</code>
       </Card>
       <TryIt endpoints={(paths(data) as [string][]).map(([path]) => ({ path, file: example(path) }))} />

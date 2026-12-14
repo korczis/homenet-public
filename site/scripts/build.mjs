@@ -12,10 +12,11 @@
 import { existsSync, mkdirSync, readFileSync, writeFileSync } from 'node:fs';
 import { join, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { entities, searchIndex } from '../src/lib/routes.mjs';
-import { PAGES, PAGES_URL, canonical, routeTable } from '../src/lib/site.mjs';
+import { docIndex, entities, searchIndex } from '../src/lib/routes.mjs';
+import { PAGES, routeTable } from '../src/lib/site.mjs';
+import { canonical, siteUrl } from '../src/lib/links.mjs';
 import { commitOf, readData, rootOf } from '../src/lib/source.mjs';
-import { docSearch } from '../src/lib/docs.mjs';
+import { stackOf } from '../src/lib/api.mjs';
 import { readDocs } from '../src/lib/docs-source.mjs';
 import { writeApi } from './api.mjs';
 import { offline } from './browser.mjs';
@@ -24,7 +25,7 @@ export const SITE = resolve(fileURLToPath(new URL('..', import.meta.url)));
 
 // Every address of the site, for search engines.
 export function sitemap(files) {
-  const urls = files.map((f) => `  <url><loc>${PAGES_URL}${f === 'index.html' ? '' : f}</loc></url>`).join('\n');
+  const urls = files.map((f) => `  <url><loc>${canonical(f)}</loc></url>`).join('\n');
   return `<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n${urls}\n</urlset>\n`;
 }
 
@@ -56,20 +57,22 @@ export function headProblems(html, file) {
 export function build({ out = join(SITE, 'out'), root = rootOf(SITE), env = process.env } = {}) {
   const { data, eco, script } = readData(root);
   const built = { schema: data.schema, commit: commitOf(env, root) };
-  const index = entities(data, eco);
   const docs = readDocs(root);
-  const files = routeTable(index, docs).map((r) => r.file);
+  const index = entities(data, eco, docs);
+  const files = routeTable(index).map((r) => r.file);
   const missing = missingPages(out, files);
   if (missing.length) throw new Error(`the export lacks ${missing.length} page(s): ${missing.slice(0, 5).join(', ')}`);
   const heads = files.flatMap((f) => headProblems(readFileSync(join(out, f), 'utf8'), f));
   if (heads.length) throw new Error(`${heads.length} page head(s) incomplete: ${heads.slice(0, 5).join(', ')}`);
   mkdirSync(join(out, 'data'), { recursive: true });
   writeFileSync(join(out, 'sitemap.xml'), sitemap(files));
-  writeFileSync(join(out, 'robots.txt'), `User-agent: *\nAllow: /\nSitemap: ${PAGES_URL}sitemap.xml\n`);
-  writeFileSync(join(out, 'data/search.json'), `${JSON.stringify([...searchIndex(index, PAGES), ...docSearch(docs)])}\n`);
+  writeFileSync(join(out, 'robots.txt'), `User-agent: *\nAllow: /\nSitemap: ${siteUrl('sitemap.xml')}\n`);
+  writeFileSync(join(out, 'data/search.json'), `${JSON.stringify(searchIndex(index, PAGES))}\n`);
   writeFileSync(join(out, 'data/homenet.json'), `${JSON.stringify(data, null, 2)}\n`);
   writeFileSync(join(out, 'data/ecosystem.json'), `${JSON.stringify(eco, null, 2)}\n`);
-  writeApi(out, data, eco, built);
+  // The documents' index: what the browser's tools and the MCP server make document entities of.
+  writeFileSync(join(out, 'data/docs.json'), `${JSON.stringify(docIndex(docs), null, 2)}\n`);
+  writeApi(out, data, eco, built, { docs, stack: stackOf(JSON.parse(readFileSync(join(SITE, 'package.json'), 'utf8'))) });
   writeFileSync(join(out, 'revision.txt'), `${built.commit}\n`);
   if (script !== null) writeFileSync(join(out, 'install.sh'), script);
   writeFileSync(join(out, '.nojekyll'), '');

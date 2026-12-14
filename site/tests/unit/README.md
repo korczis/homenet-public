@@ -25,11 +25,12 @@ Network access is never used: fetches are injected.
 | [`docs.test.mjs`](docs.test.mjs) | The documentation pages: src/lib/docs.mjs (slugs, front matter, link rewriting, rendering, search, pager) and src/lib/docs-source.mjs (the public tree in either repository). |
 | [`e2e-coverage.test.mjs`](e2e-coverage.test.mjs) | The browser coverage gate, on a small fake export: a chunk with a sectioned source map whose sources are a client component and a shared module, V8 coverage of it, the unit suite's coverage, exemptions with and without a reason, and a client component no test loaded. |
 | [`ecosystem.test.mjs`](ecosystem.test.mjs) | scripts/ecosystem.mjs: the forge listings, the workspace scan over a fixture tree of real git repositories, the snapshot and its offline check. |
+| [`features.test.mjs`](features.test.mjs) | The feature existence matrix (scripts/features.mjs): the records it reads, each column it judges, the gate's findings and baseline, the committed features.json and every flag of the command line, on fixture trees (fixture()) and on this repository. |
 | [`flowbite-classes.test.mjs`](flowbite-classes.test.mjs) | The Tailwind classes of the flowbite-react components the app imports, without the CLI. |
 | [`helpers.mjs`](helpers.mjs) | A minimal public-repository tree in a temporary directory, built from this checkout's public data and folder READMEs, for tests that must not depend on the private-side export. |
 | [`install.test.mjs`](install.test.mjs) |  |
 | [`leak-gate.test.mjs`](leak-gate.test.mjs) | Address-shaped fixtures are assembled at run time, so this file passes the gate it tests. |
-| [`links.test.mjs`](links.test.mjs) | The one link layer (src/lib/links.mjs): a story page by its id, any other route file checked against the route table (exactly while the build renders, by shape in the browser), and no component that writes an internal address by hand. |
+| [`links.test.mjs`](links.test.mjs) | The one link layer (src/lib/links.mjs): a story page by its id, any other route file checked against the route table (exactly while the build renders, by shape in the browser), an entity's file that throws on a miss, one canonical() on the deployment's address, and no component, library or script that writes an internal address by hand, builds an absolute one on PAGES_URL, or reads an entity's .file directly. |
 | [`mcp.test.mjs`](mcp.test.mjs) |  |
 | [`model.test.mjs`](model.test.mjs) |  |
 | [`overview.test.mjs`](overview.test.mjs) | The landing page (components/pages/Overview.tsx) at the edges of the data: the hero's build label and its h1, the three demos with the scenario the data makes most telling, and each demo left out when the data has no such scenario (no single point of failure, no machine away from home, no pipeline), down to no demo at all and nothing measured. |
@@ -44,5 +45,6 @@ Network access is never used: fetches are injected.
 | [`site-static-only.test.mjs`](site-static-only.test.mjs) | Rule project.site-static-only: the site needs no server of ours. |
 | [`site.test.mjs`](site.test.mjs) | The site's registry (story pages, groups, route table, canonical addresses, the sidebar's current item), the search ranking and where the build reads its data and commit. |
 | [`story-views.test.mjs`](story-views.test.mjs) | The pure parts of the Observability, Decisions, Compare and Install views: the "break a part" timeline, the chart options, the decision records and the installer walk-through. |
+| [`ui-layer.test.mjs`](ui-layer.test.mjs) | One UI layer: the Flowbite Pro class lists of a button, a table, a text link and an accordion live in components/ui/ only (Button, ButtonGroup, Table, Link, Accordion, Tone). |
 | [`webmcp-every-entity.test.mjs`](webmcp-every-entity.test.mjs) | Rule project.webmcp-every-entity: every entity kind of the route table has a tool, and the tools the browser registers with WebMCP, the tools of the stdio MCP server and the entity files of the JSON API are one list, generated from one registry (TOOLS in src/lib/registry.mjs). |
 <!-- gen:contents:end -->

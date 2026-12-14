@@ -5,12 +5,12 @@
 import { useEffect, useRef, useState } from 'react';
 import { Card } from '../../ui/Card';
 import { getState, setState } from '../../viz/url-state.client';
+import { Button } from '../../ui/Button';
 
 export type Step = { title: string; who: 'owner' | 'script'; from: number; to: number };
 export type Line = { cls: string | null; text: string }[];
 
 const DEFAULTS = { step: '' };
-const BUTTON = 'inline-flex items-center rounded-lg border border-gray-300 bg-white px-3 py-2 text-sm font-medium text-gray-900 hover:bg-gray-100 focus:ring-4 focus:ring-primary-300 disabled:opacity-50 dark:border-gray-600 dark:bg-gray-800 dark:text-white dark:hover:bg-gray-700 dark:focus:ring-gray-700';
 
 export function Walk({ steps, lines, source }: { steps: Step[]; lines: Line[] | null; source: React.ReactNode }) {
   const [step, setStep] = useState(0);
@@ -42,8 +42,8 @@ export function Walk({ steps, lines, source }: { steps: Step[]; lines: Line[] | 
           ))}
         </ol>
         <div className="flex gap-2">
-          <button type="button" id="step-prev" className={BUTTON} disabled={step <= 1} onClick={() => go(step - 1)}>Previous</button>
-          <button type="button" id="step-next" className={BUTTON} disabled={step >= steps.length} onClick={() => go(step + 1)}>Next</button>
+          <Button id="step-prev" variant="alternative" disabled={step <= 1} onClick={() => go(step - 1)}>Previous</Button>
+          <Button id="step-next" variant="alternative" disabled={step >= steps.length} onClick={() => go(step + 1)}>Next</Button>
         </div>
       </Card>
       {lines && (

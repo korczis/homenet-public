@@ -4,10 +4,12 @@
 // component named by its id in STORY; an entity's schema.org type is its kind's `schema`.
 import type { ReactNode } from 'react';
 import { crumbs, KIND, pager } from '../../src/lib/routes.mjs';
-import { canonical, pageById, PAGES_URL } from '../../src/lib/site.mjs';
+import { pageById } from '../../src/lib/site.mjs';
+import { canonical, siteUrl } from '../../src/lib/links.mjs';
 import { site, type Site } from '../../src/data';
 import type { PageMeta } from '../shell/Page';
 import { Agents } from './Agents';
+import { Features } from './Features';
 import { Api } from './Api';
 import { Catalogue } from './Catalogue';
 import { Compare } from './Compare';
@@ -28,7 +30,7 @@ import { Tooling } from './Tooling';
 export const STORY: Record<string, (p: { site: Site }) => ReactNode> = {
   overview: Overview, network: Network, measured: Measured, dns: Dns, observability: Observability,
   decisions: Decisions, tooling: Tooling, compare: Compare, ecosystem: Ecosystem, docs: Docs, install: Install, api: Api,
-  query: Query, agents: Agents,
+  query: Query, agents: Agents, features: Features,
 };
 
 const webPage = (title: string, lead: string, file: string) => ({
@@ -59,15 +61,16 @@ export function resolve(slug: string): { meta: PageMeta; body: ReactNode } {
       body: <Catalogue site={s} kind={route.kind} />,
     };
   }
-  if (route.type === 'doc') return { meta: docMeta(s, route.id), body: <Doc site={s} slug={route.id} /> };
   const e = s.index.get(route.key);
+  // A document is an entity whose body is the rendered Markdown.
+  if (e.kind === 'doc') return { meta: docMeta(s, e.id), body: <Doc site={s} slug={e.id} /> };
   const { prev, next } = pager(s.index, e);
   const link = (x: { file: string; title: string } | null) => (x ? { file: x.file, title: x.title } : null);
   return {
     meta: {
       file: e.file, title: e.title, lead: e.lead, crumbs: crumbs(e), kindLabel: KIND[e.kind].label,
       pager: { prev: link(prev), next: link(next) },
-      jsonld: { '@context': 'https://schema.org', '@type': KIND[e.kind].schema, name: e.title, description: e.lead, url: canonical(e.file), isPartOf: { '@type': 'WebSite', name: 'homenet', url: PAGES_URL } },
+      jsonld: { '@context': 'https://schema.org', '@type': KIND[e.kind].schema, name: e.title, description: e.lead, url: canonical(e.file), isPartOf: { '@type': 'WebSite', name: 'homenet', url: siteUrl() } },
     },
     body: <Entity site={s} entity={e} />,
   };

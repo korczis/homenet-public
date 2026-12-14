@@ -21,8 +21,6 @@ describe('names', () => {
     expect(d.docSlug('site/CONVENTIONS.md')).toBe('site-conventions');
     expect(d.docFile('x')).toBe('docs-x.html');
     expect(d.anchorOf('The `site/` <b>folder</b>: what?')).toBe('the-site-folder-what');
-    expect(d.docSection('site/README.md')).toBe('The site and its code');
-    expect(d.docSection('docs/README.md')).toBe('The public repository');
   });
 
   it('reads front matter when there is some', () => {
@@ -110,15 +108,11 @@ describe('rendering', () => {
     expect(d.pruneContents('<!-- gen:contents:begin -->\n| [`sub/`](sub/) | ok |', 'a/README.md', t)).toContain('sub/');
   });
 
-  it('feeds the search and the pager', () => {
-    const [first] = d.docSearch(docs);
-    expect(first).toMatchObject({ t: 'The B document', k: 'Doc', h: 'docs-a-b.html' });
-    const entry = d.docSearch(docs).find((x) => x.h === 'docs-a.html');
-    expect(entry.x).toContain('The folder a.');
-    expect(entry.x).not.toMatch(/```|graph LR|\]\(/);
+  it('gives each document the words a reader might search for', () => {
+    const entry = docs.find((x) => x.file === 'docs-a.html');
+    expect(entry.text).toContain('The folder a.');
+    expect(entry.text).not.toMatch(/```|graph LR|\]\(/);
     expect(d.plainText('a <!-- c --> [b](u) `x`')).toBe('a b x');
-    expect(d.docPager(docs, 'a-b')).toEqual({ prev: null, next: { file: 'docs-a.html', title: 'a/' } });
-    expect(d.docPager(docs, 'd').next).toBe(null);
   });
 });
 
@@ -184,11 +178,16 @@ describe('the document page', () => {
     const { createElement: h } = await import('react');
     const { renderToStaticMarkup } = await import('react-dom/server');
     const { Doc, docMeta } = await import('../../components/pages/docs/Doc.tsx');
+    const { entities } = await import('../../src/lib/routes.mjs');
     const docs = d.docsModel([{ path: 'x.md', text: 'Just text.\n' }], new Set(['x.md']));
-    const site = { docs };
+    const data = { hosts: [], links: [], dns: { resolvers: [], views: [], zone: 'z' } };
+    const site = { docs, index: entities(data, { repos: [] }, docs) };
     const markup = renderToStaticMarkup(h(Doc, { site, slug: 'x' }));
     expect(markup).toContain('No sections.');
     expect(markup).not.toContain('For .');
-    expect(docMeta(site, 'x')).toMatchObject({ title: 'x.md', lead: 'x.md in the public repository.', pager: { prev: null, next: null } });
+    expect(docMeta(site, 'x')).toMatchObject({
+      title: 'x.md', lead: 'x.md in the public repository.', pager: { prev: null, next: null }, kindLabel: 'Document',
+      crumbs: [{ title: 'Documents', href: 'documents.html' }, { title: 'x.md' }],
+    });
   });
 });

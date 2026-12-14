@@ -23,11 +23,11 @@ import { AppSidebar } from '../components/shell/Sidebar.client';
 import { Main, SidebarState } from '../components/shell/SidebarState.client';
 import { WebMcp } from '../components/webmcp/WebMcp.client';
 import { BASE_PATH } from '../src/lib/deploy.mjs';
-import { PAGES_URL } from '../src/lib/site.mjs';
+import { siteUrl } from '../src/lib/links.mjs';
 import { site } from '../src/data';
 
 export const metadata: Metadata = {
-  metadataBase: new URL(PAGES_URL),
+  metadataBase: new URL(siteUrl()),
   openGraph: { type: 'website', siteName: 'homenet' },
   twitter: { card: 'summary' },
 };

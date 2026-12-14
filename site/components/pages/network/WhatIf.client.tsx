@@ -3,19 +3,20 @@
 // all computed in the browser from the data (components/sections/what-if.ts over the Dijkstra of src/lib/model.mjs).
 import { Fragment } from 'react';
 import { Select } from '../../viz/Controls';
-import { LINK } from '../../sections/Rich';
 import { Card, P } from '../../ui/Card';
 import { Stat } from '../../ui/Stat';
 import { Badge, Note } from '../../ui/Tone';
 import { linkId, type Impact, type Link, type Removed, type Route, type Row } from '../../sections/what-if';
+import { A } from '../../ui/Link';
+import { Button } from '../../ui/Button';
+import { Table, Td, Tr } from '../../ui/Table';
 
-const CHIP = 'inline-flex items-center gap-1 rounded-md bg-red-100 px-2.5 py-1 text-xs font-medium text-red-800 hover:bg-red-200 dark:bg-red-900 dark:text-red-300 dark:hover:bg-red-800';
 
 function PathText({ route, files }: { route: Route | null; files: Record<string, string> }) {
   if (!route) return <span className="font-medium text-red-700 dark:text-red-400">none</span>;
   return (
     <span>
-      {route.path.map((n, i) => <Fragment key={n}>{i ? ' → ' : ''}<a className={LINK} href={files[n]}>{n}</a></Fragment>)}
+      {route.path.map((n, i) => <Fragment key={n}>{i ? ' → ' : ''}<A href={files[n]}>{n}</A></Fragment>)}
       <span className="text-gray-500 dark:text-gray-400"> (cost {route.cost})</span>
     </span>
   );
@@ -47,16 +48,13 @@ export function WhatIf({ impact, removed, names, links, files, linkFiles, onStop
           options={[['', 'choose a node'], ...names.filter((n) => !removed.stop.includes(n))]} />
         <Select id="whatif-cut" label="Cut" value="" onChange={onCut}
           options={[['', 'choose a link'], ...links.map(linkId).filter((id) => !removed.cut.includes(id)).map((id): [string, string] => [id, label(id)])]} />
-        <button type="button" id="whatif-reset" disabled={!active} onClick={onReset}
-          className="rounded-lg bg-primary-700 px-3 py-2 text-sm font-medium text-white hover:bg-primary-800 focus:ring-4 focus:ring-primary-300 disabled:cursor-not-allowed disabled:opacity-50 dark:bg-primary-600 dark:hover:bg-primary-700 dark:focus:ring-primary-800">
-          Restore everything
-        </button>
+        <Button id="whatif-reset" disabled={!active} onClick={onReset}>Restore everything</Button>
       </div>
       {active ? (
         <>
           <div className="mb-4 flex flex-wrap gap-2" aria-label="Taken away">
-            {removed.stop.map((n) => <button key={n} type="button" className={CHIP} data-restore={`stop:${n}`} onClick={() => onStop(n)} title="Start it again">stopped {n} ×</button>)}
-            {removed.cut.map((id) => <button key={id} type="button" className={CHIP} data-restore={`cut:${id}`} onClick={() => onCut(id)} title="Restore the link">cut {label(id)} ×</button>)}
+            {removed.stop.map((n) => <Button key={n} variant="danger" size="xs" data-restore={`stop:${n}`} onClick={() => onStop(n)} title="Start it again">stopped {n} ×</Button>)}
+            {removed.cut.map((id) => <Button key={id} variant="danger" size="xs" data-restore={`cut:${id}`} onClick={() => onCut(id)} title="Restore the link">cut {label(id)} ×</Button>)}
           </div>
           <div className="mb-4 grid grid-cols-1 gap-4 sm:grid-cols-3">
             <Stat value={<span data-whatif-count="internet">{impact.lostInternet.length}</span>} label="lose the internet" note={impact.lostInternet.join(', ') || 'nobody'} />
@@ -65,34 +63,27 @@ export function WhatIf({ impact, removed, names, links, files, linkFiles, onStop
           </div>
         </>
       ) : (
-        <div className="mb-4"><Note>Nothing is taken away. Choose a node to stop or a link to cut above, use <b>Stop a node</b> or <b>Cut a link</b> in the graph&apos;s toolbar and click, or open a scenario from <a className={LINK} href="#single-points">what a single loss cuts off</a>. The table shows every machine&apos;s path as it is now.</Note></div>
+        <div className="mb-4"><Note>Nothing is taken away. Choose a node to stop or a link to cut above, use <b>Stop a node</b> or <b>Cut a link</b> in the graph&apos;s toolbar and click, or open a scenario from <A href="#single-points">what a single loss cuts off</A>. The table shows every machine&apos;s path as it is now.</Note></div>
       )}
       <P>Each machine&apos;s cheapest way to the internet and to the nearest running DNS resolver{active ? ', after the what-if, with the path before it when it changed' : ''}.</P>
-      <div className="overflow-x-auto">
-        <table id="whatif-table" className="w-full text-left text-sm text-gray-500 dark:text-gray-400">
-          <thead className="bg-gray-50 text-xs uppercase text-gray-700 dark:bg-gray-700 dark:text-gray-400">
-            <tr><th className="px-4 py-3">Machine</th><th className="px-4 py-3">To the internet</th><th className="px-4 py-3">To DNS</th><th className="px-4 py-3">Status</th></tr>
-          </thead>
-          <tbody>
+      <Table id="whatif-table" head={['Machine', 'To the internet', 'To DNS', 'Status']}>
             {impact.rows.map((r) => (
-              <tr key={r.name} data-machine={r.name} data-status={status(r)} className="border-b border-gray-200 dark:border-gray-700">
-                <th scope="row" className="px-4 py-3 font-medium text-gray-900 dark:text-white"><a className={LINK} href={files[r.name]}>{r.name}</a></th>
+              <Tr key={r.name} data-machine={r.name} data-status={status(r)}>
+                <Td head><A href={files[r.name]}>{r.name}</A></Td>
                 {(['internet', 'dns'] as const).map((k) => (
-                  <td key={k} className="min-w-56 px-4 py-3">
+                  <Td key={k} wide muted>
                     {r.stopped ? '-' : <PathText route={r.after[k]} files={files} />}
                     {!r.stopped && active && r.after[k]?.path.join() !== r.before[k]?.path.join() ? (
                       <div className="text-xs">was <PathText route={r.before[k]} files={files} /></div>
                     ) : null}
-                  </td>
+                  </Td>
                 ))}
-                <td className="px-4 py-3"><Status row={r} /></td>
-              </tr>
+                <Td><Status row={r} /></Td>
+              </Tr>
             ))}
-          </tbody>
-        </table>
-      </div>
+      </Table>
       <p className="mt-4 text-sm text-gray-500 dark:text-gray-400">
-        A machine on the tailnet only is judged by its way home: the tailnet meets the home network at its subnet routers. Each cut link has its own page: {removed.cut.length ? removed.cut.map((id, i) => <Fragment key={id}>{i ? ', ' : ''}<a className={LINK} href={linkFiles[id]}>{label(id)}</a></Fragment>) : 'none is cut'}.
+        A machine on the tailnet only is judged by its way home: the tailnet meets the home network at its subnet routers. Each cut link has its own page: {removed.cut.length ? removed.cut.map((id, i) => <Fragment key={id}>{i ? ', ' : ''}<A href={linkFiles[id]}>{label(id)}</A></Fragment>) : 'none is cut'}.
       </p>
     </Card>
   );

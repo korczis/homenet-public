@@ -1,28 +1,30 @@
 // One document of the public repository (docs-<slug>.html), rendered at build time by
 // src/lib/docs.mjs: the Markdown in Pro typography with anchored headings, its Mermaid diagrams
 // drawn by the viz layer, and an aside with the table of contents and the file on GitHub.
-import { docPager } from '../../../src/lib/docs.mjs';
-import { pageHref } from '../../../src/lib/links.mjs';
+import { crumbs, KIND, pager } from '../../../src/lib/routes.mjs';
 import { blob } from '../../../src/lib/deploy.mjs';
-import { canonical, PAGES_URL } from '../../../src/lib/site.mjs';
+import { canonical, siteUrl } from '../../../src/lib/links.mjs';
 import type { Site } from '../../../src/data';
 import type { PageMeta } from '../../shell/Page';
-import { LINK } from '../../sections/Rich';
 import { Card } from '../../ui/Card';
 import { Mermaid } from '../../viz/Mermaid.client';
+import { A } from '../../ui/Link';
 
 const docOf = (site: Site, slug: string) => site.docs.find((d) => d.slug === slug)!;
 
+// The head of a document's page: an entity of the kind `doc`, a TechArticle based on its file.
 export function docMeta(site: Site, slug: string): PageMeta {
   const d = docOf(site, slug);
-  const lead = d.description || `${d.path} in the public repository.`;
+  const e = site.index.get(`doc:${slug}`);
+  const at = (x: { file: string; title: string } | null) => (x ? { file: x.file, title: x.title } : null);
+  const { prev, next } = pager(site.index, e);
   return {
-    file: d.file, title: d.title, lead, kindLabel: 'Document',
-    crumbs: [{ title: 'Docs', href: pageHref('docs') }, { title: d.title }],
-    pager: docPager(site.docs, slug),
+    file: e.file, title: e.title, lead: e.lead, kindLabel: KIND.doc.label,
+    crumbs: crumbs(e),
+    pager: { prev: at(prev), next: at(next) },
     jsonld: {
-      '@context': 'https://schema.org', '@type': 'TechArticle', name: d.title, description: lead, url: canonical(d.file),
-      isBasedOn: blob(d.path), isPartOf: { '@type': 'WebSite', name: 'homenet', url: PAGES_URL },
+      '@context': 'https://schema.org', '@type': KIND.doc.schema, name: e.title, description: e.lead, url: canonical(e.file),
+      isBasedOn: blob(d.path), isPartOf: { '@type': 'WebSite', name: 'homenet', url: siteUrl() },
     },
   };
 }
@@ -59,7 +61,7 @@ export function Doc({ site, slug }: { site: Site; slug: string }) {
           {d.toc.length ? (
             <ul id="doc-toc" className="space-y-1 text-sm">
               {d.toc.map((t) => (
-                <li key={t.id} className={t.depth === 3 ? 'ms-4' : ''}><a className={LINK} href={`#${t.id}`}>{t.text}</a></li>
+                <li key={t.id} className={t.depth === 3 ? 'ms-4' : ''}><A href={`#${t.id}`}>{t.text}</A></li>
               ))}
             </ul>
           ) : <p className="text-sm text-gray-500 dark:text-gray-400">No sections.</p>}
@@ -67,7 +69,7 @@ export function Doc({ site, slug }: { site: Site; slug: string }) {
         <Card title="The file">
           <p className="mb-2 text-sm text-gray-500 dark:text-gray-400"><code>{d.path}</code></p>
           {d.audience ? <p className="mb-2 text-sm text-gray-500 dark:text-gray-400">For {d.audience}.</p> : null}
-          <a className={`${LINK} text-sm`} href={blob(d.path)}>Read it on GitHub</a>
+          <A className="text-sm" href={blob(d.path)}>Read it on GitHub</A>
         </Card>
       </aside>
     </div>

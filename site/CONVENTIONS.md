@@ -32,7 +32,7 @@ The rules here are enforced by `yarn test`, `yarn build`, `yarn e2e` and their c
 | The page's interactive parts | `components/pages/<name>/<Part>.client.tsx` | client component |
 | Shared section components | `components/sections/` | server, with `*.client.tsx` parts |
 | The shell | `components/shell/` | server, with `*.client.tsx` parts |
-| Pro primitives (card, stat, badge, note, icon) | `components/ui/` | server |
+| Pro primitives (card, stat, badge, note, icon, button, button group, table, link, accordion) | `components/ui/` | server, with `*.client.tsx` parts |
 | The viz layer (ECharts, Cytoscape, frames, URL state, controls) | `components/viz/` | client utilities |
 | Pure model and derivations (Node and browser) | `src/lib/*.mjs` | plain ES modules, no build step |
 
@@ -44,6 +44,11 @@ The rules here are enforced by `yarn test`, `yarn build`, `yarn e2e` and their c
 - The name decides the kind. A file that uses state, effects or the DOM ends in
   `.client.tsx` or `.client.ts` and starts with `'use client'` when a server component
   imports it. Every other `.tsx` is a server component.
+- One UI layer. The Flowbite Pro class lists of a button (`Button`, `ButtonLink`,
+  `ButtonGroup`), a table (`Table`, `Tr`, `Td`, or `DataTable` for one with search and sort), a
+  text link (`A`) and an accordion (`AccordionItem`) live in `components/ui/` only.
+  `tests/unit/ui-layer.test.mjs` refuses a component elsewhere that writes a Pro focus ring, a
+  table tag, the link colour or an accordion button by hand.
 - `src/lib/*.mjs` stays plain JavaScript, importable by Node without a build step. The build
   scripts, the README generator and the MCP server use it too.
 
@@ -111,12 +116,17 @@ const update = (next) => { set(next); setState(next, defaults); };
 
 ## Links, registries and the deployment
 
-- **One link layer.** A component never writes an internal address by hand. A story page is
-  `pageHref(id, query)`, any other route file `fileHref(file, query)` and an entity
-  `linkTo(index, kind, id)`, all from `src/lib/links.mjs`. `fileHref` checks its file against
-  the route table while the build renders (`src/data.ts` publishes the table), so a wrong
-  address fails `next build`. `tests/unit/links.test.mjs` refuses a literal `X.html` in
-  `components/` and `app/`.
+- **One link layer.** No component, library or script writes an internal address by hand. A
+  story page is `pageHref(id, query)`, any other route file `fileHref(file, query)`, an entity
+  `linkTo(index, kind, id)` and an entity's bare file `entityFile(index, kind, id)` (it throws
+  when the index has no such entity), all from `src/lib/links.mjs`. Absolute addresses come
+  from the same module, on the deployment's `PAGES_URL`: `canonical(file)` for a route,
+  `pageUrl(id)` for a story page and `siteUrl(path)` for a served file that is not a page.
+  `fileHref` checks its file against the route table while the build renders (`src/data.ts`
+  publishes the table), so a wrong address fails `next build`. `tests/unit/links.test.mjs`
+  refuses, in `components/`, `app/`, `src/`, `scripts/` and `mcp/`, a literal `X.html` (outside
+  the registries that declare routes), an address built on `PAGES_URL` (outside `deploy.mjs` and
+  `links.mjs`) and a direct read of an entity's `.file` (outside `links.mjs` and `routes.mjs`).
 - **One page registry.** `PAGES` in `src/lib/site.mjs` is the only list of story pages: its
   `id` names the component in `STORY` (`components/pages/resolve.tsx`) and the icon
   (`components/ui/Icon.tsx`); `group` places it in the sidebar (`GROUPS` is derived);
@@ -126,6 +136,9 @@ const update = (next) => { set(next); setState(next, defaults); };
   lead and schema.org type; a new kind gets its pages, catalogue, tool, API file and SQL table.
 - **One tool registry.** `TOOLS` in `src/lib/registry.mjs` is the only place a tool is
   declared; `src/lib/api.mjs` assembles the API files and `llms.txt` from it.
+- **One API path table.** `FILES` in `src/lib/api.mjs` is the only list of the API's paths: an
+  entry writes its files and gives its OpenAPI path and its `llms.txt` line. A new file is a new
+  entry (its schema goes into `schemas()`); nothing else lists it.
 - **One deployment configuration.** `src/lib/deploy.mjs` holds the repository, the Pages
   address, the base path, raw files and the published data. `next.config.mjs` checks that they
   agree before every build.

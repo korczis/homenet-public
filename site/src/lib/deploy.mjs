@@ -12,6 +12,9 @@ export const RAW = 'https://raw.githubusercontent.com/korczis/homenet-public/mai
 export const PAGES_URL = 'https://korczis.github.io/homenet-public/';
 export const BASE_PATH = '/homenet-public';
 export const PUBLISHED_DATA = `${PAGES_URL}data/homenet.json`;
+// The job that checks production after each deployment; a fleet hub finds it by this name
+// (a prefix of the job's name in the Pages workflow) and api/project.json names it.
+export const VERIFY_JOB = 'Verify production';
 
 // A file or a folder of the public repository on GitHub.
 export const blob = (path) => `${REPO_URL}/blob/${BRANCH}/${path}`;

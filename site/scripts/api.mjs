@@ -5,9 +5,10 @@ import { mkdirSync, writeFileSync } from 'node:fs';
 import { dirname, join } from 'node:path';
 import { apiFiles, check } from '../src/lib/api.mjs';
 
-// Returns the written paths, relative to `out`, in write order.
-export function writeApi(out, data, eco, built) {
-  const files = check(apiFiles(data, eco, built));
+// Returns the written paths, relative to `out`, in write order. `extra` is what the data files do
+// not carry: the rendered documents and the stack (src/lib/api.mjs apiFiles).
+export function writeApi(out, data, eco, built, extra = {}) {
+  const files = check(apiFiles(data, eco, built, extra));
   for (const [rel, body] of Object.entries(files)) {
     const path = join(out, rel);
     mkdirSync(dirname(path), { recursive: true });

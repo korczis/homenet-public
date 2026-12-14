@@ -4,17 +4,19 @@ import { describe, expect, it } from 'vitest';
 import initSqlJs from 'sql.js';
 import * as r from '../../src/lib/registry.mjs';
 import { TOOLS, callTool } from '../../src/lib/api.mjs';
-import { KINDS, entities } from '../../src/lib/routes.mjs';
+import { KINDS, docIndex, entities } from '../../src/lib/routes.mjs';
+import { readDocs } from '../../src/lib/docs-source.mjs';
 import { nodes, shortestPath } from '../../src/lib/model.mjs';
-import { readData } from '../../src/lib/source.mjs';
+import { readData, rootOf } from '../../src/lib/source.mjs';
 
 const { data, eco } = readData();
+const docs = docIndex(readDocs(rootOf()));
 const SQL = await initSqlJs();
-const list = r.tables(data, eco);
+const list = r.tables(data, eco, docs);
 
 describe('entity tables', () => {
   it('has one table per kind, every entity a row with its page', () => {
-    const index = entities(data, eco);
+    const index = entities(data, eco, docs);
     expect(list.map((t) => t.name)).toEqual(KINDS.map(r.toolName));
     for (const t of list) {
       expect(t.total).toBe([...index.values()].filter((e) => e.kind === t.kind).length);
@@ -92,8 +94,8 @@ describe('what if', () => {
 describe('tools', () => {
   it('every tool answers its own example, derived from the data', () => {
     for (const t of TOOLS) {
-      const args = t.example(data, eco);
-      expect(() => callTool(data, t.name, args, { eco, SQL }), t.name).not.toThrow();
+      const args = t.example(data, eco, docs);
+      expect(() => callTool(data, t.name, args, { eco, docs, SQL }), t.name).not.toThrow();
     }
     const none = { ...data, measured: undefined };
     expect(TOOLS.find((t) => t.name === 'measured_hops').example(none)).toEqual({ name: 'internet' });
@@ -106,6 +108,9 @@ describe('tools', () => {
     expect(() => callTool(data, 'machines', { id: 'nope' })).toThrow(/unknown machine nope; known: /);
     expect(callTool(data, 'repositories', {}).total).toBe(0);
     expect(callTool(data, 'repositories', {}, { eco }).total).toBe(eco.repos.length);
+    expect(callTool(data, 'documents', {}).total).toBe(0);
+    expect(callTool(data, 'documents', {}, { docs }).total).toBe(docs.length);
+    expect(r.tables(data, eco).find((t) => t.kind === 'doc').columns.map((c) => c.name)).toEqual(['id', 'title', 'lead', 'page']);
     const empty = { ...data, hosts: [], links: [] };
     expect(TOOLS.find((t) => t.name === 'machines').example(empty, eco)).toEqual({ id: '' });
   });

@@ -6,6 +6,7 @@
 import { useCallback, useEffect, useRef, useState, type ReactNode, type RefObject } from 'react';
 import { Icon } from '../ui/Icon';
 import { getState, setState } from './url-state.client';
+import { Button } from '../ui/Button';
 
 function setInert(section: HTMLElement, on: boolean) {
   for (let node: HTMLElement = section; node.parentElement && node !== document.body; node = node.parentElement) {
@@ -46,11 +47,10 @@ export function Frame({ id, title, label, height = 'h-[28rem]', controls, boxRef
         <h3 className="text-xl font-bold leading-none text-gray-900 dark:text-white">{title}</h3>
         <div className="flex flex-wrap items-center gap-2">
           {controls}
-          <button ref={button} type="button" data-maximize={id} aria-pressed={max} aria-label={`Maximize ${title}`}
-            title="Maximize (Escape restores)" onClick={() => maximize(!max)}
-            className="inline-flex items-center rounded-lg p-2 text-sm font-medium text-gray-500 hover:bg-gray-100 hover:text-gray-900 focus:ring-4 focus:ring-gray-200 dark:text-gray-400 dark:hover:bg-gray-700 dark:hover:text-white dark:focus:ring-gray-700">
+          <Button ref={button} variant="icon" size="icon" data-maximize={id} aria-pressed={max} aria-label={`Maximize ${title}`}
+            title="Maximize (Escape restores)" onClick={() => maximize(!max)}>
             <Icon name="expand" className="h-5 w-5" />
-          </button>
+          </Button>
         </div>
       </div>
       <div ref={boxRef} id={id} role="img" aria-label={label} className={`viz-box w-full ${height}`} {...boxProps}>

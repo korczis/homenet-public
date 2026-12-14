@@ -15,13 +15,13 @@ import {
   pipeline, installSteps, alertRules, algoglyphPaths, ALGOGLYPH_URL, positioning,
 } from '../src/lib/model.mjs';
 import { topology, dnsSequence, observabilityFlow, reviewLoop, toolingFlow, installFlow } from '../src/lib/diagrams.mjs';
-import { PAGES, REPO_URL, PAGES_URL, INSTALL } from '../src/lib/site.mjs';
+import { PAGES, REPO_URL, INSTALL } from '../src/lib/site.mjs';
+import { canonical, pageUrl, siteUrl } from '../src/lib/links.mjs';
 import { figures } from './figures.mjs';
 import { readData } from '../src/lib/source.mjs';
 
 const HERE = dirname(fileURLToPath(import.meta.url));
 export const DEFAULT_ROOT = resolve(HERE, '../..');
-export { PAGES_URL };
 export const SKIP = new Set(['node_modules', 'dist', '.git', '.build', 'test-results', 'playwright-report', 'coverage']);
 
 export function frontmatter(text) {
@@ -72,7 +72,7 @@ export function pathLines(data) {
   if (!g.routes.length) return [];
   return [
     `**Shortest paths**, computed by [algoglyph](${ALGOGLYPH_URL})${g.version ? ` ${g.version}` : ''} over MCP when the data is exported `
-      + `(cost of each link kind as above; [light one up on the topology](${PAGES_URL}network.html?from=${encodeURIComponent(g.from[0])})):`,
+      + `(cost of each link kind as above; [light one up on the topology](${pageUrl('network', { from: g.from[0] })})):`,
     '',
     `| From | ${g.to.join(' | ')} |`,
     `| --- | ${g.to.map(() => '---').join(' | ')} |`,
@@ -108,7 +108,7 @@ export function compareLines(data) {
     c.statement,
     '',
     `From consensus round ${c.round}: two independent language-model reviews of the public export, named on every row. `
-      + `[Filter it by category](${PAGES_URL}compare.html).`,
+      + `[Filter it by category](${pageUrl('compare')}).`,
     '',
     '| Tool | Category | What it does better than homenet | Raised by |',
     '| --- | --- | --- | --- |',
@@ -144,7 +144,7 @@ export function measuredLines(data) {
     `On ${m.measured_at} ${m.vantage} measured the network with fping, traceroute and nmap (${Object.entries(m.tools).map(([t, v]) => `${t} ${v}`).join(', ')}) `
       + `and read each fleet machine's kernel, OS and load over SSH: ${up} of ${m.hosts.length} machines answered, ${ports} TCP ports were open, `
       + `and the way out is ${m.internet.hops.length} hops long.${silent.length ? ` Silent that day: ${silent.join(', ')}.` : ''} `
-      + `[Every number, by machine](${PAGES_URL}measured.html).`,
+      + `[Every number, by machine](${pageUrl('measured')}).`,
     '',
     '![Round trip per machine](docs/figures/measured.svg)',
     '',
@@ -164,7 +164,7 @@ export function renderReadme(data, eco, map, script = null) {
   const route = away && nas ? shortestPath(data, away, nas) : null;
   const choke = route ? chokepoints(data, away, nas) : [];
   const g = ecosystemGraph(eco, eco.center);
-  const pageRows = PAGES.map((pg) => `| [${pg.title}](${PAGES_URL}${pg.file === 'index.html' ? '' : pg.file}) | ${pg.lead} |`);
+  const pageRows = PAGES.map((pg) => `| [${pg.title}](${pageUrl(pg.id)}) | ${pg.lead} |`);
   const out = [
     '---',
     'title: homenet',
@@ -180,7 +180,7 @@ export function renderReadme(data, eco, map, script = null) {
       + `${s.agents} metrics agents, ${s.adrs} architecture decisions and ${s.resolutions} binding resolutions, `
       + 'all described once and everything else derived.',
     '',
-    `**Live site: [${PAGES_URL.replace('https://', '')}](${PAGES_URL})**: interactive topology, a DNS simulator, charts, decisions and the ecosystem.`,
+    `**Live site: [${siteUrl().replace('https://', '')}](${siteUrl()})**: interactive topology, a DNS simulator, charts, decisions and the ecosystem.`,
     '',
     '| Page | What it shows |',
     '| --- | --- |',
@@ -201,8 +201,8 @@ export function renderReadme(data, eco, map, script = null) {
       + 'the exact tree for its real private words before every sync, and this repository\'s CI refuses any address '
       + 'or MAC; the private words themselves are never published, not even hashed.',
     '- **Every thing has its own page.** Each machine, link, service, alert rule, decision, open port and related '
-      + `project gets a derived, linked, searchable page on [the site](${PAGES_URL}), with a JSON API, an OpenAPI `
-      + `document, [llms.txt](${PAGES_URL}llms.txt) and an MCP server for programs and AI agents.`,
+      + `project gets a derived, linked, searchable page on [the site](${siteUrl()}), with a JSON API, an OpenAPI `
+      + `document, [llms.txt](${siteUrl('llms.txt')}) and an MCP server for programs and AI agents.`,
     '',
     '## The network',
     '',
@@ -220,7 +220,7 @@ export function renderReadme(data, eco, map, script = null) {
     `${data.dns.resolvers.join(' and ')} run Unbound for \`${data.dns.zone}\` and forward everything else to `
       + `${data.dns.upstream.join(' and ')} over DNS-over-TLS. The resolver has ${data.dns.views.length} views `
       + `(${data.dns.views.join(', ')}): a question from the LAN gets the LAN address, a question over Tailscale gets `
-      + `the tailnet address. [Try it in the simulator](${PAGES_URL}dns.html).`,
+      + `the tailnet address. [Try it in the simulator](${pageUrl('dns')}).`,
     '',
     mermaid(dnsSequence(data)),
     '',
@@ -234,7 +234,7 @@ export function renderReadme(data, eco, map, script = null) {
     '',
     ...pipeline(data).nodes.map((n) => `- **${n.label}** (${n.host}): ${n.text}`),
     '',
-    `[Break a part in the interactive pipeline](${PAGES_URL}observability.html) to see what goes silent and who still finds out.`,
+    `[Break a part in the interactive pipeline](${pageUrl('observability')}) to see what goes silent and who still finds out.`,
     '',
     ...alertLines(data),
     '<p><img src="docs/figures/roles.svg" alt="Machines, agents and paging by role (ECharts)" width="62%"> '
@@ -257,7 +257,7 @@ export function renderReadme(data, eco, map, script = null) {
       ? `Example, computed from \`links[]\` with the same Dijkstra: from **${away}** to **${nas}** the cheapest route is `
         + `**${route.path.join(' → ')}** (cost ${route.cost}, ${route.expansions} expansions)`
         + `${choke.length ? `; single points of failure on it: **${choke.join(', ')}**` : ''}. `
-        + `[Change the endpoints](${PAGES_URL}tooling.html).`
+        + `[Change the endpoints](${pageUrl('tooling')}).`
       : '',
     '',
     ...compareLines(data),
@@ -287,7 +287,7 @@ export function renderReadme(data, eco, map, script = null) {
     '```',
     '',
     script ? `The script is [\`public/install.sh\`](public/install.sh); read it first. ` : 'The script is not published yet; the steps below are its design. ',
-    `[The install page](${PAGES_URL}install.html) shows it line by line.`,
+    `[The install page](${pageUrl('install')}) shows it line by line.`,
     '',
     mermaid(installFlow(installSteps(script, data))),
     '',
@@ -304,10 +304,10 @@ export function renderReadme(data, eco, map, script = null) {
     '',
     '| Catalogue | What it lists |',
     '| --- | --- |',
-    ...KINDS.map((k) => `| [${k.plural}](${PAGES_URL}${k.index}) | ${k.lead} |`),
+    ...KINDS.map((k) => `| [${k.plural}](${canonical(k.index)}) | ${k.lead} |`),
     '',
-    `For programs: [the JSON API](${PAGES_URL}api.html) with its [OpenAPI document](${PAGES_URL}api/openapi.json), `
-      + `[llms.txt](${PAGES_URL}llms.txt), and an MCP server: \`claude mcp add homenet -- node site/mcp/server.mjs\`.`,
+    `For programs: [the JSON API](${pageUrl('api')}) with its [OpenAPI document](${siteUrl('api/openapi.json')}), `
+      + `[llms.txt](${siteUrl('llms.txt')}), and an MCP server: \`claude mcp add homenet -- node site/mcp/server.mjs\`.`,
     '',
     '## How this repository works',
     '',

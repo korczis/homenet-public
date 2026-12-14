@@ -5,6 +5,8 @@ import { test as base, expect } from '@playwright/test';
 import { mkdirSync, readFileSync, writeFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { randomUUID } from 'node:crypto';
+import { readDocs } from '../../src/lib/docs-source.mjs';
+import { docIndex } from '../../src/lib/routes.mjs';
 
 export const LIVE = Boolean(process.env.BASE_URL);
 export const RAW = join(import.meta.dirname, '../../coverage/e2e/raw');
@@ -12,6 +14,8 @@ export const RAW = join(import.meta.dirname, '../../coverage/e2e/raw');
 // The public data the site is built from, for tests that compare the page with it.
 export const data = JSON.parse(readFileSync(new URL('../../../public/homenet.json', import.meta.url), 'utf8'));
 export const eco = JSON.parse(readFileSync(new URL('../../../public/ecosystem.json', import.meta.url), 'utf8'));
+// The documents' index (data/docs.json): documents are entities of the kind `doc`.
+export const docs = docIndex(readDocs(new URL('../../..', import.meta.url).pathname));
 
 export const test = base.extend({
   page: async ({ page }, use, info) => {
@@ -56,6 +60,25 @@ export async function reload(page) {
 }
 
 export const query = (page) => new URL(page.url()).searchParams;
+
+// The commit the site under test serves (its revision.txt), past any cache. served.setup.mjs
+// reads it before the first test and records it in SERVED_AT_START, in the run's output folder;
+// served.teardown.mjs reads it again after the last test and voids the run when it changed.
+export const SERVED_AT_START = 'served-at-start.txt';
+export async function servedCommit(request) {
+  const res = await request.get(`revision.txt?nocache=${Date.now()}`);
+  expect(res.ok(), `revision.txt: HTTP ${res.status()}`).toBe(true);
+  return (await res.text()).trim();
+}
+
+// Where a link leads, as a file under the base ('index.html' for the base itself), or null when
+// it leaves the site: another origin, or a path outside the base on the same host.
+export function siteFile(href, baseURL) {
+  const base = new URL(baseURL);
+  const u = new URL(href, base);
+  if (u.origin !== base.origin || !u.pathname.startsWith(base.pathname)) return null;
+  return decodeURIComponent(u.pathname.slice(base.pathname.length)) || 'index.html';
+}
 
 // Click a Cytoscape node where it is drawn on the canvas.
 export async function clickNode(page, graph, id) {

@@ -4,10 +4,11 @@
 // the views of views.mjs they make TOOLS, declared here and nowhere else: the stdio MCP server
 // (mcp/server.mjs), llms.txt, the API page, the WebMCP tools of the browser (components/webmcp/)
 // and the query console all list the same tools. Rule project.webmcp-every-entity. Pure; runs in
-// Node and the browser. The SQL engine (sql.js, SQLite compiled to WASM) is handed in, never imported.
+// Node and the browser. The SQL engine (sql.js, SQLite compiled to WASM) is handed in, never imported;
+// so are the documents (`ctx.docs`, the index of data/docs.json), which the data file does not hold.
 import { KINDS, entities, slug } from './routes.mjs';
 import { alertRules, degree, linkId, nodes, shortestPath } from './model.mjs';
-import { PAGES_URL } from './site.mjs';
+import { siteUrl } from './links.mjs';
 import { alertList, dns, hostDetail, hostList, measuredHops, route } from './views.mjs';
 
 // A kind's tool, API file and table name: its plural as an identifier (machines, open_ports).
@@ -44,25 +45,31 @@ function typeOf(values) {
 // Every entity of one kind as a table: name, the kind, its columns with their types, the rows.
 export function entityTable(index, k) {
   const rows = [...index.values()].filter((e) => e.kind === k.kind).map(row);
-  const names = [...new Set(rows.flatMap((r) => Object.keys(r)))];
+  const names = [...new Set(['id', 'title', 'lead', 'page', ...rows.flatMap((r) => Object.keys(r))])];
   const full = rows.map((r) => Object.fromEntries(names.map((c) => [c, c in r ? r[c] : null])));
   return {
-    name: toolName(k), kind: k.kind, label: k.label, plural: k.plural, catalogue: k.index, base: PAGES_URL,
+    name: toolName(k), kind: k.kind, label: k.label, plural: k.plural, catalogue: k.index, base: siteUrl(),
     total: full.length,
     columns: names.map((c) => ({ name: c, type: typeOf(full.map((r) => r[c])) })),
     rows: full,
   };
 }
 
-// Every table, in the route table's kind order.
-export function tables(data, eco) {
-  const index = entities(data, eco);
+// Every table, in the route table's kind order. `docs` are the documents (or their index).
+export function tables(data, eco, docs = []) {
+  const index = entities(data, eco, docs);
   return KINDS.map((k) => entityTable(index, k));
 }
 
 // ---- SQL over the tables (sql.js).
 
-const RESERVED = new Set(['from', 'to', 'group', 'order', 'select', 'where', 'index', 'key', 'table', 'default']);
+// SQLite keywords a column may be named after (a probe's `check`, a link's `from` and `to`).
+const RESERVED = new Set([
+  'from', 'to', 'group', 'order', 'select', 'where', 'index', 'key', 'table', 'default', 'check', 'primary',
+  'unique', 'references', 'constraint', 'collate', 'values', 'view', 'in', 'is', 'as', 'on', 'by', 'limit',
+  'all', 'case', 'when', 'then', 'else', 'end', 'not', 'null', 'and', 'or', 'exists', 'between', 'like',
+  'having', 'union', 'join', 'into', 'insert', 'delete', 'update', 'create', 'drop', 'alter', 'set',
+]);
 export const ident = (c) => (/^[a-z_][a-z0-9_]*$/.test(c) && !RESERVED.has(c) ? c : `"${c.replaceAll('"', '""')}"`);
 const value = (v) => (typeof v === 'boolean' ? Number(v) : v);
 
@@ -172,9 +179,9 @@ export function entityTools() {
         id: named(`The id of one of the ${k.plural.toLowerCase()}.`),
         search: named('Keep only the rows whose text contains this, in any case.'),
       }),
-      example: (data, eco) => ({ id: entityTable(entities(data, eco), k).rows[0]?.id ?? '' }),
+      example: (data, eco, docs) => ({ id: entityTable(entities(data, eco, docs), k).rows[0]?.id ?? '' }),
       run: (data, a, ctx = {}) => {
-        const t = entityTable(entities(data, ctx.eco), k);
+        const t = entityTable(entities(data, ctx.eco, ctx.docs), k);
         let rows = t.rows;
         if (a.id !== undefined) {
           rows = rows.filter((r) => r.id === a.id);
@@ -198,8 +205,8 @@ export const QUERY_TOOL = {
   description: 'Run one read-only SQL query (SQLite, SELECT or WITH) over a table per entity kind: '
     + `${KINDS.map(toolName).join(', ')}. Columns as in api/entities/<table>.json.`,
   inputSchema: input({ sql: named('One SELECT or WITH statement.') }, ['sql']),
-  example: (data, eco) => ({ sql: queryExamples(tables(data, eco))[1]?.sql ?? queryExamples(tables(data, eco))[0].sql }),
-  run: (data, a, ctx = {}) => runQuery(ctx.SQL, tables(data, ctx.eco), a.sql),
+  example: (data, eco, docs) => ({ sql: queryExamples(tables(data, eco, docs))[1]?.sql ?? queryExamples(tables(data, eco, docs))[0].sql }),
+  run: (data, a, ctx = {}) => runQuery(ctx.SQL, tables(data, ctx.eco, ctx.docs), a.sql),
 };
 
 export const WHAT_IF_TOOL = {
@@ -217,7 +224,7 @@ export const WHAT_IF_TOOL = {
 // ---- The tools: the one place a tool is declared.
 //
 // To add a tool, add one entry to TOOLS below: { name, description, inputSchema (built with
-// input() and named()), example(data, eco) giving arguments a test can call it with, run(data,
+// input() and named()), example(data, eco, docs) giving arguments a test can call it with, run(data,
 // args, ctx) }. Nothing else changes: the stdio MCP server (mcp/server.mjs), the WebMCP tools of
 // every page (components/webmcp/), llms.txt and the API and Agents pages list TOOLS, and the
 // unit tests call every tool with its example. A new entity kind needs no entry at all: it is

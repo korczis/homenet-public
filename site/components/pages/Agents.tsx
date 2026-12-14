@@ -5,15 +5,15 @@
 import { MCP_COMMAND, TOOLS } from '../../src/lib/api.mjs';
 import { pageHref } from '../../src/lib/links.mjs';
 import type { Site } from '../../src/data';
-import { LINK } from '../sections/Rich';
 import { Sections } from '../sections/Sections';
 import { Card, Grid, P } from '../ui/Card';
 import { Harness } from './agents/Harness.client';
+import { A } from '../ui/Link';
 
 type Tool = {
   name: string; description: string; kind?: string;
   inputSchema: { properties: Record<string, unknown>; required: string[] };
-  example: (data: unknown, eco: unknown) => Record<string, unknown>;
+  example: (data: unknown, eco: unknown, docs?: unknown) => Record<string, unknown>;
 };
 
 const Code = ({ children }: { children: string }) => (
@@ -21,7 +21,7 @@ const Code = ({ children }: { children: string }) => (
 );
 
 export function Agents({ site }: { site: Site }) {
-  const { data, eco } = site;
+  const { data, eco, docs } = site;
   const tools = TOOLS as Tool[];
   const rows = tools.map((t) => [
     { code: t.name },
@@ -29,7 +29,7 @@ export function Agents({ site }: { site: Site }) {
     Object.keys(t.inputSchema.properties).map((k) => `${k}${t.inputSchema.required.includes(k) ? '' : '?'}`).join(', ') || '—',
     t.kind ? { link: `api/entities/${t.name}.json`, text: `api/entities/${t.name}.json` } : '—',
   ]);
-  const harness = tools.map((t) => ({ name: t.name, description: t.description, example: JSON.stringify(t.example(data, eco), null, 2) }));
+  const harness = tools.map((t) => ({ name: t.name, description: t.description, example: JSON.stringify(t.example(data, eco, docs), null, 2) }));
   return (
     <>
       <Card title="Four doors, one registry">
@@ -41,11 +41,11 @@ export function Agents({ site }: { site: Site }) {
         </Card>
         <Card title="llms.txt" id="door-llms">
           <P>A short, plain description of the site for a language model: what homenet is, every page, every API file and every tool.</P>
-          <a className={LINK} href="llms.txt">llms.txt</a>
+          <A href="llms.txt">llms.txt</A>
         </Card>
         <Card title="The JSON API, with OpenAPI" id="door-api">
           <P>Static JSON files, each checked against an OpenAPI 3.1 document before it is published. Every entity kind has its file under <code>api/entities/</code>, the exact answer of its tool called without arguments.</P>
-          <a className={LINK} href="api/openapi.json">api/openapi.json</a> · <a className={LINK} href={pageHref('api')}>API &amp; MCP</a>
+          <A href="api/openapi.json">api/openapi.json</A> · <A href={pageHref('api')}>API &amp; MCP</A>
         </Card>
         <Card title="The stdio MCP server" id="door-mcp">
           <P>For an agent on your own machine: the same tools over the Model Context Protocol, from the source repository.</P>

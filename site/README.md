@@ -20,8 +20,10 @@ Every route is exported as the same flat `X.html` the earlier site had. Read
 This is rule `project.every-entity-has-a-page`.
 
 - `src/lib/routes.mjs` derives every entity from the data: machines, virtual nodes, links,
-  link kinds, roles, services, alert rules, decisions, consensus rounds, compared tools,
-  repositories and open ports.
+  link kinds, roles, services, alert rules, blackbox probes, watchdogs, DNS views, decisions,
+  consensus rounds, compared tools, repositories, open ports and documents. `KINDS` is the
+  list; the Overview's count of kinds, the sidebar, the catalogues, the search, the API and the
+  WebMCP tools all read it.
 - For each one it derives the route, the breadcrumbs, the previous and next, the catalogue
   row, the search entry and the page sections. `src/lib/site.mjs` turns them into the route
   table.
@@ -45,13 +47,45 @@ draws the result; every repository has its own page with its relations both ways
 
 ## The documentation, as pages
 
-Every Markdown file the public repository publishes is a page: `docs.html` lists them and
+Every Markdown file the public repository publishes is a page, and an entity of the kind
+`doc`: `docs.html` tells the story, `documents.html` is the catalogue of the kind, and
 `docs-<slug>.html` renders one at build time (`src/lib/docs.mjs`, the files listed by
 `src/lib/docs-source.mjs`). Headings are anchored, each page has its table of contents, Mermaid
 blocks are drawn in the browser, a link between documents stays on the site and a link to any
 other public file opens it on GitHub. The sidebar lists every document and the search covers
-their text. `tests/unit/docs.test.mjs` runs a real export and proves the pages identical from
+their text. The build writes their index to `data/docs.json`, which the WebMCP runtime fetches
+and the MCP server reads (or `HOMENET_DOCS`), so the `documents` tool and the `documents` table
+of the SQL console answer the same everywhere. `tests/unit/docs.test.mjs` runs a real export and proves the pages identical from
 both trees, so nothing the public repository does not publish is rendered.
+
+## What the site does, and the matrix that proves it
+
+The reader drives every view; its state is in the address, and a chart or graph maximizes and
+Escape restores it.
+
+- **Network what-if** (`network.html`): stop a machine or cut a link on the topology and the
+  table recomputes every machine's cheapest path to the internet and to DNS.
+- **DNS simulator** (`dns.html`): ask a name from a machine and follow the question through its
+  DNS view to the resolver that answers; every view and resolver has its page.
+- **Observability simulator** (`observability.html`): play a failure through the blackbox
+  probes, the alert rules and the watchdogs on a timeline.
+- **Route finder** (`tooling.html`): the cheapest route between two machines over the link
+  kinds the reader allows.
+- **SQL console** (`query.html`): every entity table in SQLite compiled to WebAssembly.
+- **WebMCP** (`agents.html`): every tool of the registry, registered for an agent in the
+  browser and callable in the page; the same tools answer over the MCP server (`mcp/`).
+- **Offline**: the service worker keeps the site and its data, and a newer build is announced.
+- **Install** (`install.html`): the installer, served as `install.sh`, step by step.
+
+Each of these, and the documents, the ecosystem, the page per entity and the API, is a feature
+of `../.ai/repo/features/` (schema `feature/v1`): a record names what the feature is made of (its
+page, words, tests, views, tools and API files) and gives a reason for a column that does not
+apply. `scripts/features.mjs` judges the existence matrix from those and the build (tested,
+documented, enforced, on the landing, deployed and checked, explained in the UI, interactive,
+API and MCP), writes `features.json` and renders it on `features.html`. `--check` (in `yarn
+verify`) refuses a new gap, a stale `features.json` and a baseline (`features-baseline.json`)
+that grew; `--shrink` writes the smaller baseline once a gap is paid, and `--self-test` proves
+the gate refuses a planted gap. This is rule `project.capability-exists-on-every-surface`.
 
 ## What the build writes besides the pages
 
@@ -60,7 +94,13 @@ both trees, so nothing the public repository does not publish is rendered.
 - `sitemap.xml`, `robots.txt` and the search index `data/search.json`;
 - canonical, OpenGraph and JSON-LD in every page (it refuses an export whose page lacks one);
 - a static JSON API under `api/` (`src/lib/api.mjs`, written by `scripts/api.mjs`), with
-  `api/openapi.json` (OpenAPI 3.1, which every file is checked against before it is written);
+  `api/openapi.json` (OpenAPI 3.1, which every file is checked against before it is written).
+  `FILES` in `src/lib/api.mjs` is the one table of its paths: each entry writes its files and
+  gives its OpenAPI path and its `llms.txt` line, so no file is published without both
+  (`tests/unit/api.test.mjs` compares the three);
+- `api/project.json` for a fleet hub: the name, the site, the public repository, the trunk, the
+  revision, the production check (`Verify production`), the summary, the stack (from
+  `package.json`) and, per kind of entity, its count, catalogue page and API file;
 - `llms.txt` for AI agents, and `revision.txt` with the commit the build is made from;
 - `sw.js`, the offline service worker, written last from the export's file list.
 
@@ -123,11 +163,35 @@ from static files:
 | `yarn typecheck` | `tsc --noEmit` |
 | `yarn test` | unit tests: 100 % line coverage of `src/`, `scripts/`, `mcp/`, `app/` and every server component |
 | `yarn e2e` | Playwright over the export served under `/homenet-public/`; 100 % line coverage of every client component (run `yarn test` first) |
-| `yarn verify` | all of the above in CI order |
+| `yarn verify` | the one gate, run by CI as is: `verify:build` (snapshot check, build), `verify:public` (README check, generic leak gate over the repository) and `verify:tests` (typecheck, `yarn test`, `yarn e2e`) |
+| `yarn e2e:production` | the Playwright suite against a served site: needs `BASE_URL`, and `EXPECT_COMMIT` to pin the commit (the `Verify production` job) |
+
+`just site-test` in the private repository runs `verify:build` and `verify:tests`: there
+`readme:check` refuses to run and the leak gate would read the private tree, so the export runs
+both gates on the exact public tree instead.
 
 `yarn readme` refuses to run inside the private repository. There,
 `node scripts/export-tree.mjs --out DIR` writes the public tree. It runs only in the private
 repository and is not exported.
+
+## Deploy and the production check
+
+`.github/workflows/pages.yml` runs on every push to `main` and on dispatch: `Build and test`
+(`yarn verify`), `Deploy` (GitHub Pages), then `Verify production`, which waits until
+`revision.txt` names the commit and runs `yarn e2e:production` against the live site. The daily
+`refresh.yml` pushes its commit and then dispatches `pages.yml` on `main`, so every deploy run
+sits on the commit it serves. Nothing needs `Verify production`; the fleet hub reads it: the newest
+run of the commit that `revision.txt` names must have that job green (its name is `VERIFY_JOB` in
+`src/lib/deploy.mjs`).
+
+The production suite reads like a reader. The setup project `served` reads `revision.txt` before
+the first test and the teardown project `void` reads it after the last; a change means production
+redeployed during the run, and the run fails as void. `tests/e2e/routes.spec.mjs` walks the links
+from the served index (a visited set under the base path) and requires every route of the served
+`sitemap.xml` to be reached; `navigation.spec.mjs` checks the deep 404 with its `<base>`, the
+worker's scope and script, and the engine served as `application/wasm`. Rerun a red or void check
+with `just public-verify` (private repository) or `gh run rerun <run-id> --job <job-id>`;
+[`../docs/publishing.md`](../docs/publishing.md) has the whole path.
 
 ## Contents
 
@@ -143,6 +207,8 @@ repository and is not exported.
 | [`.gitignore`](.gitignore) | What git leaves untracked here. |
 | [`.node-version`](.node-version) | The Node.js version every job and machine builds with. |
 | [`CONVENTIONS.md`](CONVENTIONS.md) | Where a page's server and client components live, what they take, how they keep state in the URL, maximize, get covered and get an end-to-end test. |
+| [`features-baseline.json`](features-baseline.json) | The gaps of the feature existence matrix (scripts/features.mjs) its gate tolerates, as feature: [columns]. The list only shrinks: write it with --shrink, never by hand. |
+| [`features.json`](features.json) | The feature existence matrix of homenet, judged by site/scripts/features.mjs from the feature registry (.ai/repo/features/), the tests, the documents, the rules, the build and the registries of the API and MCP tools. Do not edit: run yarn features. |
 | [`next.config.mjs`](next.config.mjs) | Next.js static export served by GitHub Pages under /homenet-public/: every route is written as the flat X.html file the vanilla site had (trailingSlash false), and the browser source maps ship so that the Playwright coverage maps back to the source files (scripts/e2e-coverage.mjs). |
 | [`package.json`](package.json) | The public site and README of homenet, derived from public/homenet.json |
 | [`playwright.config.mjs`](playwright.config.mjs) | End-to-end tests in a real browser. |

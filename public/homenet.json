@@ -989,6 +989,170 @@
     "vantage": "core"
   },
   "monitoring": {
+    "blackbox": [
+      {
+        "check": "an answer from every resolver, in both views",
+        "grace": "",
+        "host": "core",
+        "kind": "dns",
+        "local": false,
+        "name": "dns core.home.arpa",
+        "pages": true
+      },
+      {
+        "check": "an answer from every resolver, in both views",
+        "grace": "",
+        "host": "nas",
+        "kind": "dns",
+        "local": false,
+        "name": "dns nas.home.arpa",
+        "pages": true
+      },
+      {
+        "check": "a body without the failure text over HTTPS",
+        "grace": "5m",
+        "host": "core",
+        "kind": "http",
+        "local": false,
+        "name": "a-service-health",
+        "pages": true
+      },
+      {
+        "check": "a 2xx status over HTTPS",
+        "grace": "",
+        "host": "core",
+        "kind": "http",
+        "local": false,
+        "name": "beszel",
+        "pages": true
+      },
+      {
+        "check": "a 2xx status over HTTPS",
+        "grace": "",
+        "host": "core",
+        "kind": "http",
+        "local": false,
+        "name": "grafana",
+        "pages": true
+      },
+      {
+        "check": "a body that matches over HTTPS",
+        "grace": "",
+        "host": "core",
+        "kind": "http",
+        "local": false,
+        "name": "hashistack-consul",
+        "pages": true
+      },
+      {
+        "check": "a body that matches over HTTPS",
+        "grace": "",
+        "host": "core",
+        "kind": "http",
+        "local": false,
+        "name": "hashistack-nomad",
+        "pages": true
+      },
+      {
+        "check": "a 2xx status over HTTPS",
+        "grace": "",
+        "host": "core",
+        "kind": "http",
+        "local": false,
+        "name": "hashistack-vault",
+        "pages": true
+      },
+      {
+        "check": "a 2xx status over HTTPS",
+        "grace": "",
+        "host": "core",
+        "kind": "http",
+        "local": false,
+        "name": "majordomus-ready",
+        "pages": true
+      },
+      {
+        "check": "a body that matches over HTTP",
+        "grace": "",
+        "host": null,
+        "kind": "http",
+        "local": true,
+        "name": "meilisearch",
+        "pages": true
+      },
+      {
+        "check": "a 2xx status over HTTP",
+        "grace": "",
+        "host": null,
+        "kind": "http",
+        "local": true,
+        "name": "registry-mirror",
+        "pages": true
+      },
+      {
+        "check": "a 2xx status over HTTPS",
+        "grace": "",
+        "host": "core",
+        "kind": "http",
+        "local": false,
+        "name": "vault-unsealed",
+        "pages": true
+      },
+      {
+        "check": "a body that matches over HTTP",
+        "grace": "",
+        "host": "ci-runner",
+        "kind": "http",
+        "local": false,
+        "name": "waveglass",
+        "pages": false
+      },
+      {
+        "check": "a TCP connection",
+        "grace": "",
+        "host": "core",
+        "kind": "tcp",
+        "local": false,
+        "name": "core-ssh-lan",
+        "pages": true
+      },
+      {
+        "check": "a TCP connection",
+        "grace": "",
+        "host": "core",
+        "kind": "tcp",
+        "local": false,
+        "name": "core-ssh-tailnet",
+        "pages": true
+      },
+      {
+        "check": "a TCP connection",
+        "grace": "",
+        "host": "nas",
+        "kind": "tcp",
+        "local": false,
+        "name": "nas-dsm",
+        "pages": true
+      },
+      {
+        "check": "a TCP connection",
+        "grace": "",
+        "host": "nas",
+        "kind": "tcp",
+        "local": false,
+        "name": "nas-nfs",
+        "pages": true
+      },
+      {
+        "check": "a TCP connection",
+        "grace": "",
+        "host": null,
+        "kind": "tcp",
+        "local": true,
+        "name": "timescaledb",
+        "pages": true
+      }
+    ],
     "page_roles": [
       "gateway",
       "switch-ap",
@@ -1223,6 +1387,16 @@
       }
     ],
     "watchdog": "pi",
+    "watchdog_details": [
+      {
+        "host": "pi",
+        "runtime": "systemd"
+      },
+      {
+        "host": "edge-ai",
+        "runtime": "docker"
+      }
+    ],
     "watchdogs": [
       "pi",
       "edge-ai"

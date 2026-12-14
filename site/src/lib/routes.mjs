@@ -16,7 +16,7 @@
 //   { up: boolean, text }                      a measured state
 import {
   KIND_TEXT, ROLE_TEXT, neighbours, alertRules, alertsFor, algoglyphPaths, positioning, linkKinds, linkId,
-  measuredOf, nodes, plural, watches,
+  measuredOf, nodes, plural, watches, dnsAnswer,
 } from './model.mjs';
 // links.mjs imports this module too; the cycle is safe because neither reads the other at load.
 import { pageHref } from './links.mjs';
@@ -24,12 +24,15 @@ import { pageHref } from './links.mjs';
 export const slug = (s) => String(s).toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '');
 
 // The kinds, in sidebar order. `index` is the catalogue page listing every entity of the kind;
-// `schema` is the schema.org type of an entity's page (its JSON-LD).
+// `schema` is the schema.org type of an entity's page (its JSON-LD); `prefix` names its pages
+// when it is not the kind (`docs-<slug>.html`).
 export const KINDS = [
   { kind: 'host', schema: 'Thing', label: 'Machine', plural: 'Machines', index: 'machines.html', icon: 'network', lead: 'Every machine of the network, each with its own page.' },
   { kind: 'link', schema: 'Thing', label: 'Link', plural: 'Links', index: 'links.html', icon: 'network', lead: 'Every cable, Wi-Fi association and tailnet tunnel between two nodes.' },
   { kind: 'service', schema: 'Thing', label: 'Service', plural: 'Services', index: 'services.html', icon: 'tooling', lead: 'What runs on the machines and in the monitoring stack.' },
   { kind: 'alert', schema: 'Thing', label: 'Alert rule', plural: 'Alert rules', index: 'alerts.html', icon: 'observability', lead: 'Every rule Prometheus evaluates, with who hears about it.' },
+  { kind: 'probe', schema: 'Thing', label: 'Probe', plural: 'Blackbox probes', index: 'probes.html', icon: 'observability', lead: 'Every check the blackbox exporter runs from outside a service (HTTP, TCP and DNS): what it reaches, what it expects and whether it pages.' },
+  { kind: 'watchdog', schema: 'Thing', label: 'Watchdog', plural: 'Watchdogs', index: 'watchdogs.html', icon: 'observability', lead: 'The independent checks off the core that page by themselves when it, or its alert pipeline, goes silent.' },
   { kind: 'adr', schema: 'CreativeWork', label: 'Decision', plural: 'Decision records', index: 'adrs.html', icon: 'decisions', lead: 'The architecture decisions, one page each.' },
   { kind: 'round', schema: 'Event', label: 'Consensus round', plural: 'Consensus rounds', index: 'rounds.html', icon: 'decisions', lead: 'The review rounds and the voices in each.' },
   { kind: 'tool', schema: 'SoftwareApplication', label: 'Tool', plural: 'Tools compared', index: 'tools.html', icon: 'compare', lead: 'The tools that solve parts of the same problem, and what each does better.' },
@@ -38,10 +41,12 @@ export const KINDS = [
   { kind: 'kind', schema: 'Thing', label: 'Link kind', plural: 'Link kinds', index: 'link-kinds.html', icon: 'network', lead: 'How two nodes can be joined, and what each kind costs a route.' },
   { kind: 'port', schema: 'Thing', label: 'Open port', plural: 'Open ports', index: 'ports.html', icon: 'tooling', lead: 'Every TCP port nmap found open from the core, with the machines that answer on it.' },
   { kind: 'node', schema: 'Thing', label: 'Virtual node', plural: 'Virtual nodes', index: 'virtual-nodes.html', icon: 'network', lead: 'The networks machines meet in: the internet and the tailnet.' },
+  { kind: 'dns-view', schema: 'Thing', label: 'DNS view', plural: 'DNS views', index: 'dns-views.html', icon: 'dns', lead: 'The answers of split-horizon DNS: which machines ask in each view, and what each name is answered with there.' },
+  { kind: 'doc', prefix: 'docs', schema: 'TechArticle', label: 'Document', plural: 'Documents', index: 'documents.html', icon: 'docs', lead: 'Every Markdown document the public repository publishes, rendered as a page.' },
 ];
 export const KIND = Object.fromEntries(KINDS.map((k) => [k.kind, k]));
 
-export const file = (kind, id) => `${kind}-${slug(id)}.html`;
+export const file = (kind, id) => `${(KIND[kind] && KIND[kind].prefix) || kind}-${slug(id)}.html`;
 export const key = (kind, id) => `${kind}:${id}`;
 
 const SEVERITY_TEXT = {
@@ -57,8 +62,27 @@ export function vertexKind(data, name) {
 }
 
 
+// The section a document belongs to, for the documents' catalogue and the sidebar.
+export const docSection = (path) => (path.startsWith('site/') ? 'The site and its code' : 'The public repository');
+
+// What a document entity needs of a document (src/lib/docs.mjs): the build passes the rendered
+// documents, the browser and the MCP server the index of data/docs.json; both give the same row.
+export const docIndex = (docs) => docs.map(({ slug: s, path, title, description, audience }) => ({ slug: s, path, title, description, audience }));
+
+const PROBE_TEXT = { http: 'An HTTP probe', tcp: 'A TCP probe', dns: 'A DNS probe' };
+// Where a probe reaches: a machine, the monitoring stack's own machine, or a service elsewhere.
+const probeTarget = (p) => (p.host ? p.host : p.local ? 'a service on the monitoring stack\'s own machine' : 'a service beyond this network');
+
+// The machines that ask in a DNS view (the view model.mjs dnsAnswer picks by attachment).
+export const viewClients = (data, view) => data.hosts.filter((h) => (h.attachment === 'tailnet' ? 'tailnet' : 'lan') === view).map((h) => h.name);
+const VIEW_TEXT = {
+  lan: 'What a machine at home is told: the LAN address of every machine on the home network, and the tailnet address of one that lives only on the tailnet.',
+  tailnet: 'What a machine away from home is told over Tailscale: the tailnet address of every machine that has one, and the LAN address of the rest, reached through a subnet router.',
+};
+
 // Every entity, keyed by kind:id, with title, lead, parent crumb, facts, and its relations.
-export function entities(data, eco) {
+// `docs` are the public repository's documents (the rendered ones, or their index).
+export function entities(data, eco, docs = []) {
   const out = new Map();
   const add = (kind, id, e) => out.set(key(kind, id), { kind, id, file: file(kind, id), ...e });
   const rules = alertRules(data).rules;
@@ -98,6 +122,41 @@ export function entities(data, eco) {
   }
   for (const r of rules) {
     add('alert', r.alert, { title: r.alert, lead: r.text, text: `${r.group} ${r.severity} ${r.text}`, rule: r });
+  }
+  for (const p of (data.monitoring || {}).blackbox || []) {
+    add('probe', p.name, {
+      title: p.name,
+      lead: `${PROBE_TEXT[p.kind] || `A ${p.kind} probe`} that expects ${p.check}, against ${probeTarget(p)}.`,
+      text: `${p.kind} ${p.check} ${p.host || ''}`,
+      probe: p,
+    });
+  }
+  const obs = data.observability || {};
+  const core = data.dns.resolvers[0];
+  for (const w of obs.watchdog_details || (obs.watchdogs || []).map((h) => ({ host: h, runtime: '' }))) {
+    add('watchdog', w.host, {
+      title: `Watchdog on ${w.host}`,
+      lead: `An independent check on ${w.host}${w.runtime ? ` (${w.runtime})` : ''}: it pages by itself when ${core} or its alert pipeline goes silent.`,
+      text: `watchdog ${w.host} ${w.runtime} ${core}`,
+      watchdog: { host: w.host, runtime: w.runtime, watches: core },
+    });
+  }
+  for (const v of data.dns.views || []) {
+    const clients = viewClients(data, v);
+    add('dns-view', v, {
+      title: `The ${v} view`,
+      lead: VIEW_TEXT[v] || `The ${v} view of ${data.dns.zone}.`,
+      text: `dns view ${v} ${data.dns.zone} ${clients.join(' ')}`,
+      view: { name: v, zone: data.dns.zone, resolvers: data.dns.resolvers, clients },
+    });
+  }
+  for (const d of docs) {
+    add('doc', d.slug, {
+      title: d.title,
+      lead: d.description || `${d.path} in the public repository.`,
+      text: d.text || `${d.path} ${d.description}`,
+      doc: { path: d.path, section: docSection(d.path), description: d.description, audience: d.audience },
+    });
   }
   for (const a of data.adrs || []) {
     add('adr', a.id, { title: `ADR ${a.id}: ${a.title}`, lead: `Status: ${a.status}.`, text: a.title, adr: a });
@@ -256,12 +315,14 @@ export const COMPOSE = {
       { component: 'facts', title: 'Facts', rows: [
         ['Role', L(index, 'role', h.role)], ['Operating system', h.os], ['Architecture', h.arch || '—'],
         ['Attached by', h.attachment], ['On the tailnet', yes(h.tailnet)], ['DNS name', { code: `${h.name}.${data.dns.zone}` }],
+        ['Asks in the DNS view', L(index, 'dns-view', h.attachment === 'tailnet' ? 'tailnet' : 'lan')],
         ['DNS resolver', yes(h.dns_resolver)], ['Metrics agent', yes(h.agent)], ['May page', yes(h.pages)],
-        ['Watchdog', yes(((data.observability || {}).watchdogs || []).includes(h.name))],
+        ['Watchdog', ((data.observability || {}).watchdogs || []).includes(h.name) ? L(index, 'watchdog', h.name, 'yes') : 'no'],
       ] },
       ego(data, index, h.name),
       linksTable(data, index, h.name),
       { component: 'badges', title: 'Services', items: (h.services || []).map((s) => L(index, 'service', s)), empty: 'No declared services.' },
+      { component: 'badges', title: 'Blackbox probes that reach it', items: ((data.monitoring || {}).blackbox || []).filter((p) => p.host === h.name).map((p) => L(index, 'probe', p.name)), empty: 'No blackbox probe reaches it.' },
       routesFrom(data, index, h.name),
       { component: 'table', title: 'Alert rules that can fire here', subtitle: h.pages ? 'A page-severity rule wakes the owner for this machine.' : 'This machine never pages: its rules notify without urgency.', headers: ['Rule', 'Group', 'Severity', 'Summary'], rows: rules.map((r) => [L(index, 'alert', r.alert), r.group, sev(r.severity), r.text]), empty: 'No rule watches this machine.' },
       ...measuredSections(data, index, h.name),
@@ -351,6 +412,59 @@ export const COMPOSE = {
       { component: 'badges', title: `Other tools in ${t.category}`, items: peers.map((m) => L(index, 'tool', m.tool)), empty: 'The only tool of its category.' },
     ];
   },
+  probe(e, data, index) {
+    const p = e.probe;
+    const rules = alertRules(data).rules.filter((r) => r.group === 'probes');
+    return [
+      { component: 'facts', title: 'Facts', rows: [
+        ['Kind', p.kind], ['What it expects', p.check],
+        ['Reaches', p.host ? L(index, 'host', p.host) : probeTarget(p)],
+        ['May page', yes(p.pages)], ['Grace before it alerts', p.grace || 'none'],
+        ['Runs from', ['the blackbox exporter on ', L(index, 'host', data.dns.resolvers[0])]],
+      ] },
+      { component: 'table', title: 'Alert rules over the probes', headers: ['Rule', 'Severity', 'Summary'], rows: rules.map((r) => [L(index, 'alert', r.alert), sev(r.severity), r.text]), empty: 'No rule names the probes.' },
+      { component: 'actions', title: 'See it in context', items: [
+        { text: 'The monitoring pipeline', href: pageHref('observability') },
+        { text: 'Every probe', href: KIND.probe.index },
+      ] },
+    ];
+  },
+  watchdog(e, data, index) {
+    const w = e.watchdog;
+    const others = ((data.observability || {}).watchdogs || []).filter((h) => h !== w.host);
+    return [
+      { component: 'facts', title: 'Facts', rows: [
+        ['Runs on', L(index, 'host', w.host)], ['Runtime', w.runtime || '—'], ['Watches', L(index, 'host', w.watches)],
+        ['Pages', 'by itself, straight to the phone, after five silent minutes or three failed checks in a row'],
+      ] },
+      { component: 'badges', title: 'The other watchdogs it checks', items: others.map((h) => L(index, 'watchdog', h, `on ${h}`)), empty: 'The only watchdog.' },
+      { component: 'actions', title: 'See it in context', items: [
+        { text: 'Break the pipeline in the simulator', href: pageHref('observability') },
+        { text: 'Every watchdog', href: KIND.watchdog.index },
+      ] },
+    ];
+  },
+  'dns-view'(e, data, index) {
+    const v = e.view;
+    const asker = v.clients[0];
+    const rows = asker ? data.hosts.map((t) => {
+      const a = dnsAnswer(data, { client: asker, target: t.name });
+      return [L(index, 'host', t.name), { code: a.fqdn }, a.answer, a.via ? ['through ', L(index, 'host', a.via)] : '—'];
+    }) : [];
+    return [
+      { component: 'facts', title: 'Facts', rows: [
+        ['Zone', { code: v.zone }], ['Answered by', join(v.resolvers.map((r) => L(index, 'host', r)), ', ')],
+        ['Machines that ask in it', String(v.clients.length)],
+        ['Other views', join((data.dns.views || []).filter((x) => x !== v.name).map((x) => L(index, 'dns-view', x)), ', ')],
+      ] },
+      { component: 'badges', title: 'Machines that ask in this view', items: v.clients.map((h) => L(index, 'host', h)), empty: 'No machine asks in this view.' },
+      { component: 'table', title: asker ? `What each name is answered with, asked by ${asker}` : 'What each name is answered with', sort: true, headers: ['Machine', 'Name', 'Answer', 'Reached'], rows, empty: 'No machine asks in this view.' },
+      { component: 'actions', title: 'See it in context', items: [
+        { text: 'Ask it in the DNS simulator', href: pageHref('dns', { client: asker }) },
+        { text: 'Every DNS view', href: KIND['dns-view'].index },
+      ] },
+    ];
+  },
   repo(e, _data, index, eco) {
     const r = e.repo;
     const rel = (eco.relations || []).filter((x) => x.from === r.name || x.to === r.name);
@@ -376,11 +490,16 @@ export const COLUMNS = {
   kind: [['Kind', (e, i) => L(i, 'kind', e.id)], ['Cost', (e) => String(e.linkKind.cost)], ['Links', (e) => String(e.linkKind.links)]],
   port: [['Port', (e, i) => L(i, 'port', e.id, e.title)], ['Machines', (e) => String(e.port.hosts.length)], ['Open on', (e, i) => join(e.port.hosts.map((h) => L(i, 'host', h)), ', ')]],
   node: [['Node', (e, i) => L(i, 'node', e.id)], ['What it is', (e) => e.lead]],
+  probe: [['Probe', (e, i) => L(i, 'probe', e.id)], ['Kind', (e) => e.probe.kind], ['Expects', (e) => e.probe.check], ['Reaches', (e, i) => (e.probe.host ? L(i, 'host', e.probe.host) : probeTarget(e.probe))], ['May page', (e) => yes(e.probe.pages)]],
+  watchdog: [['Watchdog', (e, i) => L(i, 'watchdog', e.id, e.title)], ['Runtime', (e) => e.watchdog.runtime || '—'], ['Watches', (e, i) => L(i, 'host', e.watchdog.watches)]],
+  'dns-view': [['View', (e, i) => L(i, 'dns-view', e.id, e.title)], ['Machines that ask in it', (e) => String(e.view.clients.length)], ['What it is', (e) => e.lead]],
+  doc: [['Document', (e, i) => L(i, 'doc', e.id, e.title)], ['File', (e) => ({ code: e.doc.path })], ['What it is', (e) => e.doc.description], ['For', (e) => e.doc.audience]],
 };
 
-export function catalogue(index, kind) {
+// `keep` narrows the rows (the documents' catalogue is one table per section).
+export function catalogue(index, kind, keep = (_e) => true) {
   const cols = COLUMNS[kind];
-  const rows = [...index.values()].filter((e) => e.kind === kind);
+  const rows = [...index.values()].filter((e) => e.kind === kind && keep(e));
   return { component: 'table', search: true, sort: true, id: `catalogue-${kind}`, headers: cols.map(([h]) => h), rows: rows.map((e) => cols.map(([, f]) => f(e, index))), empty: 'None.' };
 }
 

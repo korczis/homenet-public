@@ -1,6 +1,7 @@
 // The Flowbite Pro page header: breadcrumb (homenet › catalogue › entity), the title with the
 // entity's kind, and the lead. Every page starts with it.
 import { pageHref } from '../../src/lib/links.mjs';
+import { ButtonLink } from '../ui/Button';
 import { Icon } from '../ui/Icon';
 
 export interface Crumb { title: string; href?: string }
@@ -43,10 +44,9 @@ export interface PagerLink { file: string; title: string }
 export function Pager({ prev, next }: { prev: PagerLink | null; next: PagerLink | null }) {
   if (!prev && !next) return null;
   const a = (e: PagerLink | null, dir: 'prev' | 'next') => (e ? (
-    <a href={e.file} rel={dir} data-pager={dir}
-      className="inline-flex items-center gap-2 rounded-lg border border-gray-300 bg-white px-3 py-2 text-sm font-medium text-gray-900 hover:bg-gray-100 dark:border-gray-600 dark:bg-gray-800 dark:text-white dark:hover:bg-gray-700">
+    <ButtonLink href={e.file} rel={dir} data-pager={dir} variant="alternative" className="gap-2">
       {dir === 'prev' ? <Icon name="arrowLeft" className="h-4 w-4" /> : null}{e.title}{dir === 'next' ? <Icon name="arrowRight" className="h-4 w-4" /> : null}
-    </a>
+    </ButtonLink>
   ) : <span />);
   return <nav className="flex justify-between gap-3" aria-label="Previous and next">{a(prev, 'prev')}{a(next, 'next')}</nav>;
 }
