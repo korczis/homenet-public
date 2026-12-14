@@ -1,14 +1,17 @@
 ---
 title: docs
-description: The publishing contract and the README's generated figures.
+description: "The documentation of the public repository: the publishing contract and the README's generated figures."
 audience: maintainers and auditors
 ---
 
 # docs/
 
-- [`publishing.md`](publishing.md): what crosses from the private repository, the two leak gates,
-  the sync procedure and the automation.
-- [`figures/`](figures/): SVG figures of the root README, generated from the public data.
+The documentation of this public repository.
+
+- [`publishing.md`](publishing.md): what crosses from the private repository, the two leak
+  gates, the sync procedure and what this repository does by itself.
+- [`figures/`](figures/README.md): the SVG figures of the root README, generated from the public
+  data.
 
 ## Contents
 

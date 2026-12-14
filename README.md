@@ -424,7 +424,7 @@ Every folder has a `README.md` with frontmatter (`title`, `description`, `audien
 
 | Folder | What it is | For |
 | --- | --- | --- |
-| [`docs/`](docs/) | **docs**: The publishing contract and the README's generated figures. | maintainers and auditors |
+| [`docs/`](docs/) | **docs**: The documentation of the public repository: the publishing contract and the README's generated figures. | maintainers and auditors |
 | [`docs/figures/`](docs/figures/) | **figures**: SVG figures of the root README, rendered at build time by ECharts (server-side) and Cytoscape (headless layout). | readers of the README; maintainers checking a figure's source |
 | [`public/`](public/) | **public**: The anonymised snapshot the public site and README are built from; checked for leaks. | [human, agent] |
 | [`site/`](site/) | **site**: The public site and README generator, derived from public/homenet.json and public/ecosystem.json. | developers who want to build, test or change the site |
