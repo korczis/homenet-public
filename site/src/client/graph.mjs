@@ -17,11 +17,13 @@ export function graphStyle() {
     { selector: 'node.role-nas', style: { 'background-color': violet } },
     { selector: 'node.role-workstation', style: { 'background-color': pink } },
     { selector: 'node.center', style: { 'background-color': red, 'font-weight': 'bold' } },
-    { selector: 'edge', style: { width: 2, 'line-color': t.grid, 'curve-style': 'bezier', label: 'data(kind)', 'font-size': 9, color: t.muted, 'text-rotation': 'autorotate', 'text-background-color': t.surface, 'text-background-opacity': 1 } },
+    { selector: 'edge', style: { width: 2, 'line-color': t.grid, 'curve-style': 'bezier', 'font-size': 10, color: t.muted, 'text-rotation': 'autorotate', 'text-background-color': t.surface, 'text-background-opacity': 1, 'text-background-padding': 2 } },
+    { selector: 'edge.labelled, edge.route, edge.hit, edge.always-labelled', style: { label: 'data(kind)' } },
     { selector: 'edge.kind-wire', style: { 'line-color': blue } },
     { selector: 'edge.kind-slow-wire', style: { 'line-color': blue, 'line-style': 'dashed' } },
     { selector: 'edge.kind-wifi', style: { 'line-color': orange, 'line-style': 'dashed' } },
-    { selector: 'edge.kind-tailnet', style: { 'line-color': green, 'line-style': 'dotted', width: 3 } },
+    { selector: 'edge.kind-tailnet', style: { 'line-color': green, 'line-style': 'dotted', width: 1.5, opacity: 0.35, 'curve-style': 'haystack' } },
+    { selector: 'node.on-tailnet', style: { 'border-width': 3, 'border-color': green } },
     { selector: 'edge.directed', style: { 'target-arrow-shape': 'triangle', 'target-arrow-color': t.muted } },
     { selector: 'node.group-collect', style: { 'background-color': blue } },
     { selector: 'node.group-store', style: { 'background-color': violet } },
@@ -39,7 +41,7 @@ export function graphStyle() {
     { selector: 'edge.route', style: { 'line-color': red, width: 6, 'z-index': 10 } },
     { selector: '.hit', style: { 'line-color': red, 'target-arrow-color': red, width: 5, 'z-index': 9 } },
     { selector: 'node.hit', style: { 'border-width': 4, 'border-color': red } },
-    { selector: 'node:selected', style: { 'border-width': 4, 'border-color': green } },
+    { selector: 'node:selected', style: { 'border-width': 5, 'border-color': t.ink } },
   ];
 }
 

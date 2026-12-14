@@ -26,12 +26,14 @@ function pipelineView(data) {
   const pos = layered(p);
   const cy = mountGraph('pipeline', [
     ...p.nodes.map((n) => ({ data: { id: n.id, label: `${n.label}\n${n.host}`, degree: 4 }, classes: `group-${n.group}` })),
-    ...p.edges.map((e, i) => ({ data: { id: `p${i}`, source: e.from, target: e.to, kind: e.label }, classes: `kind-${e.kind}` })),
+    ...p.edges.map((e, i) => ({ data: { id: `p${i}`, source: e.from, target: e.to, kind: e.label }, classes: `kind-${e.kind}${e.kind === 'watch' ? '' : ' always-labelled'}` })),
   ], { name: 'preset', positions: (n) => pos[n.id()], fit: true, padding: 30, animate: false });
   cy.style().selector('node').style({ 'text-wrap': 'wrap' }).update();
 
   function show(id) {
     const n = p.nodes.find((x) => x.id === id);
+    cy.edges().removeClass('labelled');
+    if (n) cy.getElementById(id).connectedEdges().addClass('labelled');
     if (!n) { panel.classList.add('hidden'); panel.innerHTML = ''; setState({ part: '' }, defaults); return; }
     panel.innerHTML = `<div class="p-4 bg-white rounded-lg shadow sm:p-6 dark:bg-gray-800"><h3 class="mb-2 text-xl font-bold text-gray-900 dark:text-white" data-part-title>${esc(n.label)}</h3><p class="mb-1 text-sm text-gray-500 dark:text-gray-400">runs on ${esc(n.host)}</p><p class="text-base text-gray-500 dark:text-gray-400">${esc(n.text)}</p></div>`;
     panel.classList.remove('hidden');

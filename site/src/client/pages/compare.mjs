@@ -17,7 +17,7 @@ export function options(data, category = '') {
       grid: { left: 8, right: 32, top: 8, bottom: 8, containLabel: true },
       tooltip: { trigger: 'item', formatter: (p) => `${p.name}: ${c.market.filter((m) => m.category === p.name).map((m) => m.tool).join('; ')}` },
       xAxis: { type: 'value', minInterval: 1, ...ax },
-      yAxis: { type: 'category', data: cats.map((k) => k.key), ...ax },
+      yAxis: { type: 'category', data: cats.map((k) => k.key), ...ax, axisLabel: { ...(ax.axisLabel || {}), width: 120, overflow: 'break' } },
       series: [{
         type: 'bar', name: 'tools', barMaxWidth: 28,
         data: cats.map((k) => ({ value: k.value, itemStyle: { color: t.palette[0], opacity: !category || category === k.key ? 1 : 0.25 } })),

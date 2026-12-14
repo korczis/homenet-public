@@ -166,7 +166,7 @@ export function graphElements(data, kinds) {
       id: n.name, label: n.name, role: n.role, virtual: n.virtual,
       os: n.os || '', degree: deg[n.name] || 0,
     },
-    classes: n.virtual ? 'virtual' : `role-${n.role}`,
+    classes: n.virtual ? 'virtual' : `role-${n.role}${n.tailnet ? ' on-tailnet' : ''}`,
   }));
   const es = data.links.filter((l) => !allowed || allowed.has(l.kind)).map((l) => ({
     data: { id: `${l.from}--${l.to}`, source: l.from, target: l.to, kind: l.kind, cost: l.cost },
@@ -466,10 +466,28 @@ export function layered(p, { dx = 180, dy = 90 } = {}) {
   }
   const columns = {};
   for (const n of p.nodes) (columns[layer[n.id]] ||= []).push(n.id);
+  // Barycenter ordering, left to right: a node sits at the mean rank of the nodes feeding it
+  // (watch edges included, so the watchdog's targets line up with it), which keeps most
+  // edges from crossing. Sources keep their declared order.
+  const rank = {};
+  for (const l of Object.keys(columns).map(Number).sort((a, b) => a - b)) {
+    const ids = columns[l];
+    // a node past the first layer is always fed by one already ranked
+    const score = (id) => {
+      const from = p.edges.filter((e) => e.to === id && e.from in rank).map((e) => rank[e.from]);
+      return from.reduce((a, b) => a + b, 0) / from.length;
+    };
+    if (l > 0) ids.sort((a, b) => score(a) - score(b) || ids.indexOf(a) - ids.indexOf(b));
+    ids.forEach((id, i) => { rank[id] = i - (ids.length - 1) / 2; });
+  }
+  const watchers = new Set(p.edges.filter((e) => e.kind === 'watch').map((e) => e.from));
   const pos = {};
-  for (const [l, ids] of Object.entries(columns)) {
+  for (const [l, all] of Object.entries(columns)) {
+    const ids = all.filter((id) => !watchers.has(id));
     ids.forEach((id, i) => { pos[id] = { x: Number(l) * dx, y: Math.round((i - (ids.length - 1) / 2) * dy) }; });
   }
+  const bottom = Math.max(0, ...Object.values(pos).map((q) => q.y));
+  [...watchers].forEach((id, i) => { pos[id] = { x: layer[id] * dx, y: bottom + Math.round(dy * (1.5 + i)) }; });
   return pos;
 }
 

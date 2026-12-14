@@ -40,6 +40,18 @@ describe('pipeline model', () => {
     expect(pos.prometheus.x).toBeGreaterThan(pos.agents.x);
     expect(pos.phone.x).toBeGreaterThan(pos.ntfy.x);
     expect(observabilityFlow(data)).toContain('-.->|watches|');
+    const others = Object.entries(pos).filter(([id]) => id !== 'watchdog').map(([, q]) => q.y);
+    expect(pos.watchdog.y).toBeGreaterThan(Math.max(...others));
+  });
+
+  it('orders a layer by the nodes feeding it, so edges do not cross', () => {
+    const toy = {
+      nodes: ['a', 'b', 'c', 'd'].map((id) => ({ id })),
+      edges: [{ from: 'a', to: 'd', kind: 'data' }, { from: 'b', to: 'c', kind: 'data' }],
+    };
+    const q = m.layered(toy);
+    expect(q.a.y).toBeLessThan(q.b.y);
+    expect(q.d.y).toBeLessThan(q.c.y);
   });
 });
 

@@ -32,10 +32,11 @@ export function card(body, { title = '', subtitle = '', id = '', cls = '' } = {}
   return `<div${id ? ` id="${id}"` : ''} class="p-4 bg-white rounded-lg shadow sm:p-6 xl:p-8 dark:bg-gray-800 ${cls}">${head}${body}</div>`;
 }
 
-export function stat(value, label, href = '') {
+export function stat(value, label, href = '', note = '') {
   const v = `<span class="text-2xl font-bold leading-none text-gray-900 sm:text-3xl dark:text-white tabular-nums" data-stat>${esc(value)}</span>`;
   const l = `<h3 class="text-base font-normal text-gray-500 dark:text-gray-400">${esc(label)}</h3>`;
-  const inner = `<div class="flex items-center"><div class="flex-shrink-0">${v}${l}</div></div>`;
+  const n = note ? `<p class="mt-3 text-sm text-gray-500 dark:text-gray-400" data-stat-note>${note}</p>` : '';
+  const inner = `<div class="flex items-center"><div class="flex-shrink-0">${v}${l}</div></div>${n}`;
   return href
     ? `<a href="${href}" class="block p-4 bg-white rounded-lg shadow sm:p-6 dark:bg-gray-800 hover:bg-gray-100 dark:hover:bg-gray-700">${inner}</a>`
     : `<div class="p-4 bg-white rounded-lg shadow sm:p-6 dark:bg-gray-800">${inner}</div>`;
@@ -54,7 +55,7 @@ export function badge(text, tone = 'gray') {
 
 export function table(headers, rows, { id = '', rowAttrs = [] } = {}) {
   const th = headers.map((h) => `<th scope="col" class="p-4 text-xs font-medium tracking-wider text-left text-gray-500 uppercase dark:text-gray-400">${esc(h)}</th>`).join('');
-  const tr = rows.map((cells, i) => `<tr${rowAttrs[i] ? ` ${rowAttrs[i]}` : ''} class="hover:bg-gray-100 dark:hover:bg-gray-700">${cells.map((c) => `<td class="p-4 text-sm font-normal text-gray-900 whitespace-nowrap dark:text-white">${c}</td>`).join('')}</tr>`).join('');
+  const tr = rows.map((cells, i) => `<tr${rowAttrs[i] ? ` ${rowAttrs[i]}` : ''} class="hover:bg-gray-100 dark:hover:bg-gray-700">${cells.map((c) => `<td class="p-4 text-sm font-normal text-gray-900 dark:text-white ${String(c).replace(/<[^>]*>/g, '').length > 48 ? 'min-w-[16rem] max-w-xl' : 'whitespace-nowrap'}">${c}</td>`).join('')}</tr>`).join('');
   return `<div class="overflow-x-auto rounded-lg"><table${id ? ` id="${id}"` : ''} class="min-w-full divide-y divide-gray-200 dark:divide-gray-600"><thead class="bg-gray-50 dark:bg-gray-700"><tr>${th}</tr></thead><tbody class="bg-white divide-y divide-gray-200 dark:bg-gray-800 dark:divide-gray-700">${tr}</tbody></table></div>`;
 }
 

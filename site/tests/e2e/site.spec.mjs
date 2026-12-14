@@ -76,7 +76,12 @@ test.describe('shell', () => {
   test('the overview shows numbers derived from the data and a rendered diagram', async ({ page }) => {
     await open(page, '');
     const stats = await page.locator('[data-stat]').allTextContents();
-    expect(stats.slice(0, 4)).toEqual([s.hosts, s.links, s.resolvers, s.agents].map(String));
+    expect(stats).toEqual([s.hosts, s.resolvers, s.probes, s.adrs].map(String));
+    const notes = await page.locator('[data-stat-note]').allTextContents();
+    expect(notes).toHaveLength(4);
+    expect(notes[0]).toContain(`${s.tailnet} of them reachable from anywhere`);
+    expect(notes[3]).toContain(`${s.resolutions} findings acted on`);
+    await expect(page.locator('main')).not.toContainText('1 gateway');
     await expect(page.locator('pre[data-mermaid] svg')).toHaveCount(1);
     await toggleTheme(page);
     await reload(page);
@@ -174,9 +179,27 @@ test.describe('network', () => {
 
   test('clicking a machine opens its panel; neighbours and the background navigate', async ({ page }) => {
     await open(page, 'network.html');
+    const look = () => page.evaluate(() => {
+      const cy = window.__graphs.topology;
+      const x = (id) => cy.getElementById(id).position('x');
+      const tree = cy.nodes().not('.virtual').filter((n) => n.connectedEdges().not('.kind-tailnet').nonempty());
+      const away = cy.nodes().not('.virtual').filter((n) => n.connectedEdges().not('.kind-tailnet').empty());
+      return {
+        labelled: cy.edges().filter((e) => e.style('label') !== '').map((e) => e.id()).sort(),
+        ringed: cy.nodes('.on-tailnet').length,
+        rightOfTree: Math.max(...tree.map((n) => n.position('x'))) < Math.min(x('tailnet'), ...away.map((n) => n.position('x'))),
+        coreEdges: cy.getElementById('core').connectedEdges().map((e) => e.id()).sort(),
+      };
+    });
+    const before = await look();
+    expect(before.labelled).toEqual([]);
+    expect(before.ringed).toBe(s.tailnet);
+    expect(before.rightOfTree).toBe(true);
     await clickNode(page, 'topology', 'core');
     await expect(page.locator('[data-panel-title]')).toHaveText('core');
     expect(query(page).get('node')).toBe('core');
+    const after = await look();
+    expect(after.labelled).toEqual(after.coreEdges);
     const core = data.hosts.find((x) => x.name === 'core');
     for (const svc of core.services) {
       await expect(page.locator('[data-panel-services]')).toContainText(svc);
@@ -298,9 +321,21 @@ test.describe('observability pipeline', () => {
     await expect(page.locator('[data-impact]')).toHaveAttribute('data-impact', 'the alert pipeline');
     await page.locator('#break').selectOption(data.dns.resolvers[0]);
     await expect(page.locator('[data-impact]')).toHaveAttribute('data-impact', 'the watchdog');
+    const labels = () => page.evaluate(() => {
+      const cy = window.__graphs.pipeline;
+      const on = (e) => e.style('label') !== '';
+      return { watch: cy.edges('.kind-watch').filter(on).length, data: cy.edges('.kind-data').filter(on).length,
+        dataAll: cy.edges('.kind-data').length, watchdogWatch: cy.getElementById('watchdog').connectedEdges('.kind-watch').length };
+    });
+    const quiet = await labels();
+    expect(quiet.watch).toBe(0);
+    expect(quiet.data).toBe(quiet.dataAll);
+    await clickNode(page, 'pipeline', 'watchdog');
+    expect((await labels()).watch).toBe(quiet.watchdogWatch);
     await clickNode(page, 'pipeline', 'phone');
     await expect(page.locator('[data-part-title]')).toHaveText('phone');
     expect(query(page).get('part')).toBe('phone');
+    expect((await labels()).watch).toBe(0);
     await reload(page);
     await expect(page.locator('[data-part-title]')).toHaveText('phone');
     await expect(page.locator('#break')).toHaveValue(data.dns.resolvers[0]);
@@ -395,7 +430,7 @@ test.describe('install', () => {
     await open(page, 'install.html');
     await expect(page.locator('#install-cmd')).toHaveText(INSTALL);
     await expect(page.locator('[data-step]')).toHaveCount(installSteps(script, data).length);
-    await expect(page.locator('pre[data-mermaid] svg')).toHaveCount(1);
+    await expect(page.locator('pre[data-mermaid]')).toHaveCount(0);
     await expect(page.locator('#hub-gets li')).toHaveCount(5);
     if (script) await expect(page.locator('#install-source')).toBeVisible();
     else await expect(page.getByText('not published yet')).toBeVisible();

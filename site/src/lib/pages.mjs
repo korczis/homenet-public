@@ -6,7 +6,7 @@ import {
   shortestPath, chokepoints, pipeline, installSteps, alertRules, algoglyphPaths, ALGOGLYPH_URL,
   positioning,
 } from './model.mjs';
-import { topology, dnsSequence, observabilityFlow, reviewLoop, toolingFlow, installFlow } from './diagrams.mjs';
+import { topology, dnsSequence, observabilityFlow, reviewLoop, toolingFlow } from './diagrams.mjs';
 import {
   esc, icon, card, stat, badge, table, frame, select, checkbox, alert, highlightShell,
 } from './html.mjs';
@@ -31,6 +31,10 @@ const mermaid = (src) => `<pre class="diagram overflow-x-auto text-sm" data-merm
 const p = (text) => `<p class="mb-4 text-base text-gray-500 dark:text-gray-400">${text}</p>`;
 const grid = (cols, items) => `<div class="grid grid-cols-1 gap-4 ${cols}">${items.join('')}</div>`;
 const plural = (n, one, many = `${one}s`) => `${n} ${n === 1 ? one : many}`;
+// A role as a reader says it, counted: "4 servers", "1 ISP gateway", "1 switch with Wi-Fi".
+const ROLE_NOUN = { gateway: ['ISP gateway'], nas: ['NAS', 'NASes'], 'switch-ap': ['switch with Wi-Fi', 'switches with Wi-Fi'] };
+export const roleText = (role, n) => plural(n, ...(ROLE_NOUN[role] || [role]));
+const roles = (data) => countBy(data.hosts, 'role').map((r) => roleText(r.key, r.value)).join(', ');
 
 function sidebar(active) {
   const items = PAGES.map((pg) => {
@@ -129,10 +133,6 @@ ${body}
 
 export function overview(data) {
   const s = summary(data);
-  const links = PAGES.filter((pg) => pg.id !== 'overview').map((pg) => card(
-    `<p class="mb-4 text-base text-gray-500 dark:text-gray-400">${esc(pg.lead)}</p><a href="${pg.file}" class="inline-flex items-center p-2 text-sm font-medium rounded-lg text-primary-700 hover:bg-gray-100 dark:text-primary-500 dark:hover:bg-gray-700">Open ${esc(pg.title)} ${icon('chevron', 'ml-1 w-4 h-4')}</a>`,
-    { title: pg.title },
-  ));
   const culture = [
     ['One source of truth', 'Every machine is described once, in a private inventory. Configs, diagrams, this site and its README are generated from it; nothing is typed twice.'],
     ['One name per machine', `Every machine has one name under <code>${esc(data.dns.zone)}</code> that works at home and away.`],
@@ -143,25 +143,20 @@ export function overview(data) {
     ['Nothing private published', 'This site shows pseudonyms and design only: no addresses, no real names. A leak gate refuses anything else.'],
   ].map(([t, d]) => `<li class="flex gap-3"><span class="mt-1 w-2 h-2 rounded-full bg-primary-600 flex-shrink-0"></span><div><span class="font-semibold text-gray-900 dark:text-white">${t}.</span> <span class="text-gray-500 dark:text-gray-400">${d}</span></div></li>`).join('');
   return [
-    card(`${p(`homenet is a small home network kept as code. It has ${plural(s.hosts, 'machine')} (${countBy(data.hosts, 'role').map((r) => `${r.value} ${esc(r.key)}`).join(', ')}), joined by ${plural(s.links, 'link')} of ${plural(s.kinds, 'kind')}: cables, Wi-Fi and an encrypted Tailscale tunnel that lets the laptops reach home from anywhere.`)}
+    card(`${p(`homenet is a small home network kept as code. It has ${plural(s.hosts, 'machine')} (${esc(roles(data))}), joined by ${plural(s.links, 'link')} of ${plural(s.kinds, 'kind')}: cables, Wi-Fi and an encrypted Tailscale tunnel that lets the laptops reach home from anywhere.`)}
 ${p(`${plural(s.resolvers, 'server')} (${data.dns.resolvers.map(esc).join(' and ')}) answer DNS for the whole network, so every machine has one stable name. The first also collects metrics and raises alerts; the second watches it. Every change is written down, reviewed and tested before it touches a machine.`)}
 ${p('Everything on this site, every number and every picture, is computed from one public file, <a class="text-primary-700 hover:underline dark:text-primary-500" href="data/homenet.json">homenet.json</a>, which the private repository exports with real names replaced by pseudonyms.')}`, { title: 'A home network, kept as code' }),
     grid('md:grid-cols-2 xl:grid-cols-4', [
-      stat(s.hosts, 'machines', 'network.html'),
-      stat(s.links, 'links', 'network.html'),
-      stat(s.resolvers, 'DNS resolvers', 'dns.html'),
-      stat(s.agents, 'machines with a metrics agent', 'observability.html'),
-      stat(s.tailnet, 'machines on the tailnet', 'network.html'),
-      stat(s.probes, 'external probes', 'observability.html'),
-      stat(s.adrs, 'architecture decisions', 'decisions.html'),
-      stat(s.resolutions, 'binding resolutions', 'decisions.html'),
+      stat(s.hosts, 'machines', 'network.html', `${esc(roles(data))}; ${s.tailnet} of them reachable from anywhere over the tailnet.`),
+      stat(s.resolvers, 'DNS resolvers', 'dns.html', `One name per machine, answered in ${plural(s.views, 'view')}: the LAN address at home, the tailnet address away.`),
+      stat(s.probes, 'probes', 'observability.html', `${plural(s.agents, 'machine')} send their own metrics; ${s.paging} of them may wake someone up.`),
+      stat(s.adrs, 'decisions', 'decisions.html', `Each reviewed in ${plural(s.rounds, 'round')} by independent models and peers; ${s.resolutions} findings acted on.`),
     ]),
     card(mermaid(topology(data)), { title: 'The whole network at a glance', subtitle: 'Drawn from links[]; the interactive version is on the Network page.' }),
     positioning(data).statement
       ? card(`${p(esc(positioning(data).statement))}<a href="compare.html" class="inline-flex items-center p-2 text-sm font-medium rounded-lg text-primary-700 hover:bg-gray-100 dark:text-primary-500 dark:hover:bg-gray-700">How it compares ${icon('chevron', 'ml-1 w-4 h-4')}</a>`, { title: 'What it is, and what it is not', id: 'positioning-statement' })
       : '',
     card(`<ul class="space-y-3">${culture}</ul>`, { title: 'The culture' }),
-    grid('md:grid-cols-2 xl:grid-cols-3', links),
   ].join('\n');
 }
 
@@ -300,10 +295,8 @@ export function compare(data) {
   const item = (title, text, voices) => `<li class="mb-3"><p class="text-gray-900 dark:text-white">${title ? `<b>${esc(title)}.</b> ` : ''}${esc(text)}</p><div class="mt-1">${voiceBadges(voices)}</div></li>`;
   return [
     card(`${p(esc(c.statement))}${p(`This page is consensus round ${c.round}: two independent language-model reviews of the public export (the voices are named on every row), plus the peer sessions that run services on the same machines. homenet keeps what both reviews said it does not do, in the reviewers' own terms.`)}`, { title: 'In one paragraph', id: 'positioning-statement' }),
-    grid('xl:grid-cols-2', [
-      frame('chart-market', 'Tools that solve parts of the same problem', '', { controls, label: `Bar chart of ${c.market.length} tools by category`, height: 'h-80' }),
-      card(market, { title: 'The market, tool by tool', subtitle: 'A bar or the select filters the table.' }),
-    ]),
+    frame('chart-market', 'Tools that solve parts of the same problem', '', { controls, label: `Bar chart of ${c.market.length} tools by category`, height: 'h-72' }),
+    card(market, { title: 'The market, tool by tool', subtitle: 'A bar or the select filters the table.' }),
     grid('xl:grid-cols-2', [
       card(`<ul id="advantages">${c.advantages.map((a) => item(a.title, a.text, a.voices)).join('')}</ul>`, { title: 'What is distinctive', subtitle: 'Points both reviewers made.' }),
       card(`<ul id="not-claims">${c.notClaims.map((n) => item('', n.text, n.voices)).join('')}</ul>`, { title: 'What homenet does not claim', subtitle: 'Claims that would not survive scrutiny.' }),
@@ -334,7 +327,7 @@ export function install(data, script) {
   const steps = installSteps(script, data);
   const owners = steps.filter((st) => st.who === 'owner').length;
   const [core] = data.dns.resolvers;
-  const stepper = `<ol class="relative border-l border-gray-200 dark:border-gray-700 ml-3">${steps.map((st, i) => `<li class="mb-6 ml-6" data-step="${i + 1}"><span class="flex absolute -left-3 justify-center items-center w-6 h-6 rounded-full ring-8 ring-white dark:ring-gray-800 ${st.who === 'owner' ? 'bg-yellow-100 text-yellow-800 dark:bg-yellow-900 dark:text-yellow-300' : 'bg-primary-100 text-primary-800 dark:bg-primary-900 dark:text-primary-300'} text-xs font-bold">${i + 1}</span><h4 class="font-semibold text-gray-900 dark:text-white">${esc(st.title)}</h4><p class="text-sm text-gray-500 dark:text-gray-400">${st.who === 'owner' ? 'done by the owner, after the script' : 'done by the script'}</p></li>`).join('')}</ol>`;
+  const stepper = `<ol class="relative border-l border-gray-200 dark:border-gray-700 ml-3">${steps.map((st, i) => `<li class="mb-6 ml-6" data-step="${i + 1}"><span class="flex absolute -left-3 justify-center items-center w-6 h-6 rounded-full ring-8 ring-white dark:ring-gray-800 ${st.who === 'owner' ? 'bg-yellow-100 text-yellow-800 dark:bg-yellow-900 dark:text-yellow-300' : 'bg-primary-100 text-primary-800 dark:bg-primary-900 dark:text-primary-300'} text-xs font-bold">${i + 1}</span><h4 class="font-semibold text-gray-900 dark:text-white">${esc(st.title.charAt(0).toUpperCase() + st.title.slice(1))}</h4><p class="text-sm text-gray-500 dark:text-gray-400">${st.who === 'owner' ? 'done by the owner, after the script' : 'done by the script'}</p></li>`).join('')}</ol>`;
   const source = script
     ? card(`<pre id="install-source" class="overflow-x-auto p-4 text-sm rounded-lg bg-gray-50 dark:bg-gray-900 sh-code"><code>${highlightShell(script)}</code></pre>`, { title: 'The installer, line by line', subtitle: `Served as <a class="text-primary-700 hover:underline dark:text-primary-500" href="install.sh">install.sh</a>; read it before you run it.` })
     : alert('The installer script is not published yet. This page shows it as soon as public/install.sh exists; the steps below are the design it follows.', 'yellow');
@@ -343,10 +336,7 @@ export function install(data, script) {
 <div class="flex flex-wrap gap-2 items-center"><code id="install-cmd" class="block flex-1 p-3 text-sm rounded-lg bg-gray-100 dark:bg-gray-700 overflow-x-auto whitespace-nowrap">${esc(INSTALL)}</code><button type="button" id="install-copy" class="inline-flex items-center py-2 px-3 text-sm font-medium text-white rounded-lg bg-primary-700 hover:bg-primary-800 focus:ring-4 focus:ring-primary-300 dark:bg-primary-600 dark:hover:bg-primary-700 dark:focus:ring-primary-800">Copy</button></div>`, { title: 'Join with one line' }),
     grid('xl:grid-cols-2', [
       card(stepper, { title: 'The steps' }),
-      card(mermaid(installFlow(steps)), { title: 'The same steps as a flow' }),
-    ]),
-    source,
-    card(`${p(`The ${esc(core)} server also hosts the shared <a class="text-primary-700 hover:underline dark:text-primary-500" href="https://majordomus.dev">Majordomus</a> mesh hub. It is reachable only over the tailnet, never from the internet.`)}
+      card(`${p(`The ${esc(core)} server also hosts the shared <a class="text-primary-700 hover:underline dark:text-primary-500" href="https://majordomus.dev">Majordomus</a> mesh hub. It is reachable only over the tailnet, never from the internet.`)}
 <ul class="space-y-2 text-gray-500 dark:text-gray-400 list-disc ml-5" id="hub-gets">
 <li><b class="text-gray-900 dark:text-white">A place on the board.</b> Every agent session on the machine announces what it works on, so sessions on different machines do not collide.</li>
 <li><b class="text-gray-900 dark:text-white">Work that follows you.</b> Handovers and decisions are published to the hub, so a task started on one machine continues on another.</li>
@@ -354,6 +344,8 @@ export function install(data, script) {
 <li><b class="text-gray-900 dark:text-white">Heavy work elsewhere.</b> A long build can be offloaded to a bigger machine on the mesh.</li>
 <li><b class="text-gray-900 dark:text-white">The same rules everywhere.</b> Every supervised repository carries the same rules and gates, wherever it is checked out.</li>
 </ul>`, { title: 'Majordomus hosting' }),
+    ]),
+    source,
   ].join('\n');
 }
 

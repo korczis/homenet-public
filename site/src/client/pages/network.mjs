@@ -1,6 +1,6 @@
 // Network: the topology as a Cytoscape graph, with the algoglyph shortest paths lit up on it.
 // Parameters in the URL: kinds, layout, node, from, to.
-import { graphElements, linkKinds, neighbours, KIND_TEXT, algoglyphPaths, ALGOGLYPH_URL } from '../../lib/model.mjs';
+import { graphElements, linkKinds, neighbours, nodes, KIND_TEXT, algoglyphPaths, ALGOGLYPH_URL } from '../../lib/model.mjs';
 import { getState, setState, checkedValues, setChecked } from '../layer.mjs';
 import { mountGraph, layoutFor, graphStyle } from '../graph.mjs';
 
@@ -25,6 +25,22 @@ export function routeHtml(g, route, from, to, hidden) {
   return `<div class="p-4 text-sm rounded-lg text-green-800 bg-green-50 dark:bg-gray-800 dark:text-green-400" role="status" data-route-state="shown" data-route-path="${esc(route.path.join(' '))}"><b>${route.path.map(esc).join(' → ')}</b>: cost ${route.cost}, ${route.hops} hop${route.hops === 1 ? '' : 's'}.${note} Computed by <a class="underline" href="${ALGOGLYPH_URL}">algoglyph</a>${g.version ? ` ${esc(g.version)}` : ''}.</div>`;
 }
 
+// The tree runs from the internet down through the wires and Wi-Fi. The tailnet is an overlay:
+// its node, and the machines that reach home only through it, stand in a column to the right.
+export function arrange(cy, layout, root) {
+  if (layout !== 'breadthfirst') { cy.layout(layoutFor(layout, root)).run(); return; }
+  const overlay = cy.edges('.kind-tailnet');
+  const hub = cy.nodes('.virtual').filter((n) => n.id() !== root);
+  const away = cy.nodes().not(hub).filter((n) => n.id() !== root && n.connectedEdges().not(overlay).empty());
+  const tree = cy.elements().not(overlay).not(hub).not(away);
+  tree.layout(layoutFor(layout, root)).run();
+  const bb = tree.nodes().boundingBox();
+  const mid = (bb.y1 + bb.y2) / 2;
+  hub.forEach((n) => n.position({ x: bb.x2 + 160, y: mid }));
+  away.forEach((n, i) => n.position({ x: bb.x2 + 300, y: mid + (i - (away.length - 1) / 2) * 90 }));
+  cy.fit(undefined, 30);
+}
+
 export function init({ data }) {
   const all = linkKinds(data).map((k) => k.kind);
   const g = algoglyphPaths(data);
@@ -38,7 +54,7 @@ export function init({ data }) {
   const layoutSel = document.getElementById('layout');
   layoutSel.value = ['breadthfirst', 'concentric', 'cose'].includes(state.layout) ? state.layout : 'breadthfirst';
   const panel = document.getElementById('node-panel');
-  const root = data.hosts.find((h) => h.role === 'gateway')?.name || 'internet';
+  const root = nodes(data).some((n) => n.name === 'internet') ? 'internet' : data.hosts.find((h) => h.role === 'gateway')?.name;
   let cy = null;
 
   function showRoute() {
@@ -64,11 +80,12 @@ export function init({ data }) {
 
   function select(name) {
     state.node = name || '';
-    cy.elements().removeClass('faded');
+    cy.elements().removeClass('faded labelled');
     cy.nodes().unselect();
     if (state.node && cy.getElementById(state.node).length) {
       const n = cy.getElementById(state.node);
       n.select();
+      n.connectedEdges().addClass('labelled');
       cy.elements().not(n.closedNeighborhood()).addClass('faded');
       panel.innerHTML = panelHtml(data, state.node);
       panel.classList.remove('hidden');
@@ -82,7 +99,8 @@ export function init({ data }) {
 
   function draw() {
     cy?.destroy();
-    cy = mountGraph('topology', graphElements(data, state.kinds), layoutFor(layoutSel.value, root));
+    cy = mountGraph('topology', graphElements(data, state.kinds), { name: 'null' });
+    arrange(cy, layoutSel.value, root);
     cy.on('tap', 'node', (e) => {
       if (fromSel?.value) { fromSel.value = ''; showRoute(); }
       select(e.target.id());
