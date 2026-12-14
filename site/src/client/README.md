@@ -21,7 +21,7 @@ They are served unbundled, so the Playwright coverage maps to these source lines
 | Entry | What it is |
 |---|---|
 | [`pages/`](pages/README.md) | One browser module per page; each declares its parameters and keeps them in the URL. |
-| [`app.mjs`](app.mjs) | Shell behaviour for every page: Flowbite components, theme, Mermaid diagrams, frames, and the |
+| [`app.mjs`](app.mjs) | Shell behaviour for every page: Flowbite components, theme, Mermaid diagrams, frames, and the page's own module, which receives the public data. |
 | [`graph.mjs`](graph.mjs) | Cytoscape helpers shared by the network, route and ecosystem views. |
-| [`layer.mjs`](layer.mjs) | The viz layer: one door to ECharts (ecInit), the validated palette, theme tokens, URL state, |
+| [`layer.mjs`](layer.mjs) | The viz layer: one door to ECharts (ecInit), the validated palette, theme tokens, URL state, and maximizable frames. |
 <!-- gen:contents:end -->

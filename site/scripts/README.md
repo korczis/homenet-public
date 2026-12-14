@@ -26,9 +26,9 @@ audience: developers and CI
 | [`build.mjs`](build.mjs) | Build the static site into site/dist/ from public/homenet.json and public/ecosystem.json. |
 | [`e2e-coverage.mjs`](e2e-coverage.mjs) | Gate every first-party module the site serves on line coverage from the Playwright suite. |
 | [`ecosystem.mjs`](ecosystem.mjs) | Derive public/ecosystem.json: homenet among the owner's related public repositories. |
-| [`figures.mjs`](figures.mjs) | Figures for the public README, rendered at build time from the public data: |
-| [`leak-gate.mjs`](leak-gate.mjs) | Generic public leak gate: refuse any IPv4 literal, IPv6 literal or MAC address (any of the |
+| [`figures.mjs`](figures.mjs) | Figures for the public README, rendered at build time from the public data: ECharts server-side rendering (SVG) for charts, Cytoscape (headless layout) for graphs. |
+| [`leak-gate.mjs`](leak-gate.mjs) | Generic public leak gate: refuse any IPv4 literal, IPv6 literal or MAC address (any of the separators `:` `-` or the dotted xxxx.xxxx.xxxx form). |
 | [`readme.mjs`](readme.mjs) | Generate the public README.md and its figures (docs/figures/*.svg) from the public data. |
-| [`serve.mjs`](serve.mjs) | A minimal static server for dist/ (tests and local preview). Serves under a base path so the |
+| [`serve.mjs`](serve.mjs) | A minimal static server for dist/ (tests and local preview). |
 | [`served.mjs`](served.mjs) | Wait, a bounded number of times, until production serves a given commit (revision.txt). |
 <!-- gen:contents:end -->

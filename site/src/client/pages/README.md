@@ -25,11 +25,11 @@ Every frame also takes `max=<frame id>`.
 <!-- gen:contents:begin -->
 | Entry | What it is |
 |---|---|
-| [`compare.mjs`](compare.mjs) | How it compares: the market tools by category (ECharts), filtered with the table. Parameter in |
-| [`decisions.mjs`](decisions.mjs) | Decisions: the Markdown (rendered at build time) re-rendered by marked in the browser from |
-| [`dns.mjs`](dns.mjs) | DNS: a p5.js model of split-horizon answers. Parameters in the URL: client, target, down. |
-| [`ecosystem.mjs`](ecosystem.mjs) | Ecosystem: homenet at the centre of the owner's related public repositories (Cytoscape), |
-| [`install.mjs`](install.mjs) | Install / join: copy the one-line installer. The steps, the flow and the highlighted source |
+| [`compare.mjs`](compare.mjs) | How it compares: the market tools by category (ECharts), filtered with the table. |
+| [`decisions.mjs`](decisions.mjs) | Decisions: the Markdown (rendered at build time) re-rendered by marked in the browser from its source, and a stacked bar of verdicts per consensus round. |
+| [`dns.mjs`](dns.mjs) | DNS: a p5.js model of split-horizon answers. |
+| [`ecosystem.mjs`](ecosystem.mjs) | Ecosystem: homenet at the centre of the owner's related public repositories (Cytoscape), and the language mix of every public repository (ECharts). |
+| [`install.mjs`](install.mjs) | Install / join: copy the one-line installer. |
 | [`network.mjs`](network.mjs) | Network: the topology as a Cytoscape graph, with the algoglyph shortest paths lit up on it. |
 | [`observability.mjs`](observability.mjs) | Observability: ECharts views of hosts[] and monitoring, through the layer's one door. |
 | [`overview.mjs`](overview.mjs) | The overview page is static text plus a Mermaid diagram; app.mjs renders the diagram. |

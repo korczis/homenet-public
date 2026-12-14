@@ -20,8 +20,8 @@ No number on the site is typed by hand: each comes from a function here.
 <!-- gen:contents:begin -->
 | Entry | What it is |
 |---|---|
-| [`diagrams.mjs`](diagrams.mjs) | Mermaid sources derived from the public data. The site renders them with Mermaid in the |
-| [`html.mjs`](html.mjs) | Small HTML helpers adapted from the Flowbite Pro admin dashboard markup (shell, page header, |
+| [`diagrams.mjs`](diagrams.mjs) | Mermaid sources derived from the public data. |
+| [`html.mjs`](html.mjs) | Small HTML helpers adapted from the Flowbite Pro admin dashboard markup (shell, page header, cards, stat cards, badges, tables). |
 | [`model.mjs`](model.mjs) | Pure derivations over public/homenet.json and public/ecosystem.json. |
-| [`pages.mjs`](pages.mjs) | The page registry and every page's server-rendered body. Node only (scripts/build.mjs). |
+| [`pages.mjs`](pages.mjs) | The page registry and every page's server-rendered body. |
 <!-- gen:contents:end -->

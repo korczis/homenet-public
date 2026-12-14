@@ -18,7 +18,7 @@ Network access is never used: fetches are injected.
 | [`compare.test.mjs`](compare.test.mjs) |  |
 | [`e2e-coverage.test.mjs`](e2e-coverage.test.mjs) |  |
 | [`ecosystem.test.mjs`](ecosystem.test.mjs) |  |
-| [`helpers.mjs`](helpers.mjs) | A minimal public-repository tree in a temporary directory, built from this checkout's public |
+| [`helpers.mjs`](helpers.mjs) | A minimal public-repository tree in a temporary directory, built from this checkout's public data and folder READMEs, for tests that must not depend on the private-side export. |
 | [`install.test.mjs`](install.test.mjs) |  |
 | [`leak-gate.test.mjs`](leak-gate.test.mjs) | Address-shaped fixtures are assembled at run time, so this file passes the gate it tests. |
 | [`model.test.mjs`](model.test.mjs) |  |

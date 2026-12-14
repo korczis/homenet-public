@@ -18,6 +18,6 @@ live site and, with `EXPECT_COMMIT`, checks the served commit.
 <!-- gen:contents:begin -->
 | Entry | What it is |
 |---|---|
-| [`fixtures.mjs`](fixtures.mjs) | A `page` that records V8 coverage of our own client modules (local runs only) and fails the |
-| [`site.spec.mjs`](site.spec.mjs) | Every page in a real browser: real clicks on filters, selects and the graph canvas, deep links |
+| [`fixtures.mjs`](fixtures.mjs) | A `page` that records V8 coverage of our own client modules (local runs only) and fails the test on any console error or uncaught exception. |
+| [`site.spec.mjs`](site.spec.mjs) | Every page in a real browser: real clicks on filters, selects and the graph canvas, deep links reloaded and compared, every frame maximized and restored with Escape. |
 <!-- gen:contents:end -->
