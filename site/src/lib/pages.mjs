@@ -10,6 +10,8 @@ import { topology, dnsSequence, observabilityFlow, reviewLoop, toolingFlow } fro
 import {
   esc, icon, card, stat, badge, table, frame, select, checkbox, alert, highlightShell,
 } from './html.mjs';
+import { KINDS, linkTo, entities, vertexKind, counts } from './routes.mjs';
+import { measuredPage } from './measuredpage.mjs';
 
 export const REPO_URL = 'https://github.com/korczis/homenet-public';
 export const PAGES_URL = 'https://korczis.github.io/homenet-public/';
@@ -18,6 +20,7 @@ export const INSTALL = `curl -fsSL ${PAGES_URL}install.sh | sh`;
 export const PAGES = [
   { id: 'overview', file: 'index.html', title: 'Overview', lead: 'What homenet is and how it is kept.' },
   { id: 'network', file: 'network.html', title: 'Network', lead: 'Every machine and every link, as a graph you can filter.' },
+  { id: 'measured', module: 'catalogue', file: 'measured.html', title: 'Measured', lead: 'What the core sees with nmap, traceroute and fping: reachability, hops, open ports and each machine\'s system.' },
   { id: 'dns', file: 'dns.html', title: 'DNS', lead: 'One name per machine, answered differently at home and away.' },
   { id: 'observability', file: 'observability.html', title: 'Observability', lead: 'What is measured, where it goes, and who gets woken up.' },
   { id: 'decisions', file: 'decisions.html', title: 'Decisions', lead: 'Architecture decisions and the consensus rounds that shaped them.' },
@@ -25,6 +28,14 @@ export const PAGES = [
   { id: 'compare', file: 'compare.html', title: 'How it compares', lead: 'Where homenet stands among the tools that solve the same problems, and what it does not claim.' },
   { id: 'ecosystem', file: 'ecosystem.html', title: 'Ecosystem', lead: 'homenet among the owner\'s related public projects.' },
   { id: 'install', file: 'install.html', title: 'Install / join', lead: 'How a new machine joins homenet, and what it gets from the Majordomus hub.' },
+  { id: 'api', module: 'catalogue', file: 'api.html', title: 'API & MCP', lead: 'The same data for programs and AI agents: a JSON API, OpenAPI, llms.txt and an MCP server.' },
+];
+
+// The sidebar's groups: the story pages, then the catalogue of every entity kind.
+export const GROUPS = [
+  { title: 'Explore', pages: ['overview', 'network', 'measured', 'dns', 'observability'] },
+  { title: 'Why it is so', pages: ['decisions', 'tooling', 'compare', 'ecosystem'] },
+  { title: 'Join and integrate', pages: ['install', 'api'] },
 ];
 
 const mermaid = (src) => `<pre class="diagram overflow-x-auto text-sm" data-mermaid>${esc(src)}</pre>`;
@@ -36,19 +47,32 @@ const ROLE_NOUN = { gateway: ['ISP gateway'], nas: ['NAS', 'NASes'], 'switch-ap'
 export const roleText = (role, n) => plural(n, ...(ROLE_NOUN[role] || [role]));
 const roles = (data) => countBy(data.hosts, 'role').map((r) => roleText(r.key, r.value)).join(', ');
 
-function sidebar(active) {
-  const items = PAGES.map((pg) => {
+const NAV_LINK = 'flex items-center p-2 text-base font-normal text-gray-900 rounded-lg hover:bg-gray-100 group dark:text-gray-200 dark:hover:bg-gray-700';
+const NAV_ICON = 'flex-shrink-0 w-6 h-6 text-gray-500 transition duration-75 group-hover:text-gray-900 dark:text-gray-400 dark:group-hover:text-white';
+
+function sidebar(active, nav) {
+  const pageItem = (pg) => {
     const on = pg.id === active;
-    return `<li><a href="${pg.file}" data-nav="${pg.id}"${on ? ' aria-current="page"' : ''} class="flex items-center p-2 text-base font-normal text-gray-900 rounded-lg hover:bg-gray-100 group dark:text-gray-200 dark:hover:bg-gray-700${on ? ' bg-gray-100 dark:bg-gray-700' : ''}">${icon(pg.id, 'flex-shrink-0 w-6 h-6 text-gray-500 transition duration-75 group-hover:text-gray-900 dark:text-gray-400 dark:group-hover:text-white')}<span class="flex-1 ml-3 whitespace-nowrap">${esc(pg.title)}</span></a></li>`;
-  }).join('');
+    return `<li><a href="${pg.file}" data-nav="${pg.id}"${on ? ' aria-current="page"' : ''} class="${NAV_LINK}${on ? ' bg-gray-100 dark:bg-gray-700' : ''}">${icon(pg.id, NAV_ICON)}<span class="flex-1 ml-3 whitespace-nowrap">${esc(pg.title)}</span></a></li>`;
+  };
+  const groups = GROUPS.map((g) => `<p class="px-2 pt-4 pb-1 text-xs font-semibold text-gray-500 dark:text-gray-400">${esc(g.title)}</p><ul class="space-y-1">${g.pages.map((id) => pageItem(PAGES.find((x) => x.id === id))).join('')}</ul>`).join('');
+  const kindItem = (k) => {
+    const on = nav.activeKind === k.kind;
+    return `<li><a href="${k.index}" data-nav-kind="${k.kind}"${on && active === 'catalogue' ? ' aria-current="page"' : ''} class="${NAV_LINK}${on ? ' bg-gray-100 dark:bg-gray-700' : ''}">${icon(k.icon, NAV_ICON)}<span class="flex-1 ml-3 whitespace-nowrap">${esc(k.plural)}</span><span class="inline-flex justify-center items-center px-2 ml-3 text-xs font-medium rounded-full bg-gray-100 text-gray-800 dark:bg-gray-700 dark:text-gray-300" data-count="${k.kind}">${nav.counts[k.kind]}</span></a></li>`;
+  };
+  const machinesOpen = nav.activeKind === 'host';
+  const machines = `<li><button type="button" class="${NAV_LINK} w-full" aria-controls="machines-list" data-collapse-toggle="machines-list" aria-expanded="${machinesOpen}">${icon('network', NAV_ICON)}<span class="flex-1 ml-3 text-left whitespace-nowrap">Every machine</span><svg class="w-5 h-5" fill="currentColor" viewBox="0 0 20 20" aria-hidden="true"><path fill-rule="evenodd" d="M5.293 7.293a1 1 0 011.414 0L10 10.586l3.293-3.293a1 1 0 111.414 1.414l-4 4a1 1 0 01-1.414 0l-4-4a1 1 0 010-1.414z" clip-rule="evenodd"></path></svg></button>
+<ul id="machines-list" class="${machinesOpen ? '' : 'hidden '}py-2 space-y-1">${nav.hosts.map((h) => `<li><a href="${h.file}" data-nav-host="${esc(h.id)}"${nav.activeId === h.id && machinesOpen ? ' aria-current="page"' : ''} class="flex items-center p-2 pl-11 w-full text-sm font-normal text-gray-900 rounded-lg transition duration-75 hover:bg-gray-100 dark:text-gray-200 dark:hover:bg-gray-700${nav.activeId === h.id && machinesOpen ? ' bg-gray-100 dark:bg-gray-700' : ''}">${esc(h.id)}</a></li>`).join('')}</ul></li>`;
   return `<aside id="sidebar" class="fixed top-0 left-0 z-20 flex flex-col flex-shrink-0 pt-16 w-64 h-full transition-transform -translate-x-full lg:translate-x-0" aria-label="Sidebar">
   <div class="flex relative flex-col flex-1 pt-0 min-h-0 bg-white border-r border-gray-200 dark:bg-gray-800 dark:border-gray-700">
-    <div class="flex overflow-y-auto flex-col flex-1 pt-5 pb-4">
-      <div class="flex-1 px-3 space-y-1 bg-white divide-y divide-gray-200 dark:bg-gray-800 dark:divide-gray-700">
-        <ul class="pb-2 space-y-2">${items}</ul>
-        <div class="pt-2 space-y-2">
-          <a href="${REPO_URL}" class="flex items-center p-2 text-base font-normal text-gray-900 rounded-lg transition duration-75 hover:bg-gray-100 group dark:text-gray-200 dark:hover:bg-gray-700">${icon('link', 'flex-shrink-0 w-6 h-6 text-gray-500 dark:text-gray-400')}<span class="ml-3">Source on GitHub</span></a>
-          <a href="data/homenet.json" class="flex items-center p-2 text-base font-normal text-gray-900 rounded-lg transition duration-75 hover:bg-gray-100 group dark:text-gray-200 dark:hover:bg-gray-700">${icon('link', 'flex-shrink-0 w-6 h-6 text-gray-500 dark:text-gray-400')}<span class="ml-3">The data (JSON)</span></a>
+    <div class="flex overflow-y-auto flex-col flex-1 pt-2 pb-4">
+      <div class="flex-1 px-3 bg-white dark:bg-gray-800">
+        ${groups}
+        <p class="px-2 pt-4 pb-1 text-xs font-semibold text-gray-500 dark:text-gray-400">Catalogue</p>
+        <ul class="space-y-1">${machines}${KINDS.map(kindItem).join('')}</ul>
+        <div class="pt-4 mt-4 space-y-1 border-t border-gray-200 dark:border-gray-700">
+          <a href="${REPO_URL}" class="${NAV_LINK}">${icon('link', NAV_ICON)}<span class="ml-3">Source on GitHub</span></a>
+          <a href="data/homenet.json" class="${NAV_LINK}">${icon('link', NAV_ICON)}<span class="ml-3">The data (JSON)</span></a>
         </div>
       </div>
     </div>
@@ -63,6 +87,12 @@ function navbar() {
       <button id="toggleSidebarMobile" type="button" data-drawer-target="sidebar" data-drawer-toggle="sidebar" aria-controls="sidebar" class="p-2 mr-2 text-gray-600 rounded cursor-pointer lg:hidden hover:text-gray-900 hover:bg-gray-100 focus:bg-gray-100 dark:focus:bg-gray-700 focus:ring-2 focus:ring-gray-100 dark:focus:ring-gray-700 dark:text-gray-400 dark:hover:bg-gray-700 dark:hover:text-white"><span class="sr-only">Open the menu</span><svg class="w-6 h-6" fill="currentColor" viewBox="0 0 20 20" aria-hidden="true"><path fill-rule="evenodd" d="M3 5a1 1 0 011-1h12a1 1 0 110 2H4a1 1 0 01-1-1zM3 10a1 1 0 011-1h6a1 1 0 110 2H4a1 1 0 01-1-1zM3 15a1 1 0 011-1h12a1 1 0 110 2H4a1 1 0 01-1-1z" clip-rule="evenodd"></path></svg></button>
       <a href="index.html" class="flex mr-14 items-center"><span class="inline-flex justify-center items-center mr-3 w-8 h-8 rounded-lg bg-primary-700 text-white font-bold">h</span><span class="self-center text-2xl font-semibold whitespace-nowrap dark:text-white">homenet</span></a>
     </div>
+    <form id="site-search-form" class="hidden md:block md:pl-2 md:w-96 relative" role="search" autocomplete="off">
+      <label for="site-search" class="sr-only">Search</label>
+      <div class="relative"><div class="flex absolute inset-y-0 left-0 items-center pl-3 pointer-events-none"><svg class="w-5 h-5 text-gray-500 dark:text-gray-400" fill="currentColor" viewBox="0 0 20 20" aria-hidden="true"><path fill-rule="evenodd" d="M8 4a4 4 0 100 8 4 4 0 000-8zM2 8a6 6 0 1110.89 3.476l4.817 4.817a1 1 0 01-1.414 1.414l-4.816-4.816A6 6 0 012 8z" clip-rule="evenodd"></path></svg></div>
+      <input type="search" id="site-search" role="combobox" aria-expanded="false" aria-controls="search-results" aria-autocomplete="list" placeholder="Search machines, links, rules…  ( / )" class="bg-gray-50 border border-gray-300 text-gray-900 text-base rounded-lg focus:ring-primary-500 focus:border-primary-500 block w-full pl-10 p-2 dark:bg-gray-700 dark:border-gray-600 dark:placeholder-gray-400 dark:text-white"></div>
+      <ul id="search-results" role="listbox" class="hidden absolute z-50 mt-1 w-full max-h-96 overflow-y-auto bg-white rounded-lg shadow-lg border border-gray-200 divide-y divide-gray-100 dark:bg-gray-700 dark:border-gray-600 dark:divide-gray-600"></ul>
+    </form>
     <div class="flex items-center">
       <a href="${REPO_URL}" class="hidden sm:inline-flex p-2 text-sm font-medium text-gray-500 rounded-lg hover:text-gray-900 hover:bg-gray-100 dark:text-gray-400 dark:hover:text-white dark:hover:bg-gray-700">GitHub</a>
       <button id="theme-toggle" type="button" data-tooltip-target="tooltip-theme" class="text-gray-500 dark:text-gray-400 hover:bg-gray-100 dark:hover:bg-gray-700 focus:outline-none focus:ring-4 focus:ring-gray-200 dark:focus:ring-gray-700 rounded-lg text-sm p-2.5" aria-label="Toggle dark mode">
@@ -76,17 +106,56 @@ function navbar() {
 }
 
 function header(pg) {
-  const crumb = pg.id === 'overview' ? '' : `<li><div class="flex items-center">${icon('chevron', 'w-6 h-6 text-gray-400')}<span class="ml-1 text-sm font-medium text-gray-400 md:ml-2 dark:text-gray-500" aria-current="page">${esc(pg.title)}</span></div></li>`;
+  const trail = pg.crumbs || (pg.id === 'overview' ? [] : [{ title: pg.title }]);
+  const crumb = trail.map((c) => `<li><div class="flex items-center">${icon('chevron', 'w-6 h-6 text-gray-400')}${c.href ? `<a href="${c.href}" class="ml-1 text-sm font-medium text-gray-700 hover:text-gray-900 md:ml-2 dark:text-gray-300 dark:hover:text-white">${esc(c.title)}</a>` : `<span class="ml-1 text-sm font-medium text-gray-400 md:ml-2 dark:text-gray-500" aria-current="page">${esc(c.title)}</span>`}</div></li>`).join('');
   return `<div class="p-4 bg-white block sm:flex items-center justify-between border-b border-gray-200 lg:mt-1.5 dark:bg-gray-800 dark:border-gray-700"><div class="mb-1 w-full">
   <nav class="flex mb-5" aria-label="Breadcrumb"><ol class="inline-flex items-center space-x-1 md:space-x-2">
     <li class="inline-flex items-center"><a href="index.html" class="inline-flex items-center text-gray-700 hover:text-gray-900 dark:text-gray-300 dark:hover:text-white">${icon('overview', 'w-5 h-5 mr-2.5')}homenet</a></li>${crumb}
   </ol></nav>
-  <h1 class="text-xl font-semibold text-gray-900 sm:text-2xl dark:text-white">${esc(pg.title)}</h1>
+  <h1 class="text-xl font-semibold text-gray-900 sm:text-2xl dark:text-white">${pg.kindLabel ? `<span class="mr-2 text-base font-medium text-gray-500 dark:text-gray-400" data-kind-label>${esc(pg.kindLabel)}</span>` : ''}${esc(pg.title)}</h1>
   <p class="mt-2 text-base text-gray-500 dark:text-gray-400">${esc(pg.lead)}</p>
 </div></div>`;
 }
 
-export function shell(pg, body, { built }) {
+function pagerHtml(pg) {
+  if (!pg.pager || (!pg.pager.prev && !pg.pager.next)) return '';
+  const a = (e, dir) => (e ? `<a href="${e.file}" rel="${dir}" data-pager="${dir}" class="inline-flex items-center py-2 px-3 text-sm font-medium text-gray-900 bg-white rounded-lg border border-gray-300 hover:bg-gray-100 dark:bg-gray-800 dark:text-white dark:border-gray-600 dark:hover:bg-gray-700">${dir === 'prev' ? '← ' : ''}${esc(e.title)}${dir === 'next' ? ' →' : ''}</a>` : '<span></span>');
+  return `<nav class="flex justify-between gap-3" aria-label="Previous and next">${a(pg.pager.prev, 'prev')}${a(pg.pager.next, 'next')}</nav>`;
+}
+
+function footerHtml(built, nav) {
+  const col = (title, links) => `<div><h2 class="mb-3 text-sm font-semibold text-gray-900 dark:text-white">${esc(title)}</h2><ul class="space-y-2 text-sm text-gray-500 dark:text-gray-400">${links.map(([t, h]) => `<li><a href="${h}" class="hover:underline">${esc(t)}</a></li>`).join('')}</ul></div>`;
+  const cols = [
+    ...GROUPS.map((g) => col(g.title, g.pages.map((id) => PAGES.find((x) => x.id === id)).map((pg) => [pg.title, pg.file]))),
+    col('Catalogue', KINDS.map((k) => [`${k.plural} (${nav.counts[k.kind]})`, k.index])),
+    col('For machines', [['OpenAPI', 'api/openapi.json'], ['llms.txt', 'llms.txt'], ['Sitemap', 'sitemap.xml'], ['Search index', 'data/search.json'], ['The data (JSON)', 'data/homenet.json']]),
+  ].join('');
+  return `<footer class="p-4 my-6 mx-4 bg-white rounded-lg shadow md:p-6 xl:p-8 dark:bg-gray-800">
+  <div class="grid grid-cols-2 gap-6 mb-6 md:grid-cols-3 xl:grid-cols-5" data-sitemap>${cols}</div>
+  <div class="pt-4 border-t border-gray-200 dark:border-gray-700 md:flex md:items-center md:justify-between">
+  <p class="mb-4 text-sm text-center text-gray-500 dark:text-gray-400 md:mb-0">Derived from <a class="text-primary-700 hover:underline dark:text-primary-500" href="data/homenet.json">public/homenet.json</a> (${esc(built.schema)}), built from commit <code data-commit>${esc(built.commit)}</code>. MIT licence.</p>
+  <a href="${REPO_URL}" class="text-sm text-primary-700 hover:underline dark:text-primary-500">${REPO_URL.replace('https://', '')}</a>
+  </div>
+</footer>`;
+}
+
+// Search engines and link previews: canonical address, OpenGraph, and a schema.org description.
+function seoHead(pg) {
+  const url = `${PAGES_URL}${pg.file === 'index.html' ? '' : pg.file}`;
+  const ld = pg.jsonld || { '@context': 'https://schema.org', '@type': 'WebPage', name: `${pg.title} · homenet`, description: pg.lead, url };
+  return `<link rel="canonical" href="${url}">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="homenet">
+<meta property="og:title" content="${esc(pg.title)} · homenet">
+<meta property="og:description" content="${esc(pg.lead)}">
+<meta property="og:url" content="${url}">
+<meta name="twitter:card" content="summary">
+<script type="application/ld+json">${JSON.stringify(ld).replace(/</g, '\\u003c')}</script>`;
+}
+
+export const NO_NAV = { counts: Object.fromEntries(KINDS.map((k) => [k.kind, 0])), hosts: [], activeKind: null, activeId: null };
+
+export function shell(pg, body, { built, nav = NO_NAV }) {
   return `<!DOCTYPE html>
 <html lang="en">
 <head>
@@ -94,6 +163,7 @@ export function shell(pg, body, { built }) {
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>${esc(pg.title)} · homenet</title>
 <meta name="description" content="${esc(pg.lead)}">
+${seoHead(pg)}
 <script>if (localStorage.getItem('color-theme') === 'dark' || (!('color-theme' in localStorage) && matchMedia('(prefers-color-scheme: dark)').matches)) { document.documentElement.classList.add('dark'); } else { document.documentElement.classList.remove('dark'); }</script>
 <link rel="stylesheet" href="css/site.css">
 <script type="importmap">${JSON.stringify({ imports: {
@@ -106,21 +176,19 @@ export function shell(pg, body, { built }) {
   } })}</script>
 <script type="module" src="js/client/app.mjs"></script>
 </head>
-<body class="bg-gray-50 dark:bg-gray-800" data-page="${pg.id}">
+<body class="bg-gray-50 dark:bg-gray-800" data-page="${pg.module || pg.id}"${pg.entity ? ` data-entity-page="${esc(pg.entity)}"` : ''}>
 ${navbar()}
 <div class="flex overflow-hidden pt-16 bg-gray-50 dark:bg-gray-900">
-${sidebar(pg.id)}
+${sidebar(pg.id, nav)}
 <div id="main-content" class="overflow-y-auto relative w-full h-full bg-gray-50 lg:ml-64 dark:bg-gray-900">
 <main>
 ${header(pg)}
 <div class="px-4 pt-6 space-y-4">
 ${body}
+${pagerHtml(pg)}
 </div>
 </main>
-<footer class="p-4 my-6 mx-4 bg-white rounded-lg shadow md:flex md:items-center md:justify-between md:p-6 xl:p-8 dark:bg-gray-800">
-  <p class="mb-4 text-sm text-center text-gray-500 dark:text-gray-400 md:mb-0">Derived from <a class="text-primary-700 hover:underline dark:text-primary-500" href="data/homenet.json">public/homenet.json</a> (${esc(built.schema)}), built from commit <code data-commit>${esc(built.commit)}</code>. MIT licence.</p>
-  <a href="${REPO_URL}" class="text-sm text-primary-700 hover:underline dark:text-primary-500">${REPO_URL.replace('https://', '')}</a>
-</footer>
+${footerHtml(built, nav)}
 </div>
 </div>
 <div id="frame-backdrop" class="hidden fixed inset-0 z-40 bg-gray-900/50 dark:bg-gray-900/80"></div>
@@ -131,7 +199,14 @@ ${body}
 
 // ---------- page bodies ----------
 
-export function overview(data) {
+// The landing page's map of the site: every kind of thing, how many there are, where to look.
+function catalogueGrid(index) {
+  const n = counts(index);
+  return card(`<p class="mb-4 text-base text-gray-500 dark:text-gray-400">Every machine, link, service, alert rule, decision, open port and related project has its own page, derived from the data and linked from every place that names it. Search any of them with <kbd class="px-1.5 py-0.5 text-xs font-semibold text-gray-800 bg-gray-100 rounded border border-gray-200 dark:bg-gray-600 dark:text-gray-100 dark:border-gray-500">/</kbd>.</p>
+<div class="grid grid-cols-2 gap-3 md:grid-cols-3 xl:grid-cols-6" id="catalogue-grid">${KINDS.map((k) => `<a href="${k.index}" data-catalogue-link="${k.kind}" class="block p-3 rounded-lg border border-gray-200 hover:bg-gray-100 dark:border-gray-700 dark:hover:bg-gray-700"><span class="block text-2xl font-bold text-gray-900 dark:text-white tabular-nums">${n[k.kind]}</span><span class="text-sm text-gray-500 dark:text-gray-400">${esc(k.plural)}</span></a>`).join('')}</div>`, { title: 'Everything has its own page' });
+}
+
+export function overview(data, index = entities(data, {})) {
   const s = summary(data);
   const culture = [
     ['One source of truth', 'Every machine is described once, in a private inventory. Configs, diagrams, this site and its README are generated from it; nothing is typed twice.'],
@@ -152,6 +227,7 @@ ${p('Everything on this site, every number and every picture, is computed from o
       stat(s.probes, 'probes', 'observability.html', `${plural(s.agents, 'machine')} send their own metrics; ${s.paging} of them may wake someone up.`),
       stat(s.adrs, 'decisions', 'decisions.html', `Each reviewed in ${plural(s.rounds, 'round')} by independent models and peers; ${s.resolutions} findings acted on.`),
     ]),
+    catalogueGrid(index),
     card(mermaid(topology(data)), { title: 'The whole network at a glance', subtitle: 'Drawn from links[]; the interactive version is on the Network page.' }),
     positioning(data).statement
       ? card(`${p(esc(positioning(data).statement))}<a href="compare.html" class="inline-flex items-center p-2 text-sm font-medium rounded-lg text-primary-700 hover:bg-gray-100 dark:text-primary-500 dark:hover:bg-gray-700">How it compares ${icon('chevron', 'ml-1 w-4 h-4')}</a>`, { title: 'What it is, and what it is not', id: 'positioning-statement' })
@@ -160,19 +236,19 @@ ${p('Everything on this site, every number and every picture, is computed from o
   ].join('\n');
 }
 
-export function network(data) {
+export function network(data, index = entities(data, {})) {
   const kinds = linkKinds(data);
   const controls = `<div id="kind-filter" class="flex flex-wrap gap-3" role="group" aria-label="Link kinds">${kinds.map((k) => checkbox('kind', k.kind, `${k.kind} (${k.links})`)).join('')}</div>
 ${select('layout', 'Layout', [['breadthfirst', 'tree'], ['concentric', 'rings'], ['cose', 'physics']], { value: 'breadthfirst' })}`;
   const rows = data.hosts.map((h) => [
-    `<a href="network.html?node=${encodeURIComponent(h.name)}" class="font-semibold text-primary-700 hover:underline dark:text-primary-500" data-host-link="${esc(h.name)}">${esc(h.name)}</a>`,
-    esc(h.role), esc(h.os), esc(h.arch || '-'), esc(h.attachment),
+    `${linkTo(index, 'host', h.name)} <a href="network.html?node=${encodeURIComponent(h.name)}" class="ml-1 text-xs text-gray-500 hover:underline dark:text-gray-400" data-host-link="${esc(h.name)}" aria-label="Show ${esc(h.name)} in the graph">graph</a>`,
+    linkTo(index, 'role', h.role), esc(h.os), esc(h.arch || '-'), esc(h.attachment),
     h.tailnet ? badge('yes', 'green') : badge('no'),
     h.dns_resolver ? badge('resolver', 'primary') : '',
-    (h.services || []).map((x) => `<span data-service="${esc(x)}">${badge(x, 'primary')}</span>`).join(' '),
-    neighbours(data, h.name).map((n) => esc(n.name)).join(', '),
+    (h.services || []).map((x) => `<span data-service="${esc(x)}">${linkTo(index, 'service', x)}</span>`).join(', '),
+    neighbours(data, h.name).map((n) => linkTo(index, vertexKind(data, n.name), n.name)).join(', '),
   ]);
-  const legend = kinds.map((k) => `<li><span class="font-semibold text-gray-900 dark:text-white">${esc(k.kind)}</span>: ${esc(k.text)}, routing cost ${k.cost}, ${plural(k.links, 'link')}</li>`).join('');
+  const legend = kinds.map((k) => `<li>${linkTo(index, 'kind', k.kind)}: ${esc(k.text)}, routing cost ${k.cost}, ${plural(k.links, 'link')}</li>`).join('');
   return [
     frame('topology', 'Topology', '', { controls, label: `Network graph of ${nodes(data).length} nodes and ${data.links.length} links`, height: 'h-[32rem]' }),
     `<div id="node-panel" class="hidden" aria-live="polite"></div>`,
@@ -207,7 +283,7 @@ ${p(`The same name has two answers. At home a machine gets the <em>LAN</em> addr
   ].join('\n');
 }
 
-export function observabilityPage(data) {
+export function observabilityPage(data, index = entities(data, {})) {
   const s = summary(data);
   const groupBy = select('group-by', 'Group by', [['role', 'role'], ['os', 'OS family'], ['arch', 'architecture'], ['attachment', 'attachment']], { value: 'role' });
   return [
@@ -221,7 +297,7 @@ ${p(`Only some machines may wake someone up: roles ${data.monitoring.page_roles.
     `<div id="pipeline-result" aria-live="polite">${alert('Click a part to read what it does, or break one to see what goes silent and who still finds out.')}</div>`,
     `<div id="pipeline-panel" class="hidden" aria-live="polite"></div>`,
     card(mermaid(observabilityFlow(data)), { title: 'The same pipeline as a diagram' }),
-    alertsSection(data),
+    alertsSection(data, index),
     grid('xl:grid-cols-2', [
       frame('chart-hosts', 'Machines by group', '', { controls: groupBy, label: 'Bar chart of machines by the chosen grouping', height: 'h-80' }),
       frame('chart-os', 'Operating systems and architectures', '', { label: 'Sunburst of OS families and CPU architectures', height: 'h-80' }),
@@ -238,7 +314,7 @@ const SEVERITY_TEXT = {
   info: 'recorded and shown on dashboards; never a push',
 };
 
-export function alertsSection(data) {
+export function alertsSection(data, index = entities(data, {})) {
   const a = alertRules(data);
   if (!a.rules.length) return '';
   const count = (sev) => a.rules.filter((r) => r.severity === sev).length;
@@ -247,7 +323,7 @@ export function alertsSection(data) {
     card(`${p(`Prometheus evaluates ${plural(a.rules.length, 'alert rule')} in ${plural(a.groups.length, 'group')}. The severity decides who hears about it; the text that reaches the phone is the short summary below, where ‹machine› is the machine's public name and nothing else is added. A bar in the chart filters the table to its severity.`)}<ul class="space-y-2 text-sm text-gray-500 dark:text-gray-400" id="severity-legend">${legend}</ul>`, { title: 'What raises an alarm' }),
     grid('xl:grid-cols-2', [
       frame('chart-alerts', 'Alert rules by group and severity', '', { label: 'Stacked bars of alert rules per group, by severity', height: 'h-80' }),
-      card(`<div class="flex justify-end mb-3">${select('severity', 'Severity', [['', 'all'], ...a.severities.map((x) => [x, x])], { value: '' })}</div>${table(['Rule', 'Group', 'Severity', 'Summary'], a.rules.map((r) => [`<code>${esc(r.alert)}</code>`, esc(r.group), badge(r.severity, SEVERITY_TONE[r.severity] || 'gray'), `<span class="block min-w-[14rem] whitespace-normal">${esc(r.text)}</span>`]), { id: 'alerts-table', rowAttrs: a.rules.map((r) => `data-severity="${esc(r.severity)}"`) })}`, { title: 'The rules' }),
+      card(`<div class="flex justify-end mb-3">${select('severity', 'Severity', [['', 'all'], ...a.severities.map((x) => [x, x])], { value: '' })}</div>${table(['Rule', 'Group', 'Severity', 'Summary'], a.rules.map((r) => [linkTo(index, 'alert', r.alert), esc(r.group), badge(r.severity, SEVERITY_TONE[r.severity] || 'gray'), `<span class="block min-w-[14rem] whitespace-normal">${esc(r.text)}</span>`]), { id: 'alerts-table', rowAttrs: a.rules.map((r) => `data-severity="${esc(r.severity)}"`) })}`, { title: 'The rules' }),
     ]),
   ].join('\n');
 }
@@ -285,12 +361,12 @@ export function tooling(data) {
 const STATUS_TONE = { done: 'green', proven: 'yellow', partly: 'yellow', kept: 'primary', open: 'gray' };
 const voiceBadges = (voices) => voices.map((v) => badge(v.split(' (')[0], 'primary')).join('');
 
-export function compare(data) {
+export function compare(data, index = entities(data, {})) {
   const c = positioning(data);
   if (!c.statement) return alert('No positioning is published yet: the export has no positioning section.', 'yellow');
   const controls = select('category', 'Category', [['', 'all'], ...c.categories.map((k) => [k.key, k.key])], { value: '' });
   const market = table(['Tool', 'Category', 'What it does better than homenet', 'Raised by'],
-    c.market.map((m) => [`<b>${esc(m.tool)}</b>`, esc(m.category), `<span class="block min-w-[16rem] whitespace-normal">${esc(m.better)}</span>`, voiceBadges(m.voices)]),
+    c.market.map((m) => [linkTo(index, 'tool', m.tool), esc(m.category), `<span class="block min-w-[16rem] whitespace-normal">${esc(m.better)}</span>`, voiceBadges(m.voices)]),
     { id: 'market-table', rowAttrs: c.market.map((m) => `data-category="${esc(m.category)}"`) });
   const item = (title, text, voices) => `<li class="mb-3"><p class="text-gray-900 dark:text-white">${title ? `<b>${esc(title)}.</b> ` : ''}${esc(text)}</p><div class="mt-1">${voiceBadges(voices)}</div></li>`;
   return [
@@ -307,11 +383,11 @@ export function compare(data) {
   ].join('\n');
 }
 
-export function ecosystem(eco) {
+export function ecosystem(eco, index = new Map()) {
   const repoCards = eco.repos.map((r) => card(`
 <p class="mb-3 text-sm text-gray-500 dark:text-gray-400">${esc(r.description || 'No description.')}</p>
 <div class="mb-3">${r.language ? badge(r.language, 'primary') : ''}${r.supervised ? badge('Majordomus', 'green') : ''}${badge(r.host)}</div>
-<div class="flex flex-wrap gap-3 text-sm"><a class="text-primary-700 hover:underline dark:text-primary-500" href="${esc(r.url)}">source</a>${r.pages ? `<a class="text-primary-700 hover:underline dark:text-primary-500" href="${esc(r.pages)}">site</a>` : ''}</div>`,
+<div class="flex flex-wrap gap-3 text-sm">${index.has(`repo:${r.name}`) ? `<a class="text-primary-700 hover:underline dark:text-primary-500" href="${index.get(`repo:${r.name}`).file}" data-entity="repo:${esc(r.name)}">details</a>` : ''}<a class="text-primary-700 hover:underline dark:text-primary-500" href="${esc(r.url)}">source</a>${r.pages ? `<a class="text-primary-700 hover:underline dark:text-primary-500" href="${esc(r.pages)}">site</a>` : ''}</div>`,
   { title: r.name, id: `repo-${r.name.replace(/[^A-Za-z0-9-]/g, '-')}` }));
   const kinds = countBy(eco.relations, 'kind');
   const controls = `<div id="relation-filter" class="flex flex-wrap gap-3" role="group" aria-label="Relation kinds">${kinds.map((k) => checkbox('relation', k.key, `${k.key} (${k.value})`)).join('')}</div>`;
@@ -350,15 +426,17 @@ export function install(data, script) {
 }
 
 export function bodies(data, eco, renderMarkdown, script = null) {
+  const index = entities(data, eco);
   return {
-    overview: overview(data),
-    network: network(data),
+    overview: overview(data, index),
+    network: network(data, index),
+    measured: measuredPage(data, index),
     dns: dns(data),
-    observability: observabilityPage(data),
+    observability: observabilityPage(data, index),
     decisions: decisions(data, renderMarkdown),
     tooling: tooling(data),
-    compare: compare(data),
-    ecosystem: ecosystem(eco),
+    compare: compare(data, index),
+    ecosystem: ecosystem(eco, index),
     install: install(data, script),
   };
 }

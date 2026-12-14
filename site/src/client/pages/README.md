@@ -25,10 +25,12 @@ Every frame also takes `max=<frame id>`.
 <!-- gen:contents:begin -->
 | Entry | What it is |
 |---|---|
+| [`catalogue.mjs`](catalogue.mjs) | A catalogue: one searchable, sortable table of every entity of a kind. |
 | [`compare.mjs`](compare.mjs) | How it compares: the market tools by category (ECharts), filtered with the table. |
 | [`decisions.mjs`](decisions.mjs) | Decisions: the Markdown (rendered at build time) re-rendered by marked in the browser from its source, and a stacked bar of verdicts per consensus round. |
 | [`dns.mjs`](dns.mjs) | DNS: a p5.js model of split-horizon answers. |
 | [`ecosystem.mjs`](ecosystem.mjs) | Ecosystem: homenet at the centre of the owner's related public repositories (Cytoscape), and the language mix of every public repository (ECharts). |
+| [`entity.mjs`](entity.mjs) | An entity's own page: every component on it is data-driven (src/lib/routes.mjs composes it, src/lib/components.mjs renders it); this module mounts the interactive ones. |
 | [`install.mjs`](install.mjs) | Install / join: copy the one-line installer. |
 | [`network.mjs`](network.mjs) | Network: the topology as a Cytoscape graph, with the algoglyph shortest paths lit up on it. |
 | [`observability.mjs`](observability.mjs) | Observability: ECharts views of hosts[] and monitoring, through the layer's one door. |

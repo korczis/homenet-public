@@ -8,7 +8,7 @@ export default defineConfig({
     testTimeout: 60_000,
     coverage: {
       provider: 'v8',
-      include: ['src/lib/**/*.mjs', 'scripts/**/*.mjs'],
+      include: ['src/lib/**/*.mjs', 'scripts/**/*.mjs', 'mcp/**/*.mjs'],
       reporter: ['text', 'json-summary', 'json'],
       reportsDirectory: 'coverage/unit',
       thresholds: { lines: 100, functions: 100, statements: 100 },

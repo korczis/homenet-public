@@ -8,6 +8,9 @@
   "engines": {
     "node": ">=22"
   },
+  "bin": {
+    "homenet-mcp": "mcp/server.mjs"
+  },
   "scripts": {
     "build": "node scripts/build.mjs",
     "readme": "node scripts/readme.mjs",
@@ -15,11 +18,13 @@
     "ecosystem": "node scripts/ecosystem.mjs",
     "ecosystem:check": "node scripts/ecosystem.mjs --check",
     "leak": "node scripts/leak-gate.mjs dist",
+    "mcp": "node mcp/server.mjs",
     "test": "vitest run --coverage",
     "e2e": "rm -rf coverage/e2e && playwright test && node scripts/e2e-coverage.mjs",
     "verify": "yarn ecosystem:check && yarn build && yarn readme:check && node scripts/leak-gate.mjs .. && yarn test && yarn e2e"
   },
   "dependencies": {
+    "@modelcontextprotocol/sdk": "1.32.2",
     "cytoscape": "^3.30.4",
     "echarts": "^5.6.0",
     "flowbite": "^2.5.2",

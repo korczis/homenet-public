@@ -16,6 +16,7 @@ audience: anyone curious how a small network can be run with the discipline of a
 | --- | --- |
 | [Overview](https://korczis.github.io/homenet-public/) | What homenet is and how it is kept. |
 | [Network](https://korczis.github.io/homenet-public/network.html) | Every machine and every link, as a graph you can filter. |
+| [Measured](https://korczis.github.io/homenet-public/measured.html) | What the core sees with nmap, traceroute and fping: reachability, hops, open ports and each machine's system. |
 | [DNS](https://korczis.github.io/homenet-public/dns.html) | One name per machine, answered differently at home and away. |
 | [Observability](https://korczis.github.io/homenet-public/observability.html) | What is measured, where it goes, and who gets woken up. |
 | [Decisions](https://korczis.github.io/homenet-public/decisions.html) | Architecture decisions and the consensus rounds that shaped them. |
@@ -23,6 +24,9 @@ audience: anyone curious how a small network can be run with the discipline of a
 | [How it compares](https://korczis.github.io/homenet-public/compare.html) | Where homenet stands among the tools that solve the same problems, and what it does not claim. |
 | [Ecosystem](https://korczis.github.io/homenet-public/ecosystem.html) | homenet among the owner's related public projects. |
 | [Install / join](https://korczis.github.io/homenet-public/install.html) | How a new machine joins homenet, and what it gets from the Majordomus hub. |
+| [API & MCP](https://korczis.github.io/homenet-public/api.html) | The same data for programs and AI agents: a JSON API, OpenAPI, llms.txt and an MCP server. |
+
+**Contents:** [What this is, in plain words](#what-this-is-in-plain-words) · [The network](#the-network) · [Measured, not remembered](#measured-not-remembered) · [DNS: one name, two answers](#dns-one-name-two-answers) · [Observability](#observability) · [Decisions](#decisions) · [Tooling: Majordomus and algoglyph](#tooling-majordomus-and-algoglyph) · [How it compares](#how-it-compares) · [Ecosystem](#ecosystem) · [Join homenet](#join-homenet) · [Every thing has its own page](#every-thing-has-its-own-page) · [How this repository works](#how-this-repository-works) · [Repository map](#repository-map) · [Run it yourself](#run-it-yourself)
 
 ## What this is, in plain words
 
@@ -32,7 +36,8 @@ A household has a handful of computers: a couple of always-on servers, a storage
 - **One name per machine.** Every machine is `<name>.home.arpa`, at home and away.
 - **Measured, not remembered.** A check compares the inventory with the live network and fails on any difference.
 - **Consensus first.** A change starts as a written decision, reviewed by independent language models and by the other agent sessions that run services on the same machines.
-- **Nothing private published.** This repository holds pseudonyms and design only. Two leak gates refuse any address, any MAC and any private name, which the public side knows only as SHA-256 hashes.
+- **Nothing private published.** This repository holds pseudonyms and design only. The private side scans the exact tree for its real private words before every sync, and this repository's CI refuses any address or MAC; the private words themselves are never published, not even hashed.
+- **Every thing has its own page.** Each machine, link, service, alert rule, decision, open port and related project gets a derived, linked, searchable page on [the site](https://korczis.github.io/homenet-public/), with a JSON API, an OpenAPI document, [llms.txt](https://korczis.github.io/homenet-public/llms.txt) and an MCP server for programs and AI agents.
 
 ## The network
 
@@ -85,6 +90,16 @@ flowchart LR
 | nas | nas → switch-ap → core (2) | nas → switch-ap → isp-gateway (2) | - |
 | pi | pi → tailnet → core (4) | pi → isp-gateway (5) | pi → tailnet → ci-runner → switch-ap → nas (6) |
 | switch-ap | switch-ap → core (1) | switch-ap → isp-gateway (1) | switch-ap → nas (1) |
+
+## Measured, not remembered
+
+On 2026-12-14 core measured the network with fping, traceroute and nmap (fping 5, nmap 7, traceroute 2) and read each fleet machine's kernel, OS and load over SSH: 8 of 10 machines answered, 48 TCP ports were open, and the way out is 17 hops long. Silent that day: **laptop-1**, **pi**. [Every number, by machine](https://korczis.github.io/homenet-public/measured.html).
+
+![Round trip per machine](docs/figures/measured.svg)
+
+![Hops to the internet](docs/figures/hops.svg)
+
+![Open ports per machine](docs/figures/ports.svg)
 
 ## DNS: one name, two answers
 
@@ -359,6 +374,29 @@ flowchart TB
 
 **Majordomus hosting.** core hosts the shared [Majordomus](https://majordomus.dev) mesh hub, reachable only over the tailnet. A joined machine gets a place on the board of who works on what, handovers and decisions that follow the work between machines, reviews by peer sessions, offloaded builds, and the same rules and gates in every supervised repository.
 
+## Every thing has its own page
+
+The site derives one page per entity of the data (141 in all) and links it from every place that names it; each kind has a searchable, sortable catalogue, and a global search (`/`) reaches any of them.
+
+![Pages per kind](docs/figures/catalogue.svg)
+
+| Catalogue | What it lists |
+| --- | --- |
+| [Machines](https://korczis.github.io/homenet-public/machines.html) | Every machine of the network, each with its own page. |
+| [Links](https://korczis.github.io/homenet-public/links.html) | Every cable, Wi-Fi association and tailnet tunnel between two nodes. |
+| [Services](https://korczis.github.io/homenet-public/services.html) | What runs on the machines and in the monitoring stack. |
+| [Alert rules](https://korczis.github.io/homenet-public/alerts.html) | Every rule Prometheus evaluates, with who hears about it. |
+| [Decision records](https://korczis.github.io/homenet-public/adrs.html) | The architecture decisions, one page each. |
+| [Consensus rounds](https://korczis.github.io/homenet-public/rounds.html) | The review rounds and the voices in each. |
+| [Tools compared](https://korczis.github.io/homenet-public/tools.html) | The tools that solve parts of the same problem, and what each does better. |
+| [Repositories](https://korczis.github.io/homenet-public/repos.html) | The owner's related public projects. |
+| [Roles](https://korczis.github.io/homenet-public/roles.html) | What each kind of machine is for. |
+| [Link kinds](https://korczis.github.io/homenet-public/link-kinds.html) | How two nodes can be joined, and what each kind costs a route. |
+| [Open ports](https://korczis.github.io/homenet-public/ports.html) | Every TCP port nmap found open from the core, with the machines that answer on it. |
+| [Virtual nodes](https://korczis.github.io/homenet-public/virtual-nodes.html) | The networks machines meet in: the internet and the tailnet. |
+
+For programs: [the JSON API](https://korczis.github.io/homenet-public/api.html) with its [OpenAPI document](https://korczis.github.io/homenet-public/api/openapi.json), [llms.txt](https://korczis.github.io/homenet-public/llms.txt), and an MCP server: `claude mcp add homenet -- node site/mcp/server.mjs`.
+
 ## How this repository works
 
 ```mermaid
@@ -390,6 +428,7 @@ Every folder has a `README.md` with frontmatter (`title`, `description`, `audien
 | [`docs/figures/`](docs/figures/) | **figures**: SVG figures of the root README, rendered at build time by ECharts (server-side) and Cytoscape (headless layout). | readers of the README; maintainers checking a figure's source |
 | [`public/`](public/) | **public**: The anonymised snapshot the public site and README are built from; checked for leaks. | [human, agent] |
 | [`site/`](site/) | **site**: The public site and README generator, derived from public/homenet.json and public/ecosystem.json. | developers who want to build, test or change the site |
+| [`site/mcp/`](site/mcp/) | **mcp**: A stdio MCP server that answers questions about homenet from the public data. | AI agents and the developers who register them |
 | [`site/scripts/`](site/scripts/) | **scripts**: Build, README and figures, leak gate, ecosystem refresh, public export, local server and production wait. | developers and CI |
 | [`site/src/`](site/src/) | **src**: The site's source - the shared data model, server-rendered page bodies, browser modules and styles. | developers changing a page or a view |
 | [`site/src/client/`](site/src/client/) | **client**: Browser modules - the shell (theme, Flowbite, Mermaid), the viz layer and the frames. | developers changing interactivity |

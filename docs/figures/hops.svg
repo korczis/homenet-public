@@ -1,0 +1,109 @@
+<svg width="900" height="340" xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" version="1.1" baseProfile="full" viewBox="0 0 900 340">
+<rect width="900" height="340" x="0" y="0" fill="#ffffff"></rect>
+<path d="M50 270.5L880 270.5" fill="none" pointer-events="visible" stroke="#e5e7eb" class="zr0-cls-0"></path>
+<path d="M50 238.5L880 238.5" fill="none" pointer-events="visible" stroke="#e5e7eb" class="zr0-cls-0"></path>
+<path d="M50 207.5L880 207.5" fill="none" pointer-events="visible" stroke="#e5e7eb" class="zr0-cls-0"></path>
+<path d="M50 175.5L880 175.5" fill="none" pointer-events="visible" stroke="#e5e7eb" class="zr0-cls-0"></path>
+<path d="M50 144.5L880 144.5" fill="none" pointer-events="visible" stroke="#e5e7eb" class="zr0-cls-0"></path>
+<path d="M50 113.5L880 113.5" fill="none" pointer-events="visible" stroke="#e5e7eb" class="zr0-cls-0"></path>
+<path d="M50 81.5L880 81.5" fill="none" pointer-events="visible" stroke="#e5e7eb" class="zr0-cls-0"></path>
+<path d="M50 50.5L880 50.5" fill="none" pointer-events="visible" stroke="#e5e7eb" class="zr0-cls-0"></path>
+<text dominant-baseline="central" text-anchor="middle" style="font-size:12px;font-family:Inter, Segoe UI, Helvetica, Arial, sans-serif;" y="-6" transform="translate(50 35)" fill="#6b7280">ms</text>
+<path d="M50 270.5L880 270.5" fill="none" pointer-events="visible" stroke="#e5e7eb" stroke-linecap="round" class="zr0-cls-0"></path>
+<path d="M50.5 270L50.5 275" fill="none" pointer-events="visible" stroke="#e5e7eb" class="zr0-cls-0"></path>
+<path d="M96.5 270L96.5 275" fill="none" pointer-events="visible" stroke="#e5e7eb" class="zr0-cls-0"></path>
+<path d="M142.5 270L142.5 275" fill="none" pointer-events="visible" stroke="#e5e7eb" class="zr0-cls-0"></path>
+<path d="M188.5 270L188.5 275" fill="none" pointer-events="visible" stroke="#e5e7eb" class="zr0-cls-0"></path>
+<path d="M234.5 270L234.5 275" fill="none" pointer-events="visible" stroke="#e5e7eb" class="zr0-cls-0"></path>
+<path d="M280.5 270L280.5 275" fill="none" pointer-events="visible" stroke="#e5e7eb" class="zr0-cls-0"></path>
+<path d="M326.5 270L326.5 275" fill="none" pointer-events="visible" stroke="#e5e7eb" class="zr0-cls-0"></path>
+<path d="M373.5 270L373.5 275" fill="none" pointer-events="visible" stroke="#e5e7eb" class="zr0-cls-0"></path>
+<path d="M419.5 270L419.5 275" fill="none" pointer-events="visible" stroke="#e5e7eb" class="zr0-cls-0"></path>
+<path d="M465.5 270L465.5 275" fill="none" pointer-events="visible" stroke="#e5e7eb" class="zr0-cls-0"></path>
+<path d="M511.5 270L511.5 275" fill="none" pointer-events="visible" stroke="#e5e7eb" class="zr0-cls-0"></path>
+<path d="M557.5 270L557.5 275" fill="none" pointer-events="visible" stroke="#e5e7eb" class="zr0-cls-0"></path>
+<path d="M603.5 270L603.5 275" fill="none" pointer-events="visible" stroke="#e5e7eb" class="zr0-cls-0"></path>
+<path d="M649.5 270L649.5 275" fill="none" pointer-events="visible" stroke="#e5e7eb" class="zr0-cls-0"></path>
+<path d="M695.5 270L695.5 275" fill="none" pointer-events="visible" stroke="#e5e7eb" class="zr0-cls-0"></path>
+<path d="M741.5 270L741.5 275" fill="none" pointer-events="visible" stroke="#e5e7eb" class="zr0-cls-0"></path>
+<path d="M788.5 270L788.5 275" fill="none" pointer-events="visible" stroke="#e5e7eb" class="zr0-cls-0"></path>
+<path d="M834.5 270L834.5 275" fill="none" pointer-events="visible" stroke="#e5e7eb" class="zr0-cls-0"></path>
+<path d="M880.5 270L880.5 275" fill="none" pointer-events="visible" stroke="#e5e7eb" class="zr0-cls-0"></path>
+<text dominant-baseline="central" text-anchor="end" style="font-size:12px;font-family:Inter, Segoe UI, Helvetica, Arial, sans-serif;" transform="translate(42 270)" fill="#6b7280">0</text>
+<text dominant-baseline="central" text-anchor="end" style="font-size:12px;font-family:Inter, Segoe UI, Helvetica, Arial, sans-serif;" transform="translate(42 238.5714)" fill="#6b7280">5</text>
+<text dominant-baseline="central" text-anchor="end" style="font-size:12px;font-family:Inter, Segoe UI, Helvetica, Arial, sans-serif;" transform="translate(42 207.1429)" fill="#6b7280">10</text>
+<text dominant-baseline="central" text-anchor="end" style="font-size:12px;font-family:Inter, Segoe UI, Helvetica, Arial, sans-serif;" transform="translate(42 175.7143)" fill="#6b7280">15</text>
+<text dominant-baseline="central" text-anchor="end" style="font-size:12px;font-family:Inter, Segoe UI, Helvetica, Arial, sans-serif;" transform="translate(42 144.2857)" fill="#6b7280">20</text>
+<text dominant-baseline="central" text-anchor="end" style="font-size:12px;font-family:Inter, Segoe UI, Helvetica, Arial, sans-serif;" transform="translate(42 112.8571)" fill="#6b7280">25</text>
+<text dominant-baseline="central" text-anchor="end" style="font-size:12px;font-family:Inter, Segoe UI, Helvetica, Arial, sans-serif;" transform="translate(42 81.4286)" fill="#6b7280">30</text>
+<text dominant-baseline="central" text-anchor="end" style="font-size:12px;font-family:Inter, Segoe UI, Helvetica, Arial, sans-serif;" transform="translate(42 50)" fill="#6b7280">35</text>
+<text dominant-baseline="central" text-anchor="end" style="font-size:12px;font-family:Inter, Segoe UI, Helvetica, Arial, sans-serif;" transform="matrix(0.766,-0.643,0.643,0.766,73.0556,278)" fill="#6b7280">core</text>
+<text dominant-baseline="central" text-anchor="end" style="font-size:12px;font-family:Inter, Segoe UI, Helvetica, Arial, sans-serif;" transform="matrix(0.766,-0.643,0.643,0.766,119.1667,278)" fill="#6b7280">isp-gateway</text>
+<text dominant-baseline="central" text-anchor="end" style="font-size:12px;font-family:Inter, Segoe UI, Helvetica, Arial, sans-serif;" transform="matrix(0.766,-0.643,0.643,0.766,165.2778,278)" fill="#6b7280">isp-1</text>
+<text dominant-baseline="central" text-anchor="end" style="font-size:12px;font-family:Inter, Segoe UI, Helvetica, Arial, sans-serif;" transform="matrix(0.766,-0.643,0.643,0.766,211.3889,278)" fill="#6b7280">isp-2</text>
+<text dominant-baseline="central" text-anchor="end" style="font-size:12px;font-family:Inter, Segoe UI, Helvetica, Arial, sans-serif;" transform="matrix(0.766,-0.643,0.643,0.766,257.5,278)" fill="#6b7280">isp-3</text>
+<text dominant-baseline="central" text-anchor="end" style="font-size:12px;font-family:Inter, Segoe UI, Helvetica, Arial, sans-serif;" transform="matrix(0.766,-0.643,0.643,0.766,303.6111,278)" fill="#6b7280">isp-4</text>
+<text dominant-baseline="central" text-anchor="end" style="font-size:12px;font-family:Inter, Segoe UI, Helvetica, Arial, sans-serif;" transform="matrix(0.766,-0.643,0.643,0.766,349.7222,278)" fill="#6b7280">isp-5</text>
+<text dominant-baseline="central" text-anchor="end" style="font-size:12px;font-family:Inter, Segoe UI, Helvetica, Arial, sans-serif;" transform="matrix(0.766,-0.643,0.643,0.766,395.8333,278)" fill="#6b7280">isp-6</text>
+<text dominant-baseline="central" text-anchor="end" style="font-size:12px;font-family:Inter, Segoe UI, Helvetica, Arial, sans-serif;" transform="matrix(0.766,-0.643,0.643,0.766,441.9444,278)" fill="#6b7280">isp-7</text>
+<text dominant-baseline="central" text-anchor="end" style="font-size:12px;font-family:Inter, Segoe UI, Helvetica, Arial, sans-serif;" transform="matrix(0.766,-0.643,0.643,0.766,488.0556,278)" fill="#6b7280">isp-8</text>
+<text dominant-baseline="central" text-anchor="end" style="font-size:12px;font-family:Inter, Segoe UI, Helvetica, Arial, sans-serif;" transform="matrix(0.766,-0.643,0.643,0.766,534.1667,278)" fill="#6b7280">isp-9</text>
+<text dominant-baseline="central" text-anchor="end" style="font-size:12px;font-family:Inter, Segoe UI, Helvetica, Arial, sans-serif;" transform="matrix(0.766,-0.643,0.643,0.766,580.2778,278)" fill="#6b7280">isp-10</text>
+<text dominant-baseline="central" text-anchor="end" style="font-size:12px;font-family:Inter, Segoe UI, Helvetica, Arial, sans-serif;" transform="matrix(0.766,-0.643,0.643,0.766,626.3889,278)" fill="#6b7280">isp-11</text>
+<text dominant-baseline="central" text-anchor="end" style="font-size:12px;font-family:Inter, Segoe UI, Helvetica, Arial, sans-serif;" transform="matrix(0.766,-0.643,0.643,0.766,672.5,278)" fill="#6b7280">isp-12</text>
+<text dominant-baseline="central" text-anchor="end" style="font-size:12px;font-family:Inter, Segoe UI, Helvetica, Arial, sans-serif;" transform="matrix(0.766,-0.643,0.643,0.766,718.6111,278)" fill="#6b7280">isp-13</text>
+<text dominant-baseline="central" text-anchor="end" style="font-size:12px;font-family:Inter, Segoe UI, Helvetica, Arial, sans-serif;" transform="matrix(0.766,-0.643,0.643,0.766,764.7222,278)" fill="#6b7280">isp-14</text>
+<text dominant-baseline="central" text-anchor="end" style="font-size:12px;font-family:Inter, Segoe UI, Helvetica, Arial, sans-serif;" transform="matrix(0.766,-0.643,0.643,0.766,810.8333,278)" fill="#6b7280">isp-15</text>
+<text dominant-baseline="central" text-anchor="end" style="font-size:12px;font-family:Inter, Segoe UI, Helvetica, Arial, sans-serif;" transform="matrix(0.766,-0.643,0.643,0.766,856.9444,278)" fill="#6b7280">internet</text>
+<g clip-path="url(#zr0-1)">
+<path d="M73.1 270L119.2 266.9L211.4 250.5L257.5 257.4L303.6 237.9L349.7 238.6L395.8 238.6L718.6 180.1L764.7 178.9L810.8 80.8L856.9 182" fill="none" pointer-events="visible" stroke="#2a78d6" stroke-width="2" stroke-linejoin="bevel" class="zr0-cls-2"></path>
+</g>
+<path d="M1 0A1 1 0 1 1 1 -0.1A1 1 0 0 1 1 0" transform="matrix(4,0,0,4,73.0556,270)" fill="#fff" stroke="#2a78d6" stroke-width="0.5" ecmeta_series_index="0" ecmeta_data_index="0" ecmeta_ssr_type="chart" class="zr0-cls-3"></path>
+<path d="M1 0A1 1 0 1 1 1 -0.1A1 1 0 0 1 1 0" transform="matrix(4,0,0,4,119.1667,266.8571)" fill="#fff" stroke="#2a78d6" stroke-width="0.5" ecmeta_series_index="0" ecmeta_data_index="1" ecmeta_ssr_type="chart" class="zr0-cls-3"></path>
+<path d="M1 0A1 1 0 1 1 1 -0.1A1 1 0 0 1 1 0" transform="matrix(4,0,0,4,211.3889,250.5143)" fill="#fff" stroke="#2a78d6" stroke-width="0.5" ecmeta_series_index="0" ecmeta_data_index="3" ecmeta_ssr_type="chart" class="zr0-cls-3"></path>
+<path d="M1 0A1 1 0 1 1 1 -0.1A1 1 0 0 1 1 0" transform="matrix(4,0,0,4,257.5,257.4286)" fill="#fff" stroke="#2a78d6" stroke-width="0.5" ecmeta_series_index="0" ecmeta_data_index="4" ecmeta_ssr_type="chart" class="zr0-cls-3"></path>
+<path d="M1 0A1 1 0 1 1 1 -0.1A1 1 0 0 1 1 0" transform="matrix(4,0,0,4,303.6111,237.9429)" fill="#fff" stroke="#2a78d6" stroke-width="0.5" ecmeta_series_index="0" ecmeta_data_index="5" ecmeta_ssr_type="chart" class="zr0-cls-3"></path>
+<path d="M1 0A1 1 0 1 1 1 -0.1A1 1 0 0 1 1 0" transform="matrix(4,0,0,4,349.7222,238.5714)" fill="#fff" stroke="#2a78d6" stroke-width="0.5" ecmeta_series_index="0" ecmeta_data_index="6" ecmeta_ssr_type="chart" class="zr0-cls-3"></path>
+<path d="M1 0A1 1 0 1 1 1 -0.1A1 1 0 0 1 1 0" transform="matrix(4,0,0,4,395.8333,238.5714)" fill="#fff" stroke="#2a78d6" stroke-width="0.5" ecmeta_series_index="0" ecmeta_data_index="7" ecmeta_ssr_type="chart" class="zr0-cls-3"></path>
+<path d="M1 0A1 1 0 1 1 1 -0.1A1 1 0 0 1 1 0" transform="matrix(4,0,0,4,718.6111,180.1143)" fill="#fff" stroke="#2a78d6" stroke-width="0.5" ecmeta_series_index="0" ecmeta_data_index="14" ecmeta_ssr_type="chart" class="zr0-cls-3"></path>
+<path d="M1 0A1 1 0 1 1 1 -0.1A1 1 0 0 1 1 0" transform="matrix(4,0,0,4,764.7222,178.8571)" fill="#fff" stroke="#2a78d6" stroke-width="0.5" ecmeta_series_index="0" ecmeta_data_index="15" ecmeta_ssr_type="chart" class="zr0-cls-3"></path>
+<path d="M1 0A1 1 0 1 1 1 -0.1A1 1 0 0 1 1 0" transform="matrix(4,0,0,4,810.8333,80.8)" fill="#fff" stroke="#2a78d6" stroke-width="0.5" ecmeta_series_index="0" ecmeta_data_index="16" ecmeta_ssr_type="chart" class="zr0-cls-3"></path>
+<path d="M1 0A1 1 0 1 1 1 -0.1A1 1 0 0 1 1 0" transform="matrix(4,0,0,4,856.9445,182)" fill="#fff" stroke="#2a78d6" stroke-width="0.5" ecmeta_series_index="0" ecmeta_data_index="17" ecmeta_ssr_type="chart" class="zr0-cls-3"></path>
+<text dominant-baseline="central" text-anchor="middle" style="font-size:10px;font-family:Inter, Segoe UI, Helvetica, Arial, sans-serif;" y="-5" transform="translate(73.0556 260)" fill="#111827">0</text>
+<text dominant-baseline="central" text-anchor="middle" style="font-size:10px;font-family:Inter, Segoe UI, Helvetica, Arial, sans-serif;" y="-5" transform="translate(119.1667 256.8571)" fill="#111827">0.5</text>
+<text dominant-baseline="central" text-anchor="middle" style="font-size:10px;font-family:Inter, Segoe UI, Helvetica, Arial, sans-serif;" y="-5" transform="translate(211.3889 240.5143)" fill="#111827">3.1</text>
+<text dominant-baseline="central" text-anchor="middle" style="font-size:10px;font-family:Inter, Segoe UI, Helvetica, Arial, sans-serif;" y="-5" transform="translate(257.5 247.4286)" fill="#111827">2</text>
+<text dominant-baseline="central" text-anchor="middle" style="font-size:10px;font-family:Inter, Segoe UI, Helvetica, Arial, sans-serif;" y="-5" transform="translate(303.6111 227.9429)" fill="#111827">5.1</text>
+<text dominant-baseline="central" text-anchor="middle" style="font-size:10px;font-family:Inter, Segoe UI, Helvetica, Arial, sans-serif;" y="-5" transform="translate(349.7222 228.5714)" fill="#111827">5</text>
+<text dominant-baseline="central" text-anchor="middle" style="font-size:10px;font-family:Inter, Segoe UI, Helvetica, Arial, sans-serif;" y="-5" transform="translate(395.8333 228.5714)" fill="#111827">5</text>
+<text dominant-baseline="central" text-anchor="middle" style="font-size:10px;font-family:Inter, Segoe UI, Helvetica, Arial, sans-serif;" y="-5" transform="translate(718.6111 170.1143)" fill="#111827">14.3</text>
+<text dominant-baseline="central" text-anchor="middle" style="font-size:10px;font-family:Inter, Segoe UI, Helvetica, Arial, sans-serif;" y="-5" transform="translate(764.7222 168.8571)" fill="#111827">14.5</text>
+<text dominant-baseline="central" text-anchor="middle" style="font-size:10px;font-family:Inter, Segoe UI, Helvetica, Arial, sans-serif;" y="-5" transform="translate(810.8333 70.8)" fill="#111827">30.1</text>
+<text dominant-baseline="central" text-anchor="middle" style="font-size:10px;font-family:Inter, Segoe UI, Helvetica, Arial, sans-serif;" y="-5" transform="translate(856.9445 172)" fill="#111827">14</text>
+<path d="M-5 -5l566.5 0l0 24l-566.5 0Z" transform="translate(15 11)" fill="rgb(0,0,0)" fill-opacity="0" stroke="#ccc" stroke-width="0" class="zr0-cls-0"></path>
+<text dominant-baseline="central" text-anchor="start" style="font-size:14px;font-family:Inter, Segoe UI, Helvetica, Arial, sans-serif;font-weight:bold;" xml:space="preserve" y="7" transform="translate(15 11)" fill="#111827">The way out: 17 hops from core to the internet (traceroute; unnamed hops are numbered)</text>
+<defs >
+<clipPath id="zr0-1">
+<path d="M49 49l832 0l0 222l-832 0Z" fill="#000" class="zr0-cls-4"></path>
+</clipPath>
+</defs>
+<style ><![CDATA[
+.zr0-cls-0:hover {
+pointer-events:none;
+}
+.zr0-cls-4:hover {
+cursor:pointer;
+fill:rgba(0,0,0,1);
+}
+.zr0-cls-2:hover {
+cursor:pointer;
+}
+.zr0-cls-3:hover {
+cursor:pointer;
+fill:rgba(255,255,255,1);
+}
+
+]]>
+
+</style>
+</svg>

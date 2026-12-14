@@ -78,7 +78,8 @@ describe('main', () => {
 describe('figures', () => {
   it('renders every figure as SVG with labels', () => {
     const all = f.figures(data, eco);
-    expect(Object.keys(all)).toEqual(['topology.svg', 'roles.svg', 'os.svg', 'ecosystem.svg', 'languages.svg']);
+    expect(Object.keys(all)).toEqual(['measured.svg', 'hops.svg', 'ports.svg', 'catalogue.svg', 'topology.svg', 'roles.svg', 'os.svg', 'ecosystem.svg', 'languages.svg']);
+    expect(Object.keys(f.figures({ ...data, measured: null }, eco))).not.toContain('measured.svg');
     for (const svg of Object.values(all)) {
       expect(svg).toMatch(/^<svg/);
       expect((svg.match(/<text/g) || []).length).toBeGreaterThan(3);
@@ -94,5 +95,13 @@ describe('figures', () => {
     expect(svg).toContain('<circle');
     const odd = { ...data, hosts: [...data.hosts.filter((h) => h.role !== 'gateway')], links: data.links };
     expect(f.topologyFigure(odd)).toContain('<svg');
+  });
+});
+
+describe('contents row', () => {
+  it('links every section by the anchor GitHub gives it', () => {
+    expect(r.anchor('DNS: one name, two answers')).toBe('dns-one-name-two-answers');
+    const out = r.withContents(['# t', 'intro', '## A b', 'x', '## C: d']);
+    expect(out[2]).toBe('**Contents:** [A b](#a-b) · [C: d](#c-d)');
   });
 });

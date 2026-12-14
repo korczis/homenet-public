@@ -13,7 +13,11 @@ import { fileURLToPath } from 'node:url';
 import { build as esbuild } from 'esbuild';
 import { marked } from 'marked';
 import { assertSchema } from '../src/lib/model.mjs';
-import { PAGES, bodies, shell } from '../src/lib/pages.mjs';
+import { PAGES, PAGES_URL, bodies, shell } from '../src/lib/pages.mjs';
+import { KINDS, KIND, COMPOSE, entities, crumbs, pager, searchIndex, counts, catalogue } from '../src/lib/routes.mjs';
+import { renderSections } from '../src/lib/components.mjs';
+import { apiPage } from '../src/lib/apipage.mjs';
+import { writeApi } from './api.mjs';
 
 const HERE = dirname(fileURLToPath(import.meta.url));
 export const SITE = resolve(HERE, '..');
@@ -45,10 +49,36 @@ export function readData(root = ROOT) {
   return { data, eco, script };
 }
 
-// Pure: every page's HTML, keyed by file name.
+// The schema.org description of an entity page.
+function jsonld(e, url) {
+  const type = { host: 'Thing', repo: 'SoftwareSourceCode', adr: 'CreativeWork', round: 'Event', tool: 'SoftwareApplication' }[e.kind] || 'Thing';
+  return { '@context': 'https://schema.org', '@type': type, name: e.title, description: e.lead, url, isPartOf: { '@type': 'WebSite', name: 'homenet', url: PAGES_URL } };
+}
+
+// Pure: every page's HTML, keyed by file name: the story pages, one catalogue per entity kind,
+// and one page per entity, each composed from data-driven components (src/lib/routes.mjs).
 export function renderPages(data, eco, built, script = null) {
-  const b = bodies(data, eco, (md) => marked.parse(md), script);
-  return Object.fromEntries(PAGES.map((pg) => [pg.file, shell(pg, b[pg.id], { built })]));
+  const index = entities(data, eco);
+  const b = { ...bodies(data, eco, (md) => marked.parse(md), script), api: apiPage(data) };
+  const base = { counts: counts(index), hosts: [...index.values()].filter((e) => e.kind === 'host'), activeKind: null, activeId: null };
+  const pages = PAGES.map((pg) => [pg.file, shell(pg, b[pg.id], { built, nav: base })]);
+  const catalogues = KINDS.map((k) => [k.index, shell(
+    { id: 'catalogue', module: 'catalogue', file: k.index, title: k.plural, lead: k.lead, crumbs: [{ title: k.plural }] },
+    renderSections([catalogue(index, k.kind)]),
+    { built, nav: { ...base, activeKind: k.kind } },
+  )]);
+  const details = [...index.values()].map((e) => [e.file, shell(
+    { id: 'entity', module: 'entity', entity: `${e.kind}:${e.id}`, file: e.file, title: e.title, lead: e.lead, kindLabel: KIND[e.kind].label, crumbs: crumbs(e), pager: pager(index, e), jsonld: jsonld(e, `${PAGES_URL}${e.file}`) },
+    renderSections(COMPOSE[e.kind](e, data, index, eco)),
+    { built, nav: { ...base, activeKind: e.kind, activeId: e.id } },
+  )]);
+  return Object.fromEntries([...pages, ...catalogues, ...details]);
+}
+
+// Every address of the site, for search engines.
+export function sitemap(files) {
+  const urls = files.map((f) => `  <url><loc>${PAGES_URL}${f === 'index.html' ? '' : f}</loc></url>`).join('\n');
+  return `<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n${urls}\n</urlset>\n`;
 }
 
 export async function bundleVendor(out) {
@@ -86,22 +116,28 @@ export async function build({ out = join(SITE, 'dist'), root = ROOT, env = proce
   const built = { schema: data.schema, commit: commitOf(env, root) };
   rmSync(out, { recursive: true, force: true });
   mkdirSync(join(out, 'data'), { recursive: true });
-  for (const [file, html] of Object.entries(renderPages(data, eco, built, script))) {
+  const rendered = renderPages(data, eco, built, script);
+  for (const [file, html] of Object.entries(rendered)) {
     writeFileSync(join(out, file), html);
   }
+  writeFileSync(join(out, 'sitemap.xml'), sitemap(Object.keys(rendered)));
+  writeFileSync(join(out, 'robots.txt'), `User-agent: *\nAllow: /\nSitemap: ${PAGES_URL}sitemap.xml\n`);
+  writeFileSync(join(out, 'data/search.json'), `${JSON.stringify(searchIndex(entities(data, eco), PAGES))}\n`);
   writeFileSync(join(out, 'data/homenet.json'), `${JSON.stringify(data, null, 2)}\n`);
   writeFileSync(join(out, 'data/ecosystem.json'), `${JSON.stringify(eco, null, 2)}\n`);
+  writeApi(out, data, eco, built);
   writeFileSync(join(out, 'revision.txt'), `${built.commit}\n`);
   if (script !== null) writeFileSync(join(out, 'install.sh'), script);
   writeFileSync(join(out, '.nojekyll'), '');
   mkdirSync(join(out, 'js/lib'), { recursive: true });
   cpSync(join(SITE, 'src/lib/model.mjs'), join(out, 'js/lib/model.mjs'));
+  cpSync(join(SITE, 'src/lib/routes.mjs'), join(out, 'js/lib/routes.mjs'));
   cpSync(join(SITE, 'src/client'), join(out, 'js/client'), { recursive: true });
   if (assets) {
     await bundleVendor(out);
     compileCss(out);
   }
-  return { out, pages: PAGES.length, commit: built.commit };
+  return { out, pages: Object.keys(rendered).length, commit: built.commit };
 }
 
 export async function main(argv, { log = console.log } = {}) {

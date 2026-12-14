@@ -6,6 +6,7 @@ import cytoscape from 'cytoscape';
 import {
   graphElements, observability, ecosystemGraph, ringLayout, linkKinds, PALETTE,
 } from '../src/lib/model.mjs';
+import { KINDS, entities } from '../src/lib/routes.mjs';
 
 const INK = '#111827';
 const MUTED = '#6b7280';
@@ -172,8 +173,68 @@ export function ecosystemFigure(eco) {
   });
 }
 
+// What the core measured: average round trip per machine over the LAN and the tailnet.
+export function measuredFigure(data) {
+  const m = data.measured;
+  const hosts = m.hosts.filter((h) => h.name !== m.vantage);
+  const avg = (p) => (p && p.rtt_ms ? p.rtt_ms.avg : null);
+  return renderEcharts({
+    title: { text: `Round trip from ${m.vantage}, ${m.measured_at} (fping; a gap is a machine that did not answer)`, left: 10, top: 6, textStyle: { fontSize: 14, color: INK } },
+    legend: { top: 30, right: 10, textStyle: { color: MUTED } },
+    grid: { left: 10, right: 60, top: 60, bottom: 10, containLabel: true },
+    xAxis: { type: 'value', name: 'ms', nameTextStyle: { color: MUTED }, ...axis },
+    yAxis: { type: 'category', inverse: true, data: hosts.map((h) => h.name), ...axis, axisLabel: { color: INK } },
+    series: [['LAN', 'lan'], ['tailnet', 'tailnet']].map(([name, k]) => ({ name, type: 'bar', barMaxWidth: 14, label: { show: true, position: 'right', color: INK, formatter: (p) => (p.value === null || p.value === undefined ? '' : `${p.value} ms`) }, data: hosts.map((h) => avg(h[k])) })),
+  }, 720, 60 + hosts.length * 34);
+}
+
+// The way out: round trip per traceroute hop from the core to the internet.
+export function hopsFigure(data) {
+  const m = data.measured;
+  const hops = [{ name: m.vantage, rtt_ms: 0 }, ...m.internet.hops];
+  return renderEcharts({
+    title: { text: `The way out: ${m.internet.hops.length} hops from ${m.vantage} to the internet (traceroute; unnamed hops are numbered)`, left: 10, top: 6, textStyle: { fontSize: 14, color: INK } },
+    grid: { left: 50, right: 20, top: 50, bottom: 70 },
+    xAxis: { type: 'category', data: hops.map((h) => h.name), ...axis, axisLabel: { color: MUTED, rotate: 40 } },
+    yAxis: { type: 'value', name: 'ms', nameTextStyle: { color: MUTED }, ...axis },
+    series: [{ type: 'line', connectNulls: true, symbolSize: 8, lineStyle: { width: 2 }, label: { show: true, position: 'top', color: INK, fontSize: 10, formatter: (p) => (p.value === null ? '' : `${p.value}`) }, data: hops.map((h) => h.rtt_ms) }],
+  }, 900, 340);
+}
+
+// Open TCP ports per machine (nmap connect scan): a cell is a port that answered.
+export function portsFigure(data) {
+  const m = data.measured;
+  const hosts = m.hosts.filter((h) => h.services.length);
+  const ports = [...new Set(hosts.flatMap((h) => h.services.map((s) => s.port)))].sort((a, b) => a - b);
+  const cells = hosts.flatMap((h, y) => h.services.map((s) => [ports.indexOf(s.port), y, 1]));
+  return renderEcharts({
+    title: { text: `Open TCP ports seen from ${m.vantage} (nmap, ${cells.length} in all)`, left: 10, top: 6, textStyle: { fontSize: 14, color: INK } },
+    grid: { left: 90, right: 20, top: 44, bottom: 60 },
+    xAxis: { type: 'category', data: ports.map(String), ...axis, axisLabel: { color: MUTED, rotate: 60, fontSize: 10 }, splitArea: { show: false } },
+    yAxis: { type: 'category', data: hosts.map((h) => h.name), ...axis, axisLabel: { color: INK } },
+    visualMap: { show: false, min: 0, max: 1, inRange: { color: [C[0]] } },
+    series: [{ type: 'heatmap', data: cells, itemStyle: { borderColor: '#ffffff', borderWidth: 2 } }],
+  }, 900, 80 + hosts.length * 30);
+}
+
+// Pages per kind of thing: the size of the site's catalogue.
+export function catalogueFigure(index, kinds) {
+  const rows = kinds.map((k) => ({ name: k.plural, value: [...index.values()].filter((e) => e.kind === k.kind).length }));
+  return renderEcharts({
+    title: { text: `${index.size} entity pages, one per thing in the data`, left: 10, top: 6, textStyle: { fontSize: 14, color: INK } },
+    grid: { left: 10, right: 40, top: 40, bottom: 10, containLabel: true },
+    xAxis: { type: 'value', ...axis },
+    yAxis: { type: 'category', inverse: true, data: rows.map((r) => r.name), ...axis, axisLabel: { color: INK } },
+    series: [{ type: 'bar', barMaxWidth: 14, label: { show: true, position: 'right', color: INK }, data: rows.map((r) => r.value) }],
+  }, 720, 50 + rows.length * 26);
+}
+
 export function figures(data, eco) {
+  const index = entities(data, eco);
+  const measured = data.measured ? { 'measured.svg': measuredFigure(data), 'hops.svg': hopsFigure(data), 'ports.svg': portsFigure(data) } : {};
   return {
+    ...measured,
+    'catalogue.svg': catalogueFigure(index, KINDS),
     'topology.svg': topologyFigure(data),
     'roles.svg': rolesFigure(data),
     'os.svg': osFigure(data),

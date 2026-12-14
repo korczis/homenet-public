@@ -64,11 +64,14 @@ describe('pages', () => {
   const md = (s) => marked.parse(s);
 
   it('renders every page in the shell', () => {
-    const b = p.bodies(data, eco, md);
-    expect(Object.keys(b)).toEqual(p.PAGES.map((x) => x.id));
+    // the API page comes from the build (src/lib/api.mjs imports this module)
+    const b = { ...p.bodies(data, eco, md), api: '' };
+    expect(Object.keys(b).sort()).toEqual(p.PAGES.map((x) => x.id).sort());
     for (const pg of p.PAGES) {
       const html = p.shell(pg, b[pg.id], { built: { schema: data.schema, commit: 'abc' } });
-      expect(html).toContain(`data-page="${pg.id}"`);
+      expect(html).toContain(`data-page="${pg.module || pg.id}"`);
+      expect(html).toContain('<link rel="canonical"');
+      expect(html).toContain('application/ld+json');
       expect(html).toContain('aria-current="page"');
       expect(html).toContain('<code data-commit>abc</code>');
     }

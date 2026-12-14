@@ -382,6 +382,630 @@
       "to": "laptop-2"
     }
   ],
+  "measured": {
+    "hosts": [
+      {
+        "lan": {
+          "hops": [],
+          "loss": 0.0,
+          "rtt_ms": {
+            "avg": 0.2,
+            "max": 0.3,
+            "min": 0.2
+          }
+        },
+        "name": "ci-runner",
+        "services": [
+          {
+            "name": "ssh",
+            "port": 22,
+            "proto": "tcp"
+          },
+          {
+            "name": "cslistener",
+            "port": 9000,
+            "proto": "tcp"
+          },
+          {
+            "name": "tor-orport",
+            "port": 9001,
+            "proto": "tcp"
+          },
+          {
+            "name": "zeus-admin",
+            "port": 9090,
+            "proto": "tcp"
+          }
+        ],
+        "system": {
+          "cores": 8,
+          "disk_gb": 453.3,
+          "disk_used_pct": 98,
+          "kernel": "Linux 7.0.0-44-generic",
+          "load1": 2.38,
+          "machine": "x86_64",
+          "mem_gb": 15.6,
+          "os": "Linux Mint 22.3",
+          "uptime_days": 1.0
+        },
+        "tailnet": {
+          "hops": [
+            {
+              "name": "ci-runner",
+              "rtt_ms": 1.0
+            }
+          ],
+          "loss": 0.0,
+          "rtt_ms": {
+            "avg": 0.7,
+            "max": 0.8,
+            "min": 0.6
+          }
+        },
+        "up": true
+      },
+      {
+        "lan": {
+          "hops": [
+            {
+              "name": "core",
+              "rtt_ms": 0.0
+            }
+          ],
+          "loss": 0.0,
+          "rtt_ms": {
+            "avg": 0.0,
+            "max": 0.0,
+            "min": 0.0
+          }
+        },
+        "name": "core",
+        "services": [
+          {
+            "name": "ssh",
+            "port": 22,
+            "proto": "tcp"
+          },
+          {
+            "name": "smtp",
+            "port": 25,
+            "proto": "tcp"
+          },
+          {
+            "name": "domain",
+            "port": 53,
+            "proto": "tcp"
+          },
+          {
+            "name": "http",
+            "port": 80,
+            "proto": "tcp"
+          },
+          {
+            "name": "rpcbind",
+            "port": 111,
+            "proto": "tcp"
+          },
+          {
+            "name": "https",
+            "port": 443,
+            "proto": "tcp"
+          },
+          {
+            "name": "zeus-admin",
+            "port": 9090,
+            "proto": "tcp"
+          }
+        ],
+        "system": {
+          "cores": 4,
+          "disk_gb": 1816.5,
+          "disk_used_pct": 60,
+          "kernel": null,
+          "load1": 3.37,
+          "machine": "x86_64",
+          "mem_gb": 46.9,
+          "os": "Ubuntu 24.04.5 LTS",
+          "uptime_days": 0.5
+        },
+        "tailnet": {
+          "hops": [
+            {
+              "name": "core",
+              "rtt_ms": 0.1
+            }
+          ],
+          "loss": 0.0,
+          "rtt_ms": {
+            "avg": 0.0,
+            "max": 0.0,
+            "min": 0.0
+          }
+        },
+        "up": true
+      },
+      {
+        "lan": {
+          "hops": [
+            {
+              "name": "desktop",
+              "rtt_ms": 0.3
+            }
+          ],
+          "loss": 0.0,
+          "rtt_ms": {
+            "avg": 0.2,
+            "max": 0.3,
+            "min": 0.2
+          }
+        },
+        "name": "desktop",
+        "services": [
+          {
+            "name": "ssh",
+            "port": 22,
+            "proto": "tcp"
+          },
+          {
+            "name": "domain",
+            "port": 53,
+            "proto": "tcp"
+          },
+          {
+            "name": "kerberos-sec",
+            "port": 88,
+            "proto": "tcp"
+          },
+          {
+            "name": "microsoft-ds",
+            "port": 445,
+            "proto": "tcp"
+          },
+          {
+            "name": "postgresql",
+            "port": 5432,
+            "proto": "tcp"
+          },
+          {
+            "name": "vnc",
+            "port": 5900,
+            "proto": "tcp"
+          }
+        ],
+        "system": {
+          "cores": 4,
+          "disk_gb": 233.5,
+          "disk_used_pct": 94,
+          "kernel": "Darwin 22.6.0",
+          "load1": 5.31,
+          "machine": "x86_64",
+          "mem_gb": 32.0,
+          "os": "macOS 13.7.8",
+          "uptime_days": 16.4
+        },
+        "tailnet": {
+          "hops": [
+            {
+              "name": "desktop",
+              "rtt_ms": 1.8
+            }
+          ],
+          "loss": 0.0,
+          "rtt_ms": {
+            "avg": 0.6,
+            "max": 0.6,
+            "min": 0.4
+          }
+        },
+        "up": true
+      },
+      {
+        "lan": {
+          "hops": [
+            {
+              "name": "edge-ai",
+              "rtt_ms": 0.8
+            }
+          ],
+          "loss": 0.0,
+          "rtt_ms": {
+            "avg": 0.4,
+            "max": 0.5,
+            "min": 0.3
+          }
+        },
+        "name": "edge-ai",
+        "services": [
+          {
+            "name": "ssh",
+            "port": 22,
+            "proto": "tcp"
+          },
+          {
+            "name": "rpcbind",
+            "port": 111,
+            "proto": "tcp"
+          },
+          {
+            "name": "postgresql",
+            "port": 5432,
+            "proto": "tcp"
+          },
+          {
+            "name": "http-proxy",
+            "port": 8080,
+            "proto": "tcp"
+          },
+          {
+            "name": "cslistener",
+            "port": 9000,
+            "proto": "tcp"
+          },
+          {
+            "name": "zeus-admin",
+            "port": 9090,
+            "proto": "tcp"
+          }
+        ],
+        "system": {
+          "cores": 6,
+          "disk_gb": 906.4,
+          "disk_used_pct": 10,
+          "kernel": "Linux 4.9.253-tegra",
+          "load1": 0.83,
+          "machine": "aarch64",
+          "mem_gb": 7.7,
+          "os": "Ubuntu 18.04.6 LTS",
+          "uptime_days": 0.9
+        },
+        "tailnet": {
+          "hops": [
+            {
+              "name": "edge-ai",
+              "rtt_ms": 5.4
+            }
+          ],
+          "loss": 0.0,
+          "rtt_ms": {
+            "avg": 1.1,
+            "max": 1.5,
+            "min": 0.9
+          }
+        },
+        "up": true
+      },
+      {
+        "lan": {
+          "hops": [
+            {
+              "name": "isp-gateway",
+              "rtt_ms": 0.6
+            }
+          ],
+          "loss": 0.0,
+          "rtt_ms": {
+            "avg": 0.7,
+            "max": 0.7,
+            "min": 0.6
+          }
+        },
+        "name": "isp-gateway",
+        "services": [
+          {
+            "name": "domain",
+            "port": 53,
+            "proto": "tcp"
+          },
+          {
+            "name": "http",
+            "port": 80,
+            "proto": "tcp"
+          }
+        ],
+        "system": null,
+        "tailnet": null,
+        "up": true
+      },
+      {
+        "lan": null,
+        "name": "laptop-1",
+        "services": [],
+        "system": null,
+        "tailnet": {
+          "hops": [],
+          "loss": 1.0,
+          "rtt_ms": null
+        },
+        "up": false
+      },
+      {
+        "lan": null,
+        "name": "laptop-2",
+        "services": [
+          {
+            "name": "ssh",
+            "port": 22,
+            "proto": "tcp"
+          },
+          {
+            "name": "domain",
+            "port": 53,
+            "proto": "tcp"
+          },
+          {
+            "name": "upnp",
+            "port": 5000,
+            "proto": "tcp"
+          },
+          {
+            "name": "postgresql",
+            "port": 5432,
+            "proto": "tcp"
+          },
+          {
+            "name": "vnc",
+            "port": 5900,
+            "proto": "tcp"
+          },
+          {
+            "name": "afs3-fileserver",
+            "port": 7000,
+            "proto": "tcp"
+          }
+        ],
+        "system": {
+          "cores": 18,
+          "disk_gb": 926.3,
+          "disk_used_pct": 96,
+          "kernel": "Darwin 25.5.0",
+          "load1": 4.54,
+          "machine": "arm64",
+          "mem_gb": 64.0,
+          "os": "macOS 26.5.1",
+          "uptime_days": 3.5
+        },
+        "tailnet": {
+          "hops": [
+            {
+              "name": "laptop-2",
+              "rtt_ms": 5.4
+            }
+          ],
+          "loss": 0.0,
+          "rtt_ms": {
+            "avg": 4.3,
+            "max": 6.1,
+            "min": 3.5
+          }
+        },
+        "up": true
+      },
+      {
+        "lan": {
+          "hops": [
+            {
+              "name": "nas",
+              "rtt_ms": 0.2
+            }
+          ],
+          "loss": 0.0,
+          "rtt_ms": {
+            "avg": 0.2,
+            "max": 0.2,
+            "min": 0.2
+          }
+        },
+        "name": "nas",
+        "services": [
+          {
+            "name": "ssh",
+            "port": 22,
+            "proto": "tcp"
+          },
+          {
+            "name": "domain",
+            "port": 53,
+            "proto": "tcp"
+          },
+          {
+            "name": "http",
+            "port": 80,
+            "proto": "tcp"
+          },
+          {
+            "name": "rpcbind",
+            "port": 111,
+            "proto": "tcp"
+          },
+          {
+            "name": "netbios-ssn",
+            "port": 139,
+            "proto": "tcp"
+          },
+          {
+            "name": "https",
+            "port": 443,
+            "proto": "tcp"
+          },
+          {
+            "name": "microsoft-ds",
+            "port": 445,
+            "proto": "tcp"
+          },
+          {
+            "name": "afp",
+            "port": 548,
+            "proto": "tcp"
+          },
+          {
+            "name": "rsync",
+            "port": 873,
+            "proto": "tcp"
+          },
+          {
+            "name": "nfs",
+            "port": 2049,
+            "proto": "tcp"
+          },
+          {
+            "name": "squid-http",
+            "port": 3128,
+            "proto": "tcp"
+          },
+          {
+            "name": "lockd",
+            "port": 4045,
+            "proto": "tcp"
+          },
+          {
+            "name": "upnp",
+            "port": 5000,
+            "proto": "tcp"
+          },
+          {
+            "name": "commplex-link",
+            "port": 5001,
+            "proto": "tcp"
+          },
+          {
+            "name": "wsdapi",
+            "port": 5357,
+            "proto": "tcp"
+          }
+        ],
+        "system": null,
+        "tailnet": null,
+        "up": true
+      },
+      {
+        "lan": {
+          "hops": [],
+          "loss": 1.0,
+          "rtt_ms": null
+        },
+        "name": "pi",
+        "services": [],
+        "system": null,
+        "tailnet": {
+          "hops": [],
+          "loss": 1.0,
+          "rtt_ms": null
+        },
+        "up": false
+      },
+      {
+        "lan": {
+          "hops": [
+            {
+              "name": "switch-ap",
+              "rtt_ms": 0.3
+            }
+          ],
+          "loss": 0.0,
+          "rtt_ms": {
+            "avg": 0.3,
+            "max": 0.3,
+            "min": 0.3
+          }
+        },
+        "name": "switch-ap",
+        "services": [
+          {
+            "name": "ssh",
+            "port": 22,
+            "proto": "tcp"
+          },
+          {
+            "name": "https",
+            "port": 443,
+            "proto": "tcp"
+          }
+        ],
+        "system": null,
+        "tailnet": null,
+        "up": true
+      }
+    ],
+    "internet": {
+      "hops": [
+        {
+          "name": "isp-gateway",
+          "rtt_ms": 0.5
+        },
+        {
+          "name": "isp-1",
+          "rtt_ms": null
+        },
+        {
+          "name": "isp-2",
+          "rtt_ms": 3.1
+        },
+        {
+          "name": "isp-3",
+          "rtt_ms": 2.0
+        },
+        {
+          "name": "isp-4",
+          "rtt_ms": 5.1
+        },
+        {
+          "name": "isp-5",
+          "rtt_ms": 5.0
+        },
+        {
+          "name": "isp-6",
+          "rtt_ms": 5.0
+        },
+        {
+          "name": "isp-7",
+          "rtt_ms": null
+        },
+        {
+          "name": "isp-8",
+          "rtt_ms": null
+        },
+        {
+          "name": "isp-9",
+          "rtt_ms": null
+        },
+        {
+          "name": "isp-10",
+          "rtt_ms": null
+        },
+        {
+          "name": "isp-11",
+          "rtt_ms": null
+        },
+        {
+          "name": "isp-12",
+          "rtt_ms": null
+        },
+        {
+          "name": "isp-13",
+          "rtt_ms": 14.3
+        },
+        {
+          "name": "isp-14",
+          "rtt_ms": 14.5
+        },
+        {
+          "name": "isp-15",
+          "rtt_ms": 30.1
+        },
+        {
+          "name": "internet",
+          "rtt_ms": 14.0
+        }
+      ]
+    },
+    "measured_at": "2026-12-14",
+    "tools": {
+      "fping": "5",
+      "nmap": "7",
+      "traceroute": "2"
+    },
+    "vantage": "core"
+  },
   "monitoring": {
     "page_roles": [
       "gateway",

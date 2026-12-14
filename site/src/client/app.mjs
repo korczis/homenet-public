@@ -4,6 +4,7 @@ import { initFlowbite } from 'flowbite';
 import mermaid from 'mermaid';
 import { assertSchema } from '../lib/model.mjs';
 import { initFrames, isDark } from './layer.mjs';
+import { initSearch, initFreshness } from './search.mjs';
 
 mermaid.initialize({ startOnLoad: false });
 
@@ -50,6 +51,8 @@ export async function boot() {
   const mod = await import(`./pages/${page}.mjs`);
   const view = await mod.init({ data, eco });
   initTheme(() => { renderMermaid(); view?.redraw?.(); });
+  initSearch(() => loadJson('data/search.json'));
+  initFreshness(async () => (await fetch('revision.txt', { cache: 'no-store' })).text());
   initFrames();
   await renderMermaid();
   document.body.dataset.ready = 'true';

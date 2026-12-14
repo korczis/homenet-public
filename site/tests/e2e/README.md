@@ -19,5 +19,6 @@ live site and, with `EXPECT_COMMIT`, checks the served commit.
 | Entry | What it is |
 |---|---|
 | [`fixtures.mjs`](fixtures.mjs) | A `page` that records V8 coverage of our own client modules (local runs only) and fails the test on any console error or uncaught exception. |
+| [`routes.spec.mjs`](routes.spec.mjs) | Every route of the site in a real browser: each entity page and catalogue loads without an error and mounts every component; the charts navigate when clicked; tables filter and sort; the global search works from the keyboard and the mouse; a newer build is announced. |
 | [`site.spec.mjs`](site.spec.mjs) | Every page in a real browser: real clicks on filters, selects and the graph canvas, deep links reloaded and compared, every frame maximized and restored with Escape. |
 <!-- gen:contents:end -->

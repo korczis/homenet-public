@@ -6,6 +6,7 @@
 //
 // DIR defaults to the repository root (site/..). It refuses the private repository (a root with
 // inventory/), whose README is its own: there, scripts/export-tree.mjs writes the public tree.
+import { KINDS, entities } from '../src/lib/routes.mjs';
 import { existsSync, mkdirSync, readFileSync, readdirSync, statSync, writeFileSync } from 'node:fs';
 import { dirname, join, relative, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
@@ -130,6 +131,30 @@ export function compareLines(data) {
   ];
 }
 
+// What the core measured (data.measured): the figures and a line per machine that did not answer.
+export function measuredLines(data) {
+  const m = data.measured;
+  if (!m) return [];
+  const up = m.hosts.filter((h) => h.up).length;
+  const ports = m.hosts.reduce((n, h) => n + h.services.length, 0);
+  const silent = m.hosts.filter((h) => !h.up).map((h) => `**${h.name}**`);
+  return [
+    '## Measured, not remembered',
+    '',
+    `On ${m.measured_at} ${m.vantage} measured the network with fping, traceroute and nmap (${Object.entries(m.tools).map(([t, v]) => `${t} ${v}`).join(', ')}) `
+      + `and read each fleet machine's kernel, OS and load over SSH: ${up} of ${m.hosts.length} machines answered, ${ports} TCP ports were open, `
+      + `and the way out is ${m.internet.hops.length} hops long.${silent.length ? ` Silent that day: ${silent.join(', ')}.` : ''} `
+      + `[Every number, by machine](${PAGES_URL}measured.html).`,
+    '',
+    '![Round trip per machine](docs/figures/measured.svg)',
+    '',
+    '![Hops to the internet](docs/figures/hops.svg)',
+    '',
+    '![Open ports per machine](docs/figures/ports.svg)',
+    '',
+  ];
+}
+
 export function renderReadme(data, eco, map, script = null) {
   const s = summary(data);
   const kinds = linkKinds(data);
@@ -172,8 +197,12 @@ export function renderReadme(data, eco, map, script = null) {
     '- **Measured, not remembered.** A check compares the inventory with the live network and fails on any difference.',
     '- **Consensus first.** A change starts as a written decision, reviewed by independent language models and by '
       + 'the other agent sessions that run services on the same machines.',
-    '- **Nothing private published.** This repository holds pseudonyms and design only. Two leak gates refuse '
-      + 'any address, any MAC and any private name, which the public side knows only as SHA-256 hashes.',
+    '- **Nothing private published.** This repository holds pseudonyms and design only. The private side scans '
+      + 'the exact tree for its real private words before every sync, and this repository\'s CI refuses any address '
+      + 'or MAC; the private words themselves are never published, not even hashed.',
+    '- **Every thing has its own page.** Each machine, link, service, alert rule, decision, open port and related '
+      + `project gets a derived, linked, searchable page on [the site](${PAGES_URL}), with a JSON API, an OpenAPI `
+      + `document, [llms.txt](${PAGES_URL}llms.txt) and an MCP server for programs and AI agents.`,
     '',
     '## The network',
     '',
@@ -185,6 +214,7 @@ export function renderReadme(data, eco, map, script = null) {
     '![Topology laid out by Cytoscape](docs/figures/topology.svg)',
     '',
     ...pathLines(data),
+    ...measuredLines(data),
     '## DNS: one name, two answers',
     '',
     `${data.dns.resolvers.join(' and ')} run Unbound for \`${data.dns.zone}\` and forward everything else to `
@@ -265,6 +295,20 @@ export function renderReadme(data, eco, map, script = null) {
       + 'over the tailnet. A joined machine gets a place on the board of who works on what, handovers and decisions that '
       + 'follow the work between machines, reviews by peer sessions, offloaded builds, and the same rules and gates in every supervised repository.',
     '',
+    '## Every thing has its own page',
+    '',
+    `The site derives one page per entity of the data (${[...entities(data, eco).values()].length} in all) and links it from every place that names it; `
+      + 'each kind has a searchable, sortable catalogue, and a global search (`/`) reaches any of them.',
+    '',
+    '![Pages per kind](docs/figures/catalogue.svg)',
+    '',
+    '| Catalogue | What it lists |',
+    '| --- | --- |',
+    ...KINDS.map((k) => `| [${k.plural}](${PAGES_URL}${k.index}) | ${k.lead} |`),
+    '',
+    `For programs: [the JSON API](${PAGES_URL}api.html) with its [OpenAPI document](${PAGES_URL}api/openapi.json), `
+      + `[llms.txt](${PAGES_URL}llms.txt), and an MCP server: \`claude mcp add homenet -- node site/mcp/server.mjs\`.`,
+    '',
     '## How this repository works',
     '',
     mermaid([
@@ -318,7 +362,18 @@ export function renderReadme(data, eco, map, script = null) {
     `See [\`docs/publishing.md\`](docs/publishing.md) for the publishing contract. Source: [${REPO_URL.replace('https://', '')}](${REPO_URL}). Licence: MIT.`,
     '',
   ];
-  return out.join('\n');
+  return withContents(out).join('\n');
+}
+
+// The anchor GitHub and GitLab give a heading: lower case, punctuation dropped, spaces as hyphens.
+export const anchor = (heading) => heading.toLowerCase().replace(/[^a-z0-9 -]/g, '').trim().replace(/ /g, '-');
+
+// One row of links to every section, derived from the headings, put before the first section.
+export function withContents(lines) {
+  const heads = lines.flatMap((l) => l.split('\n')).filter((l) => l.startsWith('## ')).map((l) => l.slice(3));
+  const first = lines.findIndex((l) => l.startsWith('## '));
+  const row = `**Contents:** ${heads.map((h) => `[${h}](#${anchor(h)})`).join(' · ')}`;
+  return [...lines.slice(0, first), row, '', ...lines.slice(first)];
 }
 
 export function renderAll(root) {
