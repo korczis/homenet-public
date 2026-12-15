@@ -189,7 +189,8 @@
       "pages": true,
       "role": "server",
       "services": [
-        "majordomus-hub"
+        "majordomus-hub",
+        "stable-diffusion"
       ],
       "tailnet": true
     },
