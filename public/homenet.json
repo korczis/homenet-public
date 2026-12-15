@@ -90,7 +90,7 @@
     },
     {
       "date": "2026-12-14",
-      "resolutions": 14,
+      "resolutions": 18,
       "voices": [
         {
           "kind": "independent LLM review",
@@ -115,6 +115,26 @@
         {
           "kind": "lead, screenshot review",
           "verdicts": "unstyled toolbar selects, the observability graph placement"
+        },
+        {
+          "kind": "independent LLM, on a laptop-1",
+          "verdicts": "-"
+        },
+        {
+          "kind": "independent LLM, through opencode",
+          "verdicts": "-"
+        },
+        {
+          "kind": "owns the mesh, offload and build cache",
+          "verdicts": "-"
+        },
+        {
+          "kind": "wrote the brief and this synthesis",
+          "verdicts": "-"
+        },
+        {
+          "kind": "could not take part",
+          "verdicts": "-"
         }
       ]
     }
@@ -1216,6 +1236,18 @@
         "group": "hosts",
         "severity": "page",
         "summary": "{{ $labels.public_name }} {{ $labels.mountpoint }} is read-only"
+      },
+      {
+        "alert": "HashiSnapshotMissing",
+        "group": "backups",
+        "severity": "warning",
+        "summary": "no consul snapshot metric: hashistack-snapshot never ran or its textfile is unreadable"
+      },
+      {
+        "alert": "HashiSnapshotStale",
+        "group": "backups",
+        "severity": "warning",
+        "summary": "{{ $labels.public_name }} has no {{ $labels.service }} snapshot for 26 h"
       },
       {
         "alert": "HashiTargetDown",

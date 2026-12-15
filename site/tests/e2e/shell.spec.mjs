@@ -8,6 +8,8 @@ import { PAGES } from '../../src/lib/site.mjs';
 
 test.describe('shell', () => {
   test('every page loads, links to every other, and marks itself current', async ({ page }) => {
+    // One test walks every story page, so its time grows with them (a CI runner took 49 s for 15).
+    test.setTimeout(PAGES.length * 5_000);
     for (const pg of PAGES) {
       await open(page, pg.file);
       await expect(page).toHaveTitle(`${pg.title} · homenet`);

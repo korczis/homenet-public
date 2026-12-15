@@ -8,7 +8,7 @@ audience: anyone curious how a small network can be run with the discipline of a
 
 # homenet
 
-**A home network kept as code.** 10 machines, 15 links, 2 DNS resolvers, 4 metrics agents, 4 architecture decisions and 38 binding resolutions, all described once and everything else derived.
+**A home network kept as code.** 10 machines, 15 links, 2 DNS resolvers, 4 metrics agents, 4 architecture decisions and 42 binding resolutions, all described once and everything else derived.
 
 **Live site: [korczis.github.io/homenet-public/](https://korczis.github.io/homenet-public/)**: interactive topology, a DNS simulator, charts, decisions and the ecosystem.
 
@@ -163,7 +163,7 @@ flowchart LR
 
 - **Alloy agents** (ci-runner, core, edge-ai, pi): A small program on 4 machines (ci-runner, core, edge-ai, pi) that measures CPU, memory, disks and network and sends the numbers in.
 - **blackbox probes** (core): Checks from the outside, like a visitor would: 2 dns, 11 http, 5 tcp. A service that stops answering is noticed even if its machine looks fine. Pinned at v0.
-- **Prometheus** (core): The time-series database that receives every number, keeps recent history and evaluates the 30 alert rules every few seconds. Pinned at v3.
+- **Prometheus** (core): The time-series database that receives every number, keeps recent history and evaluates the 32 alert rules every few seconds. Pinned at v3.
 - **Alertmanager** (core): Groups and de-duplicates firing alerts, so one outage sends one message, not fifty. Pinned at v0.
 - **alert bridge** (core): Turns an alert into a short push message with minimal text: what is wrong and where, nothing private.
 - **ntfy** (outside): A hosted push service outside the home network, so a message still gets out when the home is in trouble.
@@ -175,11 +175,11 @@ flowchart LR
 
 [Break a part in the interactive pipeline](https://korczis.github.io/homenet-public/observability.html) to see what goes silent and who still finds out.
 
-Prometheus evaluates 30 alert rules; 12 page, 10 warning, 7 info, 1 none. Only `page` reaches the phone at once; the message is the rule's short summary with the machine's public name.
+Prometheus evaluates 32 alert rules; 12 page, 12 warning, 7 info, 1 none. Only `page` reaches the phone at once; the message is the rule's short summary with the machine's public name.
 
 | Group | page | warning | info | none |
 | --- | ---: | ---: | ---: | ---: |
-| backups | 0 | 2 | 0 | 0 |
+| backups | 0 | 4 | 0 | 0 |
 | hashistack | 4 | 1 | 0 | 0 |
 | heartbeat | 1 | 0 | 0 | 0 |
 | hosts | 3 | 4 | 5 | 0 |
@@ -233,7 +233,7 @@ flowchart LR
 
 ### Consensus round 2026-12-14
 
-**14** numbered, binding resolutions from **6** voices.
+**18** numbered, binding resolutions from **11** voices.
 
 - **independent LLM review**: approve-with-changes
 - **independent LLM review**: approve with changes
@@ -241,6 +241,11 @@ flowchart LR
 - **mesh peers**: none: mesh cooperation is closed on this machine (its key is not in trust.allow)
 - **peer, built the routes, the API and the measurement**: nothing dropped; restore the per-kind gate, one alert predicate, check production
 - **lead, screenshot review**: unstyled toolbar selects, the observability graph placement
+- **independent LLM, on a laptop-1**: -
+- **independent LLM, through opencode**: -
+- **owns the mesh, offload and build cache**: -
+- **wrote the brief and this synthesis**: -
+- **could not take part**: -
 
 ## Tooling: Majordomus and algoglyph
 
@@ -395,7 +400,7 @@ flowchart TB
 
 ## Every thing has its own page
 
-The site derives one page per entity of the data (181 in all) and links it from every place that names it; each kind has a searchable, sortable catalogue, and a global search (`/`) reaches any of them.
+The site derives one page per entity of the data (183 in all) and links it from every place that names it; each kind has a searchable, sortable catalogue, and a global search (`/`) reaches any of them.
 
 ![Pages per kind](docs/figures/catalogue.svg)
 
