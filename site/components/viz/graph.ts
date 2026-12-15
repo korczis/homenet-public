@@ -56,10 +56,11 @@ export function graphStyle(t: Theme) {
 // A named layout: breadthfirst (a tree from the root), concentric (rings around the root) or
 // cose (physics). Never animated: the layer's motion rule covers charts; graphs settle at once.
 export function layoutFor(name: string, root?: string) {
-  const common = { animate: false, fit: true, padding: 30 };
+  // Labels count as part of a node's size, so no layout puts a label over a neighbour.
+  const common = { animate: false, fit: true, padding: 30, nodeDimensionsIncludeLabels: true };
   if (name === 'concentric') {
     return { name, ...common, concentric: (n: Node) => (n.id() === root ? 100 : n.degree()), levelWidth: () => 2, minNodeSpacing: 30 };
   }
   if (name === 'cose') return { name, ...common, randomize: false, nodeRepulsion: () => 9000, idealEdgeLength: () => 90 };
-  return { name: 'breadthfirst', ...common, roots: root ? [root] : undefined, spacingFactor: 1.1 };
+  return { name: 'breadthfirst', ...common, roots: root ? [root] : undefined, spacingFactor: 1.1, avoidOverlap: true };
 }

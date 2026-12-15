@@ -243,6 +243,8 @@ describe('graph and chart options', () => {
     expect([cose.nodeRepulsion(), cose.idealEdgeLength()]).toEqual([9000, 90]);
     expect(layoutFor('breadthfirst', 'r').roots).toEqual(['r']);
     expect(layoutFor('other').roots).toBe(undefined);
+    for (const name of ['breadthfirst', 'concentric', 'cose']) expect(layoutFor(name).nodeDimensionsIncludeLabels).toBe(true);
+    expect(layoutFor('breadthfirst').avoidOverlap).toBe(true);
   });
 
   it('builds the ego, hop and bar options with links and readable tooltips', () => {

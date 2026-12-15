@@ -267,3 +267,30 @@ test.describe('network on a phone', () => {
     await expect(page.locator('[data-whatif-count="internet"]')).toHaveText(String(losers('internet', ['tailnet']).length));
   });
 });
+
+// Every label is readable: in every layout no node's label overlaps another label or another
+// node's body (a label may sit on its own node's edge). The boxes are Cytoscape's own, in model
+// coordinates, so the check does not depend on the zoom.
+test.describe('topology labels', () => {
+  for (const layout of ['breadthfirst', 'concentric', 'cose']) {
+    test(`no label overlaps another label or node in the ${layout} layout`, async ({ page }) => {
+      await go(page, `network.html?layout=${layout}`);
+      const clashes = await page.evaluate(() => {
+        const cy = window.__graphs.topology;
+        const hit = (a, b) => a.x1 < b.x2 && b.x1 < a.x2 && a.y1 < b.y2 && b.y1 < a.y2;
+        const ns = cy.nodes().filter((n) => n.visible());
+        const label = (n) => n.boundingBox({ includeNodes: false, includeEdges: false, includeLabels: true });
+        const body = (n) => n.boundingBox({ includeNodes: true, includeEdges: false, includeLabels: false });
+        const out = [];
+        ns.forEach((a) => ns.forEach((b) => {
+          if (a.id() >= b.id()) return;
+          if (hit(label(a), label(b))) out.push(`${a.id()} label / ${b.id()} label`);
+          if (hit(label(a), body(b))) out.push(`${a.id()} label / ${b.id()} node`);
+          if (hit(label(b), body(a))) out.push(`${b.id()} label / ${a.id()} node`);
+        }));
+        return out;
+      });
+      expect(clashes).toEqual([]);
+    });
+  }
+});
