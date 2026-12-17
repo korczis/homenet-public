@@ -99,6 +99,20 @@ describe('one page per entity', () => {
     }
   });
 
+  it('links the NAS and its NFS clients both ways, from the one list the export carries', () => {
+    const servers = data.hosts.filter((x) => (x.nfs_clients || []).length);
+    expect(servers.map((x) => x.name)).toEqual(['nas']);
+    for (const h of data.hosts) {
+      const specs = r.COMPOSE.host(index.get(r.key('host', h.name)), data, index, eco);
+      const admits = section(specs, 'NFS clients the export admits');
+      const mounts = section(specs, 'Mounts over NFS from');
+      expect(admits ? admits.items.map((i) => r.plain(i)) : [], h.name).toEqual(h.nfs_clients || []);
+      const from = servers.filter((s) => s.nfs_clients.includes(h.name)).map((s) => s.name);
+      expect(mounts ? mounts.items.map((i) => r.plain(i)) : [], h.name).toEqual(from);
+    }
+    expect(section(r.COMPOSE.host(index.get(r.key('host', 'core')), data, index, eco), 'Mounts over NFS from').items.map((i) => r.plain(i))).toEqual(['nas']);
+  });
+
   it('holds at the edges: nothing measured, an offline machine, a system with null fields', () => {
     const bare = { ...data, measured: null };
     const bi = r.entities(bare, eco);

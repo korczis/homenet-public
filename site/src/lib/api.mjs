@@ -61,6 +61,7 @@ export function schemas() {
         name: str, role: str, os: str, arch: str, attachment: str, tailnet: bool, agent: bool,
         pages: { ...bool, description: 'May page the owner when it fails.' },
         dns_resolver: bool, services: arr(str),
+        nfs_clients: { ...arr(str), description: 'Machines the NFS export admits (on the NAS).' },
       },
     },
     HostEntry: {

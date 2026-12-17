@@ -299,6 +299,15 @@ function measuredSections(data, index, name) {
   return out;
 }
 const sev = (s) => ({ badge: s, tone: SEVERITY_TONE[s] || 'gray', severity: s });
+// NFS: the export's admitted clients on the NAS, and on each client the NAS it mounts (the inverse,
+// derived from the same list). A machine in neither role shows neither block.
+function nfsSections(data, index, h) {
+  const out = [];
+  if ((h.nfs_clients || []).length) out.push({ component: 'badges', title: 'NFS clients the export admits', items: h.nfs_clients.map((c) => L(index, 'host', c)) });
+  const servers = data.hosts.filter((s) => (s.nfs_clients || []).includes(h.name));
+  if (servers.length) out.push({ component: 'badges', title: 'Mounts over NFS from', items: servers.map((s) => L(index, 'host', s.name)) });
+  return out;
+}
 
 export const COMPOSE = {
   host(e, data, index) {
@@ -322,6 +331,7 @@ export const COMPOSE = {
       ego(data, index, h.name),
       linksTable(data, index, h.name),
       { component: 'badges', title: 'Services', items: (h.services || []).map((s) => L(index, 'service', s)), empty: 'No declared services.' },
+      ...nfsSections(data, index, h),
       { component: 'badges', title: 'Blackbox probes that reach it', items: ((data.monitoring || {}).blackbox || []).filter((p) => p.host === h.name).map((p) => L(index, 'probe', p.name)), empty: 'No blackbox probe reaches it.' },
       routesFrom(data, index, h.name),
       { component: 'table', title: 'Alert rules that can fire here', subtitle: h.pages ? 'A page-severity rule wakes the owner for this machine.' : 'This machine never pages: its rules notify without urgency.', headers: ['Rule', 'Group', 'Severity', 'Summary'], rows: rules.map((r) => [L(index, 'alert', r.alert), r.group, sev(r.severity), r.text]), empty: 'No rule watches this machine.' },

@@ -175,8 +175,12 @@ test.describe('components', () => {
     await open(page, 'machines.html');
     const rows = page.locator('#catalogue-host tbody tr');
     const q = page.locator('[data-table-search="catalogue-host"]');
-    await q.fill('core');
+    // a name no other machine's name contains, so it filters to one row (core stopped being one
+    // when core-switch joined the data)
+    const solo = data.hosts.map((x) => x.name).find((n) => data.hosts.filter((o) => o.name.includes(n)).length === 1);
+    await q.fill(solo);
     await expect(rows.filter({ visible: true })).toHaveCount(1);
+    await expect(rows.filter({ visible: true }).locator('td').first()).toHaveText(solo);
     await expect(page.locator('[data-table-count="catalogue-host"]')).toHaveText(`1 of ${data.hosts.length}`);
     await q.fill('');
     await expect(rows.filter({ visible: true })).toHaveCount(data.hosts.length);
