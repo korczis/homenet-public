@@ -649,9 +649,17 @@
       "pages": true,
       "role": "server",
       "services": [
+        "beszel-agent",
+        "cockpit",
+        "epmd",
         "majordomus-hub",
+        "minio",
+        "minio-console",
+        "pmcd",
+        "pmproxy",
         "sdrpp-server",
-        "soapyremote"
+        "soapyremote",
+        "tang"
       ],
       "tailnet": true
     },
@@ -666,7 +674,20 @@
       "pages": true,
       "role": "server",
       "services": [
-        "cockpit"
+        "apt-cacher-ng",
+        "beszel-agent",
+        "cockpit",
+        "cups",
+        "epmd",
+        "erlang-distribution",
+        "fluidsynth",
+        "majordomus-hub",
+        "meilisearch-1-5",
+        "pmproxy",
+        "postfix",
+        "postgresql",
+        "postgresql-17",
+        "xrdp"
       ],
       "tailnet": true
     },
@@ -694,6 +715,7 @@
       "pages": false,
       "role": "workstation",
       "services": [
+        "beszel-agent",
         "majordomus-hub"
       ],
       "tailnet": true
@@ -709,7 +731,15 @@
       "pages": true,
       "role": "server",
       "services": [
+        "beszel-agent",
+        "cockpit",
+        "livebook",
         "majordomus-hub",
+        "meilisearch",
+        "minio",
+        "nomad",
+        "postgresql",
+        "rosmaster",
         "stable-diffusion"
       ],
       "tailnet": true
@@ -738,6 +768,7 @@
       "pages": false,
       "role": "workstation",
       "services": [
+        "beszel-agent",
         "majordomus-hub"
       ],
       "tailnet": true
@@ -753,6 +784,7 @@
       "pages": false,
       "role": "workstation",
       "services": [
+        "beszel-agent",
         "majordomus-hub"
       ],
       "tailnet": true
@@ -785,6 +817,9 @@
       "pages": true,
       "role": "server",
       "services": [
+        "beszel-agent",
+        "epmd",
+        "erlang-distribution",
         "majordomus-hub"
       ],
       "tailnet": true
