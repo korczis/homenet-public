@@ -19,6 +19,21 @@
       "id": "0004",
       "status": "accepted",
       "title": "Consul, Vault and Nomad on core, from Nix"
+    },
+    {
+      "id": "0005",
+      "status": "accepted",
+      "title": "LLM inference mesh over the home fleet"
+    },
+    {
+      "id": "0006",
+      "status": "accepted;",
+      "title": "Edge access, SSH keys, and overlay interconnect (no HE.net 6in4)"
+    },
+    {
+      "id": "0007",
+      "status": "accepted;",
+      "title": "Fleet access and secrets \u2014 SSH keys, Keychain, Vault"
     }
   ],
   "consensus": [
@@ -187,6 +202,18 @@
     },
     {
       "agent": false,
+      "arch": "",
+      "attachment": "port",
+      "dns_resolver": false,
+      "name": "core-switch",
+      "os": "RouterOS",
+      "pages": false,
+      "role": "switch",
+      "services": [],
+      "tailnet": false
+    },
+    {
+      "agent": false,
       "arch": "x86_64",
       "attachment": "lan",
       "dns_resolver": false,
@@ -299,6 +326,12 @@
       "from": "internet",
       "kind": "wire",
       "to": "isp-gateway"
+    },
+    {
+      "cost": 1,
+      "from": "switch-ap",
+      "kind": "wire",
+      "to": "core-switch"
     },
     {
       "cost": 1,
@@ -1439,6 +1472,17 @@
     "algoglyph": "0.1.0",
     "paths": [
       {
+        "cost": "2",
+        "from": "core-switch",
+        "hops": 2,
+        "path": [
+          "core-switch",
+          "switch-ap",
+          "core"
+        ],
+        "to": "core"
+      },
+      {
         "cost": "1",
         "from": "switch-ap",
         "hops": 1,
@@ -1538,6 +1582,17 @@
         "to": "core"
       },
       {
+        "cost": "2",
+        "from": "core-switch",
+        "hops": 2,
+        "path": [
+          "core-switch",
+          "switch-ap",
+          "isp-gateway"
+        ],
+        "to": "isp-gateway"
+      },
+      {
         "cost": "1",
         "from": "switch-ap",
         "hops": 1,
@@ -1635,6 +1690,17 @@
           "isp-gateway"
         ],
         "to": "isp-gateway"
+      },
+      {
+        "cost": "2",
+        "from": "core-switch",
+        "hops": 2,
+        "path": [
+          "core-switch",
+          "switch-ap",
+          "nas"
+        ],
+        "to": "nas"
       },
       {
         "cost": "1",

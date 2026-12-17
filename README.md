@@ -8,7 +8,7 @@ audience: anyone curious how a small network can be run with the discipline of a
 
 # homenet
 
-**A home network kept as code.** 10 machines, 15 links, 2 DNS resolvers, 4 metrics agents, 4 architecture decisions and 42 binding resolutions, all described once and everything else derived.
+**A home network kept as code.** 11 machines, 16 links, 2 DNS resolvers, 4 metrics agents, 7 architecture decisions and 42 binding resolutions, all described once and everything else derived.
 
 **Live site: [korczis.github.io/homenet-public/](https://korczis.github.io/homenet-public/)**: interactive topology, a DNS simulator, charts, decisions and the ecosystem.
 
@@ -45,13 +45,14 @@ A household has a handful of computers: a couple of always-on servers, a storage
 
 ## The network
 
-**Machines by role:** server 4, workstation 3, gateway 1, nas 1, switch-ap 1. **Links by kind:** tailnet 7 (Tailscale (WireGuard) tunnel, cost 2), wire 6 (gigabit cable, cost 1), slow-wire 1 (100 Mb cable, cost 10), wifi 1 (Wi-Fi, cost 5).
+**Machines by role:** server 4, workstation 3, gateway 1, nas 1, switch 1, switch-ap 1. **Links by kind:** tailnet 7 (Tailscale (WireGuard) tunnel, cost 2), wire 7 (gigabit cable, cost 1), slow-wire 1 (100 Mb cable, cost 10), wifi 1 (Wi-Fi, cost 5).
 
 ```mermaid
 flowchart LR
   internet(("internet"))
   isp_gateway["isp-gateway"]
   switch_ap["switch-ap"]
+  core_switch["core-switch"]
   desktop["desktop"]
   tailnet(("tailnet"))
   edge_ai["edge-ai"]
@@ -62,6 +63,7 @@ flowchart LR
   laptop_1["laptop-1"]
   laptop_2["laptop-2"]
   internet ---|wire| isp_gateway
+  switch_ap ---|wire| core_switch
   isp_gateway ---|wire| switch_ap
   isp_gateway ---|wire| desktop
   tailnet -.-|tailnet| desktop
@@ -86,6 +88,7 @@ flowchart LR
 | --- | --- | --- | --- |
 | ci-runner | ci-runner → switch-ap → core (2) | ci-runner → switch-ap → isp-gateway (2) | ci-runner → switch-ap → nas (2) |
 | core | - | core → switch-ap → isp-gateway (2) | core → switch-ap → nas (2) |
+| core-switch | core-switch → switch-ap → core (2) | core-switch → switch-ap → isp-gateway (2) | core-switch → switch-ap → nas (2) |
 | desktop | desktop → isp-gateway → switch-ap → core (3) | desktop → isp-gateway (1) | desktop → isp-gateway → switch-ap → nas (3) |
 | edge-ai | edge-ai → tailnet → core (4) | edge-ai → tailnet → desktop → isp-gateway (5) | edge-ai → tailnet → ci-runner → switch-ap → nas (6) |
 | isp-gateway | isp-gateway → switch-ap → core (2) | - | isp-gateway → switch-ap → nas (2) |
@@ -202,7 +205,7 @@ flowchart LR
   R2 -- APPROVE --> IMP["implement<br/>under Majordomus"]
 ```
 
-### Architecture decisions (4)
+### Architecture decisions (7)
 
 | ADR | Title | Status |
 | --- | --- | --- |
@@ -210,6 +213,9 @@ flowchart LR
 | 0002 | Monitoring, reporting and alerting on core | accepted |
 | 0003 | Replacing the Huawei ONT, staged | accepted |
 | 0004 | Consul, Vault and Nomad on core, from Nix | accepted |
+| 0005 | LLM inference mesh over the home fleet | accepted |
+| 0006 | Edge access, SSH keys, and overlay interconnect (no HE.net 6in4) | accepted; |
+| 0007 | Fleet access and secrets — SSH keys, Keychain, Vault | accepted; |
 
 ### Consensus round 2026-12-13
 
@@ -268,7 +274,7 @@ flowchart TB
   M -. enforces .-> GEN
 ```
 
-Example, computed from `links[]` with the same Dijkstra: from **laptop-2** to **nas** the cheapest route is **laptop-2 → tailnet → ci-runner → switch-ap → nas** (cost 6, 12 expansions); single points of failure on it: **tailnet, switch-ap**. [Change the endpoints](https://korczis.github.io/homenet-public/tooling.html).
+Example, computed from `links[]` with the same Dijkstra: from **laptop-2** to **nas** the cheapest route is **laptop-2 → tailnet → ci-runner → switch-ap → nas** (cost 6, 13 expansions); single points of failure on it: **tailnet, switch-ap**. [Change the endpoints](https://korczis.github.io/homenet-public/tooling.html).
 
 ## How it compares
 
@@ -400,7 +406,7 @@ flowchart TB
 
 ## Every thing has its own page
 
-The site derives one page per entity of the data (183 in all) and links it from every place that names it; each kind has a searchable, sortable catalogue, and a global search (`/`) reaches any of them.
+The site derives one page per entity of the data (189 in all) and links it from every place that names it; each kind has a searchable, sortable catalogue, and a global search (`/`) reaches any of them.
 
 ![Pages per kind](docs/figures/catalogue.svg)
 
