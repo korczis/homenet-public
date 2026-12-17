@@ -11,7 +11,8 @@
 // keep pointing at the page itself.
 import '@fontsource-variable/inter';
 import './globals.css';
-import type { Metadata } from 'next';
+import type { Metadata, Viewport } from 'next';
+import { BRAND, ICONS, MANIFEST, THEME } from '../src/lib/h5bp.mjs';
 import type { ReactNode } from 'react';
 import { ThemeModeScript } from 'flowbite-react';
 import { StoreInit } from 'flowbite-react/store/init';
@@ -27,8 +28,17 @@ import { siteUrl } from '../src/lib/links.mjs';
 import { ogImage } from '../src/lib/seo.mjs';
 import { site } from '../src/data';
 
+// theme-color and color-scheme (HTML5 Boilerplate): the browser chrome in the brand colour of
+// each theme, from src/lib/h5bp.mjs.
+export const viewport: Viewport = {
+  themeColor: [{ media: '(prefers-color-scheme: light)', color: BRAND }, { media: '(prefers-color-scheme: dark)', color: THEME.dark }],
+  colorScheme: 'light dark',
+};
+
 export const metadata: Metadata = {
   metadataBase: new URL(siteUrl()),
+  icons: ICONS,
+  manifest: MANIFEST,
   openGraph: { type: 'website', siteName: 'homenet', images: [ogImage()] },
   twitter: { card: 'summary_large_image', images: [ogImage().url] },
 };

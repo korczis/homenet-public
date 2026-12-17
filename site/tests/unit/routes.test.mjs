@@ -349,3 +349,54 @@ describe('glossary terms, rules and recipes: their own pages and every relation 
     expect(r.relationGraph(data, index, 'recipe').nodes.map((n) => n.name)).toContain('gen');
   });
 });
+
+describe('a service page: what runs it, what probes it, what can page for it, all derived', () => {
+  const svc = (id) => index.get(r.key('service', id));
+  const ids = (xs) => xs.map((x) => x.id);
+
+  it('relates a stack service to the stack machine, its probe and the pipeline rules', () => {
+    const g = r.serviceRelations(data, index, svc('grafana').service);
+    expect(ids(g.hosts)).toEqual([data.dns.resolvers[0]]);
+    expect(ids(g.probes)).toContain('grafana');
+    expect(ids(g.rules)).toEqual(expect.arrayContaining(['ProbeFailed', 'Watchdog']));
+    expect(ids(g.rules)).not.toContain('ServiceDown');
+  });
+
+  it('relates a machine service to its machines and the per-service probe rules only', () => {
+    const name = data.hosts.flatMap((h) => h.services).find((n) => !(data.monitoring.blackbox || []).some((p) => p.name.includes(n.split('-')[0])));
+    const g = r.serviceRelations(data, index, svc(name).service);
+    expect(ids(g.hosts)).toEqual(svc(name).service.hosts);
+    expect(g.probes).toEqual([]);
+    expect(ids(g.rules)).toEqual(['ServiceAway', 'ServiceDown']);
+  });
+
+  it('composes stats, a relation graph, round-trip bars and the tables', () => {
+    const specs = r.COMPOSE.service(svc('majordomus-hub'), data, index, eco);
+    const stats = specs.find((s) => s.component === 'stats').items;
+    expect(stats[0].value).toBe(svc('majordomus-hub').service.hosts.length);
+    expect(stats[0].label).toBe('machines run it');
+    const graph = section(specs, 'How it connects');
+    expect(graph.nodes[0]).toMatchObject({ center: true, href: svc('majordomus-hub').file });
+    expect(graph.edges.some((x) => x.kind === 'probed by')).toBe(true);
+    const bars = specs.find((s) => s.component === 'bars');
+    expect(bars.items.every((it) => index.get(r.key('host', it.name)).file === it.href)).toBe(true);
+    expect(section(specs, 'Blackbox probes that reach it').rows.length).toBeGreaterThan(0);
+    const single = r.COMPOSE.service(svc('grafana'), data, index, eco);
+    expect(single.find((s) => s.component === 'stats').items[0].label).toBe('machine runs it');
+    expect(section(single, 'Facts').rows[3][1]).toBe('the monitoring stack');
+  });
+
+  it('holds without a measurement, probes, rules or glossary', () => {
+    const bare = { ...data, measured: null, monitoring: { ...data.monitoring, blackbox: undefined }, observability: { ...data.observability, alerts: [] }, glossary: undefined };
+    const bi = r.entities(bare, eco);
+    const specs = r.COMPOSE.service(bi.get(r.key('service', 'majordomus-hub')), bare, bi, eco);
+    expect(specs.some((s) => s.component === 'bars')).toBe(false);
+    expect(text(specs)).toContain('No blackbox probe names it.');
+    expect(text(specs)).toContain('No rule watches it.');
+    expect(text(specs)).toContain('No glossary term names it.');
+    const offline = { ...data, measured: { ...data.measured, hosts: data.measured.hosts.map((m) => ({ ...m, lan: m.lan && { ...m.lan, loss: 1 }, tailnet: null })) } };
+    const oi = r.entities(offline, eco);
+    const ob = r.COMPOSE.service(oi.get(r.key('service', 'majordomus-hub')), offline, oi, eco).find((s) => s.component === 'bars');
+    expect(ob.items.every((it) => it.values.every((v) => v === null))).toBe(true);
+  });
+});

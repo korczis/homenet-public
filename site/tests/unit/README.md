@@ -27,6 +27,7 @@ Network access is never used: fetches are injected.
 | [`ecosystem.test.mjs`](ecosystem.test.mjs) | scripts/ecosystem.mjs: the forge listings, the workspace scan over a fixture tree of real git repositories, the snapshot and its offline check. |
 | [`features.test.mjs`](features.test.mjs) | The feature existence matrix (scripts/features.mjs): the records it reads, each column it judges, the gate's findings and baseline, the committed features.json and every flag of the command line, on fixture trees (fixture()) and on this repository. |
 | [`flowbite-classes.test.mjs`](flowbite-classes.test.mjs) | The Tailwind classes of the flowbite-react components the app imports, without the CLI. |
+| [`h5bp.test.mjs`](h5bp.test.mjs) | The HTML5 Boilerplate files (src/lib/h5bp.mjs and the app routes that serve them): the web app manifest, the icons, humans.txt and security.txt, all derived from the data and the routes. |
 | [`helpers.mjs`](helpers.mjs) | A minimal public-repository tree in a temporary directory, built from this checkout's public data and folder READMEs, for tests that must not depend on the private-side export. |
 | [`install.test.mjs`](install.test.mjs) |  |
 | [`leak-gate.test.mjs`](leak-gate.test.mjs) | Address-shaped fixtures are assembled at run time, so this file passes the gate it tests. |

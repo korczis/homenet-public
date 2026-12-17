@@ -15,7 +15,7 @@
     "prebuild": "node scripts/flowbite-classes.mjs && node scripts/browser.mjs vendor",
     "predev": "node scripts/flowbite-classes.mjs && node scripts/browser.mjs vendor",
     "dev": "next dev",
-    "build": "next build && node scripts/build.mjs",
+    "build": "next build && node scripts/build.mjs && node scripts/h5bp.mjs",
     "readme": "node scripts/readme.mjs",
     "readme:check": "node scripts/readme.mjs --check",
     "features": "node scripts/features.mjs",

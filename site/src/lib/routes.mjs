@@ -238,7 +238,32 @@ function relEgo(e, related, title = 'Relations') {
   };
 }
 const rel = (e, r) => ({ key: key(e.kind, e.id), e, rel: r });
+const rel_ = rel;
 const entityLink = (x) => ({ link: x.file, text: x.title, entity: key(x.kind, x.id) });
+
+// What relates to a service, derived: the machines that run it (the monitoring stack's machine
+// for a stack service), the blackbox probes whose name carries it, the alert rules that can fire
+// for it and the glossary terms that name it, each as its entity.
+export function serviceRelations(data, index, s) {
+  const word = new RegExp(`(?<![\\w-])${escape(s.name)}(?![\\w-])`, 'i');
+  const head = s.name.split('-')[0];
+  const parts = (n) => n.toLowerCase().split(/[-\s]+/);
+  const get = (kind, id) => index.get(key(kind, id));
+  const hosts = (s.hosts.length ? s.hosts : [data.dns.resolvers[0]]).map((h) => get('host', h));
+  const probes = ((data.monitoring || {}).blackbox || [])
+    .filter((p) => p.name === s.name || parts(p.name).includes(s.name) || (head.length >= 4 && parts(p.name)[0] === head))
+    .map((p) => get('probe', p.name));
+  const rules = alertRules(data).rules
+    .filter((r) => word.test(r.text) || word.test(r.alert)
+      // a service declared on a machine gets a TCP probe (ServiceDown, ServiceAway); one a
+      // blackbox probe reaches answers to the probe rules (ProbeFailed, ProbeAway, TlsExpirySoon)
+      || (r.group === 'probes' && r.text.includes('‹public_probe›')
+        && ((s.hosts.length > 0 && /^Service/.test(r.alert)) || (probes.length > 0 && !/^Service/.test(r.alert))))
+      || (Boolean(s.stack) && r.group === 'pipeline'))
+    .map((r) => get('alert', r.alert));
+  const terms = (data.glossary || []).filter((t) => termPattern(t).test(s.name) || t.see.includes(key('service', s.name))).map((t) => get('term', t.id));
+  return { hosts, probes, rules, terms };
+}
 
 // The kinds whose catalogue opens with their relation graph.
 export const RELATION_KINDS = ['recipe', 'rule', 'term'];
@@ -265,6 +290,18 @@ export function relationGraph(data, index, kind) {
     nodes: all.map((e) => ({ id: e.id, name: kind === 'term' ? e.title : e.id, href: e.file, group: groupOf(e) })),
     edges: edges.filter((x) => ids.has(x.target)),
   };
+}
+
+// The hubs of a relation kind: its entities with the most edges in relationGraph (in and out),
+// most first, ties by id; what the landing page promotes, so it changes when the data does.
+export function hubs(data, index, kind, n = 5) {
+  const g = relationGraph(data, index, kind);
+  const degree = new Map(g.nodes.map((x) => [x.id, 0]));
+  for (const x of g.edges) for (const id of [x.source, x.target]) degree.set(id, degree.get(id) + 1);
+  return g.nodes.map((x) => ({ ...x, degree: degree.get(x.id) }))
+    .filter((x) => x.degree > 0)
+    .sort((a, b) => b.degree - a.degree || a.id.localeCompare(b.id))
+    .slice(0, n);
 }
 
 // The one link function: the anchor of an entity, or plain text when the entity has no page.
@@ -466,8 +503,23 @@ export const COMPOSE = {
   },
   service(e, data, index) {
     const s = e.service;
+    const rel = serviceRelations(data, index, s);
+    const v = data.measured;
+    const avg = (p) => (p && p.loss < 1 && p.rtt_ms ? p.rtt_ms.avg : null);
+    const measured = rel.hosts.map((h) => [h, measuredOf(data, h.id)]).filter(([, m]) => m);
     return [
-      { component: 'facts', title: 'Facts', rows: [['Runs on', s.hosts.length ? join(s.hosts.map((h) => L(index, 'host', h)), ', ') : ['the monitoring stack on ', L(index, 'host', data.dns.resolvers[0])]], ['Image', s.stack ? s.stack.image : '—'], ['Version', s.stack ? s.stack.version : '—']] },
+      { component: 'stats', items: [
+        { value: rel.hosts.length, label: rel.hosts.length === 1 ? 'machine runs it' : 'machines run it' },
+        { value: rel.probes.length, label: 'blackbox probes reach it' },
+        { value: rel.rules.length, label: 'alert rules can fire for it' },
+        { value: rel.terms.length, label: 'glossary terms' },
+      ] },
+      { component: 'facts', title: 'Facts', rows: [['Runs on', s.hosts.length ? join(s.hosts.map((h) => L(index, 'host', h)), ', ') : ['the monitoring stack on ', L(index, 'host', data.dns.resolvers[0])]], ['Image', s.stack ? s.stack.image : '—'], ['Version', s.stack ? s.stack.version : '—'], ['Part of', s.stack ? 'the monitoring stack' : 'a machine, declared in the inventory']] },
+      relEgo(e, [...rel.hosts.map((x) => rel_(x, 'runs on')), ...rel.probes.map((x) => rel_(x, 'probed by')), ...rel.rules.map((x) => rel_(x, 'alerts')), ...rel.terms.map((x) => rel_(x, 'term'))], 'How it connects'),
+      ...(measured.length ? [{ component: 'bars', id: 'rtt', title: `Round-trip time to the machines that run it, from ${v.vantage}`, label: `Bars of average round-trip time to each machine running ${s.name}, over the LAN and the tailnet`, unit: ' ms', series: ['LAN', 'tailnet'], items: measured.map(([h, m]) => ({ name: h.id, href: h.file, values: [avg(m.lan), avg(m.tailnet)] })) }] : []),
+      { component: 'table', title: 'Blackbox probes that reach it', headers: ['Probe', 'Kind', 'Expects', 'May page'], rows: rel.probes.map((x) => [entityLink(x), x.probe.kind, x.probe.check, yes(x.probe.pages)]), empty: 'No blackbox probe names it.' },
+      { component: 'table', title: 'Alert rules that can fire for it', subtitle: 'Derived: a rule whose text names the service, the per-service probe rules for a service declared on a machine, and the pipeline rules for the monitoring stack.', headers: ['Rule', 'Group', 'Severity', 'Summary'], rows: rel.rules.map((x) => [entityLink(x), x.rule.group, sev(x.rule.severity), x.rule.text]), empty: 'No rule watches it.' },
+      { component: 'badges', title: 'Glossary terms', items: rel.terms.map(entityLink), empty: 'No glossary term names it.' },
       { component: 'actions', title: 'See it in context', items: [{ text: 'The monitoring pipeline', href: pageHref('observability') }, { text: 'Every service', href: KIND.service.index }] },
     ];
   },

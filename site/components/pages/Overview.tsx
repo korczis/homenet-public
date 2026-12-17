@@ -8,7 +8,7 @@
 // the route table), the map of every catalogue, the positioning and the culture.
 import { dnsAnswer, graphElements, pipeline, pipelineImpact, positioning, summary } from '../../src/lib/model.mjs';
 import { pageHref } from '../../src/lib/links.mjs';
-import { KINDS, join, linkTo, vertexKind } from '../../src/lib/routes.mjs';
+import { KIND, KINDS, RELATION_KINDS, hubs, join, linkTo, vertexKind } from '../../src/lib/routes.mjs';
 import { INSTALL, PAGES, plural, roles } from '../../src/lib/site.mjs';
 import type { Site } from '../../src/data';
 import { Rich, type Inline } from '../sections/Rich';
@@ -131,7 +131,7 @@ function Demos({ site }: { site: Site }) {
   return (
     <section id="demos" aria-labelledby="demos-title" className="scroll-mt-20">
       <div className="mb-4">
-        <h2 id="demos-title" className="mb-1 text-2xl font-extrabold tracking-tight text-gray-900 dark:text-white">Try it in your browser</h2>
+        <h2 id="demos-title" className="mb-1 text-balance text-2xl font-extrabold tracking-tight text-gray-900 dark:text-white">Try it in your browser</h2>
         <p className="text-gray-500 dark:text-gray-400">Three simulators of this network, computed in your browser from the same public data. Each opens on the scenario below; change anything, and the address keeps it.</p>
       </div>
       <div className="grid grid-cols-1 gap-4 lg:grid-cols-3">
@@ -150,6 +150,48 @@ function Demos({ site }: { site: Site }) {
             </div>
             <ButtonLink href={d.href} data-demo-open={d.id} size="md" className="mt-auto">
               {d.action} <Icon name="arrowRight" className="ms-2 h-4 w-4" />
+            </ButtonLink>
+          </article>
+        ))}
+      </div>
+    </section>
+  );
+}
+
+// The vocabulary behind the network: the glossary, the rules and the recipes, each with its count
+// and its most connected entries (hubs of its relation graph), so the landing page promotes what
+// the data holds, never a typed list.
+function Vocabulary({ site }: { site: Site }) {
+  const { data, index, nav } = site;
+  const cols = (RELATION_KINDS as string[]).map((kind) => ({ k: KIND[kind], top: hubs(data, index, kind) as { id: string; name: string; href: string; degree: number }[] }))
+    .filter((c) => c.top.length);
+  if (!cols.length) return null;
+  return (
+    <section id="vocabulary" aria-labelledby="vocabulary-title" className="scroll-mt-20">
+      <div className="mb-4">
+        <h2 id="vocabulary-title" className="mb-1 text-balance text-2xl font-extrabold tracking-tight text-gray-900 dark:text-white">The words, the rules and the commands</h2>
+        <p className="max-w-3xl text-pretty text-gray-500 dark:text-gray-400">Every term is defined once, every rule a worker follows is published, and every step runs as one recipe. Each has its own page and a graph of how they relate; these are the most connected.</p>
+      </div>
+      <div className="grid grid-cols-1 gap-4 lg:grid-cols-3">
+        {cols.map(({ k, top }) => (
+          <article key={k.kind} data-vocabulary={k.kind} className="flex flex-col rounded-lg bg-white p-4 shadow-sm sm:p-6 dark:bg-gray-800">
+            <div className="mb-3 flex items-baseline justify-between gap-3">
+              <h3 className="text-xl font-bold text-gray-900 dark:text-white">{k.plural}</h3>
+              <span className="text-3xl font-extrabold tabular-nums text-primary-700 dark:text-primary-400" data-vocabulary-count>{nav.kinds.find((x) => x.kind === k.kind)!.count}</span>
+            </div>
+            <p className="mb-4 text-pretty text-gray-500 dark:text-gray-400">{k.lead}</p>
+            <ul className="mb-6 space-y-1">
+              {top.map((t) => (
+                <li key={t.id}>
+                  <a href={t.href} data-vocabulary-hub className="flex min-h-11 items-center justify-between gap-3 rounded-lg px-3 py-2 hover:bg-gray-50 dark:hover:bg-gray-700">
+                    <span className={k.kind === 'term' ? 'font-medium text-gray-900 dark:text-white' : 'font-mono text-sm font-medium text-gray-900 dark:text-white'}>{k.kind === 'recipe' ? `just ${t.name}` : t.name}</span>
+                    <span className="shrink-0 text-sm tabular-nums text-gray-500 dark:text-gray-400">{plural(t.degree, 'link')}</span>
+                  </a>
+                </li>
+              ))}
+            </ul>
+            <ButtonLink href={k.index} variant="alternative" size="md" className="mt-auto" data-vocabulary-open={k.kind}>
+              Every {k.label.toLowerCase()} and its graph <Icon name="arrowRight" className="ms-2 h-4 w-4" />
             </ButtonLink>
           </article>
         ))}
@@ -194,10 +236,10 @@ export function Overview({ site }: { site: Site }) {
         <div aria-hidden className="pointer-events-none absolute inset-x-0 top-0 h-56 bg-gradient-to-b from-primary-50 to-transparent dark:from-primary-900/40" />
         <div className="relative mx-auto max-w-screen-xl px-4 py-10 text-center lg:px-12 lg:py-16">
           <BuildLabel site={site} />
-          <h1 className="mb-4 text-4xl font-extrabold leading-none tracking-tight text-gray-900 md:text-5xl lg:text-6xl dark:text-white" data-hero>
+          <h1 className="mb-4 text-balance text-4xl font-extrabold leading-none tracking-tight text-gray-900 md:text-5xl lg:text-6xl dark:text-white" data-hero>
             A home network, kept as code.
           </h1>
-          <p className="mx-auto mb-8 max-w-3xl text-lg font-normal text-gray-500 lg:text-xl dark:text-gray-400" data-hero-lead>
+          <p className="mx-auto mb-8 max-w-3xl text-pretty text-lg font-normal text-gray-500 lg:text-xl dark:text-gray-400" data-hero-lead>
             homenet is one owner&apos;s home and lab network of {plural(s.hosts, 'machine')} ({roles(data)}) and {plural(s.links, 'link')}, described once in a private inventory and published here under pseudonyms: measured, explained and queryable, with no server of its own.
           </p>
           <div className="mb-8 flex flex-col gap-3 sm:flex-row sm:justify-center">
@@ -217,6 +259,7 @@ export function Overview({ site }: { site: Site }) {
         </div>
       </section>
       <Demos site={site} />
+      <Vocabulary site={site} />
       <Grid cols="sm:grid-cols-2 xl:grid-cols-4">
         <Stat value={s.hosts} label="machines" href={pageHref('network')} note={`${roles(data)}; ${s.tailnet} of them reachable from anywhere over the tailnet.`} />
         <Stat value={s.resolvers} label="DNS resolvers" href={pageHref('dns')} note={`One name per machine, answered in ${plural(s.views, 'view')}: the LAN address at home, the tailnet address away.`} />

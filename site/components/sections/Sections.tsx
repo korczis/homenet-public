@@ -42,7 +42,7 @@ export function Badges({ title, items, empty }: { title: string; items: Inline[]
     <Card title={title}>
       {items.length ? (
         <div className="flex flex-wrap gap-2">
-          {items.map((it, i) => <span key={i} className="inline-flex items-center rounded-md bg-gray-100 px-2.5 py-1 text-sm dark:bg-gray-700"><Rich value={it} /></span>)}
+          {items.map((it, i) => <span key={i} className="inline-flex items-center rounded-md bg-gray-100 px-2.5 py-1 text-sm text-gray-900 dark:bg-gray-700 dark:text-white"><Rich value={it} /></span>)}
         </div>
       ) : <Empty text={empty} />}
     </Card>

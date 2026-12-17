@@ -6,7 +6,7 @@
 // page focused on a tapped node; the theme survives a reload; a 390 px phone gets one column.
 import { test, expect, ready, save, open, reload, query, maximizeAndEscape, data } from './fixtures.mjs';
 import { pageHref } from '../../src/lib/links.mjs';
-import { KINDS } from '../../src/lib/routes.mjs';
+import { KINDS, RELATION_KINDS, entities, hubs } from '../../src/lib/routes.mjs';
 import { summary } from '../../src/lib/model.mjs';
 import { INSTALL, PAGES } from '../../src/lib/site.mjs';
 
@@ -136,5 +136,22 @@ test.describe('overview', () => {
     await expect(page.locator('#theme-toggle-light-icon')).toBeVisible();
     await page.locator('#theme-toggle').click();
     await expect(page.locator('html')).not.toHaveClass(/dark/);
+  });
+
+  test('the vocabulary promotes the most connected terms, rules and recipes, and each opens', async ({ page }) => {
+    await open(page, '');
+    const index = entities(data);
+    for (const kind of RELATION_KINDS) {
+      const card = page.locator(`[data-vocabulary="${kind}"]`);
+      const top = hubs(data, index, kind);
+      await expect(card.locator('[data-vocabulary-hub]')).toHaveCount(top.length);
+      expect(await card.locator('[data-vocabulary-hub]').first().getAttribute('href')).toBe(top[0].href);
+    }
+    const hub = page.locator('[data-vocabulary="term"] [data-vocabulary-hub]').first();
+    const box = await hub.boundingBox();
+    expect(box.height).toBeGreaterThanOrEqual(44);
+    await hub.click();
+    await page.waitForURL(/term-/);
+    await ready(page);
   });
 });

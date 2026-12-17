@@ -33,6 +33,7 @@ audience: developers and CI
 | [`features.mjs`](features.mjs) | The feature existence matrix and its gate (fleet rule fleet.capability-exists-on-every-surface, project rule project.capability-exists-on-every-surface). |
 | [`figures.mjs`](figures.mjs) | Figures for the public README, rendered at build time from the public data: ECharts server-side rendering (SVG) for charts, Cytoscape (headless layout) for graphs. |
 | [`flowbite-classes.mjs`](flowbite-classes.mjs) | Write .flowbite-react/class-list.json: the Tailwind classes of exactly the flowbite-react components the app imports, which app/globals.css hands to Tailwind with @source. |
+| [`h5bp.mjs`](h5bp.mjs) | Write the HTML5 Boilerplate files into the export, after `next build` and scripts/build.mjs (`yarn build`): manifest.webmanifest, icon.svg, icon.png and apple-touch-icon.png (next/og draws the mark), humans.txt and .well-known/security.txt, all from src/lib/h5bp.mjs. |
 | [`leak-gate.mjs`](leak-gate.mjs) | Generic public leak gate: refuse any IPv4 literal, IPv6 literal or MAC address (any of the separators `:` `-` or the dotted xxxx.xxxx.xxxx form). |
 | [`private-readme.mjs`](private-readme.mjs) | The private repository's README "At a glance" section and its figures, derived from the same public data and the same renderers as the public README (ECharts server-side SVG, Cytoscape headless layout). |
 | [`readme.mjs`](readme.mjs) | Generate the public README.md and its figures (docs/figures/*.svg) from the public data. |

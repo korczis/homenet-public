@@ -56,3 +56,29 @@ describe('the landing page', () => {
     expect(markup).not.toContain('reached through');
   });
 });
+
+const r = await import('../../src/lib/routes.mjs');
+
+describe('the vocabulary on the landing page', () => {
+  it('promotes the glossary, the rules and the recipes with their most connected entries', () => {
+    const markup = render(s.data);
+    const cols = [...markup.matchAll(/data-vocabulary="([a-z]+)"/g)].map((m) => m[1]);
+    expect(cols).toEqual(r.RELATION_KINDS);
+    for (const kind of r.RELATION_KINDS) {
+      const top = r.hubs(s.data, s.index, kind);
+      expect(top.length).toBeGreaterThan(0);
+      expect(top.length).toBeLessThanOrEqual(5);
+      expect(top.map((t) => t.degree)).toEqual([...top.map((t) => t.degree)].sort((a, b) => b - a));
+      for (const t of top) expect(markup).toContain(`href="${t.href}" data-vocabulary-hub`);
+      expect(markup).toContain(`href="${r.KIND[kind].index}" data-vocabulary-open="${kind}"`);
+    }
+    expect(markup).toContain('>just ');
+  });
+
+  it('leaves the section out when no relation kind has an edge', () => {
+    const index = new Map([...s.index].filter(([, e]) => !r.RELATION_KINDS.includes(e.kind)));
+    const markup = renderToStaticMarkup(h(Overview, { site: { ...s, index } }));
+    expect(markup).not.toContain('id="vocabulary"');
+    for (const kind of r.RELATION_KINDS) expect(r.hubs(s.data, index, kind)).toEqual([]);
+  });
+});
