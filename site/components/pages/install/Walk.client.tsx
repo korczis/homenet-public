@@ -34,7 +34,7 @@ export function Walk({ steps, lines, source }: { steps: Step[]; lines: Line[] | 
           {steps.map((s, i) => (
             <li key={s.title} className="mb-6 ms-6" data-step={i + 1} aria-current={step === i + 1 ? 'step' : undefined}>
               <span className={`absolute -start-3 flex h-6 w-6 items-center justify-center rounded-full text-xs font-bold ring-8 ring-white dark:ring-gray-800 ${s.who === 'owner' ? 'bg-yellow-100 text-yellow-800 dark:bg-yellow-900 dark:text-yellow-300' : 'bg-primary-100 text-primary-800 dark:bg-primary-900 dark:text-primary-300'}`}>{i + 1}</span>
-              <button type="button" onClick={() => go(step === i + 1 ? 0 : i + 1)} className={`text-left font-semibold hover:underline ${step === i + 1 ? 'text-primary-700 dark:text-primary-500' : 'text-gray-900 dark:text-white'}`}>
+              <button type="button" onClick={() => go(step === i + 1 ? 0 : i + 1)} className={`text-left font-semibold hover:underline ${step === i + 1 ? 'text-primary-700 dark:text-primary-300' : 'text-gray-900 dark:text-white'}`}>
                 {s.title.charAt(0).toUpperCase() + s.title.slice(1)}
               </button>
               <p className="text-sm text-gray-500 dark:text-gray-400">{s.who === 'owner' ? 'done by the owner, after the script' : 'done by the script'}{s.from ? `, lines ${s.from} to ${s.to}` : ''}</p>
@@ -48,7 +48,7 @@ export function Walk({ steps, lines, source }: { steps: Step[]; lines: Line[] | 
       </Card>
       {lines && (
         <Card title="The installer, line by line" subtitle={source}>
-          <pre ref={pre} id="install-source" className="sh-code max-h-[32rem] overflow-auto rounded-lg bg-gray-50 p-4 text-sm dark:bg-gray-900">
+          <pre ref={pre} id="install-source" tabIndex={0} aria-label="The installer, install.sh" className="sh-code max-h-[32rem] overflow-auto rounded-lg bg-gray-50 p-4 text-sm text-gray-900 dark:bg-gray-900 dark:text-gray-100">
             <code>{lines.map((l, i) => (
               <span key={i} data-line={i + 1} data-lit={String(Boolean(at && i + 1 >= at.from && i + 1 <= at.to))}
                 className={`block min-h-[1lh] ${at && i + 1 >= at.from && i + 1 <= at.to ? 'bg-yellow-100 dark:bg-gray-700' : ''}`}>

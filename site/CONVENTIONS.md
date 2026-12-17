@@ -72,11 +72,18 @@ The rules here are enforced by `yarn test`, `yarn build`, `yarn e2e` and their c
 
 ## The viz layer
 
+- Heavy libraries load on use. ECharts and Cytoscape are never imported statically: the
+  layer loads them with `import()` when the first chart or graph of a page mounts, so a page
+  without one does not download them. `tests/e2e/budget.spec.mjs` records the network of a page
+  without a chart (neither library, and its JavaScript under the first-load budget) and of
+  pages with one (the library loads and the chart mounts). A new heavy library follows the
+  same pattern; Mermaid already does (`Mermaid.client.tsx`).
 - `components/viz/layer.client.ts`:
   - `ecInit(box)` is the only place that creates an ECharts instance. It refuses a missing or
-    hidden box, adds the palette, the ink, the aria description and the motion (850 ms
-    `cubicOut`, off under reduced motion), and registers `window.__charts[box.id]`.
-  - Register a new chart type in its `echarts.use([...])` list.
+    hidden box, loads ECharts on first use, adds the palette, the ink, the aria description
+    and the motion (850 ms `cubicOut`, off under reduced motion), registers
+    `window.__charts[box.id]` and resolves to the chart.
+  - Register a new chart type in the `echarts.use([...])` list of `echarts.client.ts`.
 - `useEChart(box, build, deps, onClick?)` in `use-echart.client.ts`:
   - mounts a chart, redraws it when the theme or the inputs change;
   - on click, opens the mark's `href` by default.
@@ -202,4 +209,5 @@ the browser, from files under the base:
    `body[data-ready="true"]` means hydrated, and `window.__charts` and `window.__graphs` hold
    the instances.
 4. Call `save(page)` before an action that navigates, so the page's coverage is kept.
-5. Run `yarn build && yarn e2e`. The gate names every line no test ran.
+5. Run `yarn build && yarn e2e`. The gate names every line no test ran. The export is served on
+   port 4173; `E2E_PORT=<port>` moves it when another worktree's suite holds that port.

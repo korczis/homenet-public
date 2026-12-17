@@ -1,19 +1,12 @@
 // The viz layer: the one door to ECharts (ecInit), the validated palette, theme tokens, motion
 // that honours prefers-reduced-motion, and the theme watcher every chart and graph redraws on.
-// Browser only. ECharts is registered here with exactly the charts and components the site uses;
-// a page that needs another chart type adds it to the use([...]) list below, nowhere else.
-import * as echarts from 'echarts/core';
-import { BarChart, GraphChart, LineChart, PieChart, SunburstChart } from 'echarts/charts';
-import {
-  AriaComponent, GridComponent, LegendComponent, TooltipComponent,
-} from 'echarts/components';
-import { CanvasRenderer } from 'echarts/renderers';
+// Browser only. This module is light: ECharts itself (echarts.client.ts, where the chart types
+// are registered) is loaded with import() by the first ecInit, so a page loads it only when a
+// chart mounts there.
+import type * as echarts from 'echarts/core';
 import { PALETTE } from '../../src/lib/model.mjs';
 
-echarts.use([BarChart, GraphChart, LineChart, PieChart, SunburstChart, AriaComponent, GridComponent,
-  LegendComponent, TooltipComponent, CanvasRenderer]);
-
-export { echarts, PALETTE };
+export { PALETTE };
 
 export type Chart = echarts.ECharts;
 export type EChartsOption = echarts.EChartsCoreOption;
@@ -50,11 +43,29 @@ export function onThemeChange(fn: () => void) {
   return () => watch.disconnect();
 }
 
-// The only place that creates an ECharts instance. It refuses a hidden or missing box, adds
-// the palette, ink, aria description (from the box's aria-label) and motion to every option,
-// resizes with its box, and registers the chart under the box id (window.__charts).
-export function ecInit(box: HTMLElement | null): Chart {
+// The visuals still loading their library. Ready (components/shell/Ready.client.tsx) waits for
+// them, so body[data-ready] still means every visual of the page has mounted. A load that fails
+// is reported as an uncaught error would be.
+const pending = new Set<Promise<unknown>>();
+export function track<T>(p: Promise<T>): Promise<T> {
+  pending.add(p);
+  const done = () => { pending.delete(p); };
+  p.then(done, (e) => { done(); reportError(e); });
+  return p;
+}
+export const settled = () => Promise.allSettled([...pending]);
+
+// ECharts, loaded once, on the first chart of the page.
+let loading: Promise<typeof echarts> | undefined;
+export const loadECharts = () => (loading ??= import('./echarts.client').then((m) => m.echarts));
+
+// The only place that creates an ECharts instance. It refuses a hidden or missing box (before
+// anything is loaded), adds the palette, ink, aria description (from the box's aria-label) and
+// motion to every option, resizes with its box, and registers the chart under the box id
+// (window.__charts). Resolves once ECharts is loaded and the instance exists.
+export async function ecInit(box: HTMLElement | null): Promise<Chart> {
   if (!box || box.offsetWidth === 0) throw new Error(`chart box ${box ? box.id : ''} is hidden or missing`);
+  const echarts = await loadECharts();
   echarts.getInstanceByDom(box)?.dispose();
   const chart = echarts.init(box, null, { renderer: 'canvas' });
   const set = chart.setOption.bind(chart);

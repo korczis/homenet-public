@@ -6,12 +6,12 @@ import type { HTMLAttributes, ReactNode, TableHTMLAttributes, TdHTMLAttributes }
 
 export function Table({ head, children, ...rest }: TableHTMLAttributes<HTMLTableElement> & { head: ReactNode[] }) {
   return (
-    <div className="relative overflow-x-auto rounded-lg">
+    <div className="relative overflow-x-auto rounded-lg focus-visible:outline-2 focus-visible:outline-primary-700 dark:focus-visible:outline-primary-300" tabIndex={0}>
       <table className="min-w-full divide-y divide-gray-200 text-left text-sm dark:divide-gray-600" {...rest}>
         <thead className="bg-gray-50 dark:bg-gray-700">
           <tr>
             {head.map((h, i) => (
-              <th key={i} scope="col" className="px-4 py-3 text-xs font-medium uppercase tracking-wider text-gray-500 dark:text-gray-400">{h}</th>
+              <th key={i} scope="col" className="px-4 py-3 text-xs font-medium uppercase tracking-wider text-gray-500 dark:text-gray-300">{h}</th>
             ))}
           </tr>
         </thead>
@@ -26,7 +26,7 @@ export function Tr({ hover, ...rest }: HTMLAttributes<HTMLTableRowElement> & { h
 }
 
 export function Td({ head, wide, muted, className, ...rest }: TdHTMLAttributes<HTMLTableCellElement> & { head?: boolean; wide?: boolean; muted?: boolean }) {
-  const cls = ['px-4 py-3', head ? 'font-medium' : 'font-normal', muted ? 'text-gray-500 dark:text-gray-400' : 'text-gray-900 dark:text-white',
+  const cls = ['px-4 py-3 [&_a]:inline-block [&_a]:min-h-6 [&_a]:min-w-6 [&_a]:leading-6', head ? 'font-medium' : 'font-normal', muted ? 'text-gray-500 dark:text-gray-400' : 'text-gray-900 dark:text-white',
     wide ? 'min-w-[16rem] max-w-xl' : 'whitespace-nowrap', className].filter(Boolean).join(' ');
   return head ? <th scope="row" className={cls} {...rest} /> : <td className={cls} {...rest} />;
 }

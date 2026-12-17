@@ -18,6 +18,11 @@ Playwright in a real browser, against the static export served under `/homenet-p
   entity page as served and checks its canonical address, OpenGraph and JSON-LD, clicks the charts
   through to the page of a mark, filters and sorts a catalogue, and drives the global search from
   the keyboard and the mouse.
+- `budget.spec.mjs` holds the first-load byte budget: every story page stays under it (the
+  scripts its HTML names), and a page downloads ECharts or Cytoscape only when a chart or a
+  graph mounts on it (`FIRST_LOAD_JS`; the gate refused the build that loaded both everywhere).
+- `a11y.spec.mjs` runs axe-core (WCAG 2.2 A and AA) on every story page, every catalogue and the
+  first entity page of each kind, in the light and the dark theme, once the visuals are drawn.
 - `served.setup.mjs` and `served.teardown.mjs` bracket every run (the setup project `served`
   and the teardown project `void`): `revision.txt` is read before the first test, checked against
   `EXPECT_COMMIT` when one is pinned, and read again after the last; a change voids the run.
@@ -37,7 +42,9 @@ also check the served commit. See [`../../CONVENTIONS.md`](../../CONVENTIONS.md)
 <!-- gen:contents:begin -->
 | Entry | What it is |
 |---|---|
+| [`a11y.spec.mjs`](a11y.spec.mjs) | Accessibility in a real browser, with axe-core against WCAG 2.2 A and AA, in the light and the dark theme: every story page (PAGES), every catalogue and the first entity page of every kind (KINDS and the entity index), all derived from the route layer. |
 | [`agents.spec.mjs`](agents.spec.mjs) | The agents page (agents.html) and WebMCP in a real browser: the page lists every tool of the one registry (src/lib/registry.mjs TOOLS); its harness calls each tool in the browser and gets the answer the same registry gives in Node; errors reach the reader; the picked tool is in the address. |
+| [`budget.spec.mjs`](budget.spec.mjs) | Heavy libraries load on use, in a real browser: every story page (PAGES, the route table's story pages, never a typed list) is opened with its network recorded. |
 | [`compare.spec.mjs`](compare.spec.mjs) | How it compares (compare.html) in a real browser: the market filtered by category from the select, the address and a bar, and the page on a phone. |
 | [`decisions.spec.mjs`](decisions.spec.mjs) | Decisions (decisions.html) in a real browser: the records as Markdown, the verdicts per round and the explorer of every ADR and consensus round, filtered and deep-linked. |
 | [`dns.spec.mjs`](dns.spec.mjs) | DNS (dns.html) in a real browser: the split-horizon simulator answers by view, fails over, names the subnet router, animates the query leg by leg and draws it at once under reduced motion; its scenario lives in the address. |

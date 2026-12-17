@@ -16,7 +16,10 @@ test.describe('shell', () => {
       await expect(page.locator(`[data-nav="${pg.id}"]`)).toHaveAttribute('aria-current', 'page');
       await expect(page.locator('[data-nav]')).toHaveCount(PAGES.length);
       await expect(page.locator('link[rel="canonical"]')).toHaveAttribute('href', new RegExp(`${pg.file === 'index.html' ? '' : pg.file}$`));
-      await expect(page.locator('script[type="application/ld+json"]')).toHaveCount(1);
+      // the page's own JSON-LD, and the BreadcrumbList of the breadcrumb it shows (not on the overview, whose hero is its header)
+      await expect(page.locator('script[type="application/ld+json"]')).toHaveCount(pg.header === false ? 1 : 2);
+      await expect(page.locator('script[data-breadcrumbs]')).toHaveCount(pg.header === false ? 0 : 1);
+      await expect(page.locator('meta[property="og:image"]')).toHaveAttribute('content', /\/og\.png$/);
     }
     await open(page, 'index.html');
     await save(page);
@@ -77,9 +80,7 @@ test.describe('viz layer', () => {
       hidden.id = 'hidden-box';
       document.body.append(hidden);
       hidden.style.display = 'none';
-      return [null, hidden].map((box) => {
-        try { window.__viz.ecInit(box); return 'created'; } catch (e) { return e.message; }
-      });
+      return Promise.all([null, hidden].map((box) => window.__viz.ecInit(box).then(() => 'created', (e) => e.message)));
     });
     expect(msgs).toEqual(['chart box  is hidden or missing', 'chart box hidden-box is hidden or missing']);
     const before = await page.evaluate(() => window.__charts.ego.id);

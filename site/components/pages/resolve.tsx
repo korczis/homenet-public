@@ -6,6 +6,7 @@ import type { ReactNode } from 'react';
 import { crumbs, KIND, pager } from '../../src/lib/routes.mjs';
 import { pageById } from '../../src/lib/site.mjs';
 import { canonical, siteUrl } from '../../src/lib/links.mjs';
+import { ogImage } from '../../src/lib/seo.mjs';
 import { site, type Site } from '../../src/data';
 import type { PageMeta } from '../shell/Page';
 import { Agents } from './Agents';
@@ -77,14 +78,15 @@ export function resolve(slug: string): { meta: PageMeta; body: ReactNode } {
 }
 
 // The Next.js metadata of a route: the title as the old site had it, the description, the
-// canonical address and OpenGraph.
+// canonical address, OpenGraph and the Twitter card, both with the site's preview image.
 export function metadataOf(meta: PageMeta) {
   const url = canonical(meta.file);
+  const image = ogImage();
   return {
     title: { absolute: `${meta.title} · homenet` },
     description: meta.lead,
     alternates: { canonical: url },
-    openGraph: { type: 'website', siteName: 'homenet', title: `${meta.title} · homenet`, description: meta.lead, url },
-    twitter: { card: 'summary' },
+    openGraph: { type: 'website', siteName: 'homenet', title: `${meta.title} · homenet`, description: meta.lead, url, images: [image] },
+    twitter: { card: 'summary_large_image', title: `${meta.title} · homenet`, description: meta.lead, images: [image.url] },
   };
 }

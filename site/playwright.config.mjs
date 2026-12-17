@@ -9,7 +9,8 @@
 import { defineConfig, devices } from '@playwright/test';
 import { BASE_PATH } from './src/lib/deploy.mjs';
 
-const PORT = 4173;
+// E2E_PORT lets two worktrees run their suites at once, each on its own port.
+const PORT = Number(process.env.E2E_PORT) || 4173;
 const live = process.env.BASE_URL;
 
 export default defineConfig({

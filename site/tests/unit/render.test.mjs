@@ -178,7 +178,7 @@ describe('story pages at the edges of the data', () => {
 describe('components', () => {
   it('renders every kind of inline content', () => {
     const markup = html(h(Rich, { value: [null, 1, ' ', { link: 'a.html', text: 'A', entity: 'host:a' }, { code: 'c' }, { b: 'b' }, { badge: 'p', tone: 'red', severity: 'page' }, { up: false, text: 'down' }] }));
-    expect(markup).toBe('1 <a href="a.html" data-entity="host:a" class="font-medium text-primary-700 hover:underline dark:text-primary-500">A</a><code>c</code><b>b</b><span data-severity="page"><span class="bg-red-100 text-red-800 dark:bg-red-900 dark:text-red-300 me-2 rounded-md px-2.5 py-0.5 text-xs font-medium">p</span></span><span data-up="false">down</span>');
+    expect(markup).toBe('1 <a href="a.html" data-entity="host:a" class="font-medium text-primary-700 hover:underline dark:text-primary-300">A</a><code>c</code><b>b</b><span data-severity="page"><span class="bg-red-100 text-red-800 dark:bg-red-900 dark:text-red-300 me-2 rounded-md px-2.5 py-0.5 text-xs font-medium">p</span></span><span data-up="false">down</span>');
     expect(html(h(A, { href: 'x' }, 'y'))).toContain('href="x"');
   });
 

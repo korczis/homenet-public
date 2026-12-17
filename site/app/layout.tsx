@@ -24,12 +24,13 @@ import { Main, SidebarState } from '../components/shell/SidebarState.client';
 import { WebMcp } from '../components/webmcp/WebMcp.client';
 import { BASE_PATH } from '../src/lib/deploy.mjs';
 import { siteUrl } from '../src/lib/links.mjs';
+import { ogImage } from '../src/lib/seo.mjs';
 import { site } from '../src/data';
 
 export const metadata: Metadata = {
   metadataBase: new URL(siteUrl()),
-  openGraph: { type: 'website', siteName: 'homenet' },
-  twitter: { card: 'summary' },
+  openGraph: { type: 'website', siteName: 'homenet', images: [ogImage()] },
+  twitter: { card: 'summary_large_image', images: [ogImage().url] },
 };
 
 export const DEPTH = `(function(){var b=${JSON.stringify(`${BASE_PATH}/`)},p=location.pathname;`

@@ -87,7 +87,7 @@ export function renderDoc(doc, bySource, tree) {
         const id = n ? `${base}-${n}` : base;
         const inner = this.parser.parseInline(tokens);
         if (depth === 2 || depth === 3) toc.push({ depth, id, text: inner.replace(/<[^>]+>/g, '') });
-        return `<h${depth} id="${id}"><a href="#${id}" class="doc-anchor" aria-hidden="true">#</a>${inner}</h${depth}>\n`;
+        return `<h${depth} id="${id}"><a href="#${id}" class="doc-anchor" aria-hidden="true" tabindex="-1">#</a>${inner}</h${depth}>\n`;
       },
       link({ href, title: t, tokens }) {
         const inner = this.parser.parseInline(tokens);

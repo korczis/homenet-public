@@ -259,7 +259,7 @@ export function Overview({ site }: { site: Site }) {
       {pos.statement ? (
         <Card title="What it is, and what it is not" id="positioning-statement">
           <P>{pos.statement}</P>
-          <a href={pageHref('compare')} className="inline-flex items-center rounded-lg p-2 text-sm font-medium text-primary-700 hover:bg-gray-100 dark:text-primary-500 dark:hover:bg-gray-700">
+          <a href={pageHref('compare')} className="inline-flex items-center rounded-lg p-2 text-sm font-medium text-primary-700 hover:bg-gray-100 dark:text-primary-300 dark:hover:bg-gray-700">
             How it compares <Icon name="chevron" className="ms-1 h-4 w-4" />
           </a>
         </Card>

@@ -53,7 +53,7 @@ export function Frame({ id, title, label, height = 'h-[28rem]', controls, boxRef
           </Button>
         </div>
       </div>
-      <div ref={boxRef} id={id} role="img" aria-label={label} className={`viz-box w-full ${height}`} {...boxProps}>
+      <div ref={boxRef} id={id} role={children ? 'group' : 'img'} aria-label={label} className={`viz-box w-full ${height}`} {...boxProps}>
         {children}
       </div>
     </section>

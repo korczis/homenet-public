@@ -23,7 +23,7 @@ export function PageHeader({ title, lead, crumbs, kindLabel }: { title: string; 
                   <Icon name="chevron" className="h-6 w-6 text-gray-400" />
                   {c.href
                     ? <a href={c.href} className="ms-1 text-sm font-medium text-gray-700 hover:text-primary-600 md:ms-2 dark:text-gray-300 dark:hover:text-white">{c.title}</a>
-                    : <span className="ms-1 text-sm font-medium text-gray-400 md:ms-2 dark:text-gray-500" aria-current="page">{c.title}</span>}
+                    : <span className="ms-1 text-sm font-medium text-gray-500 md:ms-2 dark:text-gray-400" aria-current="page">{c.title}</span>}
                 </div>
               </li>
             ))}

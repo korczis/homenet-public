@@ -22,7 +22,7 @@ export function Copy({ command }: { command: string }) {
   };
   return (
     <div className="flex flex-col gap-2 sm:flex-row sm:items-center">
-      <code ref={code} id="install-cmd" className="block min-w-0 flex-1 overflow-x-auto whitespace-nowrap rounded-lg bg-gray-100 p-3 text-sm dark:bg-gray-700">{command}</code>
+      <code ref={code} id="install-cmd" className="block min-w-0 flex-1 overflow-x-auto whitespace-nowrap rounded-lg bg-gray-100 p-3 text-sm text-gray-900 dark:bg-gray-700 dark:text-white">{command}</code>
       <Button id="install-copy" onClick={copy} aria-live="polite" className="shrink-0">{said}</Button>
     </div>
   );

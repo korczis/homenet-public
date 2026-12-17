@@ -48,6 +48,7 @@
     "sql.js": "1.17.0"
   },
   "devDependencies": {
+    "@axe-core/playwright": "4.14.1",
     "@jridgewell/sourcemap-codec": "1.6.0",
     "@playwright/test": "1.65.2",
     "@tailwindcss/postcss": "4.3.5",

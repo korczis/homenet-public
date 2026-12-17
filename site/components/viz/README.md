@@ -7,7 +7,10 @@ audience: developers drawing a chart, a graph or a diagram
 # components/viz/
 
 - `layer.client.ts`: `ecInit()`, the only place that creates an ECharts instance; the palette,
-  theme tokens, motion and the theme watcher.
+  theme tokens, motion and the theme watcher. It is light: `ecInit()` loads ECharts
+  (`echarts.client.ts`, where the chart types are registered) with `import()` on the first
+  chart, and `useGraph` loads Cytoscape the same way, so a page without a chart or a graph
+  downloads neither (`tests/e2e/budget.spec.mjs` holds the first-load byte budget).
 - `use-echart.client.ts` and `use-graph.client.ts`: hooks that mount a chart or a graph into a
   frame's box and redraw it with the theme.
 - `graph.ts`: the shared Cytoscape style and layouts, pure functions of the theme.
@@ -23,6 +26,7 @@ audience: developers drawing a chart, a graph or a diagram
 | Entry | What it is |
 |---|---|
 | [`Controls.tsx`](Controls.tsx) | The parameters of a view, in the Flowbite form style: a labelled select and a checkbox. |
+| [`echarts.client.ts`](echarts.client.ts) | ECharts itself, with exactly the charts and components the site uses. |
 | [`Frame.client.tsx`](Frame.client.tsx) | The maximizable frame around every visual (the layer's job, never a chart's): a Pro card with a toolbar (title, the view's parameters, maximize) and the box the visual draws into. |
 | [`graph.ts`](graph.ts) | Cytoscape style and layouts shared by every graph view (network, route finder, pipeline, ecosystem): pure functions of the theme tokens, so the browser and the unit tests build the same style. |
 | [`layer.client.ts`](layer.client.ts) | The viz layer: the one door to ECharts (ecInit), the validated palette, theme tokens, motion that honours prefers-reduced-motion, and the theme watcher every chart and graph redraws on. |

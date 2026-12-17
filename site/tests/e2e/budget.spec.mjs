@@ -1,0 +1,89 @@
+// Heavy libraries load on use, in a real browser: every story page (PAGES, the route table's
+// story pages, never a typed list) is opened with its network recorded. Its first load (the
+// scripts its HTML names) stays under the byte budget; a page whose visuals mount no chart and no
+// graph downloads neither ECharts nor Cytoscape, and a page with them downloads exactly the
+// libraries they are drawn with. ECharts arriving after the theme changed draws once, with the
+// new theme.
+import { test, expect, open, LIVE } from './fixtures.mjs';
+import { PAGES } from '../../src/lib/site.mjs';
+
+// The most JavaScript a page may name in its HTML (its first load, decoded bytes); a library
+// loaded on use (ECharts, Cytoscape, Mermaid, the SQL engine) is not part of it. Measured
+// 2026-12-17: 821 KB on every page once ECharts (623 KB) and Cytoscape (438 KB) left the first
+// load, 1.9 MB before. Raise it only with the reason in the commit.
+export const FIRST_LOAD_JS = 900_000;
+
+// How a library's chunk is recognised in a response body: a name only its own code carries.
+export const LIBRARIES = {
+  echarts: (body) => body.includes('registerPreprocessor'),
+  cytoscape: (body) => body.includes('cytoscape'),
+};
+
+// Open a page and record every script response until it is hydrated and the network is idle:
+// the bytes of the scripts its HTML names, and the libraries any script carried.
+async function recorded(page, file) {
+  const scripts = [];
+  const seen = (r) => {
+    if (r.request().resourceType() === 'script') scripts.push(r.body().then((b) => ({ url: r.url(), body: b.toString('utf8'), bytes: b.length }), () => null));
+  };
+  page.on('response', seen);
+  await open(page, file);
+  await page.waitForLoadState('networkidle');
+  page.off('response', seen);
+  const html = await (await page.request.get(file)).text();
+  const named = new Set([...html.matchAll(/<script src="([^"]+)"/g)].map((m) => new URL(m[1], page.url()).href));
+  const all = (await Promise.all(scripts)).filter(Boolean);
+  const loaded = Object.keys(LIBRARIES).filter((name) => all.some((s) => LIBRARIES[name](s.body)));
+  return { first: all.filter((s) => named.has(s.url)).reduce((n, s) => n + s.bytes, 0), named: named.size, loaded };
+}
+
+test.describe('heavy libraries load on use', () => {
+  test('every page stays under the first-load budget and downloads exactly the libraries its visuals draw with', async ({ page }) => {
+    test.setTimeout(PAGES.length * 8_000);
+    const without = [];
+    const withViz = [];
+    for (const pg of PAGES) {
+      const { first, named, loaded } = await recorded(page, pg.file);
+      expect(named, `${pg.file}: scripts named by the HTML`).toBeGreaterThan(0);
+      expect(first, `${pg.file}: first-load JavaScript`).toBeLessThanOrEqual(FIRST_LOAD_JS);
+      // the libraries the page's mounted visuals were drawn with: a chart is ECharts, a graph Cytoscape
+      const used = await page.evaluate(() => [
+        ...(Object.keys(window.__charts || {}).length ? ['echarts'] : []),
+        ...(Object.keys(window.__graphs || {}).length ? ['cytoscape'] : []),
+      ]);
+      expect(loaded, `${pg.file}: libraries downloaded`).toEqual(used);
+      (used.length ? withViz : without).push(pg.file);
+    }
+    // the site has both kinds of page, or this test proves nothing
+    expect(without.length).toBeGreaterThan(0);
+    expect(withViz.length).toBeGreaterThan(0);
+  });
+
+  test('a chart whose library arrives after the theme changed draws once, in the new theme', async ({ page }) => {
+    test.skip(LIVE, 'holds a chunk of the local export');
+    let release;
+    let requested;
+    const held = new Promise((ok) => { release = ok; });
+    const asked = new Promise((ok) => { requested = ok; });
+    await page.route('**/_next/static/chunks/*.js', async (route) => {
+      const res = await route.fetch();
+      const body = await res.text();
+      if (LIBRARIES.echarts(body)) {
+        requested();
+        await held;
+      }
+      await route.fulfill({ response: res, body });
+    });
+    await page.goto('host-core.html');
+    // a chart asks for ECharts from its effect, so the page is hydrated; it is not ready yet,
+    // because Ready waits for the chart
+    await asked;
+    expect(await page.evaluate(() => document.body.dataset.ready)).toBeUndefined();
+    await page.locator('#theme-toggle').click();
+    await page.evaluate(() => new Promise((ok) => requestAnimationFrame(() => requestAnimationFrame(ok))));
+    release();
+    await page.waitForFunction(() => document.body.dataset.ready === 'true');
+    const ego = await page.evaluate(() => ({ live: !window.__charts.ego.isDisposed(), boxes: document.querySelectorAll('#ego canvas').length }));
+    expect(ego).toEqual({ live: true, boxes: 1 });
+  });
+});

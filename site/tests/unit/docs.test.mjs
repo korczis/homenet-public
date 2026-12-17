@@ -78,7 +78,7 @@ describe('rendering', () => {
 
   it('anchors every heading, lists the sections and drops the title heading', () => {
     expect(html).not.toContain('<h1');
-    expect(html).toContain('<h2 id="same"><a href="#same" class="doc-anchor" aria-hidden="true">#</a>Same</h2>');
+    expect(html).toContain('<h2 id="same"><a href="#same" class="doc-anchor" aria-hidden="true" tabindex="-1">#</a>Same</h2>');
     expect(html).toContain('<h3 id="same-1">');
     expect(html).toContain('<h4 id="deep">');
     expect(readme.toc).toEqual([
