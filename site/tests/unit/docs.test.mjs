@@ -191,3 +191,78 @@ describe('the document page', () => {
     });
   });
 });
+
+describe('glossary terms in the documents', () => {
+  const glossary = [
+    { id: 'inventory', term: 'inventory', aliases: ['hosts.yaml'], definition: 'The "one" file.' },
+    { id: 'derived', term: 'derived', aliases: ['generated'], definition: 'Built & checked.' },
+    { id: 'derived-file', term: 'derived file', aliases: [], definition: 'A derived output.' },
+  ];
+  const text = [
+    '# Title with inventory',
+    '',
+    '## The inventory section',
+    '',
+    'The inventory and the inventory again; it is generated & **derived** from [the inventory](x.md) and `inventory`.',
+    '',
+    'A derived file wins over derived.',
+    '',
+    '- the inventory in a list',
+    '- a <b>hosts.yaml</b> line',
+    '',
+    '> quoted inventory',
+    '',
+    '| head inventory | b |',
+    '|---|---|',
+    '| inventory | derived |',
+    '',
+    'Plain text with nothing.',
+  ].join('\n');
+  const html = (g) => d.docsModel([{ path: 'x.md', text }], new Set(['x.md']), g)[0]
+    .segments.map((s) => s.html).join('');
+  const linked = (h, id) => (h.match(new RegExp(`href="term-${id}\\.html"`, 'g')) || []).length;
+
+  it('links each term at its first mention in a block, with its definition as the title', () => {
+    const h = html(glossary);
+    const para = /<p>The [^]*?<\/p>/.exec(h)[0];
+    expect(linked(para, 'inventory')).toBe(1);
+    expect(para).toContain('<a href="term-inventory.html" class="term-link" title="The &quot;one&quot; file.">inventory</a> and the inventory again');
+    expect(para).toContain('<a href="term-derived.html" class="term-link" title="Built &amp; checked.">generated</a> &amp; <strong>derived</strong>');
+    expect(para).toContain('<a href="docs-x.html">the inventory</a>');
+    expect(para).toContain('<code>inventory</code>');
+  });
+
+  it('prefers the longer of two terms at one place, and links a term inside emphasis', () => {
+    const h = html(glossary);
+    expect(/<p>A [^]*?<\/p>/.exec(h)[0]).toBe('<p>A <a href="term-derived-file.html" class="term-link" title="A derived output.">derived file</a> wins over <a href="term-derived.html" class="term-link" title="Built &amp; checked.">derived</a>.</p>');
+    const strong = d.docsModel([{ path: 'y.md', text: 'It is **derived**.\n' }], new Set(['y.md']), glossary)[0].segments[0].html;
+    expect(strong).toBe('<p>It is <strong><a href="term-derived.html" class="term-link" title="Built &amp; checked.">derived</a></strong>.</p>\n');
+  });
+
+  it('links in list items, quotes and table cells, never in headings', () => {
+    const h = html(glossary);
+    expect(h).toContain('<li>the <a href="term-inventory.html"');
+    expect(h).toContain('<li>a <b><a href="term-inventory.html" class="term-link" title="The &quot;one&quot; file.">hosts.yaml</a></b> line</li>');
+    expect(/<blockquote>[^]*?<\/blockquote>/.exec(h)[0]).toContain('term-inventory.html');
+    expect(linked(/<table>[^]*?<\/table>/.exec(h)[0], 'inventory')).toBe(2);
+    expect(/<h2[^]*?<\/h2>/.exec(h)[0]).not.toContain('term-link');
+    expect(h).not.toContain('Title with');
+  });
+
+  it('links nothing without a glossary', () => {
+    expect(html([])).not.toContain('term-link');
+    expect(d.linkTerms([{ type: 'codespan', raw: '`x`', text: 'x' }], glossary)).toEqual([{ type: 'codespan', raw: '`x`', text: 'x' }]);
+    // Text marked already escaped (inside raw HTML) is linked as it is, not escaped twice.
+    expect(d.linkTerms([{ type: 'text', raw: 'a &amp; inventory', text: 'a &amp; inventory', escaped: true }], glossary).map((t) => t.text))
+      .toEqual(['a &amp; ', '<a href="term-inventory.html" class="term-link" title="The &quot;one&quot; file.">inventory</a>']);
+  });
+
+  it('reads the glossary of the tree\'s public data', () => {
+    const root = write(mkdtempSync(join(tmpdir(), 'pub-')), {
+      'public/homenet.json': JSON.stringify({ glossary }), 'docs/a.md': '# A\n\nThe inventory.\n',
+    });
+    expect(readDocs(root)[0].segments[0].html).toContain('href="term-inventory.html"');
+    const bare = write(mkdtempSync(join(tmpdir(), 'pub-')), { 'public/homenet.json': '{}', 'docs/a.md': '# A\n\nThe inventory.\n' });
+    expect(readDocs(bare)[0].segments[0].html).not.toContain('term-link');
+  });
+});

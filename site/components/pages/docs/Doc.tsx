@@ -37,6 +37,8 @@ export const PROSE = [
   '[&_h4]:mt-4 [&_h4]:mb-2 [&_h4]:scroll-mt-20 [&_h4]:font-semibold [&_h4]:text-gray-900 dark:[&_h4]:text-white',
   '[&_p]:mb-4 [&_ul]:mb-4 [&_ul]:ms-5 [&_ul]:list-disc [&_ul]:space-y-1 [&_ol]:mb-4 [&_ol]:ms-5 [&_ol]:list-decimal [&_ol]:space-y-1',
   '[&_a]:font-medium [&_a]:text-primary-700 hover:[&_a]:underline dark:[&_a]:text-primary-300',
+  // A glossary term (src/lib/docs.mjs linkTerms): underlined with dots, its definition on hover.
+  '[&_.term-link]:underline [&_.term-link]:decoration-dotted [&_.term-link]:underline-offset-4',
   '[&_.doc-anchor]:me-2 [&_.doc-anchor]:text-gray-300 hover:[&_.doc-anchor]:text-primary-600 dark:[&_.doc-anchor]:text-gray-600',
   '[&_pre]:mb-4 [&_pre]:overflow-x-auto [&_pre]:rounded-lg [&_pre]:bg-gray-50 [&_pre]:p-4 [&_pre]:text-sm dark:[&_pre]:bg-gray-900 [&_pre_code]:bg-transparent [&_pre_code]:p-0',
   '[&_table]:mb-4 [&_table]:w-full [&_table]:text-left [&_table]:text-sm [&_thead]:bg-gray-50 [&_thead]:text-xs [&_thead]:uppercase [&_thead]:text-gray-700 dark:[&_thead]:bg-gray-700 dark:[&_thead]:text-gray-300',

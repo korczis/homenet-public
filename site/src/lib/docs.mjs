@@ -1,11 +1,12 @@
 // The documentation the public repository publishes, as site pages: one page per Markdown file of
 // the public tree (src/lib/docs-source.mjs lists them), rendered at build time by marked with
 // anchored headings, an on-page table of contents, relative links rewritten to site routes (or
-// to the file on GitHub, or to plain text when the file is not public), and Mermaid blocks kept
-// apart for components/viz/Mermaid.client.tsx. Pure: the caller gives the files and the tree.
+// to the file on GitHub, or to plain text when the file is not public), glossary terms linked to
+// their pages at their first mention in each block, and Mermaid blocks kept apart for
+// components/viz/Mermaid.client.tsx. Pure: the caller gives the files, the tree and the glossary.
 import { Marked } from 'marked';
 import { RAW, blob, tree as folder } from './deploy.mjs';
-import { file } from './routes.mjs';
+import { file, termPattern } from './routes.mjs';
 
 // 'docs/publishing.md' -> 'publishing', 'site/app/README.md' -> 'site-app', 'LICENSE.md' -> 'license'.
 export function docSlug(path) {
@@ -74,8 +75,47 @@ export function pruneContents(text, path, tree) {
   }).join('\n');
 }
 
+const esc = (s) => s.replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' })[c]);
+
+// A glossary term's first mention in one block of prose, as a link to the term's page. A block is
+// a paragraph, a list item's text or a table cell; headings, links and code are never touched, and
+// a term already linked in the block stays text. `inline` is marked's inline tokens of the block.
+export function linkTerms(inline, glossary) {
+  const done = new Set();
+  const split = (t) => {
+    const hits = glossary.filter((g) => !done.has(g.id))
+      .map((g) => ({ g, m: termPattern(g).exec(t.text) })).filter((x) => x.m)
+      .sort((a, b) => a.m.index - b.m.index || b.m[0].length - a.m[0].length);
+    if (!hits.length) return [t];
+    const { g, m } = hits[0];
+    done.add(g.id);
+    const word = m[0];
+    const before = t.text.slice(0, m.index);
+    const after = { ...t, raw: t.text.slice(m.index + word.length), text: t.text.slice(m.index + word.length) };
+    const a = `<a href="${file('term', g.id)}" class="term-link" title="${esc(g.definition)}">${t.escaped ? word : esc(word)}</a>`;
+    return [...(before ? [{ ...t, raw: before, text: before }] : []), { type: 'html', raw: a, text: a, block: false }, ...(after.text ? split(after) : [])];
+  };
+  const visit = (tokens) => tokens.flatMap((t) => {
+    if (t.type === 'text' && !t.tokens) return split(t);
+    if (['strong', 'em', 'del', 'text'].includes(t.type) && t.tokens) return [{ ...t, tokens: visit(t.tokens) }];
+    return [t];
+  });
+  return visit(inline);
+}
+
+// Every block of prose in a document's tokens, with its glossary terms linked (linkTerms).
+function linkBlocks(tokens, glossary) {
+  for (const t of tokens) {
+    if (t.type === 'paragraph' || (t.type === 'text' && t.tokens)) t.tokens = linkTerms(t.tokens, glossary);
+    else if (t.type === 'blockquote') linkBlocks(t.tokens, glossary);
+    else if (t.type === 'list') for (const item of t.items) linkBlocks(item.tokens, glossary);
+    else if (t.type === 'table') for (const c of [...t.header, ...t.rows.flat()]) c.tokens = linkTerms(c.tokens, glossary);
+  }
+}
+
 // Render one document: the HTML in segments (Mermaid blocks apart) and its table of contents.
-export function renderDoc(doc, bySource, tree) {
+// `glossary` is the public data's glossary: each term links at its first mention in a block.
+export function renderDoc(doc, bySource, tree, glossary = []) {
   const toc = [];
   const used = new Map();
   const marked = new Marked({
@@ -103,6 +143,7 @@ export function renderDoc(doc, bySource, tree) {
   });
   const tokens = marked.lexer(doc.body);
   const body = tokens.filter((t, i) => !(i === tokens.findIndex((x) => x.type === 'heading') && t.depth === 1));
+  if (glossary.length) linkBlocks(body, glossary);
   const segments = [];
   let group = [];
   const flush = () => {
@@ -123,8 +164,9 @@ export const plainText = (body) => body.replace(/```[\s\S]*?```/g, ' ').replace(
 
 // Every document, by public path: slug, page, title, description, audience, the words a reader
 // might search for (`text`, data/search.json) and its rendering.
-// `files` are { path, text } with public paths; `tree` is every public path of the tree.
-export function docsModel(files, tree) {
+// `files` are { path, text } with public paths; `tree` is every public path of the tree;
+// `glossary` the public data's terms, linked where the documents mention them.
+export function docsModel(files, tree, glossary = []) {
   const docs = [...files].sort((a, b) => a.path.localeCompare(b.path)).map(({ path, text }) => {
     const { meta, body } = frontmatter(pruneContents(text, path, tree));
     const slug = docSlug(path);
@@ -140,5 +182,5 @@ export function docsModel(files, tree) {
     slugs.add(d.slug);
   }
   const bySource = new Map(docs.map((d) => [d.path, d]));
-  return docs.map((d) => ({ ...d, ...renderDoc(d, bySource, tree) }));
+  return docs.map((d) => ({ ...d, ...renderDoc(d, bySource, tree, glossary) }));
 }

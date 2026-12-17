@@ -3176,6 +3176,14 @@
       "group": "nas",
       "name": "nas-mount-mac",
       "params": []
+    },
+    {
+      "calls": [],
+      "deps": [],
+      "doc": "install the Monday and Thursday measurement refresh as a launchd agent on this Mac",
+      "group": "measure",
+      "name": "measure-timer",
+      "params": []
     }
   ],
   "rules": [

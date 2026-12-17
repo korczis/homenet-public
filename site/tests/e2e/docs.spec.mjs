@@ -8,8 +8,22 @@ const docs = readDocs(new URL('../../..', import.meta.url).pathname);
 const withDiagram = docs.find((d) => d.segments.some((s) => s.mermaid !== undefined));
 const withToc = docs.find((d) => d.toc.length > 1);
 const toGithub = docs.find((d) => d.segments.some((s) => (s.html || '').includes('/blob/main/')));
+const withTerm = docs.find((d) => d.segments.some((s) => (s.html || '').includes('class="term-link"')));
 
 test.describe('docs', () => {
+  test('a glossary term links to its page at its first mention, with its definition on hover', async ({ page }) => {
+    await open(page, withTerm.file);
+    const term = page.locator('#doc-body a.term-link').first();
+    const href = await term.getAttribute('href');
+    expect(href).toMatch(/^term-[a-z0-9-]+\.html$/);
+    await expect(term).toHaveAttribute('title', /\S/);
+    await expect(term).toHaveCSS('text-decoration-style', 'dotted');
+    await expect(page.locator('#doc-body h2 a.term-link, #doc-body h3 a.term-link')).toHaveCount(0);
+    await term.click();
+    await expect(page).toHaveURL(new RegExp(`${href}$`));
+    await expect(page.locator('h1')).toBeVisible();
+  });
+
   test('the index lists every document the public repository publishes', async ({ page }) => {
     await open(page, 'docs.html');
     await expect(page.locator('[id^="docs-table-"] tbody tr')).toHaveCount(docs.length);

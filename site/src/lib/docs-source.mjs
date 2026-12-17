@@ -46,10 +46,12 @@ export function publicTree(root) {
   return tree;
 }
 
-// The documents of the public tree, rendered (src/lib/docs.mjs).
+// The documents of the public tree, rendered (src/lib/docs.mjs), with the glossary of the tree's
+// public data linked where they mention a term.
 export function readDocs(root) {
   const tree = publicTree(root);
   const files = [...tree].filter(([p]) => p.endsWith('.md') && p !== 'README.md')
     .map(([path, source]) => ({ path, text: readFileSync(join(root, source), 'utf8') }));
-  return docsModel(files, new Set(tree.keys()));
+  const data = tree.has('public/homenet.json') ? JSON.parse(readFileSync(join(root, tree.get('public/homenet.json')), 'utf8')) : {};
+  return docsModel(files, new Set(tree.keys()), data.glossary || []);
 }
