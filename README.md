@@ -100,7 +100,7 @@ flowchart LR
 
 ## Measured, not remembered
 
-On 2026-12-14 core measured the network with fping, traceroute and nmap (fping 5, nmap 7, traceroute 2) and read each fleet machine's kernel, OS and load over SSH: 8 of 10 machines answered, 48 TCP ports were open, and the way out is 17 hops long. Silent that day: **laptop-1**, **pi**. [Every number, by machine](https://korczis.github.io/homenet-public/measured.html).
+On 2026-12-17 core measured the network with fping, traceroute and nmap (fping 5, nmap 7, traceroute 2) and read each fleet machine's kernel, OS and load over SSH: 10 of 11 machines answered, 53 TCP ports were open, and the way out is 17 hops long. Silent that day: **laptop-1**. [Every number, by machine](https://korczis.github.io/homenet-public/measured.html).
 
 ![Round trip per machine](docs/figures/measured.svg)
 
@@ -406,7 +406,7 @@ flowchart TB
 
 ## Every thing has its own page
 
-The site derives one page per entity of the data (189 in all) and links it from every place that names it; each kind has a searchable, sortable catalogue, and a global search (`/`) reaches any of them.
+The site derives one page per entity of the data (190 in all) and links it from every place that names it; each kind has a searchable, sortable catalogue, and a global search (`/`) reaches any of them.
 
 ![Pages per kind](docs/figures/catalogue.svg)
 

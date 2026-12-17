@@ -1,23 +1,21 @@
 <svg width="900" height="340" xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" version="1.1" baseProfile="full" viewBox="0 0 900 340">
 <rect width="900" height="340" x="0" y="0" fill="#ffffff"></rect>
 <path d="M50 270.5L880 270.5" fill="none" pointer-events="visible" stroke="#e5e7eb" class="zr0-cls-0"></path>
-<path d="M50 238.5L880 238.5" fill="none" pointer-events="visible" stroke="#e5e7eb" class="zr0-cls-0"></path>
-<path d="M50 207.5L880 207.5" fill="none" pointer-events="visible" stroke="#e5e7eb" class="zr0-cls-0"></path>
-<path d="M50 175.5L880 175.5" fill="none" pointer-events="visible" stroke="#e5e7eb" class="zr0-cls-0"></path>
-<path d="M50 144.5L880 144.5" fill="none" pointer-events="visible" stroke="#e5e7eb" class="zr0-cls-0"></path>
-<path d="M50 113.5L880 113.5" fill="none" pointer-events="visible" stroke="#e5e7eb" class="zr0-cls-0"></path>
-<path d="M50 81.5L880 81.5" fill="none" pointer-events="visible" stroke="#e5e7eb" class="zr0-cls-0"></path>
+<path d="M50 233.5L880 233.5" fill="none" pointer-events="visible" stroke="#e5e7eb" class="zr0-cls-0"></path>
+<path d="M50 196.5L880 196.5" fill="none" pointer-events="visible" stroke="#e5e7eb" class="zr0-cls-0"></path>
+<path d="M50 160.5L880 160.5" fill="none" pointer-events="visible" stroke="#e5e7eb" class="zr0-cls-0"></path>
+<path d="M50 123.5L880 123.5" fill="none" pointer-events="visible" stroke="#e5e7eb" class="zr0-cls-0"></path>
+<path d="M50 86.5L880 86.5" fill="none" pointer-events="visible" stroke="#e5e7eb" class="zr0-cls-0"></path>
 <path d="M50 50.5L880 50.5" fill="none" pointer-events="visible" stroke="#e5e7eb" class="zr0-cls-0"></path>
 <text dominant-baseline="central" text-anchor="middle" style="font-size:12px;font-family:Inter, Segoe UI, Helvetica, Arial, sans-serif;" y="-6" transform="translate(50 35)" fill="#6b7280">ms</text>
 <path d="M50 270.5L880 270.5" fill="none" pointer-events="visible" stroke="#e5e7eb" stroke-linecap="round" class="zr0-cls-0"></path>
 <text dominant-baseline="central" text-anchor="end" style="font-size:12px;font-family:Inter, Segoe UI, Helvetica, Arial, sans-serif;" transform="translate(42 270)" fill="#6b7280">0</text>
-<text dominant-baseline="central" text-anchor="end" style="font-size:12px;font-family:Inter, Segoe UI, Helvetica, Arial, sans-serif;" transform="translate(42 238.5714)" fill="#6b7280">5</text>
-<text dominant-baseline="central" text-anchor="end" style="font-size:12px;font-family:Inter, Segoe UI, Helvetica, Arial, sans-serif;" transform="translate(42 207.1429)" fill="#6b7280">10</text>
-<text dominant-baseline="central" text-anchor="end" style="font-size:12px;font-family:Inter, Segoe UI, Helvetica, Arial, sans-serif;" transform="translate(42 175.7143)" fill="#6b7280">15</text>
-<text dominant-baseline="central" text-anchor="end" style="font-size:12px;font-family:Inter, Segoe UI, Helvetica, Arial, sans-serif;" transform="translate(42 144.2857)" fill="#6b7280">20</text>
-<text dominant-baseline="central" text-anchor="end" style="font-size:12px;font-family:Inter, Segoe UI, Helvetica, Arial, sans-serif;" transform="translate(42 112.8571)" fill="#6b7280">25</text>
-<text dominant-baseline="central" text-anchor="end" style="font-size:12px;font-family:Inter, Segoe UI, Helvetica, Arial, sans-serif;" transform="translate(42 81.4286)" fill="#6b7280">30</text>
-<text dominant-baseline="central" text-anchor="end" style="font-size:12px;font-family:Inter, Segoe UI, Helvetica, Arial, sans-serif;" transform="translate(42 50)" fill="#6b7280">35</text>
+<text dominant-baseline="central" text-anchor="end" style="font-size:12px;font-family:Inter, Segoe UI, Helvetica, Arial, sans-serif;" transform="translate(42 233.3333)" fill="#6b7280">3</text>
+<text dominant-baseline="central" text-anchor="end" style="font-size:12px;font-family:Inter, Segoe UI, Helvetica, Arial, sans-serif;" transform="translate(42 196.6667)" fill="#6b7280">6</text>
+<text dominant-baseline="central" text-anchor="end" style="font-size:12px;font-family:Inter, Segoe UI, Helvetica, Arial, sans-serif;" transform="translate(42 160)" fill="#6b7280">9</text>
+<text dominant-baseline="central" text-anchor="end" style="font-size:12px;font-family:Inter, Segoe UI, Helvetica, Arial, sans-serif;" transform="translate(42 123.3333)" fill="#6b7280">12</text>
+<text dominant-baseline="central" text-anchor="end" style="font-size:12px;font-family:Inter, Segoe UI, Helvetica, Arial, sans-serif;" transform="translate(42 86.6667)" fill="#6b7280">15</text>
+<text dominant-baseline="central" text-anchor="end" style="font-size:12px;font-family:Inter, Segoe UI, Helvetica, Arial, sans-serif;" transform="translate(42 50)" fill="#6b7280">18</text>
 <text dominant-baseline="central" text-anchor="end" style="font-size:12px;font-family:Inter, Segoe UI, Helvetica, Arial, sans-serif;" transform="matrix(0.766,-0.643,0.643,0.766,73.0556,278)" fill="#6b7280">core</text>
 <text dominant-baseline="central" text-anchor="end" style="font-size:12px;font-family:Inter, Segoe UI, Helvetica, Arial, sans-serif;" transform="matrix(0.766,-0.643,0.643,0.766,119.1667,278)" fill="#6b7280">isp-gateway</text>
 <text dominant-baseline="central" text-anchor="end" style="font-size:12px;font-family:Inter, Segoe UI, Helvetica, Arial, sans-serif;" transform="matrix(0.766,-0.643,0.643,0.766,165.2778,278)" fill="#6b7280">isp-1</text>
@@ -37,30 +35,34 @@
 <text dominant-baseline="central" text-anchor="end" style="font-size:12px;font-family:Inter, Segoe UI, Helvetica, Arial, sans-serif;" transform="matrix(0.766,-0.643,0.643,0.766,810.8333,278)" fill="#6b7280">isp-15</text>
 <text dominant-baseline="central" text-anchor="end" style="font-size:12px;font-family:Inter, Segoe UI, Helvetica, Arial, sans-serif;" transform="matrix(0.766,-0.643,0.643,0.766,856.9444,278)" fill="#6b7280">internet</text>
 <g clip-path="url(#zr0-1)">
-<path d="M73.1 270L119.2 266.9L211.4 250.5L257.5 257.4L303.6 237.9L349.7 238.6L395.8 238.6L718.6 180.1L764.7 178.9L810.8 80.8L856.9 182" fill="none" pointer-events="visible" stroke="#2a78d6" stroke-width="2" stroke-linejoin="bevel" class="zr0-cls-2"></path>
+<path d="M73.1 270L119.2 262.7L211.4 243.1L257.5 230.9L303.6 207.7L349.7 199.1L395.8 199.1L441.9 197.9L672.5 65.9L718.6 56.1L764.7 100.1L810.8 101.3L856.9 102.6" fill="none" pointer-events="visible" stroke="#2a78d6" stroke-width="2" stroke-linejoin="bevel" class="zr0-cls-2"></path>
 </g>
 <path d="M1 0A1 1 0 1 1 1 -0.1A1 1 0 0 1 1 0" transform="matrix(4,0,0,4,73.0556,270)" fill="#fff" stroke="#2a78d6" stroke-width="0.5" ecmeta_series_index="0" ecmeta_data_index="0" ecmeta_ssr_type="chart" class="zr0-cls-3"></path>
-<path d="M1 0A1 1 0 1 1 1 -0.1A1 1 0 0 1 1 0" transform="matrix(4,0,0,4,119.1667,266.8571)" fill="#fff" stroke="#2a78d6" stroke-width="0.5" ecmeta_series_index="0" ecmeta_data_index="1" ecmeta_ssr_type="chart" class="zr0-cls-3"></path>
-<path d="M1 0A1 1 0 1 1 1 -0.1A1 1 0 0 1 1 0" transform="matrix(4,0,0,4,211.3889,250.5143)" fill="#fff" stroke="#2a78d6" stroke-width="0.5" ecmeta_series_index="0" ecmeta_data_index="3" ecmeta_ssr_type="chart" class="zr0-cls-3"></path>
-<path d="M1 0A1 1 0 1 1 1 -0.1A1 1 0 0 1 1 0" transform="matrix(4,0,0,4,257.5,257.4286)" fill="#fff" stroke="#2a78d6" stroke-width="0.5" ecmeta_series_index="0" ecmeta_data_index="4" ecmeta_ssr_type="chart" class="zr0-cls-3"></path>
-<path d="M1 0A1 1 0 1 1 1 -0.1A1 1 0 0 1 1 0" transform="matrix(4,0,0,4,303.6111,237.9429)" fill="#fff" stroke="#2a78d6" stroke-width="0.5" ecmeta_series_index="0" ecmeta_data_index="5" ecmeta_ssr_type="chart" class="zr0-cls-3"></path>
-<path d="M1 0A1 1 0 1 1 1 -0.1A1 1 0 0 1 1 0" transform="matrix(4,0,0,4,349.7222,238.5714)" fill="#fff" stroke="#2a78d6" stroke-width="0.5" ecmeta_series_index="0" ecmeta_data_index="6" ecmeta_ssr_type="chart" class="zr0-cls-3"></path>
-<path d="M1 0A1 1 0 1 1 1 -0.1A1 1 0 0 1 1 0" transform="matrix(4,0,0,4,395.8333,238.5714)" fill="#fff" stroke="#2a78d6" stroke-width="0.5" ecmeta_series_index="0" ecmeta_data_index="7" ecmeta_ssr_type="chart" class="zr0-cls-3"></path>
-<path d="M1 0A1 1 0 1 1 1 -0.1A1 1 0 0 1 1 0" transform="matrix(4,0,0,4,718.6111,180.1143)" fill="#fff" stroke="#2a78d6" stroke-width="0.5" ecmeta_series_index="0" ecmeta_data_index="14" ecmeta_ssr_type="chart" class="zr0-cls-3"></path>
-<path d="M1 0A1 1 0 1 1 1 -0.1A1 1 0 0 1 1 0" transform="matrix(4,0,0,4,764.7222,178.8571)" fill="#fff" stroke="#2a78d6" stroke-width="0.5" ecmeta_series_index="0" ecmeta_data_index="15" ecmeta_ssr_type="chart" class="zr0-cls-3"></path>
-<path d="M1 0A1 1 0 1 1 1 -0.1A1 1 0 0 1 1 0" transform="matrix(4,0,0,4,810.8333,80.8)" fill="#fff" stroke="#2a78d6" stroke-width="0.5" ecmeta_series_index="0" ecmeta_data_index="16" ecmeta_ssr_type="chart" class="zr0-cls-3"></path>
-<path d="M1 0A1 1 0 1 1 1 -0.1A1 1 0 0 1 1 0" transform="matrix(4,0,0,4,856.9445,182)" fill="#fff" stroke="#2a78d6" stroke-width="0.5" ecmeta_series_index="0" ecmeta_data_index="17" ecmeta_ssr_type="chart" class="zr0-cls-3"></path>
+<path d="M1 0A1 1 0 1 1 1 -0.1A1 1 0 0 1 1 0" transform="matrix(4,0,0,4,119.1667,262.6667)" fill="#fff" stroke="#2a78d6" stroke-width="0.5" ecmeta_series_index="0" ecmeta_data_index="1" ecmeta_ssr_type="chart" class="zr0-cls-3"></path>
+<path d="M1 0A1 1 0 1 1 1 -0.1A1 1 0 0 1 1 0" transform="matrix(4,0,0,4,211.3889,243.1111)" fill="#fff" stroke="#2a78d6" stroke-width="0.5" ecmeta_series_index="0" ecmeta_data_index="3" ecmeta_ssr_type="chart" class="zr0-cls-3"></path>
+<path d="M1 0A1 1 0 1 1 1 -0.1A1 1 0 0 1 1 0" transform="matrix(4,0,0,4,257.5,230.8889)" fill="#fff" stroke="#2a78d6" stroke-width="0.5" ecmeta_series_index="0" ecmeta_data_index="4" ecmeta_ssr_type="chart" class="zr0-cls-3"></path>
+<path d="M1 0A1 1 0 1 1 1 -0.1A1 1 0 0 1 1 0" transform="matrix(4,0,0,4,303.6111,207.6667)" fill="#fff" stroke="#2a78d6" stroke-width="0.5" ecmeta_series_index="0" ecmeta_data_index="5" ecmeta_ssr_type="chart" class="zr0-cls-3"></path>
+<path d="M1 0A1 1 0 1 1 1 -0.1A1 1 0 0 1 1 0" transform="matrix(4,0,0,4,349.7222,199.1111)" fill="#fff" stroke="#2a78d6" stroke-width="0.5" ecmeta_series_index="0" ecmeta_data_index="6" ecmeta_ssr_type="chart" class="zr0-cls-3"></path>
+<path d="M1 0A1 1 0 1 1 1 -0.1A1 1 0 0 1 1 0" transform="matrix(4,0,0,4,395.8333,199.1111)" fill="#fff" stroke="#2a78d6" stroke-width="0.5" ecmeta_series_index="0" ecmeta_data_index="7" ecmeta_ssr_type="chart" class="zr0-cls-3"></path>
+<path d="M1 0A1 1 0 1 1 1 -0.1A1 1 0 0 1 1 0" transform="matrix(4,0,0,4,441.9445,197.8889)" fill="#fff" stroke="#2a78d6" stroke-width="0.5" ecmeta_series_index="0" ecmeta_data_index="8" ecmeta_ssr_type="chart" class="zr0-cls-3"></path>
+<path d="M1 0A1 1 0 1 1 1 -0.1A1 1 0 0 1 1 0" transform="matrix(4,0,0,4,672.5,65.8889)" fill="#fff" stroke="#2a78d6" stroke-width="0.5" ecmeta_series_index="0" ecmeta_data_index="13" ecmeta_ssr_type="chart" class="zr0-cls-3"></path>
+<path d="M1 0A1 1 0 1 1 1 -0.1A1 1 0 0 1 1 0" transform="matrix(4,0,0,4,718.6111,56.1111)" fill="#fff" stroke="#2a78d6" stroke-width="0.5" ecmeta_series_index="0" ecmeta_data_index="14" ecmeta_ssr_type="chart" class="zr0-cls-3"></path>
+<path d="M1 0A1 1 0 1 1 1 -0.1A1 1 0 0 1 1 0" transform="matrix(4,0,0,4,764.7222,100.1111)" fill="#fff" stroke="#2a78d6" stroke-width="0.5" ecmeta_series_index="0" ecmeta_data_index="15" ecmeta_ssr_type="chart" class="zr0-cls-3"></path>
+<path d="M1 0A1 1 0 1 1 1 -0.1A1 1 0 0 1 1 0" transform="matrix(4,0,0,4,810.8333,101.3333)" fill="#fff" stroke="#2a78d6" stroke-width="0.5" ecmeta_series_index="0" ecmeta_data_index="16" ecmeta_ssr_type="chart" class="zr0-cls-3"></path>
+<path d="M1 0A1 1 0 1 1 1 -0.1A1 1 0 0 1 1 0" transform="matrix(4,0,0,4,856.9445,102.5556)" fill="#fff" stroke="#2a78d6" stroke-width="0.5" ecmeta_series_index="0" ecmeta_data_index="17" ecmeta_ssr_type="chart" class="zr0-cls-3"></path>
 <text dominant-baseline="central" text-anchor="middle" style="font-size:10px;font-family:Inter, Segoe UI, Helvetica, Arial, sans-serif;" y="-5" transform="translate(73.0556 260)" fill="#111827">0</text>
-<text dominant-baseline="central" text-anchor="middle" style="font-size:10px;font-family:Inter, Segoe UI, Helvetica, Arial, sans-serif;" y="-5" transform="translate(119.1667 256.8571)" fill="#111827">0.5</text>
-<text dominant-baseline="central" text-anchor="middle" style="font-size:10px;font-family:Inter, Segoe UI, Helvetica, Arial, sans-serif;" y="-5" transform="translate(211.3889 240.5143)" fill="#111827">3.1</text>
-<text dominant-baseline="central" text-anchor="middle" style="font-size:10px;font-family:Inter, Segoe UI, Helvetica, Arial, sans-serif;" y="-5" transform="translate(257.5 247.4286)" fill="#111827">2</text>
-<text dominant-baseline="central" text-anchor="middle" style="font-size:10px;font-family:Inter, Segoe UI, Helvetica, Arial, sans-serif;" y="-5" transform="translate(303.6111 227.9429)" fill="#111827">5.1</text>
-<text dominant-baseline="central" text-anchor="middle" style="font-size:10px;font-family:Inter, Segoe UI, Helvetica, Arial, sans-serif;" y="-5" transform="translate(349.7222 228.5714)" fill="#111827">5</text>
-<text dominant-baseline="central" text-anchor="middle" style="font-size:10px;font-family:Inter, Segoe UI, Helvetica, Arial, sans-serif;" y="-5" transform="translate(395.8333 228.5714)" fill="#111827">5</text>
-<text dominant-baseline="central" text-anchor="middle" style="font-size:10px;font-family:Inter, Segoe UI, Helvetica, Arial, sans-serif;" y="-5" transform="translate(718.6111 170.1143)" fill="#111827">14.3</text>
-<text dominant-baseline="central" text-anchor="middle" style="font-size:10px;font-family:Inter, Segoe UI, Helvetica, Arial, sans-serif;" y="-5" transform="translate(764.7222 168.8571)" fill="#111827">14.5</text>
-<text dominant-baseline="central" text-anchor="middle" style="font-size:10px;font-family:Inter, Segoe UI, Helvetica, Arial, sans-serif;" y="-5" transform="translate(810.8333 70.8)" fill="#111827">30.1</text>
-<text dominant-baseline="central" text-anchor="middle" style="font-size:10px;font-family:Inter, Segoe UI, Helvetica, Arial, sans-serif;" y="-5" transform="translate(856.9445 172)" fill="#111827">14</text>
+<text dominant-baseline="central" text-anchor="middle" style="font-size:10px;font-family:Inter, Segoe UI, Helvetica, Arial, sans-serif;" y="-5" transform="translate(119.1667 252.6667)" fill="#111827">0.6</text>
+<text dominant-baseline="central" text-anchor="middle" style="font-size:10px;font-family:Inter, Segoe UI, Helvetica, Arial, sans-serif;" y="-5" transform="translate(211.3889 233.1111)" fill="#111827">2.2</text>
+<text dominant-baseline="central" text-anchor="middle" style="font-size:10px;font-family:Inter, Segoe UI, Helvetica, Arial, sans-serif;" y="-5" transform="translate(257.5 220.8889)" fill="#111827">3.2</text>
+<text dominant-baseline="central" text-anchor="middle" style="font-size:10px;font-family:Inter, Segoe UI, Helvetica, Arial, sans-serif;" y="-5" transform="translate(303.6111 197.6667)" fill="#111827">5.1</text>
+<text dominant-baseline="central" text-anchor="middle" style="font-size:10px;font-family:Inter, Segoe UI, Helvetica, Arial, sans-serif;" y="-5" transform="translate(349.7222 189.1111)" fill="#111827">5.8</text>
+<text dominant-baseline="central" text-anchor="middle" style="font-size:10px;font-family:Inter, Segoe UI, Helvetica, Arial, sans-serif;" y="-5" transform="translate(395.8333 189.1111)" fill="#111827">5.8</text>
+<text dominant-baseline="central" text-anchor="middle" style="font-size:10px;font-family:Inter, Segoe UI, Helvetica, Arial, sans-serif;" y="-5" transform="translate(441.9445 187.8889)" fill="#111827">5.9</text>
+<text dominant-baseline="central" text-anchor="middle" style="font-size:10px;font-family:Inter, Segoe UI, Helvetica, Arial, sans-serif;" y="-5" transform="translate(672.5 55.8889)" fill="#111827">16.7</text>
+<text dominant-baseline="central" text-anchor="middle" style="font-size:10px;font-family:Inter, Segoe UI, Helvetica, Arial, sans-serif;" y="-5" transform="translate(718.6111 46.1111)" fill="#111827">17.5</text>
+<text dominant-baseline="central" text-anchor="middle" style="font-size:10px;font-family:Inter, Segoe UI, Helvetica, Arial, sans-serif;" y="-5" transform="translate(764.7222 90.1111)" fill="#111827">13.9</text>
+<text dominant-baseline="central" text-anchor="middle" style="font-size:10px;font-family:Inter, Segoe UI, Helvetica, Arial, sans-serif;" y="-5" transform="translate(810.8333 91.3333)" fill="#111827">13.8</text>
+<text dominant-baseline="central" text-anchor="middle" style="font-size:10px;font-family:Inter, Segoe UI, Helvetica, Arial, sans-serif;" y="-5" transform="translate(856.9445 92.5556)" fill="#111827">13.7</text>
 <path d="M-5 -5l566.5 0l0 24l-566.5 0Z" transform="translate(15 11)" fill="rgb(0,0,0)" fill-opacity="0" stroke="#3c3c41" stroke-width="0" class="zr0-cls-0"></path>
 <text dominant-baseline="central" text-anchor="start" style="font-size:14px;font-family:Inter, Segoe UI, Helvetica, Arial, sans-serif;font-weight:bold;" xml:space="preserve" y="7" transform="translate(15 11)" fill="#111827">The way out: 17 hops from core to the internet (traceroute; unnamed hops are numbered)</text>
 <defs >
