@@ -8,6 +8,7 @@ import { Stat } from '../ui/Stat';
 import { Bars } from './Bars.client';
 import { DataTable, type TableSpec } from './DataTable.client';
 import { Ego } from './Ego.client';
+import { Graph } from './Graph.client';
 import { Hops } from './Hops.client';
 import { Rich, type Inline } from './Rich';
 import { ButtonLink } from '../ui/Button';
@@ -72,6 +73,7 @@ const RENDER: Record<string, (s: Spec) => ReactNode> = {
   actions: (s) => <Actions title={s.title!} items={s.items} />,
   table: (s) => <Table spec={s as unknown as TableSpec} />,
   ego: (s) => <Ego title={s.title!} label={s.label} nodes={s.nodes} edges={s.edges} />,
+  graph: (s) => <Graph id={s.id} title={s.title!} label={s.label} nodes={s.nodes} edges={s.edges} />,
   hops: (s) => <Hops id={s.id} title={s.title!} label={s.label} series={s.series} />,
   bars: (s) => <Bars id={s.id} title={s.title!} label={s.label} items={s.items} series={s.series} unit={s.unit} />,
 };

@@ -26,6 +26,7 @@ stopping nodes and cutting links (the Network page and the landing page's networ
 | [`Copy.client.tsx`](Copy.client.tsx) | A command with a copy button (the Install page and the landing page's install line). |
 | [`DataTable.client.tsx`](DataTable.client.tsx) | A Flowbite Pro table of inline content, with an optional search box and sortable headers (numbers sort numerically). |
 | [`Ego.client.tsx`](Ego.client.tsx) | The ego graph of an entity page: the node in the middle, its neighbours on a ring, every node a link to its page. |
+| [`Graph.client.tsx`](Graph.client.tsx) | The relation graph of a whole kind (recipes, rules, terms): force-directed, draggable and zoomable, each node a link to its page. |
 | [`Hops.client.tsx`](Hops.client.tsx) | A hop chart: round-trip time per hop, one line per path; a hop with a page opens it. |
 | [`Rich.tsx`](Rich.tsx) | Inline content of a section spec (src/lib/routes.mjs): text, arrays, and the nodes for an entity link, an external link, code, bold, a badge and a measured state. |
 | [`Sections.tsx`](Sections.tsx) | The data-driven sections an entity page (and the catalogues, the Measured and the API pages) is composed of: a list of specs from src/lib/routes.mjs rendered in order. |

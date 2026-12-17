@@ -42,6 +42,9 @@ export const KINDS = [
   { kind: 'port', schema: 'Thing', label: 'Open port', plural: 'Open ports', index: 'ports.html', icon: 'tooling', lead: 'Every TCP port nmap found open from the core, with the machines that answer on it.' },
   { kind: 'node', schema: 'Thing', label: 'Virtual node', plural: 'Virtual nodes', index: 'virtual-nodes.html', icon: 'network', lead: 'The networks machines meet in: the internet and the tailnet.' },
   { kind: 'dns-view', schema: 'Thing', label: 'DNS view', plural: 'DNS views', index: 'dns-views.html', icon: 'dns', lead: 'The answers of split-horizon DNS: which machines ask in each view, and what each name is answered with there.' },
+  { kind: 'term', schema: 'DefinedTerm', label: 'Term', plural: 'Glossary', index: 'glossary.html', icon: 'docs', lead: 'Every word homenet uses, defined in a sentence, with the pages that explain it and every page that mentions it.' },
+  { kind: 'rule', schema: 'CreativeWork', label: 'Rule', plural: 'Rules and principles', index: 'rules.html', icon: 'decisions', lead: 'The rules every worker on the repository follows (this repository\'s, the owner\'s fleet pack and Majordomus\'s own): what each requires, and what it builds on.' },
+  { kind: 'recipe', schema: 'SoftwareSourceCode', label: 'Recipe', plural: 'Recipes', index: 'recipes.html', icon: 'tooling', lead: 'Every just recipe: the one way a person, CI and an agent run a step, with what it needs and what it calls.' },
   { kind: 'doc', prefix: 'docs', schema: 'TechArticle', label: 'Document', plural: 'Documents', index: 'documents.html', icon: 'docs', lead: 'Every Markdown document the public repository publishes, rendered as a page.' },
 ];
 export const KIND = Object.fromEntries(KINDS.map((k) => [k.kind, k]));
@@ -178,8 +181,90 @@ export function entities(data, eco, docs = []) {
   for (const r of (eco && eco.repos) || []) {
     add('repo', r.name, { title: r.name, lead: r.description || 'No description.', text: `${r.language || ''} ${(r.topics || []).join(' ')}`, repo: r });
   }
+  for (const t of data.glossary || []) {
+    add('term', t.id, { title: t.term, lead: t.definition, text: [t.term, ...t.aliases].join(' '), term: t });
+  }
+  for (const ru of data.rules || []) {
+    add('rule', ru.id, { title: ru.title || ru.id, lead: ru.description || ru.statement, text: `${ru.id} ${ru.statement} ${ru.tags.join(' ')}`, rule: ru });
+  }
+  for (const rc of data.recipes || []) {
+    add('recipe', rc.name, { title: `just ${rc.name}`, lead: rc.doc ? `${rc.doc[0].toUpperCase()}${rc.doc.slice(1)}.` : `The ${rc.name} recipe.`, text: `${rc.group} ${rc.doc}`, recipe: rc });
+  }
   void g;
   return out;
+}
+
+// ---------- derived relations: mentions of terms and recipes, the inverse of every reference ----------
+
+const escape = (s) => s.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+// The words of a term as one whole-word, case-insensitive pattern (its name and every alias).
+export const termPattern = (t) => new RegExp(`(?<![\\w-])(?:${[t.term, ...t.aliases].map(escape).join('|')})(?![\\w-])`, 'i');
+// What a reader sees of an entity, the text a term or a recipe is looked for in.
+const said = (e) => `${e.title} ${e.lead} ${e.text}`;
+
+// The terms an entity's text uses, in glossary order (never the entity itself).
+export function termsIn(data, e) {
+  return (data.glossary || []).filter((t) => !(e.kind === 'term' && e.id === t.id) && termPattern(t).test(said(e)));
+}
+
+// Every entity whose text mentions a term: the inverse no one lists by hand.
+export function mentionsOf(index, t) {
+  const re = termPattern(t);
+  return [...index.values()].filter((e) => !(e.kind === 'term' && e.id === t.id) && re.test(said(e)));
+}
+
+// The recipes a text names as `just <recipe>`.
+export function recipesIn(data, text) {
+  const names = new Set((data.recipes || []).map((r) => r.name));
+  return [...new Set([...String(text).matchAll(/(?<![\w-])just\s+([a-z][a-z0-9_-]*)/g)].map((m) => m[1]).filter((n) => names.has(n)))];
+}
+
+// The entities a glossary term's `see` names, resolved; an unresolved reference is dropped here
+// and refused by the unit test (unresolvedSee), so a typo never reaches a page.
+const seeOf = (index, t) => t.see.map((ref) => index.get(ref)).filter(Boolean);
+export const unresolvedSee = (data, index) => (data.glossary || []).flatMap((t) => t.see.filter((ref) => !index.has(ref)).map((ref) => `${t.id} → ${ref}`));
+
+// Who points at an entity from a glossary term's `see`.
+const citedBy = (data, index, ref) => (data.glossary || []).filter((t) => t.see.includes(ref)).map((t) => index.get(key('term', t.id)));
+
+// The neighbourhood of any entity as an ego graph: the centre and the entities it relates to.
+function relEgo(e, related, title = 'Relations') {
+  const seen = new Map(related.filter((x) => x.key !== key(e.kind, e.id)).map((x) => [x.key, x]));
+  return {
+    component: 'ego', title, label: `Graph of ${e.title} and the ${plural(seen.size, 'entity', 'entities')} it relates to`,
+    nodes: [{ id: e.title, href: e.file, center: true, kind: e.kind }, ...[...seen.values()].map((x) => ({ id: x.e.title, href: x.e.file, center: false, kind: x.e.kind }))]
+      .filter((n, i, a) => a.findIndex((m) => m.id === n.id) === i),
+    edges: [...seen.values()].filter((x) => x.e.title !== e.title).map((x) => ({ source: e.title, target: x.e.title, kind: x.rel, cost: 1 })),
+  };
+}
+const rel = (e, r) => ({ key: key(e.kind, e.id), e, rel: r });
+const entityLink = (x) => ({ link: x.file, text: x.title, entity: key(x.kind, x.id) });
+
+// The kinds whose catalogue opens with their relation graph.
+export const RELATION_KINDS = ['recipe', 'rule', 'term'];
+
+// The whole graph of one kind (a catalogue's relation map): every entity, every edge between two.
+export function relationGraph(data, index, kind) {
+  const all = [...index.values()].filter((e) => e.kind === kind);
+  const edges = [];
+  const groupOf = { recipe: (e) => e.recipe.group, rule: (e) => e.rule.source, term: () => 'term' }[kind];
+  for (const e of all) {
+    if (kind === 'recipe') {
+      for (const d of e.recipe.deps) edges.push({ source: e.id, target: d, kind: 'needs' });
+      for (const c of e.recipe.calls) edges.push({ source: e.id, target: c, kind: 'calls' });
+    } else if (kind === 'rule') {
+      for (const d of e.rule.depends_on) edges.push({ source: e.id, target: d, kind: 'builds on' });
+    } else {
+      for (const ref of e.term.see.filter((r) => r.startsWith('term:'))) edges.push({ source: e.id, target: ref.slice(5), kind: 'see' });
+    }
+  }
+  const ids = new Set(all.map((e) => e.id));
+  return {
+    component: 'graph', id: 'relations', title: `How the ${KIND[kind].plural.toLowerCase()} relate`,
+    label: `Force-directed graph of every ${KIND[kind].label.toLowerCase()} and the edges between them; click a node to open its page`,
+    nodes: all.map((e) => ({ id: e.id, name: kind === 'term' ? e.title : e.id, href: e.file, group: groupOf(e) })),
+    edges: edges.filter((x) => ids.has(x.target)),
+  };
 }
 
 // The one link function: the anchor of an entity, or plain text when the entity has no page.
@@ -475,6 +560,68 @@ export const COMPOSE = {
       ] },
     ];
   },
+  term(e, data, index) {
+    const t = e.term;
+    const see = seeOf(index, t);
+    const by = citedBy(data, index, key('term', t.id));
+    const mentions = mentionsOf(index, t);
+    return [
+      { component: 'facts', title: 'Definition', rows: [['Term', { b: t.term }], ['Also called', t.aliases.length ? t.aliases.join(', ') : '—'], ['What it means', t.definition], ['Mentioned on', plural(mentions.length, 'page')]] },
+      relEgo(e, [...see.map((x) => rel(x, 'see')), ...by.map((x) => rel(x, 'cited by'))], 'How it connects'),
+      { component: 'badges', title: 'Explained by', items: see.map(entityLink), empty: 'No page explains it further.' },
+      { component: 'badges', title: 'Terms that point here', items: by.map(entityLink), empty: 'No other term points here.' },
+      { component: 'table', title: 'Mentioned in', subtitle: 'Derived: every page whose text uses the term or one of its other names.', search: true, sort: true, id: 'mentions', headers: ['Page', 'Kind'], rows: mentions.map((x) => [entityLink(x), KIND[x.kind].label]), empty: 'No page mentions it yet.' },
+      { component: 'actions', title: 'See it in context', items: [{ text: 'The whole glossary', href: KIND.term.index }, { text: 'Every document', href: KIND.doc.index }] },
+    ];
+  },
+  rule(e, data, index) {
+    const ru = e.rule;
+    const on = ru.depends_on.map((d) => index.get(key('rule', d))).filter(Boolean);
+    const by = (data.rules || []).filter((x) => x.depends_on.includes(ru.id)).map((x) => index.get(key('rule', x.id)));
+    const terms = termsIn(data, e).map((t) => index.get(key('term', t.id)));
+    const recipes = recipesIn(data, `${ru.statement} ${ru.description}`).map((n) => index.get(key('recipe', n)));
+    const cited = citedBy(data, index, key('rule', ru.id));
+    return [
+      { component: 'facts', title: 'The rule', rows: [
+        ['Id', { code: ru.id }], ['Class', { badge: ru.class, tone: ru.class === 'blocking' ? 'red' : 'gray' }],
+        ['From', ru.source === 'project' ? 'this repository' : ru.source === 'fleet' ? "the owner's fleet pack" : "Majordomus's own rules"],
+        ['Status', ru.status], ['What it requires', ru.statement || '—'], ['Why', ru.description || '—'],
+      ] },
+      relEgo(e, [...on.map((x) => rel(x, 'builds on')), ...by.map((x) => rel(x, 'needed by')), ...recipes.map((x) => rel(x, 'runs')), ...terms.map((x) => rel(x, 'uses'))]),
+      { component: 'table', title: 'What it builds on, and what builds on it', headers: ['Rule', 'Relation', 'Class'], rows: [...on.map((x) => [entityLink(x), 'builds on', x.rule.class]), ...by.map((x) => [entityLink(x), 'needed by', x.rule.class])], empty: 'It stands alone: no rule it builds on, none that builds on it.' },
+      { component: 'badges', title: 'Recipes it names', items: recipes.map(entityLink), empty: 'It names no recipe.' },
+      { component: 'badges', title: 'Terms it uses', items: [...new Set([...terms, ...cited])].map(entityLink), empty: 'No glossary term.' },
+      { component: 'badges', title: 'Tags', items: ru.tags, empty: 'No tags.' },
+      { component: 'actions', title: 'See it in context', items: [{ text: 'Every rule, as a graph', href: KIND.rule.index }, { text: 'How the tools fit', href: pageHref('tooling') }] },
+    ];
+  },
+  recipe(e, data, index) {
+    const rc = e.recipe;
+    const R = (n) => index.get(key('recipe', n));
+    const all = data.recipes || [];
+    const neededBy = all.filter((x) => x.deps.includes(rc.name)).map((x) => R(x.name));
+    const calledBy = all.filter((x) => x.calls.includes(rc.name)).map((x) => R(x.name));
+    const rules = (data.rules || []).filter((x) => recipesIn(data, `${x.statement} ${x.description}`).includes(rc.name)).map((x) => index.get(key('rule', x.id)));
+    const terms = [...new Set([...termsIn(data, e).map((t) => index.get(key('term', t.id))), ...citedBy(data, index, key('recipe', rc.name))])];
+    const group = all.filter((x) => x.group === rc.group && x.name !== rc.name).map((x) => R(x.name));
+    return [
+      { component: 'facts', title: 'The recipe', rows: [
+        ['Run it', { code: ['just', rc.name, ...rc.params.map((p) => `<${p.replace(/^[+*$]+/, '')}>`)].join(' ') }],
+        ['What it does', rc.doc || '—'], ['Group', rc.group],
+        ['Parameters', rc.params.length ? rc.params.join(', ') : 'none'],
+        ['Runs first', rc.deps.length ? join(rc.deps.map((d) => entityLink(R(d))), ', ') : 'nothing'],
+      ] },
+      relEgo(e, [...rc.deps.map((d) => rel(R(d), 'needs')), ...rc.calls.map((c) => rel(R(c), 'calls')), ...neededBy.map((x) => rel(x, 'needed by')), ...calledBy.map((x) => rel(x, 'called by')), ...rules.map((x) => rel(x, 'named by'))]),
+      { component: 'table', title: 'How it connects', headers: ['Recipe', 'Relation'], rows: [
+        ...rc.deps.map((d) => [entityLink(R(d)), 'runs first (a dependency)']), ...rc.calls.map((c) => [entityLink(R(c)), 'its body calls it']),
+        ...neededBy.map((x) => [entityLink(x), 'needs this one first']), ...calledBy.map((x) => [entityLink(x), 'calls this one']),
+      ], empty: 'It stands alone: no dependency and no call either way.' },
+      { component: 'badges', title: 'Rules that name it', items: rules.map(entityLink), empty: 'No rule names it.' },
+      { component: 'badges', title: 'Terms', items: terms.map(entityLink), empty: 'No glossary term.' },
+      { component: 'badges', title: `Other recipes in ${rc.group}`, items: group.map(entityLink), empty: 'The only recipe of its group.' },
+      { component: 'actions', title: 'See it in context', items: [{ text: 'Every recipe, as a graph', href: KIND.recipe.index }, { text: 'How the tools fit', href: pageHref('tooling') }] },
+    ];
+  },
   repo(e, _data, index, eco) {
     const r = e.repo;
     const rel = (eco.relations || []).filter((x) => x.from === r.name || x.to === r.name);
@@ -503,6 +650,9 @@ export const COLUMNS = {
   probe: [['Probe', (e, i) => L(i, 'probe', e.id)], ['Kind', (e) => e.probe.kind], ['Expects', (e) => e.probe.check], ['Reaches', (e, i) => (e.probe.host ? L(i, 'host', e.probe.host) : probeTarget(e.probe))], ['May page', (e) => yes(e.probe.pages)]],
   watchdog: [['Watchdog', (e, i) => L(i, 'watchdog', e.id, e.title)], ['Runtime', (e) => e.watchdog.runtime || '—'], ['Watches', (e, i) => L(i, 'host', e.watchdog.watches)]],
   'dns-view': [['View', (e, i) => L(i, 'dns-view', e.id, e.title)], ['Machines that ask in it', (e) => String(e.view.clients.length)], ['What it is', (e) => e.lead]],
+  term: [['Term', (e, i) => L(i, 'term', e.id, e.title)], ['Also called', (e) => e.term.aliases.join(', ')], ['What it means', (e) => e.term.definition]],
+  rule: [['Rule', (e, i) => L(i, 'rule', e.id, e.title)], ['Id', (e) => ({ code: e.id })], ['Class', (e) => ({ badge: e.rule.class, tone: e.rule.class === 'blocking' ? 'red' : 'gray' })], ['From', (e) => e.rule.source], ['Builds on', (e) => String(e.rule.depends_on.length)]],
+  recipe: [['Recipe', (e, i) => L(i, 'recipe', e.id, e.title)], ['Group', (e) => e.recipe.group], ['What it does', (e) => e.recipe.doc], ['Runs first', (e, i) => join(e.recipe.deps.map((d) => L(i, 'recipe', d)), ', ')]],
   doc: [['Document', (e, i) => L(i, 'doc', e.id, e.title)], ['File', (e) => ({ code: e.doc.path })], ['What it is', (e) => e.doc.description], ['For', (e) => e.doc.audience]],
 };
 

@@ -406,7 +406,7 @@ flowchart TB
 
 ## Every thing has its own page
 
-The site derives one page per entity of the data (190 in all) and links it from every place that names it; each kind has a searchable, sortable catalogue, and a global search (`/`) reaches any of them.
+The site derives one page per entity of the data (353 in all) and links it from every place that names it; each kind has a searchable, sortable catalogue, and a global search (`/`) reaches any of them.
 
 ![Pages per kind](docs/figures/catalogue.svg)
 
@@ -427,6 +427,9 @@ The site derives one page per entity of the data (190 in all) and links it from 
 | [Open ports](https://korczis.github.io/homenet-public/ports.html) | Every TCP port nmap found open from the core, with the machines that answer on it. |
 | [Virtual nodes](https://korczis.github.io/homenet-public/virtual-nodes.html) | The networks machines meet in: the internet and the tailnet. |
 | [DNS views](https://korczis.github.io/homenet-public/dns-views.html) | The answers of split-horizon DNS: which machines ask in each view, and what each name is answered with there. |
+| [Glossary](https://korczis.github.io/homenet-public/glossary.html) | Every word homenet uses, defined in a sentence, with the pages that explain it and every page that mentions it. |
+| [Rules and principles](https://korczis.github.io/homenet-public/rules.html) | The rules every worker on the repository follows (this repository's, the owner's fleet pack and Majordomus's own): what each requires, and what it builds on. |
+| [Recipes](https://korczis.github.io/homenet-public/recipes.html) | Every just recipe: the one way a person, CI and an agent run a step, with what it needs and what it calls. |
 | [Documents](https://korczis.github.io/homenet-public/documents.html) | Every Markdown document the public repository publishes, rendered as a page. |
 
 For programs: [the JSON API](https://korczis.github.io/homenet-public/api.html) with its [OpenAPI document](https://korczis.github.io/homenet-public/api/openapi.json), [llms.txt](https://korczis.github.io/homenet-public/llms.txt), and an MCP server: `claude mcp add homenet -- node site/mcp/server.mjs`.

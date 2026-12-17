@@ -60,3 +60,33 @@ export function barsOption(props: BarsProps, t: Theme) {
     series: props.series.map((name, i) => ({ name, type: 'bar', cursor: 'pointer', barMaxWidth: 18, label: { show: true, position: 'right', color: t.ink, formatter: (p: { value: number | null }) => (p.value === null ? '' : `${p.value}${props.unit}`) }, data: props.items.map((it) => ({ value: it.values[i], href: it.href })) })),
   };
 }
+
+export interface GraphProps {
+  nodes: { id: string; name: string; href: string; group: string }[];
+  edges: { source: string; target: string; kind: string }[];
+}
+
+// A whole kind as one force-directed graph: a node per entity, coloured by its group and sized by
+// its degree, an arrow per relation; dragging and zooming are on, and a click opens the page.
+export function graphOption(props: GraphProps, t: Theme) {
+  const groups = [...new Set(props.nodes.map((n) => n.group))].sort();
+  const degree = new Map<string, number>();
+  for (const e of props.edges) for (const v of [e.source, e.target]) degree.set(v, (degree.get(v) || 0) + 1);
+  return {
+    tooltip: { formatter: (p: Tip) => (p.dataType === 'edge' ? `${p.data.source} → ${p.data.target}: ${p.data.value}` : `${p.data.name}: open its page`) },
+    legend: { data: groups, bottom: 0, textStyle: { color: t.muted } },
+    series: [{
+      type: 'graph', layout: 'force', roam: true, draggable: true, cursor: 'pointer',
+      force: { repulsion: 140, edgeLength: [40, 110], gravity: 0.08 },
+      categories: groups.map((g, i) => ({ name: g, itemStyle: { color: t.palette[i % t.palette.length] } })),
+      data: props.nodes.map((n) => ({
+        id: n.id, name: n.name, href: n.href, category: groups.indexOf(n.group),
+        symbolSize: 10 + 4 * Math.sqrt(degree.get(n.id) || 0),
+        label: { show: (degree.get(n.id) || 0) > 0 || props.nodes.length < 50, color: t.ink, fontSize: 11 },
+      })),
+      links: props.edges.map((e) => ({ source: e.source, target: e.target, value: e.kind, lineStyle: { color: t.muted, opacity: 0.6, curveness: 0.1 } })),
+      edgeSymbol: ['none', 'arrow'], edgeSymbolSize: 6,
+      emphasis: { focus: 'adjacency' }, labelLayout: { hideOverlap: true },
+    }],
+  };
+}

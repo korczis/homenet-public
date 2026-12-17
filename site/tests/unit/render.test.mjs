@@ -266,5 +266,16 @@ describe('graph and chart options', () => {
     expect(bars.tooltip.valueFormatter(2)).toBe('2 ms');
     expect(bars.series[0].label.formatter({ value: null })).toBe('');
     expect(bars.series[0].label.formatter({ value: 3 })).toBe('3 ms');
+    const graph = charts.graphOption({
+      nodes: [{ id: 'a', name: 'A', href: 'a.html', group: 'x' }, { id: 'b', name: 'B', href: 'b.html', group: 'y' }, { id: 'c', name: 'C', href: 'c.html', group: 'x' }],
+      edges: [{ source: 'a', target: 'b', kind: 'calls' }],
+    }, theme);
+    expect(graph.legend.data).toEqual(['x', 'y']);
+    expect(graph.series[0].data.map((d) => [d.href, d.category, d.label.show])).toEqual([['a.html', 0, true], ['b.html', 1, true], ['c.html', 0, true]]);
+    expect(graph.series[0].data[0].symbolSize).toBeGreaterThan(graph.series[0].data[2].symbolSize);
+    expect(graph.tooltip.formatter({ dataType: 'edge', data: { source: 'a', target: 'b', value: 'calls' } })).toBe('a → b: calls');
+    expect(graph.tooltip.formatter({ data: { name: 'A' } })).toBe('A: open its page');
+    const big = charts.graphOption({ nodes: Array.from({ length: 60 }, (_, i) => ({ id: `n${i}`, name: `n${i}`, href: 'x.html', group: 'g' })), edges: [] }, theme);
+    expect(big.series[0].data[0].label.show).toBe(false);
   });
 });

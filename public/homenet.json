@@ -169,6 +169,474 @@
     ],
     "zone": "home.arpa"
   },
+  "glossary": [
+    {
+      "aliases": [
+        "hosts.yaml",
+        "source of truth"
+      ],
+      "definition": "The one file that describes every machine: its names, addresses, role, links and services. Everything else in homenet (DNS, monitoring, routes, documents, this site) is generated from it.",
+      "id": "inventory",
+      "see": [
+        "rule:project.inventory-is-source-of-truth",
+        "recipe:gen",
+        "recipe:verify"
+      ],
+      "term": "inventory"
+    },
+    {
+      "aliases": [
+        "generated",
+        "derivation"
+      ],
+      "definition": "Built from the inventory or a measurement by a script, never typed by hand. A derived file is rebuilt by `just gen` and refused by `just gen-check` when it is stale.",
+      "id": "derived",
+      "see": [
+        "recipe:gen",
+        "recipe:gen-check",
+        "term:inventory"
+      ],
+      "term": "derived"
+    },
+    {
+      "aliases": [
+        "pseudonym",
+        "pseudonymised"
+      ],
+      "definition": "The name a machine carries outside the private repository (core, nas, pi). Every public surface uses it; the real host name never leaves.",
+      "id": "public-name",
+      "see": [
+        "rule:project.public-never-leaks",
+        "term:leak-gate"
+      ],
+      "term": "public name"
+    },
+    {
+      "aliases": [
+        "leak scan"
+      ],
+      "definition": "The check that refuses any address, MAC, real host name or a word built from one in a tree about to be published. It runs on the private side over the exact files that will be pushed.",
+      "id": "leak-gate",
+      "see": [
+        "rule:project.public-never-leaks",
+        "recipe:leak-scan",
+        "recipe:public-publish"
+      ],
+      "term": "leak gate"
+    },
+    {
+      "aliases": [
+        "split horizon",
+        "DNS view"
+      ],
+      "definition": "One name, two answers: a machine at home is told the LAN address, a machine away from home is told its tailnet address. Which answer it gets depends on where it asks from.",
+      "id": "split-horizon-dns",
+      "see": [
+        "dns-view:lan",
+        "dns-view:tailnet",
+        "adr:0001",
+        "term:resolver"
+      ],
+      "term": "split-horizon DNS"
+    },
+    {
+      "aliases": [
+        "DNS resolver",
+        "Unbound"
+      ],
+      "definition": "A machine that answers DNS questions for the network. homenet runs Unbound on two of them, with a generated config for the home.arpa zone and encrypted upstreams.",
+      "id": "resolver",
+      "see": [
+        "host:core",
+        "host:pi",
+        "recipe:dns-deploy",
+        "term:split-horizon-dns"
+      ],
+      "term": "resolver"
+    },
+    {
+      "aliases": [],
+      "definition": "The zone every machine's name lives in. It is reserved for home networks (RFC 8375), so it never collides with a name on the internet.",
+      "id": "home-arpa",
+      "see": [
+        "term:split-horizon-dns",
+        "adr:0001"
+      ],
+      "term": "home.arpa"
+    },
+    {
+      "aliases": [
+        "Tailscale",
+        "overlay"
+      ],
+      "definition": "The private overlay network Tailscale builds over WireGuard: every machine on it reaches every other, at home or away, through encrypted tunnels.",
+      "id": "tailnet",
+      "see": [
+        "node:tailnet",
+        "kind:tailnet",
+        "adr:0006",
+        "term:wireguard",
+        "term:subnet-router"
+      ],
+      "term": "tailnet"
+    },
+    {
+      "aliases": [],
+      "definition": "The small, modern VPN protocol under the tailnet: each link is an encrypted tunnel between two machines' keys.",
+      "id": "wireguard",
+      "see": [
+        "term:tailnet"
+      ],
+      "term": "WireGuard"
+    },
+    {
+      "aliases": [],
+      "definition": "A tailnet machine that forwards traffic to the home LAN, so a machine away from home can reach a LAN-only device (the gateway, the switch) through it.",
+      "id": "subnet-router",
+      "see": [
+        "term:tailnet",
+        "dns-view:tailnet"
+      ],
+      "term": "subnet router"
+    },
+    {
+      "aliases": [
+        "link cost",
+        "cost"
+      ],
+      "definition": "The weight a link carries when the shortest path between two machines is computed: a gigabit cable is cheap, Wi-Fi dearer, a tunnel dearer still. The costs are declared, not measured.",
+      "id": "routing-cost",
+      "see": [
+        "kind:wire",
+        "kind:wifi",
+        "kind:tailnet",
+        "term:shortest-path"
+      ],
+      "term": "routing cost"
+    },
+    {
+      "aliases": [
+        "shortest paths",
+        "Dijkstra"
+      ],
+      "definition": "The cheapest route between two machines over the declared link costs, computed by algoglyph's Dijkstra for every pair and shown on each machine and link page.",
+      "id": "shortest-path",
+      "see": [
+        "term:routing-cost",
+        "term:algoglyph"
+      ],
+      "term": "shortest path"
+    },
+    {
+      "aliases": [],
+      "definition": "The owner's library of verified algorithms, reached over MCP. homenet asks it for the shortest paths between machines and records its version beside the result.",
+      "id": "algoglyph",
+      "see": [
+        "term:shortest-path",
+        "term:mcp"
+      ],
+      "term": "algoglyph"
+    },
+    {
+      "aliases": [],
+      "definition": "The metrics database on core: it scrapes every agent and probe and evaluates the alert rules.",
+      "id": "prometheus",
+      "see": [
+        "service:prometheus",
+        "adr:0002",
+        "term:alert-rule"
+      ],
+      "term": "Prometheus"
+    },
+    {
+      "aliases": [],
+      "definition": "Routes a firing alert to its receiver: a push to the phone for a page, a quieter message for a warning, nothing for info.",
+      "id": "alertmanager",
+      "see": [
+        "service:alertmanager",
+        "term:severity",
+        "term:alert-rule"
+      ],
+      "term": "Alertmanager"
+    },
+    {
+      "aliases": [],
+      "definition": "The dashboards over Prometheus: one per machine and one for the network, provisioned from the repository.",
+      "id": "grafana",
+      "see": [
+        "service:grafana",
+        "term:prometheus"
+      ],
+      "term": "Grafana"
+    },
+    {
+      "aliases": [
+        "alert rules",
+        "alert"
+      ],
+      "definition": "A condition Prometheus evaluates over the metrics (a machine down, a disk filling); when it holds long enough it fires, with a severity that says who hears about it.",
+      "id": "alert-rule",
+      "see": [
+        "term:severity",
+        "term:runbook",
+        "service:prometheus"
+      ],
+      "term": "alert rule"
+    },
+    {
+      "aliases": [
+        "page",
+        "paging"
+      ],
+      "definition": "How loud an alert is: page wakes the owner now, warning is looked at the same day, info is only recorded. Only machines whose role may page can raise a page.",
+      "id": "severity",
+      "see": [
+        "term:alert-rule",
+        "service:alertmanager",
+        "role:server"
+      ],
+      "term": "severity"
+    },
+    {
+      "aliases": [
+        "probe",
+        "probes",
+        "blackbox exporter"
+      ],
+      "definition": "A check from outside a service (HTTP, TCP or DNS) that proves it answers as a user would see it, rather than trusting the service's own metrics.",
+      "id": "blackbox-probe",
+      "see": [
+        "service:blackbox",
+        "term:alert-rule"
+      ],
+      "term": "blackbox probe"
+    },
+    {
+      "aliases": [
+        "watchdogs",
+        "dead-man switch"
+      ],
+      "definition": "An independent check on another machine that pages by itself when core, or the alert pipeline on it, goes silent: the alarm that still rings when the alarm system is down.",
+      "id": "watchdog",
+      "see": [
+        "term:alert-rule",
+        "term:severity"
+      ],
+      "term": "watchdog"
+    },
+    {
+      "aliases": [
+        "runbooks"
+      ],
+      "definition": "The page that says what to do when an alert fires, step by step. Every alert rule names one, and the build refuses a rule without it.",
+      "id": "runbook",
+      "see": [
+        "term:alert-rule"
+      ],
+      "term": "runbook"
+    },
+    {
+      "aliases": [
+        "Consul",
+        "Vault",
+        "Nomad"
+      ],
+      "definition": "Consul (service discovery), Vault (secrets) and Nomad (scheduling) on core, built from Nix and proven end to end before it is called done.",
+      "id": "hashistack",
+      "see": [
+        "adr:0004",
+        "rule:project.hashistack-proven-end-to-end",
+        "recipe:hashi-deploy"
+      ],
+      "term": "HashiStack"
+    },
+    {
+      "aliases": [
+        "NixOS",
+        "flake"
+      ],
+      "definition": "The package manager and language that builds the HashiStack reproducibly: the same inputs give the same output, pinned in flake.lock.",
+      "id": "nix",
+      "see": [
+        "term:hashistack",
+        "adr:0004"
+      ],
+      "term": "Nix"
+    },
+    {
+      "aliases": [
+        "host revert"
+      ],
+      "definition": "A change to a headless machine arms a timer that undoes it; only a check from a second path cancels the timer, so a change that cuts the machine off reverts itself.",
+      "id": "dead-man-revert",
+      "see": [
+        "rule:project.headless-change-safety",
+        "recipe:host-revert-arm",
+        "recipe:host-revert-cancel"
+      ],
+      "term": "dead-man revert"
+    },
+    {
+      "aliases": [
+        "architecture decision record",
+        "decision record"
+      ],
+      "definition": "A numbered file that records one decision before it is built: its context, the decision, what was rejected and the consequences.",
+      "id": "adr",
+      "see": [
+        "adr:0001",
+        "term:consensus-round"
+      ],
+      "term": "ADR"
+    },
+    {
+      "aliases": [
+        "review round"
+      ],
+      "definition": "Independent reviews of the decisions by other models and peer sessions; the resolutions they agree on bind the work that follows.",
+      "id": "consensus-round",
+      "see": [
+        "term:adr"
+      ],
+      "term": "consensus round"
+    },
+    {
+      "aliases": [
+        "main"
+      ],
+      "definition": "The main branch. A machine changes only from the trunk, and work counts as done only when it is on the trunk, deployed and verified.",
+      "id": "trunk",
+      "see": [
+        "term:finish-gate",
+        "recipe:published"
+      ],
+      "term": "trunk"
+    },
+    {
+      "aliases": [
+        "done means deployed"
+      ],
+      "definition": "The check that closes a task only when its commit is on the trunk, every machine runs it, the public site serves it and the production browser test passed.",
+      "id": "finish-gate",
+      "see": [
+        "recipe:published",
+        "term:trunk",
+        "term:majordomus"
+      ],
+      "term": "finish gate"
+    },
+    {
+      "aliases": [],
+      "definition": "The owner's supervisory layer for AI-assisted work: it holds the repository's rules, tasks, decisions and handovers under .ai/ and refuses a finish the rules do not allow.",
+      "id": "majordomus",
+      "see": [
+        "service:majordomus-hub",
+        "term:rule",
+        "repo:prismatic-majordomus"
+      ],
+      "term": "Majordomus"
+    },
+    {
+      "aliases": [
+        "project rule",
+        "blocking rule"
+      ],
+      "definition": "A written constraint every worker on the repository follows, kept under .ai/repo/rules/ with what it requires and how it is verified. A blocking rule stops a task that breaks it.",
+      "id": "rule",
+      "see": [
+        "term:majordomus",
+        "rule:project.every-entity-has-a-page"
+      ],
+      "term": "rule"
+    },
+    {
+      "aliases": [
+        "just recipe",
+        "justfile"
+      ],
+      "definition": "A named command in the justfile (`just gen`, `just verify`): the one way to run a step, so a person, CI and an agent run it the same way.",
+      "id": "recipe",
+      "see": [
+        "recipe:gen",
+        "recipe:test",
+        "recipe:verify"
+      ],
+      "term": "recipe"
+    },
+    {
+      "aliases": [
+        "measurement",
+        "vantage"
+      ],
+      "definition": "Taken from the live network by fping, traceroute, nmap and uname, from one vantage machine, and published with its date and tools, never remembered or typed.",
+      "id": "measured",
+      "see": [
+        "rule:project.measured-not-remembered",
+        "recipe:measure"
+      ],
+      "term": "measured"
+    },
+    {
+      "aliases": [
+        "entity",
+        "entities"
+      ],
+      "definition": "The page every thing in the data gets: a machine, a link, a service, a rule, a term. Every mention of it links there, and its canonical, preview tags and search entry come from the same route.",
+      "id": "entity-page",
+      "see": [
+        "rule:project.every-entity-has-a-page"
+      ],
+      "term": "entity page"
+    },
+    {
+      "aliases": [
+        "Model Context Protocol",
+        "WebMCP"
+      ],
+      "definition": "The protocol an AI agent uses to call tools. The site serves one tool per kind of entity, in the browser (WebMCP) and as a stdio server, from the same registry as the JSON API.",
+      "id": "mcp",
+      "see": [
+        "rule:project.webmcp-every-entity"
+      ],
+      "term": "MCP"
+    },
+    {
+      "aliases": [
+        "feature matrix"
+      ],
+      "definition": "The table of every feature against every surface (tested, documented, enforced, on the landing, deployed, explained, interactive, API): derived from the build, and its gate only lets the gaps shrink.",
+      "id": "existence-matrix",
+      "see": [
+        "rule:project.capability-exists-on-every-surface"
+      ],
+      "term": "existence matrix"
+    },
+    {
+      "aliases": [
+        "static export"
+      ],
+      "definition": "A site of plain files served by GitHub Pages, with no server of ours behind it: search, graphs, the query console and the tools all run in the reader's browser.",
+      "id": "static-site",
+      "see": [
+        "rule:project.site-static-only"
+      ],
+      "term": "static site"
+    },
+    {
+      "aliases": [
+        "inference mesh",
+        "quorum"
+      ],
+      "definition": "The home machines that run language models, joined by a small router that sends a prompt to one model or to a quorum and lets a judge combine the answers.",
+      "id": "llm-mesh",
+      "see": [
+        "adr:0005",
+        "recipe:mesh-nodes",
+        "recipe:mesh-quorum"
+      ],
+      "term": "LLM mesh"
+    }
+  ],
   "hosts": [
     {
       "agent": true,
@@ -2210,5 +2678,1719 @@
     "round": 3,
     "statement": "homenet is a worked example of one owner's home and lab network, generated from one inventory: DNS views, probes, alert rules and routes, dashboards, agent configs, documentation, shortest paths and this pseudonymised public view. It is not a product and not a framework. The transferable parts are the runbook-or-fail gate, the off-host watchdog, and the finish gate that ties the trunk, the running checksums, the public site and a browser test together. It does not plan against the router, back up the storage box or replace the ISP's gateway, and its path costs are declared, not measured."
   },
+  "recipes": [
+    {
+      "calls": [],
+      "deps": [],
+      "doc": "list the recipes by group",
+      "group": "other",
+      "name": "default",
+      "params": []
+    },
+    {
+      "calls": [],
+      "deps": [],
+      "doc": "compare the inventory with the live network (read-only); exit 1 on errors",
+      "group": "develop",
+      "name": "verify",
+      "params": [
+        "*args"
+      ]
+    },
+    {
+      "calls": [],
+      "deps": [],
+      "doc": "unit tests with line coverage of scripts/",
+      "group": "develop",
+      "name": "test",
+      "params": []
+    },
+    {
+      "calls": [],
+      "deps": [],
+      "doc": "unit tests for the LLM inference mesh (pure logic, no network)",
+      "group": "mesh",
+      "name": "mesh-test",
+      "params": []
+    },
+    {
+      "calls": [],
+      "deps": [],
+      "doc": "list mesh nodes, their roles and models",
+      "group": "mesh",
+      "name": "mesh-nodes",
+      "params": []
+    },
+    {
+      "calls": [],
+      "deps": [],
+      "doc": "fan a prompt to the model quorum; a judge synthesises the answers",
+      "group": "mesh",
+      "name": "mesh-quorum",
+      "params": [
+        "*prompt"
+      ]
+    },
+    {
+      "calls": [],
+      "deps": [],
+      "doc": "regenerate every derived file (DNS, observability, README sections and signposts, public export)",
+      "group": "develop",
+      "name": "gen",
+      "params": []
+    },
+    {
+      "calls": [],
+      "deps": [],
+      "doc": "fail when a derived file is stale",
+      "group": "develop",
+      "name": "gen-check",
+      "params": []
+    },
+    {
+      "calls": [],
+      "deps": [],
+      "doc": "refuse a public view whose measurement is older than the inventory's measurement.max_age_days",
+      "group": "develop",
+      "name": "measured-fresh",
+      "params": []
+    },
+    {
+      "calls": [],
+      "deps": [],
+      "doc": "refuse when any file under DIR carries a private token (address, MAC, real name)",
+      "group": "public",
+      "name": "leak-scan",
+      "params": [
+        "dir"
+      ]
+    },
+    {
+      "calls": [],
+      "deps": [],
+      "doc": "write the public repository's tree into DIR (a clone of homenet-public), then run both leak gates on it",
+      "group": "public",
+      "name": "public-export",
+      "params": [
+        "dir"
+      ]
+    },
+    {
+      "calls": [
+        "public-export"
+      ],
+      "deps": [],
+      "doc": "publish the public tree to homenet-public behind both leak gates (a no-op when nothing changed)",
+      "group": "public",
+      "name": "public-publish",
+      "params": []
+    },
+    {
+      "calls": [],
+      "deps": [],
+      "doc": "rerun the Verify production job on the commit production serves, then watch it",
+      "group": "public",
+      "name": "public-verify",
+      "params": []
+    },
+    {
+      "calls": [],
+      "deps": [],
+      "doc": "is this commit done: trunk, hosts, public site served and verified (scripts/published.py)",
+      "group": "public",
+      "name": "published",
+      "params": []
+    },
+    {
+      "calls": [],
+      "deps": [],
+      "doc": "the public site gate: yarn verify minus verify:public, which needs the public repository",
+      "group": "develop",
+      "name": "site-test",
+      "params": []
+    },
+    {
+      "calls": [],
+      "deps": [],
+      "doc": "validate the generated observability configs with the pinned promtool, amtool, blackbox, alloy",
+      "group": "develop",
+      "name": "obs-check",
+      "params": [
+        "host"
+      ]
+    },
+    {
+      "calls": [],
+      "deps": [],
+      "doc": "refuse a deploy from a tree that is not on origin/main (HOMENET_DEPLOY_OFF_TRUNK=<reason> overrides)",
+      "group": "deploy",
+      "name": "on-trunk",
+      "params": []
+    },
+    {
+      "calls": [
+        "obs-watchdog-env"
+      ],
+      "deps": [
+        "on-trunk"
+      ],
+      "doc": "write the secret env files on core and pi from the HashiStack Vault (values go over stdin only)",
+      "group": "observability",
+      "name": "obs-secrets",
+      "params": []
+    },
+    {
+      "calls": [],
+      "deps": [],
+      "doc": "write each watchdog's env file (ntfy topic over stdin, its own tailnet listener and public name)",
+      "group": "observability",
+      "name": "obs-watchdog-env",
+      "params": [
+        "+hosts"
+      ]
+    },
+    {
+      "calls": [],
+      "deps": [
+        "on-trunk",
+        "obs-check"
+      ],
+      "doc": "deploy the stack to core:/srv/observability and (re)start what changed",
+      "group": "observability",
+      "name": "obs-deploy",
+      "params": []
+    },
+    {
+      "calls": [
+        "obs-agents-for"
+      ],
+      "deps": [
+        "on-trunk"
+      ],
+      "doc": "install the pinned Grafana Alloy and its generated config on every agent host",
+      "group": "observability",
+      "name": "obs-agents",
+      "params": []
+    },
+    {
+      "calls": [],
+      "deps": [
+        "on-trunk"
+      ],
+      "doc": "install the pinned Grafana Alloy and its generated config on the named hosts",
+      "group": "observability",
+      "name": "obs-agents-for",
+      "params": [
+        "+hosts"
+      ]
+    },
+    {
+      "calls": [],
+      "deps": [
+        "on-trunk"
+      ],
+      "doc": "deploy the generated Unbound config to every resolver, reverting by itself when the proof fails",
+      "group": "deploy",
+      "name": "dns-deploy",
+      "params": [
+        "+hosts"
+      ]
+    },
+    {
+      "calls": [],
+      "deps": [
+        "on-trunk"
+      ],
+      "doc": "install the daily backup of homenet's own state on core (docs/runbooks/backups.md) and run it once",
+      "group": "observability",
+      "name": "obs-backup",
+      "params": []
+    },
+    {
+      "calls": [],
+      "deps": [],
+      "doc": "restore the newest backup into a scratch database and prove nothing was lost (docs/runbooks/backups.md)",
+      "group": "observability",
+      "name": "obs-restore-drill",
+      "params": []
+    },
+    {
+      "calls": [],
+      "deps": [
+        "on-trunk"
+      ],
+      "doc": "install the daily encrypted Vault, Consul and Nomad snapshots to the nas, their tokens, and run one",
+      "group": "hashistack",
+      "name": "hashi-snapshot",
+      "params": []
+    },
+    {
+      "calls": [],
+      "deps": [],
+      "doc": "mint this user's read-only Vault token for homenet's secrets (secret/homenet/*), renewed by each read",
+      "group": "hashistack",
+      "name": "secrets-reader",
+      "params": []
+    },
+    {
+      "calls": [],
+      "deps": [],
+      "doc": "restore each newest snapshot into a throwaway server and compare it with the live one (or name some)",
+      "group": "hashistack",
+      "name": "hashi-restore-drill",
+      "params": [
+        "*services"
+      ]
+    },
+    {
+      "calls": [],
+      "deps": [],
+      "doc": "measure the live network from the core (fping, traceroute, nmap, uname) and export it publicly",
+      "group": "observability",
+      "name": "measure",
+      "params": [
+        "*args"
+      ]
+    },
+    {
+      "calls": [],
+      "deps": [
+        "on-trunk"
+      ],
+      "doc": "install a host's managed files (inventory files:, hosts/<host>/), apply disabled_units: and enabled_units:",
+      "group": "deploy",
+      "name": "host-files",
+      "params": [
+        "host"
+      ]
+    },
+    {
+      "calls": [],
+      "deps": [],
+      "doc": "register the GitLab project runner on HOST once (the token goes from the API to the host only)",
+      "group": "deploy",
+      "name": "gitlab-runner-register",
+      "params": [
+        "host"
+      ]
+    },
+    {
+      "calls": [],
+      "deps": [],
+      "doc": "arm a dead-man revert of host-files on HOST; cancel it after checking from a second path",
+      "group": "deploy",
+      "name": "host-revert-arm",
+      "params": [
+        "host",
+        "minutes"
+      ]
+    },
+    {
+      "calls": [],
+      "deps": [],
+      "doc": "keep the change: remove the armed revert",
+      "group": "deploy",
+      "name": "host-revert-cancel",
+      "params": [
+        "host"
+      ]
+    },
+    {
+      "calls": [],
+      "deps": [],
+      "doc": "show the armed revert, if any",
+      "group": "deploy",
+      "name": "host-revert-status",
+      "params": [
+        "host"
+      ]
+    },
+    {
+      "calls": [],
+      "deps": [
+        "on-trunk"
+      ],
+      "doc": "install every watchdog from the inventory (systemd, or a container where python is too old)",
+      "group": "observability",
+      "name": "obs-watchdog",
+      "params": [
+        "+hosts"
+      ]
+    },
+    {
+      "calls": [],
+      "deps": [],
+      "doc": "put the observability vhosts into the mothership Caddyfile (validate, write in place, reload; never restart)",
+      "group": "observability",
+      "name": "obs-caddy",
+      "params": []
+    },
+    {
+      "calls": [
+        "gen",
+        "obs-agents-for"
+      ],
+      "deps": [],
+      "doc": "enrol a host that ran bootstrap/install.sh: agent, then prove it reports to core",
+      "group": "deploy",
+      "name": "enrol",
+      "params": [
+        "host"
+      ]
+    },
+    {
+      "calls": [],
+      "deps": [],
+      "doc": "end-to-end: the Grafana dashboard on core in a real browser (production, over the tailnet)",
+      "group": "develop",
+      "name": "e2e",
+      "params": []
+    },
+    {
+      "calls": [],
+      "deps": [],
+      "doc": "build the package (pinned binaries, generated configs, systemd units) into the store",
+      "group": "hashistack",
+      "name": "hashi-build",
+      "params": []
+    },
+    {
+      "calls": [
+        "hashi-build"
+      ],
+      "deps": [],
+      "doc": "the pinned agents accept the generated configs and every job (no agent needs to run)",
+      "group": "hashistack",
+      "name": "hashi-validate",
+      "params": []
+    },
+    {
+      "calls": [],
+      "deps": [],
+      "doc": "the NixOS VM test: the same units on a clean NixOS, bootstrap, restart, reboot, idempotence",
+      "group": "hashistack",
+      "name": "hashi-vm-test",
+      "params": []
+    },
+    {
+      "calls": [],
+      "deps": [],
+      "doc": "run HashiStack gates on the HashiStack host from any machine (exit 12 when it cannot tell)",
+      "group": "hashistack",
+      "name": "hashi-gate",
+      "params": [
+        "+recipes"
+      ]
+    },
+    {
+      "calls": [
+        "hashi-build",
+        "hashi-caddy",
+        "hashi-status"
+      ],
+      "deps": [],
+      "doc": "install or update on this host, bootstrap (idempotent), publish through Caddy, prove the chain",
+      "group": "hashistack",
+      "name": "hashi-deploy",
+      "params": []
+    },
+    {
+      "calls": [],
+      "deps": [],
+      "doc": "every link of the chain: Consul leader, Vault unsealed, Nomad leader, jobs, checks, mesh key",
+      "group": "hashistack",
+      "name": "hashi-status",
+      "params": []
+    },
+    {
+      "calls": [],
+      "deps": [],
+      "doc": "replace only the hashistack block of the mothership Caddyfile, validated before it goes live",
+      "group": "hashistack",
+      "name": "hashi-caddy",
+      "params": []
+    },
+    {
+      "calls": [],
+      "deps": [],
+      "doc": "Playwright in Chromium against the published UIs; operator tokens from the credential store",
+      "group": "hashistack",
+      "name": "hashi-e2e",
+      "params": []
+    },
+    {
+      "calls": [],
+      "deps": [],
+      "doc": "read the nas tuning and the readahead of the core mount; exit 1 when one does not hold",
+      "group": "nas",
+      "name": "nas-check",
+      "params": []
+    },
+    {
+      "calls": [],
+      "deps": [],
+      "doc": "measure NFS write and cold read from core (2 GiB, nas cache evicted)",
+      "group": "nas",
+      "name": "nas-bench",
+      "params": []
+    },
+    {
+      "calls": [],
+      "deps": [],
+      "doc": "mount the nas at /mnt/nas on this Mac through autofs (admin password once)",
+      "group": "nas",
+      "name": "nas-mount-mac",
+      "params": []
+    }
+  ],
+  "rules": [
+    {
+      "class": "advisory",
+      "depends_on": [],
+      "description": "On GitHub, a pull request is called green, red or stuck only after its run has been read by its steps for one named attempt. A pull request the forge calls CONFLICTING gets no pull_request run at all, and in a stack of pull requests the trunk enters at the bottom link only.",
+      "id": "fleet.a-missing-or-cancelled-check-is-not-a-verdict",
+      "source": "fleet",
+      "statement": "Before calling a pull request green, red or stuck, read what GitHub actually ran. A pull request the forge calls CONFLICTING (DIRTY) starts no pull_request workflow, so missing checks on it mean the trunk has not been merged in yet. They are neither a pass nor a stuck queue. A cancelled job or run is read by its steps, for one named attempt (`gh run view <id> --attempt <n> --json jobs`), because a workflow that cancels itself at its first red marks the failed job cancelled too, the REST jobs list returns 30 jobs a page, and a read with no attempt sees only the newest attempt. In a stack of pull requests, the trunk is merged into the bottom link only, and each link above takes the new head of the link below it, because the forge judges each link's mergeable state against that link's own base branch.",
+      "status": "active",
+      "tags": [
+        "ci",
+        "evidence",
+        "github",
+        "integration",
+        "pull-requests"
+      ],
+      "title": "A missing or cancelled check is not a verdict"
+    },
+    {
+      "class": "blocking",
+      "depends_on": [
+        "fleet.done-means-deployed-and-verified"
+      ],
+      "description": "Every capability the repository's feature registry declares is judged per surface by a derived existence matrix whose gate refuses any new gap; a surface that does not apply carries a written reason, and the matrix is shown on the product's own pages.",
+      "id": "fleet.capability-exists-on-every-surface",
+      "source": "fleet",
+      "statement": "For every capability in the repository's feature registry, derive from the code, the build and the tests whether it is (1) tested (every line run, browser code by real Playwright), (2) documented in every relevant Markdown, (3) enforced by a `.ai` rule or gate, (4) shown on the landing, app or home page, (5) deployed and checked on production, (6) explained where it is used, (7) wired into the UI as an interactive view where it has state, and (8) reachable through an API and an MCP tool where the product holds data or computation; keep that matrix derived (never hand-typed), gate it so that any new gap or regression fails CI while a recorded baseline may only shrink, give every not-applicable cell a written reason, and render the matrix on the product's project page with every cell linking to its evidence.",
+      "status": "active",
+      "tags": [
+        "api",
+        "completion",
+        "documentation",
+        "evidence",
+        "existence",
+        "mcp",
+        "ui"
+      ],
+      "title": "A capability exists only when it is tested, documented, deployed, explained, wired into the UI, served by an API and an MCP tool, and shown on the landing"
+    },
+    {
+      "class": "blocking",
+      "depends_on": [],
+      "description": "Nothing is reported done until its commit is on main or master, the repository's web target serves that commit, and the production checks (Playwright against the deployed page plus the tests) passed on it; finish asks this live through an at-finish gate, and a surface that no route, CI job or deploy serves is deleted.",
+      "id": "fleet.done-means-deployed-and-verified",
+      "source": "fleet",
+      "statement": "Report work as done only when (1) its head is an ancestor of the trunk, (2) the deployment serves a build that contains that head, and (3) the production Playwright suite and the tests passed on that build; turn on `publication_current` in `verification.finish_requires` and declare an `at-finish` gate in the CI model that answers exit 0 when all three hold, 10 when one does not and 12 when it cannot tell, so that `majordomus finish --outcome completed` refuses anything less; delete a surface that no route, CI job or deploy serves instead of maintaining it.",
+      "status": "active",
+      "tags": [
+        "completion",
+        "deployment",
+        "evidence",
+        "playwright",
+        "production"
+      ],
+      "title": "Work exists only once it is on the trunk, deployed and verified in production"
+    },
+    {
+      "class": "blocking",
+      "depends_on": [
+        "fleet.capability-exists-on-every-surface",
+        "fleet.done-means-deployed-and-verified"
+      ],
+      "description": "Every machine, hub node, fleet member, service, record and action a product's data holds gets exactly one route and page, derived from the data and composed from data-driven components, linked from every place that names it, indexed for search engines and the product's own search, served for programs (API, MCP), and as fresh as its source.",
+      "id": "fleet.every-entity-has-a-page",
+      "source": "fleet",
+      "statement": "Derive from the product's data one route per entity (never a hand-typed page list), compose each page from data-driven component specs rendered statically and mounted interactively, link every mention of an entity through one link function, give every page canonical, OpenGraph and schema.org JSON-LD and put it in sitemap.xml and the product's search index, serve the same data as an API and an MCP tool, show measured facts with their date and source, and gate it all: a test that one page exists per entity and every internal link on every page resolves, and a browser suite that loads every route and mounts every component (100 % coverage of the served modules). A product without entity data declares that with its reason.",
+      "status": "active",
+      "tags": [
+        "api",
+        "derived",
+        "evidence",
+        "information-architecture",
+        "mcp",
+        "seo",
+        "ui"
+      ],
+      "title": "Every entity of a product's data has its own derived, linked, indexed, explained and interactive page"
+    },
+    {
+      "class": "blocking",
+      "depends_on": [],
+      "description": "Every UI this repository builds or generates uses the owner's licensed Flowbite Pro shell, blocks and components on Tailwind.",
+      "id": "fleet.ui-uses-flowbite-pro",
+      "source": "fleet",
+      "statement": "Build every user interface in this repository (application screens where the stack allows, admin and web pages, generated pages, documentation sites) on the owner's licensed Flowbite Pro, starting from the matching Pro template or block, and review every UI change for Pro fidelity.",
+      "status": "active",
+      "tags": [
+        "design-system",
+        "flowbite",
+        "ui"
+      ],
+      "title": "Every user interface is built on Flowbite Pro"
+    },
+    {
+      "class": "blocking",
+      "depends_on": [
+        "majordomus.externalise-decisions"
+      ],
+      "description": "Every architecture decision the repository holds parses against the decision contract, claims an identity nothing else claims, and every relation and reference it makes resolves.",
+      "id": "majordomus.adr-integrity",
+      "source": "majordomus",
+      "statement": "A decision is canonical data under the adrs section; it is valid against the decision schema, its identity is unique and fixes its file name, supersession is reciprocal, every reference it makes resolves in both directions of the graph, and a record the tool derived is proposed rather than accepted.",
+      "status": "active",
+      "tags": [
+        "adrs",
+        "records"
+      ],
+      "title": "Architecture decision integrity"
+    },
+    {
+      "class": "blocking",
+      "depends_on": [
+        "majordomus.sessions-are-workers"
+      ],
+      "description": "The repository's AI layer is real: the manifest declares a format this executable reads and every section it names exists, the checkout-local half is ignored by git and nothing under it is tracked, and no project data remains under the pre-.ai .majordomus/ path.",
+      "id": "majordomus.ai-layout-integrity",
+      "source": "majordomus",
+      "statement": "The repository's AI layer is real: the manifest declares a format this executable reads and names sections that exist, the local half is ignored by git with nothing under it tracked, and no project data remains under the pre-.ai path.",
+      "status": "active",
+      "tags": [
+        "ai",
+        "layout"
+      ],
+      "title": "AI layer integrity"
+    },
+    {
+      "class": "blocking",
+      "depends_on": [
+        "majordomus.externalise-decisions"
+      ],
+      "description": "No task can be completed while any question on this branch is unresolved; it can still be finished as blocked, partial, no_match or failed.",
+      "id": "majordomus.blocker-resolution",
+      "source": "majordomus",
+      "statement": "No task is accepted as completed while any question on the branch is unresolved.",
+      "status": "active",
+      "tags": [
+        "blockers",
+        "finish"
+      ],
+      "title": "Blocker resolution"
+    },
+    {
+      "class": "blocking",
+      "depends_on": [
+        "majordomus.minimum-sufficient-context"
+      ],
+      "description": "The path from a human reader to the AI layer is unbroken \u2014 README.md names AGENTS.md, every generated instruction file points at .ai/README.md, and none of them carries a rule of its own.",
+      "id": "majordomus.bootstrap-integrity",
+      "source": "majordomus",
+      "statement": "A person reaches the AI layer through README.md and AGENTS.md, every generated instruction file points at .ai/README.md, and none of them carries a rule of its own.",
+      "status": "active",
+      "tags": [
+        "bootstrap",
+        "projection"
+      ],
+      "title": "Bootstrap integrity"
+    },
+    {
+      "class": "advisory",
+      "depends_on": [
+        "majordomus.knowledge-integrity"
+      ],
+      "description": "A review queue that grows without bound is not reviewed. More candidates than the policy cap, a candidate that has waited longer than the policy age, or a candidate the tree does not track, is reported, not stopped; both numbers are declared once in the policy.",
+      "id": "majordomus.candidates-reviewed",
+      "source": "majordomus",
+      "statement": "Candidates are reviewed, not accumulated. More records with status candidate than knowledge.candidates_max_files, a candidate whose review age exceeds knowledge.candidate_max_age_minutes, or a candidate under candidates/ that version control does not track, is a finding that names them; both numbers are declared once in the policy.",
+      "status": "active",
+      "tags": [
+        "accumulation",
+        "health",
+        "knowledge"
+      ],
+      "title": "Candidates are reviewed"
+    },
+    {
+      "class": "blocking",
+      "depends_on": [
+        "majordomus.minimum-sufficient-context"
+      ],
+      "description": "Every use case and application describes the tool in terms the tool has \u2014 each command, doctrine and claim it names exists, and the two catalogues reference each other in both directions.",
+      "id": "majordomus.catalogue-integrity",
+      "source": "majordomus",
+      "statement": "Every use case and application names only commands, rules and claims that exist, and the two catalogues reference each other in both directions.",
+      "status": "active",
+      "tags": [
+        "catalogue"
+      ],
+      "title": "Catalogue integrity"
+    },
+    {
+      "class": "advisory",
+      "depends_on": [
+        "majordomus.sessions-are-workers"
+      ],
+      "description": "A task whose last checkpoint is older than its profile's interval is reported, not stopped.",
+      "id": "majordomus.checkpoint-freshness",
+      "source": "majordomus",
+      "statement": "A task whose newest checkpoint is older than its profile's interval is reported as stale, and the report does not stop the work.",
+      "status": "active",
+      "tags": [
+        "checkpoint",
+        "continuity"
+      ],
+      "title": "Checkpoint freshness"
+    },
+    {
+      "class": "blocking",
+      "depends_on": [
+        "majordomus.verify-outcomes"
+      ],
+      "description": "Every public command has a behavioural test and a negative test, computed from the registry and the coverage each case declares about itself rather than from a list someone maintains.",
+      "id": "majordomus.command-coverage",
+      "source": "majordomus",
+      "statement": "Coverage is owed to every public command from the moment it is registered; a case declares which commands it exercises and which failure modes it asserts, and a public command that no case declares in both layers is a failure.",
+      "status": "active",
+      "tags": [
+        "command",
+        "tests"
+      ],
+      "title": "Every public command is exercised and refuted"
+    },
+    {
+      "class": "blocking",
+      "depends_on": [
+        "majordomus.define-done-first"
+      ],
+      "description": "Every command the binary dispatches is described by the shipped registry, every command the registry declares public is dispatched, and a command is public exactly when the usage text lists it.",
+      "id": "majordomus.command-surface",
+      "source": "majordomus",
+      "statement": "The command registry is authority for what a command means and the dispatcher for what runs; neither derives from the other, and doctor refuses a command present in one and absent from the other, in either direction.",
+      "status": "active",
+      "tags": [
+        "command",
+        "surface"
+      ],
+      "title": "The command surface is declared and reconciled"
+    },
+    {
+      "class": "blocking",
+      "depends_on": [
+        "majordomus.obligation-closure"
+      ],
+      "description": "A task reaches the outcome completed only when no validation gate its own change set selects is known to be failing, and a gate's verdict discharges nothing once the files that select it have changed since the run.",
+      "id": "majordomus.completion-gates",
+      "source": "majordomus",
+      "statement": "The gates a change must pass are derived from the repository's CI model and the change's own paths; a gate known to be failing, or whose recorded run no longer describes the tree, refuses the outcome completed; a gate that has never reported is recorded as unverified and never as passing; and no surface may reach that judgement a second time.",
+      "status": "active",
+      "tags": [
+        "ci",
+        "completion",
+        "evidence",
+        "tasks"
+      ],
+      "title": "Completion is gated"
+    },
+    {
+      "class": "blocking",
+      "depends_on": [
+        "majordomus.minimum-sufficient-context",
+        "majordomus.projection-integrity"
+      ],
+      "description": "The always-loaded projection stays within its line budget, every reference in it resolves, it states no count that will go stale, and the assembled context fits the builder's own budget.",
+      "id": "majordomus.context-budget",
+      "source": "majordomus",
+      "statement": "The always-loaded projection stays within its budget, every reference in it resolves, it states no count that will go stale, and the assembled context fits its own budget.",
+      "status": "active",
+      "tags": [
+        "budget",
+        "context"
+      ],
+      "title": "Context budget"
+    },
+    {
+      "class": "blocking",
+      "depends_on": [
+        "majordomus.ai-layout-integrity",
+        "majordomus.minimum-sufficient-context"
+      ],
+      "description": "Every directory of the AI layer carries a context document, each one carries the contract, they compose into one deterministic chain for every path, and a tree that does not validate resolves nothing.",
+      "id": "majordomus.context-integrity",
+      "source": "majordomus",
+      "statement": "Every directory of the layer carries a context document unless the contract governing it exempts its children, every document carries the contract with a unique identity, every reference resolves within its ancestor chain, no final document is superseded, no descendant weakens what an ancestor requires, and the effective context for any path is computed from the tree root down in one deterministic order.",
+      "status": "active",
+      "tags": [
+        "ai",
+        "context",
+        "layout"
+      ],
+      "title": "Context integrity"
+    },
+    {
+      "class": "blocking",
+      "depends_on": [
+        "majordomus.one-worker-one-scope"
+      ],
+      "description": "The issue dependency graph is acyclic, every edge names an issue that exists, and no issue is executing ahead of a dependency that is not done.",
+      "id": "majordomus.dag-integrity",
+      "source": "majordomus",
+      "statement": "The issue dependency graph is acyclic, every edge names an issue that exists, and no issue executes ahead of a dependency that is not done.",
+      "status": "active",
+      "tags": [
+        "dag",
+        "plan"
+      ],
+      "title": "Dependency graph integrity"
+    },
+    {
+      "class": "advisory",
+      "depends_on": [
+        "majordomus.externalise-decisions"
+      ],
+      "description": "Every entry in decisions.md carries the task, the head and the reason, so a decision can be found by the worker who needs it.",
+      "id": "majordomus.decision-records",
+      "source": "majordomus",
+      "statement": "Every recorded decision carries the task, the head and the reason, so the worker who needs it can find it.",
+      "status": "active",
+      "tags": [
+        "decisions",
+        "records"
+      ],
+      "title": "Decision records"
+    },
+    {
+      "class": "blocking",
+      "depends_on": [
+        "majordomus.adr-integrity",
+        "majordomus.externalise-decisions"
+      ],
+      "description": "A change that is hard to reverse records the decision behind it as a decision record, and names what it put in force; an ordinary change does not.",
+      "id": "majordomus.decision-threshold",
+      "source": "majordomus",
+      "statement": "A change that alters an architecture, a durable contract, a data or storage semantic, a trust boundary, or the repository's own governance records a decision before it lands, and names in that record the rule, claim, document, implementation or case it put in force; nothing else needs one.",
+      "status": "active",
+      "tags": [
+        "adrs",
+        "architecture",
+        "records"
+      ],
+      "title": "The decision threshold"
+    },
+    {
+      "class": "advisory",
+      "depends_on": [],
+      "description": "The finish contract is evaluated line by line, and nothing else counts as done.",
+      "id": "majordomus.define-done-first",
+      "source": "majordomus",
+      "statement": "Know the contract a task must meet before starting it, and let the contract, not the worker's word, decide whether it is finished.",
+      "status": "active",
+      "tags": [
+        "principle"
+      ],
+      "title": "Define done before executing"
+    },
+    {
+      "class": "blocking",
+      "depends_on": [
+        "majordomus.ai-layout-integrity",
+        "majordomus.projection-integrity"
+      ],
+      "description": "A deployment of the executable is a canonical object of the layer against a closed contract; the container definition, its ignore file and the files of the provider it names are projections of it, never a second description.",
+      "id": "majordomus.deployment-contract",
+      "source": "majordomus",
+      "statement": "A deployment is one object of the layer, valid against the deployment contract and carrying no credential; it names no provider unless it names one the contract knows, at an https address; the container image definition, its ignore file and every file of its provider are generated from it and are never authoritative.",
+      "status": "active",
+      "tags": [
+        "deployment",
+        "projection",
+        "schema"
+      ],
+      "title": "A deployment is described once, and every artifact built from it is generated from it"
+    },
+    {
+      "class": "advisory",
+      "depends_on": [],
+      "description": "Think as hard as the task needs; report as briefly as the profile says.",
+      "id": "majordomus.depth-is-not-verbosity",
+      "source": "majordomus",
+      "statement": "Keep the depth of work and the length of its report as two separate settings, each taken from the profile.",
+      "status": "active",
+      "tags": [
+        "principle"
+      ],
+      "title": "Execution depth is not output verbosity"
+    },
+    {
+      "class": "blocking",
+      "depends_on": [
+        "majordomus.define-done-first"
+      ],
+      "description": "Every doctrine in this registry resolves to a validator that exists, is reached from every command it names, propagates failure, is proved by a test, and is run by CI \u2014 and every validator in the source is declared here.",
+      "id": "majordomus.doctrine-wiring-integrity",
+      "source": "majordomus",
+      "statement": "Every enforced rule resolves to a validator that exists, is reached from every command it names, propagates failure, is proved by a test that CI runs; and every validator is declared by a rule.",
+      "status": "active",
+      "tags": [
+        "doctrine",
+        "wiring"
+      ],
+      "title": "Doctrine wiring integrity"
+    },
+    {
+      "class": "blocking",
+      "depends_on": [
+        "majordomus.define-done-first"
+      ],
+      "description": "Every enforcement the policy declares is invoked by the hook it names, from a file the dispatcher will actually execute, without swallowing the exit code.",
+      "id": "majordomus.enforcement-wiring",
+      "source": "majordomus",
+      "statement": "Every enforcement the policy declares is invoked by the hook it names, from a file the dispatcher executes, without a swallowed exit code.",
+      "status": "active",
+      "tags": [
+        "wiring"
+      ],
+      "title": "Enforcement wiring"
+    },
+    {
+      "class": "advisory",
+      "depends_on": [],
+      "description": "A decision you make goes into a record, dated, with what was rejected and why; a question for a person goes into the questions store.",
+      "id": "majordomus.externalise-decisions",
+      "source": "majordomus",
+      "statement": "Record every choice between real alternatives with its reason, and every blocker that waits on a person, in the stores the commands read; never leave either in prose only you can find.",
+      "status": "active",
+      "tags": [
+        "principle"
+      ],
+      "title": "Externalise decisions and durable state"
+    },
+    {
+      "class": "blocking",
+      "depends_on": [
+        "majordomus.handovers-carry-state"
+      ],
+      "description": "The resolver runs and reports either the record for this worktree and branch or its clean absence; a malformed record is never silently skipped, and a record describing a history this checkout no longer has is reported.",
+      "id": "majordomus.handover-integrity",
+      "source": "majordomus",
+      "statement": "The record resolver reports the handover for this worktree and branch or its clean absence; a malformed record is never skipped silently.",
+      "status": "active",
+      "tags": [
+        "continuity",
+        "records"
+      ],
+      "title": "Handover integrity"
+    },
+    {
+      "class": "advisory",
+      "depends_on": [],
+      "description": "A handover says what is true now and the one next action; never conversation history.",
+      "id": "majordomus.handovers-carry-state",
+      "source": "majordomus",
+      "statement": "Write a handover as the current state and the next action, with computed front matter, and never paste a transcript, a diff or a narrative of the session into any record.",
+      "status": "active",
+      "tags": [
+        "principle"
+      ],
+      "title": "Handovers transfer state, not transcripts"
+    },
+    {
+      "class": "advisory",
+      "depends_on": [],
+      "description": "Do not start a second task in a checkout that already has one; overlapping claims across worktrees are reported.",
+      "id": "majordomus.isolated-parallelism",
+      "source": "majordomus",
+      "statement": "Keep one active task per checkout, and treat a scope claimed by another worktree as a boundary to report, not to cross.",
+      "status": "active",
+      "tags": [
+        "principle"
+      ],
+      "title": "Parallel work requires isolation"
+    },
+    {
+      "class": "advisory",
+      "depends_on": [],
+      "description": "The profile sets the default capability and effort; escalation is recorded, never assumed.",
+      "id": "majordomus.justified-escalation",
+      "source": "majordomus",
+      "statement": "Run at the profile's capability class and effort, and when you raise either, record that you did and why.",
+      "status": "active",
+      "tags": [
+        "principle"
+      ],
+      "title": "Escalate capability and effort only when justified"
+    },
+    {
+      "class": "advisory",
+      "depends_on": [],
+      "description": "The graph the knowledge compiler builds from what the repository states has one node per identity, no edge with a missing end or without provenance, and no declared path or tracked source that no longer exists; a broken owned reference is a failure, a broken link an author wrote in prose is not.",
+      "id": "majordomus.knowledge-graph",
+      "source": "majordomus",
+      "statement": "No two sources claim one node id; every edge Majordomus derives from a structured field names an existing node at both ends and the line it was observed on; every declared path and every tracked source exists in the working tree. A link written in prose that resolves to nothing is reported and never fails.",
+      "status": "active",
+      "tags": [
+        "integrity",
+        "knowledge"
+      ],
+      "title": "Knowledge graph integrity"
+    },
+    {
+      "class": "blocking",
+      "depends_on": [],
+      "description": "Every knowledge record is one evidenced, well-formed assertion. It is valid against its schema with no unknown key, its identity is unique and equals its file name, a verified record carries provenance, every reference it names resolves, a superseded record says what replaced it or why it was rejected, a candidate never claims to be verified, and no record carries a conversation.",
+      "id": "majordomus.knowledge-integrity",
+      "source": "majordomus",
+      "statement": "Every knowledge record under candidates/ and curated/ is valid against knowledge/v1 with no unknown key; ids are unique across both directories and equal the file name; verified carries provenance and an extracted origin names evidence; every derived_from and relations target resolves; superseded names superseded_by or records its rejection; no record under candidates/ claims verified; no title, description or body carries a conversation.",
+      "status": "active",
+      "tags": [
+        "integrity",
+        "knowledge"
+      ],
+      "title": "Knowledge integrity"
+    },
+    {
+      "class": "blocking",
+      "depends_on": [
+        "majordomus.lifecycle-observed"
+      ],
+      "description": "While episodes keep closing, the knowledge they produced must keep being derived. A closed episode no derivation followed, once it is older than the freshness threshold, is a stopped writer; a lifecycle whose close path never calls the deriver while the policy switch is on is a writer that was never started.",
+      "id": "majordomus.knowledge-observed",
+      "source": "majordomus",
+      "statement": "While episodes keep closing, every closed episode must be followed by a knowledge derivation. The newest session.closed line must name an episode a knowledge.derived line names, or be younger than session.freshness.stale_minutes; and while session.knowledge_on_end is on, the lifecycle source that closes an episode must call the deriver.",
+      "status": "active",
+      "tags": [
+        "continuity",
+        "health",
+        "knowledge",
+        "sessions"
+      ],
+      "title": "Knowledge observation"
+    },
+    {
+      "class": "advisory",
+      "depends_on": [
+        "majordomus.sessions-are-workers"
+      ],
+      "description": "The directories the durable commands write into are installed rather than created on first use.",
+      "id": "majordomus.layout-integrity",
+      "source": "majordomus",
+      "statement": "The directories the durable commands write into are installed rather than created on first use.",
+      "status": "active",
+      "tags": [
+        "layout"
+      ],
+      "title": "Layout integrity"
+    },
+    {
+      "class": "blocking",
+      "depends_on": [
+        "majordomus.sessions-are-workers"
+      ],
+      "description": "Every line of the append-only ledger is a well-formed event; the one durable record nothing else can reconstruct stays readable.",
+      "id": "majordomus.ledger-integrity",
+      "source": "majordomus",
+      "statement": "Every line of the append-only ledger is a well-formed event.",
+      "status": "active",
+      "tags": [
+        "ledger",
+        "records"
+      ],
+      "title": "Ledger integrity"
+    },
+    {
+      "class": "blocking",
+      "depends_on": [
+        "majordomus.handover-integrity"
+      ],
+      "description": "A store that can be read is not a store that is being written. While episodes go on opening, the records a future worker resumes from must go on advancing, every lifecycle event received must leave evidence it arrived, and an episode that outlives the staleness threshold must be named rather than left open.",
+      "id": "majordomus.lifecycle-observed",
+      "source": "majordomus",
+      "statement": "While episodes keep opening, the newest checkpoint and the newest handover for this worktree and branch must be within the policy's freshness thresholds; every provider lifecycle event received must be recorded before any guard runs; and an open episode older than the stale threshold is a finding.",
+      "status": "active",
+      "tags": [
+        "continuity",
+        "health",
+        "sessions"
+      ],
+      "title": "Lifecycle observation"
+    },
+    {
+      "class": "advisory",
+      "depends_on": [],
+      "description": "The profile says what to load; discover everything that may apply and load only what does.",
+      "id": "majordomus.minimum-sufficient-context",
+      "source": "majordomus",
+      "statement": "Orient from the assembled context and the registered sections the task needs, never by reading the whole repository or pasting every file into the prompt.",
+      "status": "active",
+      "tags": [
+        "principle"
+      ],
+      "title": "Load minimum sufficient context"
+    },
+    {
+      "class": "blocking",
+      "depends_on": [
+        "majordomus.handovers-carry-state"
+      ],
+      "description": "Every outcome needs a note carrying the sections that outcome requires, and no transcript.",
+      "id": "majordomus.note-integrity",
+      "source": "majordomus",
+      "statement": "Every outcome needs a note carrying the sections that outcome requires, and never a transcript.",
+      "status": "active",
+      "tags": [
+        "finish",
+        "records"
+      ],
+      "title": "Note integrity"
+    },
+    {
+      "class": "blocking",
+      "depends_on": [
+        "majordomus.verification-integrity"
+      ],
+      "description": "A task that declares obligations reaches the outcome completed only when each one is established by the tool or has evidence, and that evidence still describes the tree or the commit it was taken over.",
+      "id": "majordomus.obligation-closure",
+      "source": "majordomus",
+      "statement": "A task owes what its `requires` declares; an obligation whose fact the tool can establish is settled live at HEAD and neither needs nor accepts a recorded line, every other obligation is discharged by a recorded piece of evidence naming the command that produced it, and evidence taken over inputs that have since changed, or at a commit the branch has since left, no longer discharges anything.",
+      "status": "active",
+      "tags": [
+        "completion",
+        "evidence",
+        "tasks"
+      ],
+      "title": "Obligation closure"
+    },
+    {
+      "class": "advisory",
+      "depends_on": [],
+      "description": "A task claims the paths it may touch, and touches only those.",
+      "id": "majordomus.one-worker-one-scope",
+      "source": "majordomus",
+      "statement": "Claim the paths a task needs when it starts; if the fix is elsewhere, stop and record it rather than widening the scope silently.",
+      "status": "active",
+      "tags": [
+        "principle"
+      ],
+      "title": "One worker, one clear scope"
+    },
+    {
+      "class": "blocking",
+      "depends_on": [
+        "majordomus.sessions-are-workers"
+      ],
+      "description": "Every policy value the code reads is declared in the skeleton policy, and no reader carries its own default for one.",
+      "id": "majordomus.policy-completeness",
+      "source": "majordomus",
+      "statement": "Every policy value the code reads is declared in the skeleton policy, and no reader carries a default of its own.",
+      "status": "active",
+      "tags": [
+        "policy"
+      ],
+      "title": "Policy completeness"
+    },
+    {
+      "class": "blocking",
+      "depends_on": [
+        "majordomus.minimum-sufficient-context"
+      ],
+      "description": "The policy and every profile parse, declare version 1, and carry no key the schema does not define.",
+      "id": "majordomus.policy-integrity",
+      "source": "majordomus",
+      "statement": "The policy and every profile parse, declare a supported version, and carry no key the schema does not define.",
+      "status": "active",
+      "tags": [
+        "policy",
+        "profiles"
+      ],
+      "title": "Policy integrity"
+    },
+    {
+      "class": "blocking",
+      "depends_on": [
+        "majordomus.justified-escalation"
+      ],
+      "description": "A profile may demand more than the shared contract \u2014 a regression test, a decision record \u2014 and finish refuses without it.",
+      "id": "majordomus.profile-requirements",
+      "source": "majordomus",
+      "statement": "A profile may require more than the shared contract, and finish refuses a completed outcome that lacks it.",
+      "status": "active",
+      "tags": [
+        "finish",
+        "profiles"
+      ],
+      "title": "Profile requirements"
+    },
+    {
+      "class": "blocking",
+      "depends_on": [
+        "majordomus.sessions-are-workers"
+      ],
+      "description": "Every milestone and issue file parses, carries the id its filename claims, and contains no key nobody reads.",
+      "id": "majordomus.project-integrity",
+      "source": "majordomus",
+      "statement": "Every milestone and issue file parses, carries the id its filename claims, and contains no key nobody reads.",
+      "status": "active",
+      "tags": [
+        "plan"
+      ],
+      "title": "Project model integrity"
+    },
+    {
+      "class": "blocking",
+      "depends_on": [
+        "majordomus.sessions-are-workers"
+      ],
+      "description": "Every generated instruction file exists, matches the stamp it carries, and is never silently overwritten after a hand edit.",
+      "id": "majordomus.projection-integrity",
+      "source": "majordomus",
+      "statement": "Every generated instruction file exists, matches the content it declares, and is never silently overwritten after a hand edit.",
+      "status": "active",
+      "tags": [
+        "projection"
+      ],
+      "title": "Projection integrity"
+    },
+    {
+      "class": "blocking",
+      "depends_on": [
+        "majordomus.sessions-are-workers"
+      ],
+      "description": "A repository that declares prompt capture has it wired below the model and proven by running it; the archive stays ignored and untracked, every prompt is present as both a record and a rendering, and neither carries anything the model said.",
+      "id": "majordomus.prompt-capture",
+      "source": "majordomus",
+      "statement": "Prompt capture is either wired below the model and proven by execution, or reported as unavailable; the archive is never committed, every prompt is present as both a JSON record and its Markdown rendering, and the schema every record names resolves to the file that describes it.",
+      "status": "active",
+      "tags": [
+        "evidence",
+        "prompts",
+        "provider"
+      ],
+      "title": "Prompt capture is proven, or reported unavailable"
+    },
+    {
+      "class": "blocking",
+      "depends_on": [
+        "majordomus.prompt-capture"
+      ],
+      "description": "Every captured prompt names the episode it belongs to or says why it cannot; the archive is readable by its owner alone, bounded by a declared retention policy, and never holds credential material verbatim.",
+      "id": "majordomus.prompt-continuity",
+      "source": "majordomus",
+      "statement": "A prompt record carries the canonical episode, provider session, repository and worktree it was captured in, or records explicitly that no episode could be resolved; the archive is mode 0600, bounded by prompts.retention_max_days and prompts.retention_max_bytes, and obvious credential material is replaced before it is persisted.",
+      "status": "active",
+      "tags": [
+        "continuity",
+        "privacy",
+        "prompts",
+        "retention"
+      ],
+      "title": "A prompt record carries its own identity, is bounded, and is private"
+    },
+    {
+      "class": "blocking",
+      "depends_on": [
+        "majordomus.minimum-sufficient-context"
+      ],
+      "description": "Every repository-local prompt asset renders, and every token in it is one the renderer knows.",
+      "id": "majordomus.prompt-integrity",
+      "source": "majordomus",
+      "statement": "Every reusable prompt asset renders, and every token in it is one the renderer knows.",
+      "status": "active",
+      "tags": [
+        "prompts"
+      ],
+      "title": "Prompt integrity"
+    },
+    {
+      "class": "blocking",
+      "depends_on": [
+        "majordomus.completion-gates"
+      ],
+      "description": "A repository that publishes has a second tree \u2014 the one the public is being served \u2014 and no commit-level gate can measure it, because no change to any file can make it right or wrong. A session that lands work and leaves the publication owed has finished nothing the public can see, and every check stays green while that is true. The gates that measure a deployment are declared as such in the CI model, and finish asks them.",
+      "id": "majordomus.publication-currency",
+      "source": "majordomus",
+      "statement": "A gate the CI model marks at-finish measures the deployment rather than the tree, so no path class can select it; finish runs it live and refuses the outcome completed while it reports the publication is not a projection of the trunk. It is measured, never recorded: evidence about a live site expires with the site and not with a file hash.",
+      "status": "active",
+      "tags": [
+        "completion",
+        "deployment",
+        "evidence",
+        "tasks"
+      ],
+      "title": "A session does not finish behind its own published site"
+    },
+    {
+      "class": "blocking",
+      "depends_on": [
+        "majordomus.externalise-decisions"
+      ],
+      "description": "Every entry in open-questions.md parses, because a gate that cannot read an entry can be bypassed by mistyping one.",
+      "id": "majordomus.questions-store-integrity",
+      "source": "majordomus",
+      "statement": "Every entry in the questions store parses, because a gate that cannot read an entry can be bypassed by mistyping one.",
+      "status": "active",
+      "tags": [
+        "questions",
+        "records"
+      ],
+      "title": "Questions store integrity"
+    },
+    {
+      "class": "advisory",
+      "depends_on": [
+        "majordomus.handover-integrity",
+        "majordomus.session-records"
+      ],
+      "description": "The changed_files block of a checkpoint, a handover or a closed session names what the episode produced. Paths a declaration already calls generated, projected or local are classified out, and the classification reads those declarations rather than a list of its own.",
+      "id": "majordomus.record-changed-files",
+      "source": "majordomus",
+      "statement": "A record's changed_files is the working tree classified against the declarations that say what is derived \u2014 the scope file's generated and never-read sets, the policy's projection targets, the merge driver's derived trees, and the record stores themselves \u2014 never git status verbatim.",
+      "status": "active",
+      "tags": [
+        "doctrine",
+        "records",
+        "session"
+      ],
+      "title": "A record's changed_files names the work, not the tool's exhaust"
+    },
+    {
+      "class": "blocking",
+      "depends_on": [
+        "majordomus.sessions-are-workers"
+      ],
+      "description": "The ledger, the handovers, the checkpoints and the session records stay under the caps the policy sets, so durable state does not grow without bound.",
+      "id": "majordomus.retention-caps",
+      "source": "majordomus",
+      "statement": "The ledger, the handovers, the checkpoints and the session records stay under the caps the policy sets, and a cap is met by moving records aside, never by deleting one.",
+      "status": "active",
+      "tags": [
+        "retention"
+      ],
+      "title": "Retention caps"
+    },
+    {
+      "class": "blocking",
+      "depends_on": [
+        "majordomus.define-done-first"
+      ],
+      "description": "No document is a second authority for the roadmap, and no milestone types its own version. While a hand-written roadmap table exists, it can neither list a release no milestone was released in nor hide one that carried a milestone; a milestone's release (released_in) is inferred from the release records, never typed.",
+      "id": "majordomus.roadmap-integrity",
+      "source": "majordomus",
+      "statement": "No document is a second authority for the roadmap; a milestone's release is inferred from the release records, never typed, and a hand-written table can neither list a release no milestone was released in nor hide one that carried a milestone.",
+      "status": "active",
+      "tags": [
+        "plan",
+        "roadmap"
+      ],
+      "title": "The roadmap is a projection, never a document"
+    },
+    {
+      "class": "blocking",
+      "depends_on": [
+        "majordomus.define-done-first"
+      ],
+      "description": "The repository's effective rule set is real: the vendored baseline matches its manifest file for file, every rule resolves with its dependencies and no two claim one identity, and no project rule reuses the vendored namespace.",
+      "id": "majordomus.rule-package-integrity",
+      "source": "majordomus",
+      "statement": "The vendored baseline matches its manifest file for file, every effective rule resolves with its dependencies, no two rules claim one identity, and no project rule reuses the vendored namespace.",
+      "status": "active",
+      "tags": [
+        "doctrine",
+        "rules"
+      ],
+      "title": "Rule package integrity"
+    },
+    {
+      "class": "blocking",
+      "depends_on": [
+        "majordomus.sessions-are-workers"
+      ],
+      "description": "The order the rules apply in is written down rather than left in the code; every kind the tool reads declares a schema, every schema is named by a kind, and every path under the repository's AI layer is claimed by a source so that nothing is carried through unvalidated.",
+      "id": "majordomus.schema-integrity",
+      "source": "majordomus",
+      "statement": "The effective rule set resolves in one deterministic order \u2014 the vendored baseline in manifest order, then the project's own, as a dependency graph \u2014 and every object kind declares a schema, every schema is named by a kind, and every path under .ai/repo/ is claimed by a source mapping.",
+      "status": "active",
+      "tags": [
+        "contract",
+        "order",
+        "rules",
+        "schema"
+      ],
+      "title": "Every object has a schema, and the rules resolve in one stated order"
+    },
+    {
+      "class": "blocking",
+      "depends_on": [
+        "majordomus.one-worker-one-scope"
+      ],
+      "description": "A task touches only the paths it claimed; work found elsewhere is not accepted as done.",
+      "id": "majordomus.scope-integrity",
+      "source": "majordomus",
+      "statement": "Work outside the paths a task claimed is not accepted as that task's work.",
+      "status": "active",
+      "tags": [
+        "scope",
+        "verification"
+      ],
+      "title": "Scope integrity"
+    },
+    {
+      "class": "blocking",
+      "depends_on": [
+        "majordomus.session-records",
+        "majordomus.sessions-are-workers"
+      ],
+      "description": "Where a provider fires session events, the episode is opened and closed by that provider's hook rather than by the model, the start event hands the worker the bounded briefing the policy declares, and the working context each open freezes stays under the ignored half of the layer, carries the declared keys, and never carries a conversation.",
+      "id": "majordomus.session-lifecycle",
+      "source": "majordomus",
+      "statement": "An episode boundary a provider can observe is drawn by that provider's hook, proven by driving a payload through it; the start event hands the worker a briefing bounded by the policy and the other events write nothing to standard output; every open episode has a working context, and the store of working contexts is ignored, untracked, contract-shaped and free of transcripts.",
+      "status": "active",
+      "tags": [
+        "evidence",
+        "provider",
+        "session"
+      ],
+      "title": "The episode boundary is drawn below the model, and its working context is local"
+    },
+    {
+      "class": "blocking",
+      "depends_on": [
+        "majordomus.externalise-decisions",
+        "majordomus.sessions-are-workers"
+      ],
+      "description": "A closed execution episode is written once, into the layer's sessions section, against a schema that admits what the repository can prove and nothing else.",
+      "id": "majordomus.session-records",
+      "source": "majordomus",
+      "statement": "A closed session is a shared object of the layer: written by the tool from git and the ledger, valid against the session record contract, carrying no conversation and no fact about the machine that ran it, and discovered like every other kind rather than registered anywhere.",
+      "status": "active",
+      "tags": [
+        "records",
+        "schema",
+        "session"
+      ],
+      "title": "Session records are shared objects with a closed field set"
+    },
+    {
+      "class": "advisory",
+      "depends_on": [],
+      "description": "Durable state lives in records the repository keeps, never in a conversation.",
+      "id": "majordomus.sessions-are-workers",
+      "source": "majordomus",
+      "statement": "Treat every session as a worker that reads state from records and writes state to records; nothing that only a conversation remembers is state.",
+      "status": "active",
+      "tags": [
+        "principle"
+      ],
+      "title": "Sessions are workers, not memory"
+    },
+    {
+      "class": "blocking",
+      "depends_on": [
+        "majordomus.minimum-sufficient-context"
+      ],
+      "description": "Every skill the repository declares parses against the skill contract, names the directory it lives in, carries its sections, describes itself in terms no other skill uses, and every skill or example it refers to exists.",
+      "id": "majordomus.skill-integrity",
+      "source": "majordomus",
+      "statement": "A skill is canonical data under the skills section; it is valid against the skill schema, its id is its directory, its body carries the sections a reader relies on, its description tells it apart from every other skill, and every reference it makes resolves.",
+      "status": "active",
+      "tags": [
+        "skills"
+      ],
+      "title": "Skill integrity"
+    },
+    {
+      "class": "blocking",
+      "depends_on": [
+        "majordomus.sessions-are-workers"
+      ],
+      "description": "The task record still describes this checkout \u2014 same branch, and HEAD at or ahead of the recorded commit.",
+      "id": "majordomus.state-consistency",
+      "source": "majordomus",
+      "statement": "A task record is trusted only while it still describes this checkout: same branch, HEAD at or ahead of the recorded commit.",
+      "status": "active",
+      "tags": [
+        "git",
+        "state"
+      ],
+      "title": "State consistency"
+    },
+    {
+      "class": "advisory",
+      "depends_on": [
+        "majordomus.handovers-carry-state"
+      ],
+      "description": "A task finished as partial or blocked should leave a handover record, not only a note section.",
+      "id": "majordomus.task-continuity",
+      "source": "majordomus",
+      "statement": "A task finished as partial or blocked leaves a handover record, not only a note section.",
+      "status": "active",
+      "tags": [
+        "continuity",
+        "finish"
+      ],
+      "title": "Task continuity"
+    },
+    {
+      "class": "blocking",
+      "depends_on": [],
+      "description": "When the repository declares its mesh enabled, an active task's scope is claimed on the mesh \u2014 `start` brings the checkout's shared server up and claims it, `check` and `finish` claim it again when a server answers \u2014 and a task completed without that claim is refused.",
+      "id": "majordomus.task-on-the-mesh",
+      "source": "majordomus",
+      "statement": "On a repository whose tracked mesh declaration is enabled, a task is not completed until its scope has been claimed on the mesh as the session task-<id>; partial, blocked, no_match and failed are never refused for it.",
+      "status": "active",
+      "tags": [
+        "coordination",
+        "doctrine",
+        "mesh",
+        "session"
+      ],
+      "title": "A task on a repository whose mesh is enabled works on the mesh"
+    },
+    {
+      "class": "blocking",
+      "depends_on": [
+        "majordomus.catalogue-integrity"
+      ],
+      "description": "Every public command, and every guaranteed claim and MCP tool the policy asks for, is named and run by at least one active use case whose scenario executes against the real tool; a gap is a failure or a report according to the policy, never silence.",
+      "id": "majordomus.use-case-coverage",
+      "source": "majordomus",
+      "statement": "A capability the policy requires coverage for is demonstrated by an executable use case, and a capability without one is a named gap.",
+      "status": "active",
+      "tags": [
+        "evidence",
+        "use-cases"
+      ],
+      "title": "Use-case coverage"
+    },
+    {
+      "class": "blocking",
+      "depends_on": [
+        "majordomus.verify-outcomes"
+      ],
+      "description": "Completion requires a verification command that actually ran and exited 0 over a tree that did not change under it; its exit code, duration and tree are recorded.",
+      "id": "majordomus.verification-integrity",
+      "source": "majordomus",
+      "statement": "A completed outcome requires a verification command that ran and exited zero over a working tree that was the same before and after the run, with its exit code, duration and that tree's git id recorded.",
+      "status": "active",
+      "tags": [
+        "finish",
+        "verification"
+      ],
+      "title": "Verification integrity"
+    },
+    {
+      "class": "advisory",
+      "depends_on": [],
+      "description": "A test that ran and passed is evidence; a sentence saying it did is not.",
+      "id": "majordomus.verify-outcomes",
+      "source": "majordomus",
+      "statement": "Accept a verification command's recorded exit code as evidence of completion, and accept nothing that merely describes verification.",
+      "status": "active",
+      "tags": [
+        "principle"
+      ],
+      "title": "Verify outcomes, not activity"
+    },
+    {
+      "class": "blocking",
+      "depends_on": [
+        "fleet.capability-exists-on-every-surface",
+        "project.every-entity-has-a-page",
+        "project.site-static-only",
+        "project.webmcp-every-entity"
+      ],
+      "description": "homenet's features live in .ai/repo/features/ (feature/v1); site/scripts/features.mjs derives their existence matrix from the records, the tests, the documents, the rules, the build and the tool and API registries, writes site/features.json, and its --check refuses a new gap, a stale matrix and a grown baseline; features.html shows the matrix.",
+      "id": "project.capability-exists-on-every-surface",
+      "source": "project",
+      "statement": "A capability of the public site is a record in .ai/repo/features/<id>.md (schema feature/v1) whose `## Made of` names its page, its documents, the words that name it, its test files, its interactive views, its WebMCP and MCP tools and its API files, and whose `## Existence` gives a reason (`not applicable, <reason>`) for every column that does not apply. The eight columns (tested, documented, enforced, on the landing, deployed and checked, explained in the UI, interactive view, API and MCP) are judged by site/scripts/features.mjs from those names and the build, never written by hand; `yarn features:check`, part of `yarn verify`, runs its --self-test and refuses a malformed record, a new gap, a not-applicable cell that has evidence, a stale site/features.json and a baseline (site/features-baseline.json) that grew against the base commit; the baseline only shrinks (--shrink). features.html renders the matrix with its reasons, gaps and evidence, and the landing links it.",
+      "status": "active",
+      "tags": [
+        "derived",
+        "existence",
+        "features",
+        "gate",
+        "site"
+      ],
+      "title": "Every feature of the site is judged on every surface by a derived matrix whose gate only lets gaps shrink"
+    },
+    {
+      "class": "blocking",
+      "depends_on": [
+        "project.every-entity-has-a-page",
+        "project.public-never-leaks"
+      ],
+      "description": "The related projects on the public site come from a scan of the owner's workspace (public repositories of the owner only, checked by anonymous access and the forge listing); their relations come from evidence in those repositories; a private repository is only ever counted.",
+      "id": "project.ecosystem-derived",
+      "source": "project",
+      "statement": "public/ecosystem.json is written by `site/scripts/ecosystem.mjs --scan <workspace>` on the owner's machine, never edited by hand and never built from a typed list of projects; the scan skips every worktree parent, every folder that is not a repository of its own and every folder the owner ignores; a repository is named only when an anonymous `git ls-remote` of its origin succeeds and the forge's public listing names it; a private repository appears in no form (no name, hash or label), only in the anonymous count `scan.private`.",
+      "status": "active",
+      "tags": [
+        "derived",
+        "ecosystem",
+        "privacy",
+        "public",
+        "site"
+      ],
+      "title": "The ecosystem is scanned from the workspace, never typed, and never names a private repository"
+    },
+    {
+      "class": "blocking",
+      "depends_on": [
+        "fleet.every-entity-has-a-page",
+        "project.inventory-is-source-of-truth",
+        "project.measured-not-remembered",
+        "project.public-never-leaks"
+      ],
+      "description": "Every machine, hub, fleet member, link, service, alert rule, decision, port and action in the data gets its own route and page, composed from data-driven components, reachable from every mention of it, indexed for search engines and the site's search, and as fresh as the data.",
+      "id": "project.every-entity-has-a-page",
+      "source": "project",
+      "statement": "An entity that appears in public/homenet.json or public/ecosystem.json has exactly one page, derived by site/src/lib/routes.mjs (a KINDS entry, an entities() row, a COMPOSE function and a COLUMNS catalogue); every mention of it on any page links there through linkTo(); every internal link resolves; the page carries canonical, OpenGraph and JSON-LD and is in sitemap.xml and data/search.json; its interactive components are mounted and covered by the browser suite.",
+      "status": "active",
+      "tags": [
+        "derived",
+        "information-architecture",
+        "seo",
+        "site"
+      ],
+      "title": "Every entity has its own derived, linked, explained, interactive page"
+    },
+    {
+      "class": "blocking",
+      "depends_on": [
+        "project.inventory-is-source-of-truth",
+        "project.scripts-fully-tested"
+      ],
+      "description": "A change to Consul, Vault, Nomad or their jobs is finished only when unit tests, the agents' own validators, the NixOS VM test, the live chain on core and the browser all pass.",
+      "id": "project.hashistack-proven-end-to-end",
+      "source": "project",
+      "statement": "Change the HashiStack (inventory `hashistack`, hashistack/, nix/, flake.nix, scripts/gen_hashistack.py, scripts/hashistack.py) only through the generator and the flake, and finish only when `just test`, `just gen-check`, `just obs-check`, `just hashi-validate`, `just hashi-vm-test`, `just hashi-status` and `just hashi-e2e` pass.",
+      "status": "active",
+      "tags": [
+        "deployment",
+        "hashistack",
+        "tests"
+      ],
+      "title": "The HashiStack is done only when it is proven end to end"
+    },
+    {
+      "class": "blocking",
+      "depends_on": [],
+      "description": "core, ci-runner, pi and edge-ai have no console; a bad network change costs a trip to the reset button.",
+      "id": "project.headless-change-safety",
+      "source": "project",
+      "statement": "Apply any sshd, firewall, netplan, NetworkManager, Tailscale-flag or route change on a headless host with a timed automatic revert, keep the second path (LAN or tailnet) up, and cancel the revert only after both paths are proven; use Safe Mode on RouterOS.",
+      "status": "active",
+      "tags": [
+        "network",
+        "safety"
+      ],
+      "title": "Network changes on headless hosts carry a dead-man revert"
+    },
+    {
+      "class": "blocking",
+      "depends_on": [],
+      "description": "Hosts, addresses, roles and names live in inventory/hosts.yaml; DNS, monitoring targets and docs are derived from it.",
+      "id": "project.inventory-is-source-of-truth",
+      "source": "project",
+      "statement": "Describe a machine only in inventory/hosts.yaml, regenerate the derived files with `just gen`, and never hand-edit anything under generated/.",
+      "status": "active",
+      "tags": [
+        "dns",
+        "inventory",
+        "monitoring"
+      ],
+      "title": "The inventory is the only description of a machine; everything else is generated"
+    },
+    {
+      "class": "blocking",
+      "depends_on": [
+        "project.inventory-is-source-of-truth"
+      ],
+      "description": "The inventory is compared with Tailscale and ARP by `just verify`; a contradiction is an error.",
+      "id": "project.measured-not-remembered",
+      "source": "project",
+      "statement": "Before claiming the inventory or a network change is right, run `just verify` and report its errors and drift as printed.",
+      "status": "active",
+      "tags": [
+        "inventory",
+        "verification"
+      ],
+      "title": "Claims about the network are measured against the live network"
+    },
+    {
+      "class": "blocking",
+      "depends_on": [],
+      "description": "Every public file (export, site, README, commit message) is scanned on the private side with the real private words before it is pushed; private words are never published, not even hashed.",
+      "id": "project.public-never-leaks",
+      "source": "project",
+      "statement": "Run `just leak-scan <tree>` on the exact tree, and on the commit message, before any push to a public repository; never publish a private word in any encoding (hash, base64, reversed); name runbooks, probes and alerts that leave the house by public names only.",
+      "status": "active",
+      "tags": [
+        "privacy",
+        "public",
+        "security"
+      ],
+      "title": "Nothing private reaches a public surface, in any form"
+    },
+    {
+      "class": "blocking",
+      "depends_on": [],
+      "description": "The test suite enforces 100% line coverage of scripts/.",
+      "id": "project.scripts-fully-tested",
+      "source": "project",
+      "statement": "Ship tests with every change to scripts/ so that `just test` keeps 100% line coverage.",
+      "status": "active",
+      "tags": [
+        "tests"
+      ],
+      "title": "Every line under scripts/ is run by a test"
+    },
+    {
+      "class": "blocking",
+      "depends_on": [
+        "project.every-entity-has-a-page",
+        "project.public-never-leaks"
+      ],
+      "description": "The public site is a static export on GitHub Pages; search, SQL, WebMCP tools, try-it calls and offline reading all run in the reader's browser from static files (HTML, JSON, WebAssembly, a service worker), and every request goes to a static path under the site's base.",
+      "id": "project.site-static-only",
+      "source": "project",
+      "statement": "site/ exports with output 'export' and every dynamic route fixed at build time; it has no API route, middleware, proxy or server function; every fetch in the browser code goes to a relative path (a variable only where tests/unit/site-static-only.test.mjs RELATIVE explains it), so a page requests nothing outside its base; a heavier capability is delivered as a self-hosted static asset (sql.js WebAssembly under vendor/sqljs/, never a CDN) or not at all.",
+      "status": "active",
+      "tags": [
+        "offline",
+        "site",
+        "static",
+        "wasm",
+        "webmcp"
+      ],
+      "title": "The site needs no server of ours; every feature runs from the static export"
+    },
+    {
+      "class": "blocking",
+      "depends_on": [
+        "project.every-entity-has-a-page",
+        "project.site-static-only"
+      ],
+      "description": "Every kind of entity in the route table has one tool that agents call over WebMCP in the browser and over the stdio MCP server, and one JSON API file that is the tool's answer without arguments; the three lists are generated from one registry, never typed.",
+      "id": "project.webmcp-every-entity",
+      "source": "project",
+      "statement": "site/src/lib/registry.mjs derives one tool per KINDS entry (named after the kind's plural), plus query (SQL over the entity tables in sql.js) and what_if, and declares them with the hand-written tools in TOOLS, the one place a tool is declared; the stdio MCP server (site/mcp/server.mjs), llms.txt, the API (api/entities/<tool>.json and its OpenAPI path), the agents page and the browser's WebMCP registration (site/components/webmcp/) all read TOOLS, so their lists are equal and every entity kind is in each.",
+      "status": "active",
+      "tags": [
+        "agents",
+        "api",
+        "derived",
+        "mcp",
+        "site",
+        "webmcp"
+      ],
+      "title": "Every entity kind has a tool, and WebMCP, MCP and the API come from one registry"
+    }
+  ],
   "schema": "homenet.public/v1"
 }

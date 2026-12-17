@@ -71,6 +71,9 @@ function expected(d, e, ds = []) {
     probe: ((d.monitoring || {}).blackbox || []).length,
     watchdog: ((d.observability || {}).watchdogs || []).length,
     'dns-view': (d.dns.views || []).length,
+    term: (d.glossary || []).length,
+    rule: (d.rules || []).length,
+    recipe: (d.recipes || []).length,
     doc: ds.length,
   };
 }
@@ -248,5 +251,101 @@ describe('the head of an exported entity page', () => {
     const ld = JSON.parse(/<script type="application\/ld\+json">([\s\S]*?)<\/script>/.exec(html)[1]);
     expect(ld).toMatchObject({ '@type': r.KIND.host.schema, name: data.hosts[0].name, url: md.alternates.canonical });
     expect(headProblems(html.replace(/<link rel="canonical"[^>]*>/, ''), file)).toEqual([`${file}: canonical`]);
+  });
+});
+
+describe('glossary terms, rules and recipes: their own pages and every relation derived', () => {
+  const compose = (kind, id) => r.COMPOSE[kind](index.get(r.key(kind, id)), data, index, eco);
+
+  it('resolves every glossary reference, and names the one that does not', () => {
+    expect(r.unresolvedSee(data, index)).toEqual([]);
+    const typo = { ...data, glossary: [{ id: 'x', term: 'x', aliases: [], definition: 'd', see: ['host:nowhere'] }] };
+    expect(r.unresolvedSee(typo, r.entities(typo, eco))).toEqual(['x → host:nowhere']);
+    expect(r.unresolvedSee({ ...data, glossary: undefined }, index)).toEqual([]);
+  });
+
+  it('derives where a term is mentioned, by whole word and alias, never on its own page', () => {
+    const t = { term: 'tailnet', aliases: ['Tailscale'] };
+    expect(r.termPattern(t).test('over the Tailnet today')).toBe(true);
+    expect(r.termPattern(t).test('tailscale up')).toBe(true);
+    expect(r.termPattern(t).test('tailnet-only')).toBe(false);
+    const tailnet = data.glossary.find((x) => x.id === 'tailnet');
+    const where = r.mentionsOf(index, tailnet);
+    expect(where.length).toBeGreaterThan(3);
+    expect(where.some((e) => e.kind === 'term' && e.id === 'tailnet')).toBe(false);
+    const specs = compose('term', 'tailnet');
+    expect(section(specs, 'Mentioned in').rows).toHaveLength(where.length);
+    expect(section(specs, 'Explained by').items.map(r.plain)).toContain('tailnet');
+    expect(section(specs, 'Definition').rows[3][1]).toBe(`${where.length} pages`);
+    expect(r.termsIn(data, index.get(r.key('term', 'tailnet'))).map((x) => x.id)).not.toContain('tailnet');
+    expect(r.termsIn({ ...data, glossary: undefined }, index.get(r.key('host', data.hosts[0].name)))).toEqual([]);
+  });
+
+  it('composes a term with nothing around it', () => {
+    const lone = { ...data, glossary: [{ id: 'zz', term: 'zzqx', aliases: [], definition: 'd', see: [] }] };
+    const li = r.entities(lone, eco);
+    const specs = r.COMPOSE.term(li.get('term:zz'), lone, li, eco);
+    expect(text(specs)).toContain('No page explains it further.');
+    expect(text(specs)).toContain('No page mentions it yet.');
+    expect(section(specs, 'Definition').rows[1][1]).toBe('—');
+    expect(section(specs, 'How it connects').nodes).toHaveLength(1);
+  });
+
+  it('gives a rule its class, source, what it builds on and what builds on it', () => {
+    const leaf = data.rules.find((x) => x.depends_on.length);
+    const specs = compose('rule', leaf.id);
+    const rows = section(specs, 'What it builds on, and what builds on it').rows;
+    expect(rows.filter((row) => row[1] === 'builds on').map((row) => row[0].entity)).toEqual(leaf.depends_on.map((d) => `rule:${d}`));
+    const base = data.rules.find((x) => data.rules.some((y) => y.depends_on.includes(x.id)));
+    expect(section(compose('rule', base.id), 'What it builds on, and what builds on it').rows.some((row) => row[1] === 'needed by')).toBe(true);
+    const from = (src) => section(compose('rule', data.rules.find((x) => x.source === src).id), 'The rule').rows[2][1];
+    expect([from('project'), from('fleet'), from('majordomus')]).toEqual(['this repository', "the owner's fleet pack", "Majordomus's own rules"]);
+    expect(section(compose('rule', 'project.measured-not-remembered'), 'Recipes it names').items.map(r.plain)).toContain('just verify');
+    const bare = { ...data, rules: [{ id: 'x.y', title: '', description: '', statement: '', class: 'advisory', status: 'active', source: 'project', tags: [], depends_on: [] }] };
+    const bi = r.entities(bare, eco);
+    const bs = r.COMPOSE.rule(bi.get('rule:x.y'), bare, bi, eco);
+    expect(bi.get('rule:x.y').title).toBe('x.y');
+    expect(section(bs, 'The rule').rows[1][1].tone).toBe('gray');
+    expect(text(bs)).toContain('It stands alone');
+    expect(text(bs)).toContain('It names no recipe.');
+  });
+
+  it('gives a recipe how to run it, what it needs, what it calls and who calls it', () => {
+    const specs = compose('recipe', 'public-publish');
+    expect(section(specs, 'The recipe').rows[0][1]).toEqual({ code: 'just public-publish' });
+    expect(section(specs, 'How it connects').rows.map((row) => [row[0].entity, row[1]])).toContainEqual(['recipe:public-export', 'its body calls it']);
+    const ex = section(compose('recipe', 'public-export'), 'How it connects').rows.map((row) => [row[0].entity, row[1]]);
+    expect(ex).toContainEqual(['recipe:public-publish', 'calls this one']);
+    const dep = data.recipes.find((x) => x.deps.length);
+    expect(section(compose('recipe', dep.deps[0]), 'How it connects').rows.some((row) => row[1] === 'needs this one first')).toBe(true);
+    expect(section(compose('recipe', dep.name), 'The recipe').rows[4][1]).not.toBe('nothing');
+    expect(section(compose('recipe', 'verify'), 'Rules that name it').items.length).toBeGreaterThan(0);
+    const arm = section(compose('recipe', 'host-revert-arm'), 'The recipe').rows[0][1];
+    expect(arm).toEqual({ code: 'just host-revert-arm <host> <minutes>' });
+    const lone = { ...data, recipes: [{ name: 'solo', group: 'g', doc: '', params: [], deps: [], calls: [] }] };
+    const li = r.entities(lone, eco);
+    const ls = r.COMPOSE.recipe(li.get('recipe:solo'), lone, li, eco);
+    expect(li.get('recipe:solo').lead).toBe('The solo recipe.');
+    expect(text(ls)).toContain('It stands alone');
+    expect(text(ls)).toContain('The only recipe of its group.');
+    expect(section(ls, 'The recipe').rows[3][1]).toBe('none');
+  });
+
+  it('finds recipes named in prose, only the ones that exist', () => {
+    expect(r.recipesIn(data, 'run `just verify` then just gen-check, never just nonsense')).toEqual(['verify', 'gen-check']);
+    expect(r.recipesIn({ ...data, recipes: undefined }, 'just verify')).toEqual([]);
+  });
+
+  it('draws each relation kind as one graph whose every edge joins two of its nodes', () => {
+    for (const kind of r.RELATION_KINDS) {
+      const g = r.relationGraph(data, index, kind);
+      const ids = new Set(g.nodes.map((n) => n.id));
+      expect(g.nodes.length, kind).toBe(r.counts(index)[kind]);
+      expect(g.edges.length, kind).toBeGreaterThan(0);
+      for (const e of g.edges) expect(ids.has(e.source) && ids.has(e.target), `${kind} ${e.source}→${e.target}`).toBe(true);
+      for (const n of g.nodes) expect(index.get(r.key(kind, n.id)).file).toBe(n.href);
+    }
+    expect(r.relationGraph(data, index, 'rule').nodes[0].name).toMatch(/\./);
+    expect(r.relationGraph(data, index, 'recipe').nodes.map((n) => n.name)).toContain('gen');
   });
 });
