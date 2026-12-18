@@ -376,8 +376,8 @@ export function relationGraph(data, index, kind) {
   }
   const ids = new Set(all.map((e) => e.id));
   return {
-    component: 'graph', id: 'relations', title: `How the ${KIND[kind].plural.toLowerCase()} relate`,
-    label: `Force-directed graph of every ${KIND[kind].label.toLowerCase()} and the edges between them; click a node to open its page`,
+    component: 'graph', id: 'relations', kind, title: `How the ${KIND[kind].plural.toLowerCase()} relate`,
+    label: `Graph of the ${KIND[kind].plural.toLowerCase()} that relate to each other, with an arrow per relation; a node opens its page`,
     nodes: all.map((e) => ({ id: e.id, name: kind === 'term' ? e.title : e.id, href: e.file, group: groupOf(e) })),
     edges: edges.filter((x) => ids.has(x.target)),
   };
@@ -477,12 +477,12 @@ function ego(data, index, center, title = 'Neighbourhood') {
 }
 
 // The part of the network some links make: their vertices (each linked, grouped by role or
-// kind) and the links themselves, drawn by the relation graph of components/sections.
+// kind) and the links themselves, drawn by `Relations` of components/sections.
 function subgraph(data, index, links, { id, title, label }) {
   const names = [...new Set(links.flatMap((l) => [l.from, l.to]))].sort();
   const groupOf = (n) => (data.hosts.find((h) => h.name === n) || { role: vertexKind(data, n) }).role;
   return {
-    component: 'graph', id, title, label,
+    component: 'graph', id, kind: 'node', noun: 'node', title, label,
     nodes: names.map((n) => ({ id: n, name: n, href: index.get(key(vertexKind(data, n), n)).file, group: groupOf(n) })),
     edges: links.map((l) => ({ source: l.from, target: l.to, kind: l.kind })),
   };

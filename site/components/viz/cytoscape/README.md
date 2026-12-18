@@ -12,11 +12,14 @@ audience: developers changing how a graph is drawn
 
 - **Positions come with the page.** ELK laid out every arrangement at build time
   (`src/lib/graph-layout.mjs`); the renderer picks the wide one (cards with an icon per role, the
-  role noun and a tailnet dot) or, under 560 px, the narrow one (round icons with the name below),
-  and fits it to its box. The browser runs no layout.
+  role noun and a tailnet dot), the middle one where the names of the wide one would be under 12 px,
+  or, under 680 px, the narrow one (round icons with the name below), and fits it to its box
+  (`variantOf()` in `src/lib/graph-view.mjs`). The browser runs no layout.
 - **Cytoscape draws the edges and owns the viewport.** Edges follow ELK's routes, coloured and
   dashed by link kind from the palette of the current theme; the tailnet overlay is faint and
-  lies under the rest. Pointing at or focusing a node lights its links.
+  lies under the rest. Pointing at or focusing a node lights its links and
+  fades the rest. The label of a bent line stands on the stretch it shares with no other, clear of
+  every node, name and label (`labelSpots()` in `src/lib/graph-preset.mjs`).
 - **A node is an element, not a shape on the canvas.** Cards, icons and edge labels stand in a
   layer that follows the viewport, so a node is a link (`href` from the spec): a click, a middle
   click, the keyboard and a screen reader reach its page. A node the keyboard reaches outside the
@@ -27,7 +30,7 @@ audience: developers changing how a graph is drawn
 - **A click on an edge** means the nearest line within reach, and a quiet line only where no other
   passes (`hitEdge` in `src/lib/graph-view.mjs`); Cytoscape's own picking ignores that order.
 - **Test handle:** `window.__graphs[id]` with `library: 'cytoscape'`, `layout`, `variant`,
-  `nodes()`, `edges()`, `box(id)`, `marked(mark)`, `labelled()`, `edgePoint(id)`, `empty()`,
+  `nodes()`, `edges()`, `box(id)`, `marked(mark)`, `labelled()`, `route(id)`, `edgePoint(id)`, `empty()`,
   `zoom()` and `pan()`.
 
 The gestures and the segment routes are ported from the owner's grand-finale

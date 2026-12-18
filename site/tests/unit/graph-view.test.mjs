@@ -1,7 +1,7 @@
 // The geometry of a drawn graph (src/lib/graph-view.mjs): the fit, an edge's middle, the edge a
 // click means, and bend points as Cytoscape segments.
 import { describe, expect, it } from 'vitest';
-import { distanceTo, fitted, hitEdge, midOf, REACH, segments } from '../../src/lib/graph-view.mjs';
+import { distanceTo, faded, fitted, hitEdge, midOf, NARROW, ownOf, REACH, readableFrom, segments, variantOf } from '../../src/lib/graph-view.mjs';
 
 const LIMITS = { least: 0.2, most: 1.25 };
 const NONE = { left: 0, right: 0, top: 0, bottom: 0 };
@@ -25,7 +25,38 @@ describe('a drawing fitted to its box', () => {
   });
 });
 
+describe('the arrangement a box shows', () => {
+  const [wide, mid] = [{ width: 944, height: 500, shape: 'card' }, { width: 640, height: 400, shape: 'phone' }];
+
+  it('is a phone\'s below NARROW, the middle one where the names of the wide one would be under 12 px, else the wide one', () => {
+    expect(readableFrom(wide)).toBe(Math.ceil((944 * 12) / 14) + 72);
+    const at = (w, h, rows) => variantOf({ wide, mid }, w, h, rows);
+    expect([at(NARROW - 1, 900), at(NARROW, 900), at(readableFrom(wide) - 1, 900), at(readableFrom(wide), 900)]).toEqual(['narrow', 'mid', 'mid', 'wide']);
+    // a box too low for it, unless the box grows with its drawing
+    expect([at(1104, 400), at(1104, 400, true)]).toEqual(['mid', 'wide']);
+    expect(variantOf({ wide }, NARROW, 100)).toBe('wide');
+  });
+});
+
+describe('a faded colour', () => {
+  it('is opaque and lies between the colour and the ground', () => {
+    expect(faded('#000000', '#ffffff', 0.5)).toBe('#808080');
+    expect(faded('#0a1420', '#0a1420', 0.15)).toBe('#0a1420');
+    expect([faded('#6b7280', '#1f2937', 1), faded('#6b7280', '#1f2937', 0)]).toEqual(['#6b7280', '#1f2937']);
+  });
+});
+
 describe('an edge', () => {
+  it('has a stretch of its own where no other runs along it, or is all of it', () => {
+    const line = [[0, 0], [0, 30], [90, 30]];
+    const own = ownOf(line, [[[0, 0], [0, 60]]]);
+    expect(own.every(([x, y]) => x > 0 && y === 30)).toBe(true);
+    expect(own.length).toBeGreaterThan(20);
+    expect(ownOf(line, [])).toHaveLength(40);
+    expect(ownOf(line, [line])).toHaveLength(40);
+    expect(ownOf([[0, 0], [0, 1]], [])).toEqual([[0, 0], [0, 1]]);
+  });
+
   it('has its middle halfway along its route, whatever the bends', () => {
     expect(midOf([[0, 0], [10, 0]])).toEqual([5, 0]);
     expect(midOf([[0, 0], [10, 0], [10, 30]])).toEqual([10, 10]);

@@ -5,7 +5,7 @@
 // and how many offer layouts, so a view or a layout this walk does not reach fails it.
 import { readdirSync, readFileSync } from 'node:fs';
 import { join } from 'node:path';
-import { test, expect, open, drawn, save } from './fixtures.mjs';
+import { test, expect, open, drawn, faults, save } from './fixtures.mjs';
 import { PAGES } from '../../src/lib/site.mjs';
 
 const COMPONENTS = new URL('../../components/pages/', import.meta.url).pathname;
@@ -14,33 +14,6 @@ const SOURCES = readdirSync(COMPONENTS, { recursive: true }).filter((f) => f.end
 const ids = (sources) => sources.flatMap((s) => [...s.matchAll(/<Graph id="([^"]+)"/g)].map((m) => m[1])).sort();
 const VIEWS = ids(SOURCES);
 const WITH_LAYOUTS = ids(SOURCES.filter((s) => /LAYOUTS\b/.test(s)));
-
-// What is wrong with the graph `id` as drawn: names too small or cut, nodes over each other or
-// outside the box.
-const faults = (page, id) => page.evaluate((g) => {
-  const h = window.__graphs[g];
-  const box = document.getElementById(g).getBoundingClientRect();
-  const ids = h.nodes();
-  const out = ids.flatMap((n) => {
-    const name = document.querySelector(`#${g} [data-graph-node="${CSS.escape(n)}"] [data-graph-label]`);
-    const px = parseFloat(getComputedStyle(name).fontSize) * (name.getBoundingClientRect().height / name.offsetHeight);
-    const b = h.box(n);
-    return [
-      ...(px < 12 ? [`${n}: name at ${px.toFixed(1)} px`] : []),
-      ...(name.getBoundingClientRect().bottom > b.bottom + 1 || name.scrollWidth > name.clientWidth + 1 ? [`${n}: name cut`] : []),
-      ...(b.x < box.x - 1 || b.right > box.right + 1 || b.y < box.y - 1 || b.bottom > box.bottom + 1 ? [`${n}: outside`] : []),
-    ];
-  });
-  const hit = (a, b) => a.x < b.right - 1 && b.x < a.right - 1 && a.y < b.bottom - 1 && b.y < a.bottom - 1;
-  const labels = [...document.querySelectorAll(`#${g} [data-edge-label]`)].map((l) => [l.textContent, l.getBoundingClientRect()]);
-  // two pixels of grace: a line box is taller than its letters
-  const on = (a, b) => a.x < b.right - 2 && b.x < a.right - 2 && a.y < b.bottom - 2 && b.y < a.bottom - 2;
-  out.push(...labels.flatMap(([t, r], i) => [
-    ...ids.filter((n) => [...document.querySelectorAll(`#${g} [data-graph-node="${CSS.escape(n)}"] > span`)].some((s) => on(r, s.getBoundingClientRect()))).map((n) => `label ${t} on ${n}`),
-    ...labels.slice(i + 1).filter(([, q]) => on(r, q)).map(([u]) => `label ${t} on label ${u}`),
-  ]));
-  return [...out, ...ids.flatMap((a, i) => ids.slice(i + 1).filter((b) => hit(h.box(a), h.box(b))).map((b) => `${a} over ${b}`))];
-}, id);
 
 // Opens every page and reads every graph on it, in each of its layouts, as the arrangement `variant`.
 async function everyGraph(page, variant) {

@@ -9,8 +9,8 @@ audience: developers changing the Observability page
 The interactive parts of the Observability page (`../Observability.tsx`). Everything runs in the
 browser from the props the page hands over; there is no server.
 
-- `Simulator.client.tsx` is the hero: the monitoring pipeline laid out in layers (barycenter
-  order, the watchdog in its own lane, `layered()` in `src/lib/model.mjs`), a part or a machine
+- `Simulator.client.tsx` is the hero: the monitoring pipeline in layers from the top down, its
+  lines routed round the parts by ELK at build time (`scripts/elk-layout.mjs`), a part or a machine
   to break, the clock (Play, or the slider) and the timeline of what goes silent and when who
   gets paged. Watch lines carry a label only while their part is chosen. Its address keys are
   `break`, `part`, `hold` and `at`.

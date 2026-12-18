@@ -14,21 +14,22 @@ audience: developers drawing a chart, a graph or a diagram
 - `Graph.client.tsx`: the one graph component (rule `project.viz-one-layer`). It draws a
   GraphSpec (`src/lib/graph-spec.mjs`: nodes, edges, groups, link kinds, layout hint, built
   from the public data) with the positions ELK computed at build time
-  (`src/lib/graph-layout.mjs`, `scripts/elk-layout.mjs`) or centres a view computes
+  (`src/lib/graph-layout.mjs`, `scripts/elk-layout.mjs`) or a pure function did
   (`src/lib/graph-preset.mjs`), inside the Frame, with a legend and a screen-reader list. The
   view marks nodes and edges by id and hears clicks on a node, an edge and the background. On a
-  phone every arrangement is rows from the top down (`phone()` in `graph-preset.mjs`), in a box
-  as tall as they are, so each name is whole and at least 12 px
-  (`tests/e2e/phone-graphs.spec.mjs` opens every view and every layout at 390 and 1440 px; on the
-  desktop a view gives its graph a box tall and wide enough, never smaller cards). A graph with
-  too many links for a phone names a node in `one`: there only that node's links are drawn, and
-  a tap shows another's (`?of=`; the related repositories). `RENDERERS` names the library that draws it: today
+  phone every arrangement runs from the top down, in a box as tall as it is. Each name is whole
+  and at least 12 px (`tests/e2e/graph-labels.spec.mjs` opens every graph at 390, 1024 and 1440 px):
+  an arrangement whose names a laptop's column would shrink below that has a `mid` beside it. `one`
+  names the node whose links a phone draws, and a tap shows another's (`?of=`). `RENDERERS` names the library that draws it: today
   `cytoscape` (`cytoscape/CytoscapeGraph.client.tsx`), loaded with `import()` when a graph comes
   near the viewport; a load that fails is said, and the list of nodes and links is shown. Its
   test handle `window.__graphs[id]` is renderer-neutral (`library`, `layout`, `variant`,
   `nodes()`, `edges()`, `box(id)`, `marked(mark)`, `labelled()`, `edgePoint(id)`, `empty()`,
   `zoom()`, `pan()`). Every graph of the site is drawn by it: the landing page's network, the Network
-  lab, the route finder, the monitoring pipeline and the related repositories.
+  lab, the route finder, the monitoring pipeline, the related repositories, the neighbourhood on
+  every entity page and the relations of a catalogue. `own` makes the box as tall as its graph. With
+  `walk`, a phone shows one node and what it is linked to, and a tap goes on to the next; with
+  `fold`, one node for each kind of relation, and a tap shows the neighbours it stands for.
 - `use-echart.client.ts`: the hook that mounts a chart into a frame's box and redraws it with
   the theme.
 - `Frame.client.tsx`: the maximizable frame around every visual (`?max=`, Escape, inert).

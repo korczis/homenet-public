@@ -2,18 +2,20 @@
 // else, so the library that draws it (components/viz/Graph.client.tsx picks one) can change in
 // one place. A GraphSpec is plain data, serialisable from a server component to the browser:
 //
-//   nodes   { id, label, group, sub, href, size, badges, virtual }
+//   nodes   { id, label, group, sub, href, size, badges, virtual, whole? }
+//                                                         whole: the name a long label shortens
 //   edges   { id, source, target, kind, cost, overlay,    overlay: drawn, never laid out
 //             label, directed?, faint?, always? }        label: shown when the view marks
 //                                                         the edge (always: shown always)
 //   groups  { id, label, slot, icon }                      slot: index into the layer's palette
+//   key     'groups' when the legend names the groups too
 //   kinds   { id, label, slot, line }                      line: solid | dashed | dotted
-//   layout  { kind: 'tree' | 'rings' | 'force' | 'preset', root }    the default arrangement
+//   layout  { kind: 'tree' | 'rings' | 'force' | 'preset' | 'star' | 'flow', root }    the default arrangement
 //
 // What a view marks (a lit route, a stopped machine, a faded neighbourhood) is not part of it
 // either: the view passes marks to the graph component, by node and edge id.
 // Positions are not part of it: src/lib/graph-layout.mjs adds them at build time.
-import { KIND_TEXT, degree, nodes } from './model.mjs';
+import { KIND_TEXT, PALETTE, degree, nodes } from './model.mjs';
 import { roleNoun } from './site.mjs';
 
 // The look of a machine's role: its palette slot (the layer's validated palette) and its icon
@@ -130,5 +132,55 @@ export function ecoSpec({ nodes: repos, edges, kinds }) {
     groups: [...new Set(ns.map((n) => n.group))].map((g) => ({ id: g, ...GROUP[g] })),
     kinds: kinds.map((k, i) => ({ id: k, label: k, slot: RELATION_SLOTS[i % RELATION_SLOTS.length], line: k === MENTION ? 'dashed' : 'solid' })).filter((k) => used.has(k.id)),
     layout: { kind: 'preset' },
+  };
+}
+
+// A name in at most MOST letters, cut after a word; the tooltip and the text version say it whole.
+const MOST = 36;
+export function clipped(name) {
+  if (name.length <= MOST) return name;
+  return `${name.slice(0, MOST).replace(/[\s:,;-]+[^\s:,;-]*$/, '')}…`;
+}
+
+// The colours of the kinds of relation a page has, in the order they come; a link kind of the
+// network keeps its own.
+const KIND_SLOTS = [2, 1, 6, 3, 5, 4, 0];
+const kindsOf = (edges, count) => [...new Set(edges.map((e) => e.kind))].map((k, i) => ({
+  id: k, label: `${KIND_TEXT[k] || k}${count ? ` (${edges.filter((e) => e.kind === k).length})` : ''}`, ...(KIND_LOOK[k] || { slot: KIND_SLOTS[i % KIND_SLOTS.length], line: 'solid' }),
+}));
+
+// The neighbourhood of an entity (routes.mjs, the `ego` section) as a GraphSpec: the centre, or a
+// link's two ends, and everything it relates to, each with the icon and the name of its kind.
+// `look(kind)` is the kind's { label, icon }. Every link says how the two relate, unless there are
+// more than CROWD: then the first of each kind does, and the legend counts them.
+export const CROWD = 16;
+export function egoSpec({ nodes: ns, edges }, { look }) {
+  const kinds = [...new Set(ns.map((n) => n.kind))];
+  const groups = kinds.map((k, i) => ({ id: k, label: look(k).label, icon: look(k).icon, slot: KIND_SLOTS.at(-1 - (i % KIND_SLOTS.length)) }));
+  const by = Object.fromEntries(groups.map((g) => [g.id, g]));
+  const crowd = edges.length > CROWD;
+  return {
+    nodes: ns.map((n) => ({ id: n.id, label: clipped(n.id), whole: n.id, group: n.kind, sub: by[n.kind].label, href: n.href, size: 0, virtual: false, icon: by[n.kind].icon, badges: [] })),
+    edges: edges.map((e, i) => ({ id: `r${i}`, source: e.source, target: e.target, kind: e.kind, cost: e.cost, overlay: false, label: e.kind, always: !crowd || edges.findIndex((x) => x.kind === e.kind) === i })),
+    groups, kinds: kindsOf(edges, crowd), key: 'groups', layout: { kind: 'star' },
+  };
+}
+
+// The relations between the entities of one kind (routes.mjs, the `graph` section: rules, recipes,
+// terms), or the links of the network between some machines, as a GraphSpec. An entity no relation
+// touches is not drawn; its page's table has it. The colour says the group, so a name drops its `<group>.` prefix unless two names would then be one.
+export function relationSpec({ nodes: all, edges }, { icon, noun }) {
+  const size = new Map();
+  for (const id of edges.flatMap((e) => [e.source, e.target])) size.set(id, (size.get(id) || 0) + 1);
+  const ns = all.filter((n) => size.has(n.id));
+  const short = (n) => (n.name.startsWith(`${n.group}.`) ? n.name.slice(n.group.length + 1) : n.name);
+  const uses = ns.map(short);
+  const label = (n) => clipped(uses.filter((x) => x === short(n)).length === 1 ? short(n) : n.name);
+  const groups = [...new Set(ns.map((n) => n.group))].sort();
+  return {
+    nodes: ns.map((n) => ({ id: n.id, label: label(n), whole: n.name, group: n.group, sub: noun === n.group ? noun : `${noun}, ${n.group}`, href: n.href, size: size.get(n.id), virtual: false, icon, badges: [] })),
+    edges: edges.map((e, i) => ({ id: `r${i}`, source: e.source, target: e.target, kind: e.kind, cost: 1, overlay: false, label: e.kind, directed: !KIND_LOOK[e.kind] })),
+    groups: groups.map((g, i) => ({ id: g, label: g, slot: i % PALETTE.light.length, icon })),
+    kinds: kindsOf(edges).map((k, i) => (KIND_LOOK[k.id] ? k : { ...k, slot: null, line: i ? 'dashed' : 'solid' })), key: 'groups', layout: { kind: 'flow' },
   };
 }

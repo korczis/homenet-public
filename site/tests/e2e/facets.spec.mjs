@@ -1,11 +1,10 @@
 // Facets in a real browser (src/lib/routes.mjs FACETS, COMPOSE.facet): a value that groups
 // entities (a recipe group, a severity) is a link wherever it shows, and its page lists its
 // members, draws how they relate and links back; the glossary is linked in a catalogue's prose.
-import { test, expect, open, save, data, eco, docs } from './fixtures.mjs';
+import { test, expect, open, drawn, save, data, eco, docs } from './fixtures.mjs';
 import { entities } from '../../src/lib/routes.mjs';
 
 const index = entities(data, eco, docs);
-const chartOf = (page, id) => page.evaluate((x) => Boolean(window.__charts?.[x]), id);
 
 test.describe('facets', () => {
   test('a recipe group on recipes.html opens its page: members, their graph, and back to a recipe', async ({ page }) => {
@@ -18,7 +17,9 @@ test.describe('facets', () => {
     await expect(page).toHaveURL(new RegExp(`${facet.file}$`));
     await expect(page.locator('h1')).toContainText(facet.title);
     await expect(page.locator('#members tbody tr')).toHaveCount(facet.facet.members.length);
-    await expect.poll(() => chartOf(page, 'ego').then((ego) => ego || chartOf(page, 'relations'))).toBe(true);
+    const graph = await page.locator('[data-graph]').getAttribute('id');
+    expect(['ego', 'relations']).toContain(graph);
+    await drawn(page, graph);
     await expect(page.locator('a[data-entity^="facet:recipe-group/"]').first()).toBeVisible();
     const member = page.locator('#members a[data-entity^="recipe:"]').first();
     const href = await member.getAttribute('href');

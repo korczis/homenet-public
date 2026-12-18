@@ -3,8 +3,8 @@
 // every component; the charts navigate when clicked; tables filter and sort;
 // the global search works from the keyboard and the mouse; every entity page as served carries
 // its canonical address, OpenGraph and JSON-LD.
-import { test, expect, ready, save, open, point, data, eco, docs, siteFile, LIVE } from './fixtures.mjs';
-import { KINDS, entities, withTerms } from '../../src/lib/routes.mjs';
+import { test, expect, ready, save, open, drawn, clickNode, clickEdge, maximizeAndEscape, point, data, eco, docs, siteFile, LIVE } from './fixtures.mjs';
+import { COMPOSE, KINDS, entities, withTerms } from '../../src/lib/routes.mjs';
 import { PAGES_URL } from '../../src/lib/deploy.mjs';
 import { headProblems } from '../../scripts/build.mjs';
 
@@ -82,11 +82,13 @@ test.describe('the walk', () => {
         h1: document.querySelector('h1')?.textContent ?? '',
         crumbs: document.querySelector('nav[aria-label="Breadcrumb"]')?.textContent ?? '',
         charts: [...document.querySelectorAll('[data-component]')].map((el) => [el.id, Boolean(window.__charts?.[el.id])]),
+        // a graph further down than it loads is not drawn yet (components/viz/Graph.client.tsx)
+        graphs: [...document.querySelectorAll('[data-graph]')].filter((el) => { const b = el.getBoundingClientRect(); return b.top < window.innerHeight + 400 && b.bottom > -400; }).map((el) => [el.id, el.dataset.synced === 'true']),
         current: [...document.querySelectorAll('[data-nav-kind][aria-current="page"]')].map((el) => el.dataset.navKind),
         rows: Object.fromEntries([...document.querySelectorAll('table[id^="catalogue-"]')].map((t) => [t.id, t.querySelectorAll('tbody tr').length])),
         hrefs: [...document.querySelectorAll('a[href]')].map((a) => new URL(a.getAttribute('href'), document.baseURI).href),
       }));
-      for (const [id, mounted] of found.charts) if (!mounted) problems.push(`${file}: chart ${id} did not mount`);
+      for (const [id, mounted] of [...found.charts, ...found.graphs]) if (!mounted) problems.push(`${file}: chart ${id} did not mount`);
       const e = byFile.get(file);
       if (e && !found.h1.includes(e.title)) problems.push(`${file}: h1 "${found.h1}" lacks "${e.title}"`);
       if (e && !found.crumbs.includes(plural.get(e.kind))) problems.push(`${file}: breadcrumb lacks ${plural.get(e.kind)}`);
@@ -167,27 +169,22 @@ test.describe('the exported head', () => {
 test.describe('components', () => {
   test('the ego graph opens a neighbour, maximizes, and redraws with the theme', async ({ page }) => {
     await open(page, 'host-core.html');
-    const box = await page.locator('#ego').boundingBox();
-    // hover the centre node and the first edge's midpoint, so both tooltips are drawn
-    const centre = await point(page, 'ego', { seriesIndex: 0 }, [0, 0]);
-    await page.mouse.move(centre.x, centre.y);
-    const props = JSON.parse(await page.locator('#ego').getAttribute('data-props'));
-    const n = props.nodes.filter((x) => !x.center)[0];
-    // where the chart itself puts that neighbour
-    const at = await page.evaluate((id) => { const d = window.__charts.ego.getOption().series[0].data.find((x) => x.id === id); return [d.x, d.y]; }, n.id);
-    const target = await point(page, 'ego', { seriesIndex: 0 }, at);
-    await page.mouse.move((centre.x + target.x) / 2, (centre.y + target.y) / 2);
-    // an edge has no page: the click handler runs and the page stays
-    await page.mouse.click((centre.x + target.x) / 2, (centre.y + target.y) / 2);
+    await drawn(page, 'ego');
+    const index = entities(data, eco, docs);
+    const g = COMPOSE.host(index.get('host:core'), data, index, eco).find((x) => x?.component === 'ego');
+    const n = g.nodes.find((x) => !x.center);
+    await page.locator(`#ego [data-graph-node="${n.id}"]`).hover();
+    await expect.poll(() => page.evaluate(() => window.__graphs.ego.marked('lit', 'edges').length)).toBe(g.edges.filter((e) => [e.source, e.target].includes(n.id)).length);
+    // a link of the graph has no page: a click on it stays here
+    await clickEdge(page, 'ego', 'r0');
     expect(page.url()).toMatch(/host-core\.html/);
-    await page.locator('[data-maximize="ego"]').click();
-    await expect(page.locator('#frame-ego')).toHaveClass(/viz-max/);
-    await page.keyboard.press('Escape');
+    await maximizeAndEscape(page, 'ego');
+    const line = () => page.locator('#ego [data-graph-legend] line').first().getAttribute('stroke');
+    const before = await line();
     await page.locator('#theme-toggle').click();
-    await expect.poll(() => page.evaluate(() => Boolean(window.__charts.ego))).toBe(true);
-    expect(box.width).toBeGreaterThan(200);
+    await expect.poll(line).not.toBe(before);
     await save(page);
-    await page.mouse.click(target.x, target.y);
+    await clickNode(page, 'ego', n.id);
     await page.waitForURL(new RegExp(n.href.replace('.', '\\.')));
     await ready(page);
   });

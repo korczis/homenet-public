@@ -35,6 +35,25 @@ export function midOf(points) {
   return [q[0] - (q[0] - p[0]) * back, q[1] - (q[1] - p[1]) * back];
 }
 
+// The stretch of a routed line that is its own: the longest piece no other of `others` runs along.
+// Lines that leave or enter a node together share their first or last steps, so a label or a click in
+// the middle of the whole line could mean any of them. The whole line when it has no such piece.
+const STEP = 3;
+export function ownOf(points, others) {
+  const at = points.slice(1).flatMap(([x2, y2], i) => {
+    const [x1, y1] = points[i];
+    const n = Math.max(1, Math.round(Math.hypot(x2 - x1, y2 - y1) / STEP));
+    return Array.from({ length: n }, (_, k) => [x1 + ((x2 - x1) * (k + 0.5)) / n, y1 + ((y2 - y1) * (k + 0.5)) / n]);
+  });
+  const runs = [[]];
+  for (const p of at) {
+    if (others.some((o) => distanceTo(o, p) < STEP)) runs.push([]);
+    else runs.at(-1).push(p);
+  }
+  const own = runs.sort((a, b) => b.length - a.length)[0];
+  return own.length > 1 ? own : at.length > 1 ? at : points;
+}
+
 // The bend points of a route as Cytoscape's segment weights (how far along the straight line
 // between its two ends) and distances (how far beside it).
 export function segments(points) {
@@ -46,6 +65,35 @@ export function segments(points) {
     weights: bends.map(([x, y]) => ((x - sx) * dx + (y - sy) * dy) / len2),
     distances: bends.map(([x, y]) => ((y - sy) * dx - (x - sx) * dy) / Math.sqrt(len2)),
   };
+}
+
+// A colour (#rrggbb) faded to `share` of itself over `ground`, as an opaque colour: faded lines that
+// run over each other stay as faint as one, where see-through ones would add up to a dark line.
+export function faded(colour, ground, share) {
+  const part = (hex, i) => parseInt(hex.slice(1 + 2 * i, 3 + 2 * i), 16);
+  return `#${[0, 1, 2].map((i) => Math.round(part(colour, i) * share + part(ground, i) * (1 - share)).toString(16).padStart(2, '0')).join('')}`;
+}
+
+// The arrangement a box of `width` by `height` shows. Below NARROW it is a phone's. Otherwise it is
+// the wide one wherever its names are drawn at READ px or more, and else the middle one, where a
+// layout has one. `rows` is a box as tall as its drawing, so only its width decides.
+export const READ = 12;
+export const NARROW = 680;
+export const MARGIN = {
+  // a wide one keeps its left margin for the zoom buttons, so they never cover a node; a narrow one
+  // has none until the reader moved the view
+  wide: { left: 56, top: 16, right: 16, bottom: 16 },
+  narrow: { left: 8, top: 8, right: 8, bottom: 8 },
+};
+// the size a name is drawn at unscaled, in each shape of a node (the classes of GraphNode.client.tsx)
+export const NAME_PX = { card: 14, compact: 14, phone: 13 };
+// the narrowest box in which a wide arrangement's names are readable
+export const readableFrom = ({ width, shape }) => Math.ceil((width * READ) / NAME_PX[shape]) + MARGIN.wide.left + MARGIN.wide.right;
+/** @type {(at: { wide: any, mid?: any }, width: number, height: number, rows?: boolean) => 'wide' | 'mid' | 'narrow'} */
+export function variantOf({ wide, mid }, width, height, rows = false) {
+  if (width < NARROW) return 'narrow';
+  const tall = (wide.height * READ) / NAME_PX[wide.shape] + MARGIN.wide.top + MARGIN.wide.bottom;
+  return mid && (width < readableFrom(wide) || (!rows && height < tall)) ? 'mid' : 'wide';
 }
 
 // The zoom and the pan that show every node box centred in a box of `width` by `height`, inside

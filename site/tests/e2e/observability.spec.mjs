@@ -32,9 +32,16 @@ test.describe('observability', () => {
     // a bar of a role opens the role's page
     const role = await page.evaluate(() => window.__charts['chart-coverage'].getOption().xAxis[0].data[0]);
     const at = await point(page, 'chart-coverage', { seriesIndex: 0 }, [0, 0.5]);
+    // first with the navigation cancelled: the document stays, and so does the coverage of the click
+    await page.evaluate(() => {
+      window.__asked = new Promise((ok) => navigation.addEventListener('navigate', (e) => { e.preventDefault(); ok(e.destination.url); }, { once: true }));
+    });
+    await page.mouse.click(at.x, at.y);
+    const target = new RegExp(`role-${role}\\.html$`);
+    expect(await page.evaluate(() => window.__asked)).toMatch(target);
     await save(page);
     await page.mouse.click(at.x, at.y);
-    await page.waitForURL(new RegExp(`role-${role}\\.html$`));
+    await page.waitForURL(target);
   });
 
   test('reduced motion turns chart animation off, and Play jumps to the end', async ({ page }) => {

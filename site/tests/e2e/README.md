@@ -14,7 +14,7 @@ Playwright in a real browser, against the static export served under `/homenet-p
   topology graph all work with real clicks, keys and wheels.
 - `routes.spec.mjs` walks the site as a reader: from the served index it follows every link of
   every page reached (a visited set under the base path), checks that each page loads and mounts
-  its charts, and requires every route of the served `sitemap.xml` to be reached. It reads every
+  its charts and graphs, and requires every route of the served `sitemap.xml` to be reached. It reads every
   entity page as served and checks its canonical address, OpenGraph and JSON-LD, clicks the charts
   through to the page of a mark, filters and sorts a catalogue, and drives the global search from
   the keyboard and the mouse.
@@ -25,6 +25,10 @@ Playwright in a real browser, against the static export served under `/homenet-p
   finger scrolls the page also from a card, two fingers zoom, a tap chooses once. It also holds
   that a graph loads only near the viewport, that a library that fails is said, and that the
   legend is whole at 375 px.
+- `graph-labels.spec.mjs` and `phone-graphs.spec.mjs` read every name and label a graph draws, at
+  390, 1024 and 1440 px: at 12 px or more, whole, and nothing over a node, a name or another label.
+  The first also holds that every link of a routed graph is painted and none runs behind another node,
+  and that each label stays clear whichever node the reader chose.
 - `a11y.spec.mjs` runs axe-core (WCAG 2.2 A and AA) on every story page, every catalogue and the
   first entity page of each kind, in the light and the dark theme, once the visuals are drawn.
 - `served.setup.mjs` and `served.teardown.mjs` bracket every run (the setup project `served`
@@ -58,7 +62,7 @@ also check the served commit. See [`../../CONVENTIONS.md`](../../CONVENTIONS.md)
 | [`facets.spec.mjs`](facets.spec.mjs) | Facets in a real browser (src/lib/routes.mjs FACETS, COMPOSE.facet): a value that groups entities (a recipe group, a severity) is a link wherever it shows, and its page lists its members, draws how they relate and links back; the glossary is linked in a catalogue's prose. |
 | [`fixtures.mjs`](fixtures.mjs) | A `page` that records V8 coverage of the site's own JavaScript chunks (local runs only) and fails the test on any console error or uncaught exception, plus the helpers every spec shares: open a page and wait until it is hydrated, click a graph node, maximize a frame, flip the theme. |
 | [`graph-gestures.spec.mjs`](graph-gestures.spec.mjs) | The gestures of the graph component (components/viz/cytoscape/) in a real browser, with real touches: the page keeps one-finger and plain-wheel scrolling, also when a finger starts on a card; two fingers, Ctrl or Cmd + wheel, a mouse drag, the buttons and the keys move the graph; a tap chooses once and a scroll chooses nothing. |
-| [`graph-labels.spec.mjs`](graph-labels.spec.mjs) | The relation graphs of the catalogues (rules, recipes, terms) as a reader sees them: the built page in a real browser, its real font and canvas, at a desktop and a phone width. |
+| [`graph-labels.spec.mjs`](graph-labels.spec.mjs) | Every graph as a reader sees it (the catalogues', the entity pages' and the large ones of the story pages), in a real browser at the width of a desktop, a laptop and a phone: each name at 12 px or more, whole, over no other, inside the box and under a round icon, and no label of a link over a node, a name or another label; and no link runs behind a node that is not its end, so each can be followed. |
 | [`h5bp.spec.mjs`](h5bp.spec.mjs) | The HTML5 Boilerplate files as a browser meets them: every page head links the manifest, the icons and the theme colours, and each linked file answers with what it claims to be. |
 | [`install.spec.mjs`](install.spec.mjs) | Install / join (install.html) in a real browser: the one-liner and its copy button (with the fallback when the clipboard refuses), the steps walked beside the installer lines that do them, and the page on a phone. |
 | [`navigation.spec.mjs`](navigation.spec.mjs) | Moving around the site in a real browser: cross-document View Transitions (on by default, off under reduced motion, where a link still simply loads its page); the search on a 390 px phone (the navbar's search button, or "/" on a keyboard, opens the same search); and an unknown address at any depth (/homenet-public/a/b/c), which GitHub Pages answers with 404.html: its <base> makes the shell, the search, the links and the service worker resolve under the base; the SQLite engine served as application/wasm and the worker served from the base. |

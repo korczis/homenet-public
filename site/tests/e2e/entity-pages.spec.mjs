@@ -1,14 +1,15 @@
 // One entity page of every kind in a real browser, picked from the route layer, never typed: each
 // shows every data-derived section its kind composes (at least the stub gate's MIN_DETAIL), mounts
 // its charts and graphs, and the kind's label in its title leads to the kind's catalogue.
-import { test, expect, open, data, eco, docs } from './fixtures.mjs';
+import { test, expect, open, drawn, data, eco, docs } from './fixtures.mjs';
 import { COMPOSE, KIND, KINDS, entities } from '../../src/lib/routes.mjs';
 import { MIN_DETAIL, detailSections } from '../../src/lib/ia.mjs';
 
 const index = entities(data, eco, docs);
 // The first entity of each kind, in catalogue order.
 const FIRST = KINDS.map((k) => [...index.values()].find((e) => e.kind === k.kind)).filter(Boolean);
-const CHARTS = ['ego', 'graph', 'bars', 'hops'];
+const CHARTS = ['bars', 'hops'];
+const GRAPHS = ['ego', 'graph'];
 const escape = (s) => s.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
 
 test.describe('one detailed page per kind', () => {
@@ -28,9 +29,9 @@ test.describe('one detailed page per kind', () => {
         }
         if (specs.some((s) => s.component === 'stats' && s.items.some((i) => i.value !== 0))) await expect(page.locator('[data-stat]').first()).toBeVisible();
         for (const s of specs.filter((x) => CHARTS.includes(x.component))) {
-          const id = s.component === 'ego' ? 'ego' : s.id;
-          await expect.poll(() => page.evaluate((x) => Boolean(window.__charts?.[x]), id), `${e.file} ${id}`).toBe(true);
+          await expect.poll(() => page.evaluate((x) => Boolean(window.__charts?.[x]), s.id), `${e.file} ${s.id}`).toBe(true);
         }
+        for (const s of specs.filter((x) => GRAPHS.includes(x.component))) await drawn(page, s.id ?? 'ego');
       }
       const label = page.locator('h1 a[data-kind-label]');
       await expect(label).toHaveText(KIND[e.kind].label);

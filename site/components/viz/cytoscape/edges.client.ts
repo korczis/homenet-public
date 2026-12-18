@@ -3,7 +3,7 @@
 // An edge's marks and the node the reader points at decide how strong it is.
 import type { ElementDefinition, StylesheetJson } from 'cytoscape';
 import { labelSpots } from '../../../src/lib/graph-preset.mjs';
-import { midOf, segments } from '../../../src/lib/graph-view.mjs';
+import { faded, midOf, segments } from '../../../src/lib/graph-view.mjs';
 import type { Arrangement, GraphSpec, Marks, Point } from '../Graph.client';
 import type { Theme } from '../layer.client';
 
@@ -23,20 +23,20 @@ export function edgeLook(marks: string[], faint: boolean, pointed: 'lit' | 'dim'
   if (has('faded', 'off-route')) return { ...base, width: 2, opacity: 0.18 };
   if (has('silent')) return { ...base, width: 2, opacity: 0.25 };
   if (pointed === 'lit') return { ...base, width: 3, opacity: 1 };
-  if (pointed === 'dim') return { ...base, width: 2, opacity: 0.12 };
-  return { ...base, width: faint ? 1.5 : 2, opacity: faint ? 0.22 : 0.9 };
+  if (pointed === 'dim') return { ...base, colour: faded(base.colour, t.surface, 0.15), width: 2, opacity: 1 };
+  return faint ? { ...base, colour: faded(base.colour, t.surface, 0.22), width: 1.5, opacity: 1 } : { ...base, width: 2, opacity: 0.9 };
 }
 
 // The edges to draw: the hidden ones left out, the quiet ones (the overlay, the faint kinds) first
 // and so under the rest, each with its look and, when it carries one, its label and where it stands.
-// With `one`, only the links of that node.
+// With `one`, only the links of that node; a link the arrangement has no route for is not in it.
 export function drawnEdges(spec: GraphSpec, at: Arrangement, t: Theme, marks: Marks, pointed: string | null, one?: string): DrawnEdge[] {
   const kinds = new Map(spec.kinds.map((k) => [k.id, k]));
   const hide = new Set(marks.hidden);
   const says = (e: GraphSpec['edges'][number]) => e.always || !!marks.edges?.[e.id]?.some((m) => LABELLED.includes(m));
-  const shown = spec.edges.filter((e) => !hide.has(e.id) && (!one || e.source === one || e.target === one));
-  // between round icons the labels on show are set clear of the nodes and of each other
-  const spots: Record<string, number[]> = at.shape !== 'card' ? labelSpots(shown.filter(says), at) : {};
+  const shown = spec.edges.filter((e) => at.edges[e.id] && !hide.has(e.id) && (!one || e.source === one || e.target === one));
+  // the labels on show are set clear of the nodes and of each other
+  const spots: Record<string, number[]> = labelSpots(shown.filter(says), at);
   return shown.map((e) => {
     const { slot, line } = kinds.get(e.kind)!;
     const own = marks.edges?.[e.id] || [];
@@ -48,8 +48,13 @@ export function drawnEdges(spec: GraphSpec, at: Arrangement, t: Theme, marks: Ma
       marks: near ? [...own, near] : own, label: says(e) ? e.label : undefined, spot: (spots[e.id] || midOf(points)) as Point,
       ...edgeLook(own, under, near, { colour: slot === null ? t.muted : t.palette[slot], dash: DASH[line] }, t),
     };
-  }).sort((a, b) => Number(b.under) - Number(a.under));
+  }).sort((a, b) => rank(a) - rank(b));
 }
+
+// Which of two links that cross or share a line lies on top: one the view marks or the reader points
+// at, then one that is not quiet.
+const ON_TOP = ['lit', 'route', 'hit'];
+const rank = (e: DrawnEdge) => (e.marks.some((m) => ON_TOP.includes(m)) ? 2 : e.marks.includes('dim') || e.under ? 0 : 1);
 
 // Cytoscape's elements: every node as an invisible box the elements over the canvas stand on, and
 // every edge pinned to the ends of its route.

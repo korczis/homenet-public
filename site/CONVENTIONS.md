@@ -90,7 +90,8 @@ The rules here are enforced by `yarn test`, `yarn build`, `yarn e2e` and their c
 - `Graph({ id, spec, layouts | layout, marks, on })` in `Graph.client.tsx` is the only way to
   draw a graph (rule `project.viz-one-layer`):
   - the view gives a GraphSpec (`src/lib/graph-spec.mjs`), laid out at build time by ELK
-    (`withLayouts`) or from its own centres (`withPreset`, `src/lib/graph-preset.mjs`);
+    (`withLayouts`) or by a pure function (`withStar`, `framed`; `src/lib/graph-preset.mjs`), each
+    arrangement `wide`, `narrow` and, where a laptop's column needs one, `mid`;
   - it marks nodes and edges by id (`marks`: route, hit, selected, faded, stopped, lost, cut,
     labelled, ...) and hears clicks (`on.node`, `on.edge`, `on.background`); a node stays a link
     to its page, so a Ctrl or middle click opens it;

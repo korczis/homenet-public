@@ -1,8 +1,8 @@
 'use client';
 // The hero of the Observability page: break a part of the monitoring pipeline and watch who
 // finds out. The graph (a GraphSpec drawn by the viz layer's graph component) is laid out in
-// layers (barycenter order, the watchdog in its own lane; src/lib/model.mjs layered(), placed by
-// graph-preset.mjs); a chosen failure marks what breaks, and as the clock runs, what goes silent
+// layers from the top down by ELK at build time, its lines at right angles round the parts, each label
+// on its line (scripts/elk-layout.mjs); a chosen failure marks what breaks, and as the clock runs, what goes silent
 // and the way the page travels to the phone. The timeline lists the same moments.
 // Parameters in the URL: break, part, hold (how long a rule holds), at (the clock, in seconds).
 import { useCallback, useEffect, useMemo, useState, type CSSProperties } from 'react';

@@ -3,15 +3,16 @@
 // imports cytoscape). Cytoscape holds the graph, its viewport (zoom, pan, fit) and the drawing of
 // the edges; the nodes and the labels are elements in a layer that follows the viewport
 // (nodes.client.tsx), so a node stays a link. Nodes stand where their arrangement put them (ELK at
-// build time, or a view's preset centres): the box's width picks the wide arrangement (cards) or
-// the narrow one (round icons), and the view fits the box on mount, on every resize (maximize,
+// build time, or graph-preset.mjs): the box picks the wide arrangement, the middle one where the
+// names of the wide one could not be read, or a phone's (graph-view.mjs variantOf), and the view fits the box on mount, on every resize (maximize,
 // restore), on a change of layout and when the nodes change. A view that hears a node's click
 // takes a plain click and leaves a modified one (a new tab) to the link. The page keeps its own
 // scrolling (gestures.client.ts). window.__graphs[id] is the renderer-neutral test handle. The
 // theme follows the `dark` class on <html>.
 import cytoscape from 'cytoscape';
 import { useCallback, useLayoutEffect, useMemo, useRef, useState, type FocusEvent } from 'react';
-import { fitted, hitEdge, midOf } from '../../../src/lib/graph-view.mjs';
+import { fitted, hitEdge, MARGIN, variantOf } from '../../../src/lib/graph-view.mjs';
+import { middleOf } from '../../../src/lib/graph-preset.mjs';
 import { Button } from '../../ui/Button';
 import { Icon } from '../../ui/Icon';
 import type { Handlers, Point, RendererProps } from '../Graph.client';
@@ -25,51 +26,49 @@ export type GraphHandle = {
   library: 'cytoscape'; layout: string; variant: string;
   nodes: () => string[]; edges: () => string[]; box: (id: string) => Rect;
   marked: (mark: string, of?: 'nodes' | 'edges') => string[]; labelled: () => string[];
+  route: (id: string) => { source: string; target: string; points: { x: number; y: number }[] };
   edgePoint: (id: string) => { x: number; y: number }; empty: () => { x: number; y: number };
   zoom: () => number; pan: () => { x: number; y: number };
 };
 
-// Narrower than this, the compact arrangement fits better than the cards.
-export const NARROW = 560;
-// How the graph is fitted to its box. A wide one keeps its left margin for the zoom buttons, so
-// they never cover a node; a narrow one has none until the reader moved the view.
+// How far the fit may zoom (its margins: graph-view.mjs).
 const LIMITS = { least: 0.2, most: 1.25 };
-const MARGIN = {
-  wide: { left: 56, top: 16, right: 16, bottom: 16 },
-  narrow: { left: 8, top: 8, right: 8, bottom: 8 },
-};
 
-export function CytoscapeGraph({ id, spec, layout, marks, on, one, pick }: RendererProps) {
+export function CytoscapeGraph({ id, spec, layout, marks, on, one, pick, links, own }: RendererProps) {
   const wrap = useRef<HTMLDivElement>(null);
   const canvas = useRef<HTMLDivElement>(null);
   const layer = useRef<HTMLDivElement>(null);
   const graph = useRef<cytoscape.Core>(null);
-  const [narrow, setNarrow] = useState(false);
+  const [box, setBox] = useState<{ width: number; height: number } | null>(null);
   const [tone, setTone] = useState(theme);
   const [pointed, setPointed] = useState<string | null>(null);
   const [moved, setMoved] = useState(false);
-  const variant = narrow ? 'narrow' : 'wide';
-  const at = (spec.layouts[layout] || spec.layouts[spec.layout.kind])[variant];
+  const layouts = spec.layouts[layout] || spec.layouts[spec.layout.kind];
+  const variant = box ? variantOf(layouts, box.width, box.height, own) : 'wide';
+  const narrow = variant === 'narrow';
+  const at = layouts[variant]!;
   // a phone draws the links of one node at a time when the view asks for it, and a tap picks it
   const only = narrow ? one : undefined;
   const edges = useMemo(() => drawnEdges(spec, at, tone, marks, only ?? pointed, only), [spec, at, tone, marks, pointed, only]);
   const nodes = useMemo(() => {
     const slotOf = new Map(spec.groups.map((g) => [g.id, g.slot]));
     const near = new Set(edges.flatMap((e) => [e.source, e.target]));
-    const place = (n: string) => (n === only ? ['selected'] : only && !near.has(n) ? ['aside'] : []);
-    return spec.nodes.map((n) => {
+    // the node the reader points at and what it is linked to stay; the rest fades with its links
+    const lit = new Set(edges.filter((e) => e.marks.includes('lit')).flatMap((e) => [e.source, e.target]));
+    const place = (n: string) => (n === only ? ['selected'] : only && !near.has(n) ? ['aside'] : !only && lit.size && !lit.has(n) ? ['dim'] : []);
+    return spec.nodes.filter((n) => at.nodes[n.id]).map((n) => {
       const slot = slotOf.get(n.group) ?? null;
       const own = [...(marks.nodes?.[n.id] || []), ...place(n.id)];
       return { ...n, colour: slot === null ? tone.muted : tone.palette[slot], marks: own, look: nodeLook(own, tone) };
     });
-  }, [spec, tone, marks, edges, only]);
+  }, [spec, at, tone, marks, edges, only]);
 
   const fit = useCallback(() => {
     const el = wrap.current!;
-    const { zoom, pan } = fitted(at.nodes, { width: el.clientWidth, height: el.clientHeight }, MARGIN[variant], LIMITS);
+    const { zoom, pan } = fitted([...Object.values(at.nodes), ...Object.values(at.edges).flat().map(([x, y]) => ({ x, y, w: 0, h: 0 }))], { width: el.clientWidth, height: el.clientHeight }, MARGIN[narrow ? 'narrow' : 'wide'], LIMITS);
     graph.current!.viewport({ zoom, pan });
     setMoved(false);
-  }, [at, variant]);
+  }, [at, narrow]);
 
   // What the listeners below read: the state of the last drawing, so they are attached once.
   const hears = only ? pick : on.node;
@@ -105,10 +104,11 @@ export function CytoscapeGraph({ id, spec, layout, marks, on, one, pick }: Rende
       if (hit) edge?.(hit);
       else background?.();
     });
-    const resize = new ResizeObserver(() => { setNarrow(el.clientWidth < NARROW); cy.resize(); now.current.fit(); });
+    const measure = () => setBox({ width: el.clientWidth, height: el.clientHeight });
+    const resize = new ResizeObserver(() => { measure(); cy.resize(); now.current.fit(); });
     resize.observe(el);
     const unwatch = onThemeChange(() => setTone(theme()));
-    setNarrow(el.clientWidth < NARROW);
+    measure();
     return () => { resize.disconnect(); unwatch(); letGo(); cy.destroy(); };
   }, [view]);
 
@@ -133,11 +133,13 @@ export function CytoscapeGraph({ id, spec, layout, marks, on, one, pick }: Rende
     const handle: GraphHandle = {
       library: 'cytoscape', layout, variant,
       nodes: () => nodes.map((n) => n.id),
-      edges: () => edges.map((e) => e.id),
+      // what Cytoscape holds, not what it was given
+      edges: () => graph.current!.edges().map((e) => e.id()),
       box: (n) => el.querySelector(`[data-graph-node="${CSS.escape(n)}"]`)!.getBoundingClientRect().toJSON(),
       marked: (m, which) => (which ? of[which] : [...nodes, ...edges]).filter((x) => x.marks.includes(m)).map((x) => x.id).sort(),
       labelled: () => edges.filter((e) => e.label).map((e) => e.id).sort(),
-      edgePoint: (e) => toScreen(midOf(edges.find((d) => d.id === e)!.points) as Point),
+      route: (e) => { const { source, target, points } = edges.find((d) => d.id === e)!; return { source, target, points: points.map(toScreen) }; },
+      edgePoint: (e) => toScreen(middleOf(e, at.edges) as Point),
       empty: () => {
         const { width, height } = at;
         for (let y = 0; y < height; y += 12) {
@@ -179,7 +181,7 @@ export function CytoscapeGraph({ id, spec, layout, marks, on, one, pick }: Rende
           return (
             <div key={n.id} className="pointer-events-auto absolute" style={{ left: p.x, top: p.y, width: p.w, height: p.h }}
               onMouseEnter={() => setPointed(n.id)} onMouseLeave={() => setPointed(null)}>
-              <NodeBox data={{ ...n, click: listens ? click : undefined } as NodeData} shape={at.shape} />
+              <NodeBox data={{ ...n, click: listens && !(links && n.href) ? click : undefined } as NodeData} shape={at.shape} width={p.w} />
             </div>
           );
         })}

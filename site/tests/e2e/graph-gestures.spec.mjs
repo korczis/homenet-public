@@ -4,7 +4,7 @@
 // a tap chooses once and a scroll chooses nothing. Also: a graph loads only near the viewport, a
 // library that does not load is said and the list stays, the legend is whole at 375 px, and
 // every link leaves ink on the canvas.
-import { test, expect, open, drawn, save, query, data } from './fixtures.mjs';
+import { test, expect, open, drawn, unpainted, save, query, data } from './fixtures.mjs';
 
 const handle = (page, id) => page.evaluate((g) => { const h = window.__graphs[g]; return { zoom: h.zoom(), pan: h.pan() }; }, id);
 const scrolled = (page) => page.evaluate(() => Math.round(window.scrollY));
@@ -167,31 +167,16 @@ test.describe('gestures with fingers', () => {
 
 const VIEWS = [['', 'preview'], ['network.html', 'topology'], ['tooling.html', 'route'], ['observability.html', 'pipeline'], ['ecosystem.html', 'eco-graph']];
 
-// The links whose line left no ink on the canvas: the pixels around the middle of each are read
-// back, because a canvas of no height passes every question about positions.
-const unpainted = (page, id) => page.evaluate((g) => {
-  const h = window.__graphs[g];
-  const layers = [...document.querySelectorAll(`#${g} [data-graph-canvas] canvas`)].map((c) => [c, c.getBoundingClientRect()]).filter(([, r]) => r.width && r.height);
-  return h.edges().filter((e) => {
-    const p = h.edgePoint(e);
-    return !layers.some(([c, r]) => {
-      const k = c.width / r.width;
-      const around = c.getContext('2d').getImageData(Math.round((p.x - r.x - 7) * k), Math.round((p.y - r.y - 7) * k), Math.ceil(14 * k), Math.ceil(14 * k)).data;
-      return around.some((v, i) => i % 4 === 3 && v > 0);
-    });
-  });
-}, id);
-
 test.describe('the drawing', () => {
   for (const [file, id] of VIEWS) {
-    test(`every link of ${id} is painted, on a desktop and on a phone`, async ({ page }) => {
-      for (const [width, variant] of [[1280, 'wide'], [390, 'narrow']]) {
+    test(`every link of ${id} is painted, on a desktop, a laptop and a phone`, async ({ page }) => {
+      for (const [width, variant] of [[1440, /^wide$/], [1024, /^(wide|mid)$/], [390, /^narrow$/]]) {
         await page.setViewportSize({ width, height: 900 });
         await open(page, file);
         await drawn(page, id);
-        await expect.poll(() => page.evaluate((g) => window.__graphs[g].variant, id)).toBe(variant);
+        await expect.poll(() => page.evaluate((g) => window.__graphs[g].variant, id)).toMatch(variant);
         expect(await page.evaluate((g) => window.__graphs[g].edges().length, id)).toBeGreaterThan(0);
-        await expect.poll(() => unpainted(page, id), `${id}, ${variant}`).toEqual([]);
+        await expect.poll(() => unpainted(page, id), `${id} at ${width} px`).toEqual([]);
       }
     });
   }

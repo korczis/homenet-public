@@ -74,7 +74,8 @@ test.describe('shell', () => {
 
 test.describe('viz layer', () => {
   test('refuses a missing or hidden box, and ignores a class change that is not the theme', async ({ page }) => {
-    await open(page, 'host-core.html');
+    test.skip(!data.measured, 'nothing measured in this export');
+    await open(page, 'measured.html');
     const msgs = await page.evaluate(() => {
       const hidden = document.createElement('div');
       hidden.id = 'hidden-box';
@@ -83,16 +84,17 @@ test.describe('viz layer', () => {
       return Promise.all([null, hidden].map((box) => window.__viz.ecInit(box).then(() => 'created', (e) => e.message)));
     });
     expect(msgs).toEqual(['chart box  is hidden or missing', 'chart box hidden-box is hidden or missing']);
-    const before = await page.evaluate(() => window.__charts.ego.id);
+    const before = await page.evaluate(() => window.__charts.rtt.id);
     await page.evaluate(() => document.documentElement.classList.add('not-the-theme'));
     await page.evaluate(() => new Promise((ok) => requestAnimationFrame(ok)));
-    expect(await page.evaluate(() => window.__charts.ego.id)).toBe(before);
+    expect(await page.evaluate(() => window.__charts.rtt.id)).toBe(before);
   });
 
   test('reduced motion turns chart animation off', async ({ page }) => {
+    test.skip(!data.measured, 'nothing measured in this export');
     await page.emulateMedia({ reducedMotion: 'reduce' });
-    await open(page, 'host-core.html');
-    expect(await page.evaluate(() => window.__charts.ego.getOption().animation)).toBe(false);
+    await open(page, 'measured.html');
+    expect(await page.evaluate(() => window.__charts.rtt.getOption().animation)).toBe(false);
   });
 
   test('?max= opens a frame maximized; other keys do not restore it, Escape does', async ({ page }) => {

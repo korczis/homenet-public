@@ -89,6 +89,68 @@ export async function drawn(page, graph) {
   await page.waitForFunction((g) => document.getElementById(g).dataset.synced === 'true', graph);
 }
 
+// What is wrong with the graph `id` as drawn: names too small or cut, nodes over each other or
+// outside the box, an icon that is not round, a label of a link over a node, a name or another label.
+export const faults = (page, id) => page.evaluate((g) => {
+  const h = window.__graphs[g];
+  const box = document.getElementById(g).getBoundingClientRect();
+  const ids = h.nodes();
+  const out = ids.flatMap((n) => {
+    const name = document.querySelector(`#${g} [data-graph-node="${CSS.escape(n)}"] [data-graph-label]`);
+    const px = parseFloat(getComputedStyle(name).fontSize) * (name.getBoundingClientRect().height / name.offsetHeight);
+    const b = h.box(n);
+    const icon = document.querySelector(`#${g} [data-graph-node="${CSS.escape(n)}"] .rounded-full > .rounded-full`)?.getBoundingClientRect();
+    return [
+      ...(icon && Math.abs(icon.width / icon.height - 1) > 0.1 ? [`${n}: not round`] : []),
+      ...(px < 12 ? [`${n}: name at ${px.toFixed(1)} px`] : []),
+      ...(name.getBoundingClientRect().bottom > b.bottom + 1 || name.scrollWidth > name.clientWidth + 1 ? [`${n}: name cut`] : []),
+      ...(b.x < box.x - 1 || b.right > box.right + 1 || b.y < box.y - 1 || b.bottom > box.bottom + 1 ? [`${n}: outside`] : []),
+    ];
+  });
+  const hit = (a, b) => a.x < b.right - 1 && b.x < a.right - 1 && a.y < b.bottom - 1 && b.y < a.bottom - 1;
+  const labels = [...document.querySelectorAll(`#${g} [data-edge-label]`)].map((l) => [l.textContent, l.getBoundingClientRect()]);
+  // two pixels of grace: a line box is taller than its letters
+  const on = (a, b) => a.x < b.right - 2 && b.x < a.right - 2 && a.y < b.bottom - 2 && b.y < a.bottom - 2;
+  out.push(...labels.flatMap(([t, r], i) => [
+    ...ids.filter((n) => [...document.querySelectorAll(`#${g} [data-graph-node="${CSS.escape(n)}"] > span`)].some((s) => on(r, s.getBoundingClientRect()))).map((n) => `label ${t} on ${n}`),
+    ...labels.slice(i + 1).filter(([, q]) => on(r, q)).map(([u]) => `label ${t} on label ${u}`),
+  ]));
+  return [...out, ...ids.flatMap((a, i) => ids.slice(i + 1).filter((b) => hit(h.box(a), h.box(b))).map((b) => `${a} over ${b}`))];
+}, id);
+
+// The links of a graph drawn through the icon or the name of a node that is not their end, from the
+// routes as drawn and the nodes as the browser laid them out: a reader cannot follow such a line.
+export const behind = (page, id) => page.evaluate((g) => {
+  const h = window.__graphs[g];
+  const things = h.nodes().map((n) => [n, [...document.querySelectorAll(`#${g} [data-graph-node="${CSS.escape(n)}"] > span`)].map((s) => s.getBoundingClientRect())]);
+  return h.edges().flatMap((e) => {
+    const { source, target, points } = h.route(e);
+    // a point every pixel along the route, a pixel inside the border counts
+    const on = points.slice(1).flatMap((q, i) => {
+      const p = points[i];
+      const n = Math.ceil(Math.hypot(q.x - p.x, q.y - p.y));
+      return Array.from({ length: n + 1 }, (_, k) => [p.x + ((q.x - p.x) * k) / (n || 1), p.y + ((q.y - p.y) * k) / (n || 1)]);
+    });
+    return things.filter(([n, rs]) => n !== source && n !== target && rs.some((r) => on.some(([x, y]) => x > r.left + 1 && x < r.right - 1 && y > r.top + 1 && y < r.bottom - 1)))
+      .map(([n]) => `${source} to ${target} behind ${n}`);
+  });
+}, id);
+
+// The links whose line left no ink on the canvas: the pixels around the middle of each are read
+// back, because a canvas of no height passes every question about positions.
+export const unpainted = (page, id) => page.evaluate((g) => {
+  const h = window.__graphs[g];
+  const layers = [...document.querySelectorAll(`#${g} [data-graph-canvas] canvas`)].map((c) => [c, c.getBoundingClientRect()]).filter(([, r]) => r.width && r.height);
+  return h.edges().filter((e) => {
+    const p = h.edgePoint(e);
+    return !layers.some(([c, r]) => {
+      const k = c.width / r.width;
+      const around = c.getContext('2d').getImageData(Math.round((p.x - r.x - 7) * k), Math.round((p.y - r.y - 7) * k), Math.ceil(14 * k), Math.ceil(14 * k)).data;
+      return around.some((v, i) => i % 4 === 3 && v > 0);
+    });
+  });
+}, id);
+
 // Click a node of a graph (components/viz/Graph.client.tsx): it is an element on the page, so
 // a plain click reaches it wherever the arrangement put it.
 export async function clickNode(page, graph, id) {

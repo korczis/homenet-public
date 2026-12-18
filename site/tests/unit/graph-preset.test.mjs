@@ -1,9 +1,11 @@
 // The arrangements views compute from their own centres (src/lib/graph-preset.mjs), and the
 // GraphSpecs of the monitoring pipeline and of the related repositories (src/lib/graph-spec.mjs).
 import { describe, expect, it } from 'vitest';
-import { border, columns, downward, drawn, framed, grid, labelSpots, levels, linesOf, phone, preset, rim, spread, withPreset, SIZE, ICON, LINE } from '../../src/lib/graph-preset.mjs';
-import { ecoSpec, pipelineSpec, PART_LOOK, MENTION } from '../../src/lib/graph-spec.mjs';
-import { ecosystemGraph, layered, pipeline, ringLayout } from '../../src/lib/model.mjs';
+import { around, boxes, drawn, folded, framed, grid, labelSpots, levels, linesOf, MIDDLE, middleOf, partsOf, phone, rim, shelves, spread, textWidth, through, TIGHT, wideRows, withStar, SIZE, ICON, LINE } from '../../src/lib/graph-preset.mjs';
+import { readDocs } from '../../src/lib/docs-source.mjs';
+import { COMPOSE, KIND, entities } from '../../src/lib/routes.mjs';
+import { ecoSpec, egoSpec, pipelineSpec, PART_LOOK, MENTION } from '../../src/lib/graph-spec.mjs';
+import { ecosystemGraph, pipeline, ringLayout } from '../../src/lib/model.mjs';
 import { readData, rootOf } from '../../src/lib/source.mjs';
 
 const { data, eco } = readData(rootOf());
@@ -28,18 +30,23 @@ describe('a framed arrangement', () => {
     const ids = s.nodes.map((n) => n.id);
     const ranks = levels(ids, s.edges, eco.center);
     const centres = ringLayout(ids, edges, eco.center);
-    return { s, ranks, centres, at: framed(s, centres, ranks) };
+    return { s, ranks, centres, at: framed(s, centres, ranks), tight: framed(s, centres, ranks, TIGHT) };
   };
 
   it('keeps every node apart, whole and inside, for every choice of relations', () => {
     for (let m = 0; m < 2 ** kinds.length; m++) {
-      const { s, at } = shown(kinds.filter((_, i) => m & (1 << i)));
-      expect(apart(at), `choice ${m}`).toBe(true);
-      for (const n of s.nodes) {
-        const b = at.nodes[n.id];
-        expect(b.h).toBe(SIZE.phone[1] + LINE * (linesOf(n.label) - 1));
-        expect(b.x >= 0 && b.y >= 0 && b.x + b.w <= at.width && b.y + b.h <= at.height, `${n.id} of choice ${m}`).toBe(true);
+      const { s, ...both } = shown(kinds.filter((_, i) => m & (1 << i)));
+      for (const at of [both.at, both.tight]) {
+        expect(apart(at), `choice ${m}`).toBe(true);
+        for (const n of s.nodes) {
+          const b = at.nodes[n.id];
+          expect(b.h).toBe(SIZE.phone[1] + LINE * (linesOf(n.label, b.w) - 1));
+          expect(b.x >= 0 && b.y >= 0 && b.x + b.w <= at.width && b.y + b.h <= at.height, `${n.id} of choice ${m}`).toBe(true);
+        }
       }
+      // the tight one is read in a laptop's column: as wide and as tall as its box shows at 12 px
+      expect(both.tight.width, `choice ${m}`).toBeLessThanOrEqual(MIDDLE);
+      expect(both.tight.height, `choice ${m}`).toBeLessThanOrEqual(979);
     }
   });
 
@@ -80,46 +87,12 @@ describe('a framed arrangement', () => {
   });
 });
 
-describe('a preset arrangement', () => {
-  it('scales the centres just enough that no two boxes overlap', () => {
+describe('the neighbours of the centre of a frame', () => {
+  it('stand just far enough apart that no two boxes overlap', () => {
     const centres = { a: { x: 0, y: 0 }, b: { x: 10, y: 0 }, c: { x: 0, y: 10 } };
     const s = spread(centres, SIZE.card);
     expect(s).toBe((SIZE.card[0] + 16) / 10);
     expect(spread({ a: { x: 0, y: 0 } }, SIZE.card)).toBe(1);
-    const at = preset(spec(['a', 'b', 'c']), centres, 'card');
-    expect(apart(at)).toBe(true);
-    expect(at.shape).toBe('card');
-    expect(at.nodes.a).toEqual({ x: 8, y: 8, w: SIZE.card[0], h: SIZE.card[1] });
-    expect(at.width).toBe(Math.round(10 * s + SIZE.card[0] + 16));
-  });
-
-  it('runs an edge between the borders of its ends: a card side, an icon circle', () => {
-    const n = { x: 0, y: 0, w: 100, h: 40 };
-    expect(border(n, 'card', [500, 20])).toEqual([100, 20]);
-    expect(border(n, 'card', [50, 500])).toEqual([50, 40]);
-    expect(border(n, 'card', [50, 20])).toEqual([50, 20]);
-    const [x, y] = border(n, 'compact', [50, ICON + 100]);
-    expect([x, y]).toEqual([50, ICON + 20]);
-    const at = preset(spec(['a', 'b'], [['a', 'b']]), { a: { x: 0, y: 0 }, b: { x: 100, y: 0 } }, 'compact');
-    const [[x1], [x2]] = at.edges['a-b'];
-    expect(x1).toBe(at.nodes.a.x + SIZE.compact[0] / 2 + 20);
-    expect(x2).toBe(at.nodes.b.x + SIZE.compact[0] / 2 - 20);
-  });
-
-  it('turns an arrangement that runs to the right so that it runs down', () => {
-    expect(downward({ a: { x: 0, y: -5 }, b: { x: 180, y: 5 } })).toEqual({ a: { x: -5, y: 0 }, b: { x: 5, y: 180 } });
-  });
-
-  it('gives a spec one arrangement, cards when wide and rows on a phone, or as asked', () => {
-    const s = withPreset(spec(['a', 'b'], [['a', 'b']]), { a: { x: 0, y: 0 }, b: { x: 0, y: 50 } }, [['a'], ['b']]);
-    expect(s.layout.kind).toBe('preset');
-    expect([s.layouts.preset.wide.shape, s.layouts.preset.narrow.shape]).toEqual(['card', 'phone']);
-    const own = preset(spec(['a']), { a: { x: 0, y: 0 } }, 'compact');
-    expect(withPreset(spec(['a']), { a: { x: 0, y: 0 } }, [['a']], { wide: own }).layouts.preset.wide).toBe(own);
-    // neighbours keep the asked gap: side by side when wide, row under row on a phone
-    const g = withPreset(spec(['a', 'b']), { a: { x: 0, y: 0 }, b: { x: 100, y: 0 } }, [['a'], ['b']], { gap: 80, rowGap: 32 }).layouts.preset;
-    expect(g.wide.nodes.b.x - g.wide.nodes.a.x).toBe(SIZE.card[0] + 80);
-    expect(g.narrow.nodes.b.y - g.narrow.nodes.a.y).toBe(SIZE.phone[1] + 32);
   });
 });
 
@@ -130,10 +103,8 @@ describe('the arrangement for a phone', () => {
     expect(levels(['a'], [], undefined)).toEqual([['a']]);
   });
 
-  it('reads the layers of an arrangement that runs left to right, and free positions as rows', () => {
-    const at = { c: { x: 9, y: 0 }, b: { x: 0, y: 5 }, a: { x: 0, y: 1 } };
-    expect(columns(at)).toEqual([['a', 'b'], ['c']]);
-    expect(grid({ ...at, d: { x: 5, y: 2 } })).toEqual([['a', 'c'], ['b', 'd']]);
+  it('reads free positions as rows', () => {
+    expect(grid({ c: { x: 9, y: 0 }, b: { x: 0, y: 5 }, a: { x: 0, y: 1 }, d: { x: 5, y: 2 } })).toEqual([['a', 'c'], ['b', 'd']]);
   });
 
   it('puts at most three nodes in a row, even rows first, and fits 390 px unscaled', () => {
@@ -152,14 +123,30 @@ describe('the arrangement for a phone', () => {
     expect(at.edges['c-b']).toEqual([[x('c') - 20, ys.c + ICON], [x('b') + 20, ys.b + ICON]]);
   });
 
-  it('makes a node as tall as its name, broken after hyphens, at spaces and inside a long word', () => {
-    expect(['pi', 'blackbox probes', 'openttd-prismatic-bridge', 'korczis.github.io'].map(linesOf)).toEqual([1, 2, 3, 2]);
+  it('breaks a name at a space, a hyphen, a dot or a slash only, and shortens a part that is too long', () => {
+    expect(partsOf('core.home.arp/a b-c', 96)).toEqual(['core.', 'home.', 'arp/', 'a ', 'b-', 'c']);
+    const [cut, rest] = partsOf('BuildCacheBucketNearQuota now', 96);
+    expect(cut).toMatch(/^BuildCache\w*… $/);
+    expect(rest).toBe('now');
+    expect(textWidth(cut.trimEnd())).toBeLessThanOrEqual(96);
+    // a letter no table knows takes the most room
+    expect(textWidth('\u6f22')).toBe(textWidth('W'));
+    expect(['pi', 'blackbox probes', 'openttd-prismatic-bridge', 'core.home.arpa', 'Watchdog on pi', 'CacheUpstreamBreakerOpen'].map((n) => linesOf(n))).toEqual([1, 2, 3, 2, 2, 1]);
+  });
+
+  it('makes a node as tall as its name, as wide as the longest part of it, and a row of fewer for it', () => {
     const s = spec(['a', 'b', 'c']);
     s.nodes[0].label = 'one-two-three-four-five';
     const at = phone(s, [['a', 'b'], ['c']], 10);
     expect(at.nodes.a.h).toBe(SIZE.phone[1] + LINE * (linesOf(s.nodes[0].label) - 1));
     expect(at.nodes.b.h).toBe(SIZE.phone[1]);
     expect(at.nodes.c.y).toBe(at.nodes.a.y + at.nodes.a.h + 10);
+    s.nodes[1].label = 'CacheUpstreamBreakerOpen';
+    expect(boxes(s, 400).b.w).toBe(Math.ceil(textWidth('CacheUpstreamBreakerOpen')));
+    const rows = phone(s, [['a', 'b', 'c']], 10);
+    expect(rows.nodes.b.w).toBe(146);
+    expect(new Set(Object.values(rows.nodes).map((b) => b.y)).size).toBe(2);
+    expect(apart(rows)).toBe(true);
   });
 
   it('sets a shown label on its line, clear of icons, names and labels before it, or in the middle when no place is clear', () => {
@@ -181,6 +168,168 @@ describe('the arrangement for a phone', () => {
     const half = ('wire'.length * 6.5 + 8) / 2;
     expect(x - half).toBe(46 + 20 + 6);
     expect(Object.values(pair).every((p) => y + 1 <= p.y + 40 || y - 17 >= p.y + p.h)).toBe(true);
+  });
+});
+
+describe('the neighbourhood of an entity', () => {
+  const at = (n, hubs = ['h']) => withStar(spec([...hubs, ...Array.from({ length: n }, (_, i) => `n${i}`)], Array.from({ length: n }, (_, i) => ['h', `n${i}`])), hubs).layouts.star;
+  const rowsOf = ({ nodes }) => [...new Set(Object.values(nodes).map((b) => b.y))].sort((a, b) => a - b).map((y) => Object.keys(nodes).filter((id) => nodes[id].y === y).sort((a, b) => nodes[a].x - nodes[b].x));
+
+  it('stands the node in the middle, a neighbour on either side and the rest above and below', () => {
+    expect(rowsOf(at(0).wide)).toEqual([['h']]);
+    expect(rowsOf(at(1).wide)).toEqual([['h', 'n0']]);
+    expect(rowsOf(at(2).wide)).toEqual([['n1', 'h', 'n0']]);
+    expect(rowsOf(at(6).wide)).toEqual([['n2', 'n3'], ['n1', 'h', 'n0'], ['n4', 'n5']]);
+    // a link's two ends side by side, and under each other on a phone
+    expect(rowsOf(at(2, ['h', 'k']).wide)).toEqual([['n0'], ['h', 'k'], ['n1']]);
+    expect(rowsOf(at(2, ['h', 'k']).narrow)).toEqual([['h'], ['k'], ['n0', 'n1']]);
+    expect(rowsOf(at(0).narrow)).toEqual([['h']]);
+  });
+
+  it('sets a crowd on shelves, one line for each kind of relation, round every node', () => {
+    const ids = Array.from({ length: 30 }, (_, i) => `n${i}`);
+    const s = spec(['h', ...ids], ids.map((id, i) => (i % 2 ? ['h', id] : [id, 'h'])));
+    s.edges.forEach((e, i) => Object.assign(e, { kind: 'needs', directed: true, always: i < 2 }));
+    for (const at of Object.values(withStar(s, ['h']).layouts.star)) {
+      expect(through(s, at)).toEqual([]);
+      expect(apart(at)).toBe(true);
+      // what the hub needs and what needs it: two lines down the side, each edge along its own
+      const trunk = (e) => (e.source === 'h' ? at.edges[e.id] : [...at.edges[e.id]].reverse())[1][0];
+      const [into, out] = [0, 1].map((k) => new Set(s.edges.filter((_, i) => i % 2 === k).map(trunk)));
+      expect([into.size, out.size]).toEqual([1, 1]);
+      expect([...into][0]).not.toBe([...out][0]);
+      // an arrow points at the icon it enters
+      expect(at.edges['h-n1'].at(-1)[1]).toBe(at.nodes.n1.y);
+      expect(at.edges['n0-h'][0][1]).toBe(at.nodes.n0.y);
+    }
+  });
+
+  it('folds a crowd for a phone: one node for each kind of relation, and the neighbours of the one that is open', () => {
+    const ids = Array.from({ length: 20 }, (_, i) => `n${i}`);
+    const s = spec(['h', ...ids], ids.map((id, i) => (i % 2 ? ['h', id] : [id, 'h'])));
+    s.edges.forEach((e, i) => Object.assign(e, { kind: i < 12 ? 'covers' : 'uses', always: !i }));
+    s.nodes.forEach((n) => Object.assign(n, { href: `${n.id}.html` }));
+    s.kinds = [{ id: 'covers', label: 'covers (12)' }, { id: 'uses', label: 'uses (8)' }];
+    const star = withStar(s, ['h']);
+    const shut = folded(star, 'h', '');
+    expect(Object.keys(shut.layouts.star.narrow.nodes)).toEqual(['h', 'all covers', 'all uses']);
+    expect(Object.keys(shut.layouts.star.narrow.edges)).toEqual(['to all covers', 'to all uses']);
+    // Cytoscape keeps nodes and links in one space of ids, and drops a second of the same
+    const every = [...shut.nodes, ...shut.edges].map((x) => x.id);
+    expect(new Set(every).size).toBe(every.length);
+    expect(shut.nodes.at(-1)).toMatchObject({ id: 'all uses', label: 'uses (8)', href: undefined });
+    expect(shut.layouts.star.wide).toBe(star.layouts.star.wide);
+    const open = folded(star, 'h', 'uses').layouts.star.narrow;
+    expect(Object.keys(open.nodes)).toEqual(['h', ...ids.slice(12)]);
+    expect(through({ edges: s.edges.slice(12) }, open)).toEqual([]);
+  });
+
+  it('gives the two ends of a link a side each, with the link between them', () => {
+    const s = spec(['h', 'k', ...'abcde'], [['k', 'h'], ['h', 'a'], ['h', 'b'], ['k', 'c'], ['k', 'd'], ['e', 'k']]);
+    const at = shelves(s, ['h', 'k'], { room: 312, beside: 4, most: 146 });
+    expect(through(s, at)).toEqual([]);
+    expect(at.edges['k-h']).toEqual([at.edges['k-h'][1], at.edges['k-h'][0]].reverse());
+    expect(at.edges['k-h'][0][1]).toBe(at.nodes.k.y);
+    expect(Math.max(...at.edges['h-a'].map((p) => p[0]))).toBeLessThan(Math.min(at.edges['k-c'][1][0], at.width));
+    expect(at.edges['h-a'][1][0]).toBeLessThan(Math.min(...Object.values(at.nodes).map((n) => n.x)));
+    expect(at.edges['k-c'][1][0]).toBeGreaterThan(Math.max(...Object.values(at.nodes).map((n) => n.x + n.w)));
+    expect(shelves(spec(['h', 'k'], [['h', 'k']]), ['h', 'k'], { room: 312, beside: 4, most: 146 }).edges['h-k']).toHaveLength(2);
+  });
+
+  it('gives the neighbours that two kinds join to the hub a shelf that the line of each serves', () => {
+    const s = spec(['hub', ...'abcdefgh']);
+    s.edges = [...'abcde'].map((id) => ({ id: `n ${id}`, kind: 'needs', source: 'hub', target: id }))
+      .concat([...'defgh'].map((id) => ({ id: `u ${id}`, kind: 'uses', source: 'hub', target: id })));
+    for (const always of [false, true]) {
+      s.edges.forEach((e) => Object.assign(e, { always, label: e.kind }));
+      const at = shelves(s, ['hub'], { room: 312, beside: 4, most: 146 });
+      const row = (id) => at.nodes[id].y;
+      expect([row('a'), row('d'), row('f')].every((y, i, all) => !i || y > all[i - 1])).toBe(true);
+      expect([row('e'), row('g')]).toEqual([row('d'), row('f')]);
+      expect(apart(at)).toBe(true);
+      expect(through(s, at)).toEqual([]);
+      // beside each other into the icon, each from the trunk of its kind, its label on its own line
+      for (const id of 'de') {
+        const [n, u] = ['n', 'u'].map((k) => at.edges[`${k} ${id}`]);
+        expect(u.at(-1)[0] - n.at(-1)[0]).toBe(6);
+        expect(n[1][0]).not.toBe(u[1][0]);
+        expect(at.spots[`n ${id}`][1] - at.spots[`u ${id}`][1]).toBe(18);
+      }
+    }
+  });
+
+  it('names the links drawn through a node that is not their end', () => {
+    const s = spec(['a', 'b', 'c'], [['a', 'c'], ['a', 'b']]);
+    const box = (y) => ({ x: 0, y, w: 96, h: 58 });
+    const nodes = { a: box(0), b: box(100), c: box(200) };
+    expect(through(s, { nodes, edges: { 'a-c': [[48, 58], [48, 200]], 'a-b': [[48, 58], [48, 100]] } })).toEqual([['a-c', 'b']]);
+    // round it, beside its icon over its name, and along a side
+    const round = (points) => through(s, { nodes, edges: { 'a-c': points, 'a-b': [[48, 58], [48, 100]] } });
+    expect(round([[48, 58], [120, 58], [120, 200], [48, 200]])).toEqual([]);
+    expect(round([[0, 60], [20, 130], [0, 135]])).toEqual([]);
+    expect(round([[48, 58], [10, 160], [48, 200]])).toEqual([['a-c', 'b']]);
+    // a card is its whole box
+    expect(through(s, { nodes, shape: 'card', edges: { 'a-c': [[0, 60], [20, 130], [0, 135]], 'a-b': [[48, 58], [48, 100]] } })).toEqual([['a-c', 'b']]);
+  });
+
+  // every entity of the site, as its page draws it
+  it('keeps every node apart, every label clear and every link round the other nodes, for every entity, at every width', () => {
+    const index = entities(data, eco, readDocs(rootOf()));
+    const over = (a, b) => a.x < b.x + b.w - 2 && b.x < a.x + a.w - 2 && a.y < b.y + b.h - 2 && b.y < a.y + a.h - 2;
+    const wrong = [];
+    let seen = 0;
+    for (const e of index.values()) {
+      const g = COMPOSE[e.kind]?.(e, data, index, eco).find((s) => s?.component === 'ego');
+      if (!g) continue;
+      seen += 1;
+      const s = withStar(egoSpec(g, { look: (k) => KIND[k] }), g.nodes.filter((n) => n.center).map((n) => n.id));
+      for (const [name, a] of Object.entries(s.layouts.star)) {
+        const shown = s.edges.filter((x) => x.always);
+        const spots = a.spots ?? labelSpots(shown, a);
+        const labels = shown.map(({ id, label }) => { const w = label.length * 6.5 + 8; return { x: spots[id][0] - w / 2, y: spots[id][1] - 17, w, h: 18 }; });
+        const things = Object.values(a.nodes).flatMap((n) => drawn(n, a.shape));
+        if (!apart(a)) wrong.push(`${e.file} ${name}: nodes`);
+        if (through(s, a).length) wrong.push(`${e.file} ${name}: links through ${through(s, a)[0]}`);
+        if (a.width > (name === 'mid' ? MIDDLE : 1040)) wrong.push(`${e.file} ${name}: ${a.width} px wide`);
+        if (labels.some((l, i) => things.some((t) => over(l, t)) || labels.slice(i + 1).some((m) => over(l, m)))) wrong.push(`${e.file} ${name}: labels`);
+      }
+    }
+    expect(seen).toBeGreaterThan(100);
+    expect(wrong).toEqual([]);
+  });
+
+  it('shows on a phone one node and only what it is linked to', () => {
+    const s = spec(['a', 'b', 'c', 'd'], [['a', 'b'], ['c', 'a'], ['c', 'd']]);
+    expect(rowsOf(around(s, 'a'))).toEqual([['a'], ['b', 'c']]);
+    expect(Object.keys(around(s, 'a').edges)).toEqual(['a-b', 'c-a']);
+    expect(rowsOf(around(s, 'd'))).toEqual([['d'], ['c']]);
+    expect(rowsOf(around(spec(['a']), 'a'))).toEqual([['a']]);
+    const many = spec(['hub', ...'abcdefghijkl'], [...'abcdefghijkl'].map((x) => [x, 'hub']));
+    expect(through(many, around(many, 'hub'))).toEqual([]);
+  });
+});
+
+describe('the label of a bent line', () => {
+  // two lines that leave one node together and part after 30 px
+  const edges = { a: [[0, 0], [0, 30], [100, 30], [100, 60]], b: [[0, 0], [0, 130]], far: [[300, 0], [300, 90], [0, 90]] };
+  it('stands on the stretch it shares with no other, clear of cards, or where the arrangement put it', () => {
+    const [x, y] = middleOf('a', edges);
+    expect(y === 30 ? x > 0 : x === 100 && y > 30).toBe(true);
+    expect(middleOf('b', edges)).toEqual([0, 65]);
+    const shown = [{ id: 'a', label: 'wire' }, { id: 'far', label: 'wifi' }];
+    const card = { x: x - 20, y: y - 10, w: 40, h: 20 };
+    const spots = labelSpots(shown, { nodes: { card }, edges, shape: 'card', spots: { far: [7, 7] } });
+    expect(spots.far).toEqual([7, 7]);
+    expect(Math.abs(spots.a[0] - x) + Math.abs(spots.a[1] - y)).toBeGreaterThan(9);
+  });
+});
+
+describe('rows in a wide box', () => {
+  it('spreads a short row wider than a full one, all on one middle', () => {
+    const { nodes } = wideRows(spec(['a', 'b', ...'123456789']), [['a', 'b'], [...'123456789']], 20);
+    expect(nodes.b.x - nodes.a.x).toBe(300);
+    expect(nodes[2].x - nodes[1].x).toBe(SIZE.phone[0] + 8);
+    expect(nodes.a.x + nodes.b.x).toBe(nodes[1].x + nodes[9].x);
   });
 });
 
@@ -207,11 +356,6 @@ describe('the pipeline as a GraphSpec', () => {
     expect(odd.kinds[0]).toMatchObject({ id: 'odd', label: 'data flow' });
   });
 
-  it('places the layers with no part over another', () => {
-    const w = withPreset(s, layered(p), columns(layered(p)));
-    expect(apart(w.layouts.preset.wide)).toBe(true);
-    expect(apart(w.layouts.preset.narrow)).toBe(true);
-  });
 });
 
 describe('the related repositories as a GraphSpec', () => {
@@ -232,13 +376,5 @@ describe('the related repositories as a GraphSpec', () => {
     const all = ecoSpec({ nodes: [{ name: 'a', degree: 0, center: false, supervised: true }, { name: 'b', degree: 0, center: false, supervised: false }], edges: [], kinds: [MENTION, 'x', 'y', 'z', 'w', 'v'] });
     expect(all.nodes.map((n) => n.group)).toEqual(['supervised', 'repo']);
     expect(all.kinds).toEqual([]);
-  });
-
-  it('places the rings with no repository over another', () => {
-    const w = withPreset(s, ringLayout(g.nodes.map((n) => n.name), g.edges, eco.center), levels(s.nodes.map((n) => n.id), s.edges, eco.center), {
-      wide: framed(s, ringLayout(g.nodes.map((n) => n.name), g.edges, eco.center), levels(s.nodes.map((n) => n.id), s.edges, eco.center)),
-    });
-    expect(apart(w.layouts.preset.wide)).toBe(true);
-    expect(apart(w.layouts.preset.narrow)).toBe(true);
   });
 });

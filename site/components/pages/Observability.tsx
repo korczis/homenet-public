@@ -2,10 +2,10 @@
 // hero is the "break a part" simulator (observability/Simulator.client.tsx): the pipeline graph,
 // what goes silent and when who gets paged. Then every failure at a glance, the alert rules with
 // their severity filter, and the charts of what is watched (observability/Charts.client.tsx).
-import { alertRules, groupHosts, layered, observability, pipeline, summary } from '../../src/lib/model.mjs';
+import { alertRules, groupHosts, observability, pipeline, summary } from '../../src/lib/model.mjs';
 import { observabilityFlow } from '../../src/lib/diagrams.mjs';
 import { pipelineSpec } from '../../src/lib/graph-spec.mjs';
-import { columns, downward, preset, SIZE, withPreset } from '../../src/lib/graph-preset.mjs';
+import { withLayouts } from '../../src/lib/graph-layout.mjs';
 import type { GraphSpec } from '../viz/Graph.client';
 import { fileHref, pageHref } from '../../src/lib/links.mjs';
 import { join, KIND, linkTo, SEVERITY_TEXT, SEVERITY_TONE } from '../../src/lib/routes.mjs';
@@ -48,9 +48,6 @@ function AlertRules({ site }: { site: Site }) {
   );
 }
 
-// Between two rows of the pipeline, and between two parts of a row, in pixels.
-const ROW = 44;
-const BESIDE = 90;
 const GROUP_BY: [string, string][] = [['role', 'role'], ['os', 'OS family'], ['arch', 'architecture'], ['attachment', 'attachment']];
 
 export function Observability({ site }: { site: Site }) {
@@ -67,11 +64,6 @@ export function Observability({ site }: { site: Site }) {
   // a part opens its service's page, else its machine's, through the one link function
   const partHref = (part: { id: string; host: string }) => [linkTo(index, 'service', part.id), linkTo(index, 'host', part.host)]
     .map((x) => (typeof x === 'string' ? undefined : (x as { link: string }).link)).find(Boolean);
-  const centres = layered(p) as Record<string, { x: number; y: number }>;
-  const spec = pipelineSpec(p, { href: partHref });
-  // The pipeline runs down the page: side by side its six layers are wider than a desktop's column
-  // and the names would have to shrink. The steps leave room for the label of each link.
-  const down = downward(layered(p, { dx: SIZE.card[1] + ROW, dy: SIZE.card[0] + BESIDE }));
   return (
     <>
       <Card title="Measured, stored, alerted">
@@ -79,7 +71,7 @@ export function Observability({ site }: { site: Site }) {
         <P>Only some machines may wake someone up: roles {data.monitoring.page_roles.map((r: string, i: number) => <span key={r}>{i ? ', ' : ''}<code>{r}</code></span>)} page, workstations never do. A second machine watches the first, and the alert pipeline itself, so silence never means &quot;all good&quot; by accident.</P>
         <P>Below, break any part, or a whole machine, and the simulator shows what goes silent and when who gets paged. Play runs the clock; the slider scrubs it. Prometheus scrapes every {TIMING.scrape} s, Alertmanager waits {TIMING.groupWait} s before it sends, and the watchdog (<Rich value={join(((data.observability || {}).watchdogs || []).map((w: string) => linkTo(index, 'watchdog', w, `on ${w}`)), ', ')} />) checks every {TIMING.checkEvery} s and pages after {TIMING.checkFails} failed checks or {clock(TIMING.silence)} without a heartbeat; how long a rule holds before it fires is yours to choose. Click a part to read what it does; only then does it label its watch lines.</P>
       </Card>
-      <Simulator p={p} spec={withPreset(spec, centres, columns(centres), { wide: preset(spec, down, 'card', BESIDE), rowGap: ROW }) as GraphSpec} options={options} />
+      <Simulator p={p} spec={withLayouts(pipelineSpec(p, { href: partHref })) as GraphSpec} options={options} />
       <Sections specs={[{
         component: 'table', id: 'failures-table', title: 'Every failure at a glance',
         subtitle: `The simulator's answer for each part and machine, with a rule that holds ${clock(TIMING.hold)}.`,

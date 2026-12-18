@@ -2,9 +2,10 @@
 // story pages, never a typed list) is opened with its network recorded. Its first load (the
 // scripts its HTML names) stays under the byte budget; a page whose visuals mount no chart and no
 // graph downloads neither ECharts nor Cytoscape.js, and a page with them downloads
-// exactly the libraries they are drawn with. ECharts arriving after the theme changed draws once, with the
+// exactly the libraries they are drawn with. An entity page whose graph is further down than the
+// viewport downloads its library when the reader comes near. ECharts arriving after the theme changed draws once, with the
 // new theme.
-import { test, expect, open, LIVE } from './fixtures.mjs';
+import { test, expect, open, drawn, data, LIVE } from './fixtures.mjs';
 import { PAGES } from '../../src/lib/site.mjs';
 
 // The most JavaScript a page may name in its HTML (its first load, decoded bytes); a library
@@ -60,8 +61,37 @@ test.describe('heavy libraries load on use', () => {
     expect(withViz.length).toBeGreaterThan(0);
   });
 
+  test('an entity page downloads the graph library only when its graph comes near the viewport', async ({ page }) => {
+    await page.setViewportSize({ width: 390, height: 844 });
+    const loaded = [];
+    page.on('response', (r) => {
+      if (r.request().resourceType() === 'script') loaded.push(r.body().then((b) => LIBRARIES.cytoscape(b.toString('utf8')), () => false));
+    });
+    const asked = async () => (await Promise.all(loaded)).some(Boolean);
+    await open(page, 'host-core.html');
+    await page.waitForLoadState('networkidle');
+    const far = await page.locator('#ego').evaluate((e) => e.getBoundingClientRect().top - window.innerHeight);
+    expect(far, 'the graph opens further down than it loads').toBeGreaterThan(400);
+    expect(await asked()).toBe(false);
+    await drawn(page, 'ego');
+    expect(await asked()).toBe(true);
+  });
+
+  test('a page is ready only once the graph in view is drawn', async ({ page }) => {
+    await page.addInitScript(() => {
+      // what the graphs had drawn at the moment the page said it was ready
+      new MutationObserver(() => {
+        if (document.body?.dataset.ready !== 'true' || window.__atReady) return;
+        window.__atReady = [...document.querySelectorAll('[data-graph]')].map((g) => [g.id, g.dataset.synced === 'true']);
+      }).observe(document, { subtree: true, attributes: true, attributeFilter: ['data-ready'] });
+    });
+    await open(page, 'network.html');
+    expect(await page.evaluate(() => window.__atReady)).toContainEqual(['topology', true]);
+  });
+
   test('a chart whose library arrives after the theme changed draws once, in the new theme', async ({ page }) => {
     test.skip(LIVE, 'holds a chunk of the local export');
+    test.skip(!data.measured, 'nothing measured in this export');
     let release;
     let requested;
     const held = new Promise((ok) => { release = ok; });
@@ -75,7 +105,7 @@ test.describe('heavy libraries load on use', () => {
       }
       await route.fulfill({ response: res, body });
     });
-    await page.goto('host-core.html');
+    await page.goto('measured.html');
     // a chart asks for ECharts from its effect, so the page is hydrated; it is not ready yet,
     // because Ready waits for the chart
     await asked;
@@ -84,7 +114,7 @@ test.describe('heavy libraries load on use', () => {
     await page.evaluate(() => new Promise((ok) => requestAnimationFrame(() => requestAnimationFrame(ok))));
     release();
     await page.waitForFunction(() => document.body.dataset.ready === 'true');
-    const ego = await page.evaluate(() => ({ live: !window.__charts.ego.isDisposed(), boxes: document.querySelectorAll('#ego canvas').length }));
-    expect(ego).toEqual({ live: true, boxes: 1 });
+    const rtt = await page.evaluate(() => ({ live: !window.__charts.rtt.isDisposed(), boxes: document.querySelectorAll('#rtt canvas').length }));
+    expect(rtt).toEqual({ live: true, boxes: 1 });
   });
 });

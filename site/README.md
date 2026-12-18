@@ -37,8 +37,8 @@ This is rule `project.every-entity-has-a-page`.
   table.
 - `app/[page]/page.tsx` exports every route from that table.
 - `components/sections/` renders the sections. Facts, stats, badges and actions are server
-  components. The ego graph, hop charts, bars and the tables with search and sort are client
-  components.
+  components. The hop charts, bars and the tables with search and sort are client components,
+  and the graphs are GraphSpecs built on the server for the viz layer's graph component.
 - Every mention of an entity on any page links to it through `linkTo()`.
 - Two gates hold the information architecture (`src/lib/ia.mjs`, `scripts/ia-gate.mjs`, run by
   `yarn ia:check` at the end of `verify:build`):

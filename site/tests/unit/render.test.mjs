@@ -44,7 +44,7 @@ const theme = { dark: false, palette: ['#1', '#2', '#3', '#4', '#5', '#6', '#7',
 describe('every route', () => {
   // In batches: one test over every page held its worker for 161 s on the slowest CI runner, past
   // the test's own limit and the one for a worker's answer.
-  const BATCH = 50;
+  const BATCH = 10;
   const batches = Array.from({ length: Math.ceil(s.routes.length / BATCH) }, (_, i) => s.routes.slice(i * BATCH, (i + 1) * BATCH));
   it.each(batches.map((b, i) => [i * BATCH + 1, i * BATCH + b.length, b]))('renders pages %i to %i of the route table, and every internal link resolves', async (_from, _to, batch) => {
     for (const r of batch) {
@@ -208,6 +208,19 @@ describe('components', () => {
     expect(markup).toContain('a: no answer');
   });
 
+  it('draws the relations of a kind, and says how many entities relate to no other', () => {
+    const graph = (names, edges) => html(h(Sections, { specs: [{
+      component: 'graph', id: 'relations', kind: 'recipe', title: 'R', label: 'L',
+      nodes: names.map((n) => ({ id: n, name: n, href: `recipe-${n}.html`, group: 'g' })), edges,
+    }] }));
+    const ab = [{ source: 'a', target: 'b', kind: 'calls' }];
+    expect(graph(['a', 'b'], ab)).toMatch(/data-graph="cytoscape".*href="recipe-a.html"/s);
+    expect(graph(['a', 'b'], ab)).not.toContain('data-alone');
+    expect(graph(['a', 'b', 'c'], ab)).toContain('1 recipe relates to no other and is only in the table.');
+    expect(graph(['a', 'b', 'c', 'd'], ab)).toContain('2 recipes relate to no other and are only in the table.');
+    expect(graph(['a'], [])).toBe('');
+  });
+
   it('renders the Pro primitives', () => {
     expect(html(h(Card, null, 'x'))).not.toContain('<h3');
     expect(html(h(Card, { title: 'T', subtitle: 'S', id: 'i' }, 'x'))).toMatch(/id="i".*<h3.*T.*S/s);
@@ -243,39 +256,7 @@ describe('components', () => {
 });
 
 describe('chart options', () => {
-  it('builds the ego, hop and bar options with links and readable tooltips', () => {
-    const ego = charts.egoOption({
-      nodes: [{ id: 'c', href: 'c.html', center: true, kind: 'host' }, { id: 'n', href: 'n.html', center: false, kind: 'node' }],
-      edges: [{ source: 'c', target: 'n', kind: 'tailnet', cost: 2 }, { source: 'c', target: 'n', kind: 'odd', cost: 3 }],
-    }, theme);
-    expect(ego.series[0].data.map((d) => d.symbol)).toEqual(['circle', 'diamond', undefined, undefined]);
-    expect(ego.tooltip.formatter({ dataType: 'edge', data: { source: 'c', target: 'n', value: 'wire' } })).toBe('c ↔ n: wire');
-    expect(ego.tooltip.formatter({ data: { name: 'c' } })).toBe('c: open its page');
-    expect(charts.egoOption({ nodes: [{ id: 'c', href: 'c.html', center: true, kind: 'host' }], edges: [] }, theme).series[0].data[0].x).toBe(0);
-    // A crowded ring shows no edge names and hides a name that would overlap; a small one shows all.
-    const ringOf = (n) => charts.egoOption({
-      nodes: [{ id: 'c', href: 'c.html', center: true, kind: 'host' }, ...Array.from({ length: n }, (_, i) => ({ id: `n${i}`, href: `n${i}.html`, center: false, kind: 'host' }))],
-      edges: Array.from({ length: n }, (_, i) => ({ source: 'c', target: `n${i}`, kind: 'wire', cost: 1 })),
-    }, theme).series[0];
-    // Whatever the count, no neighbour stands right below the middle, where its name is; each name
-    // is on the side away from the middle, and the ring has one size.
-    for (let n = 1; n <= 20; n += 1) {
-      const all = ringOf(n).data;
-      const marks = all.slice(1, n + 1);
-      expect(marks.filter((d) => Math.abs(d.x) < 1 && d.y > 0)).toEqual([]);
-      expect(marks.map((d) => d.label.position)).toEqual(marks.map((d) => (d.y < -1 ? 'top' : 'bottom')));
-      expect(all.slice(n + 1).map((d) => [d.x, d.y, d.symbolSize, d.href])).toEqual([[-100, -100, 0, undefined], [100, 100, 0, undefined]]);
-    }
-    expect(charts.wrapped('ADR 0002: Monitoring, reporting and alerting on core')).toBe('ADR 0002:\nMonitoring,\nreporting and…');
-    expect(['core', 'split-horizon DNS', 'kube-prometheus-stack', 'Round 1 (2026-12-13)'].map(charts.wrapped)).toEqual(['core', 'split-horizon\nDNS', 'kube-\nprometheus-\nstack', 'Round 1\n(2026-12-13)']);
-    expect([ringOf(16), ringOf(17)].map((x) => [x.edgeLabel.show, x.links[0].label.show, x.labelLayout])).toEqual([[true, true, undefined], [false, false, { hideOverlap: true }]]);
-    // Two centres (a link's ends) sit side by side, never on one spot, inside a wider ring.
-    const pair = charts.egoOption({
-      nodes: [{ id: 'a', href: 'a.html', center: true, kind: 'host' }, { id: 'b', href: 'b.html', center: true, kind: 'host' }, { id: 'n', href: 'n.html', center: false, kind: 'host' }],
-      edges: [{ source: 'a', target: 'n', kind: 'wire', cost: 1 }],
-    }, theme).series[0].data;
-    expect(pair.slice(0, 3).map((d) => d.x)).toEqual([-45, 45, expect.closeTo(0, 6)]);
-    expect(pair[2].y).toBe(-160);
+  it('builds the hop and bar options with links and readable tooltips', () => {
     const hops = charts.hopsOption({ series: [{ name: 'a', hops: [{ name: 'x', rtt_ms: 1, href: null }] }, { name: 'b', hops: Array.from({ length: 8 }, (_, i) => ({ name: `h${i}`, rtt_ms: i, href: null })) }] }, theme);
     expect(hops.xAxis.data).toHaveLength(8);
     expect(hops.xAxis.axisLabel.rotate).toBe(35);
@@ -286,16 +267,5 @@ describe('chart options', () => {
     expect(bars.tooltip.valueFormatter(2)).toBe('2 ms');
     expect(bars.series[0].label.formatter({ value: null })).toBe('');
     expect(bars.series[0].label.formatter({ value: 3 })).toBe('3 ms');
-    const graph = charts.graphOption({
-      nodes: [{ id: 'a', name: 'A', href: 'a.html', group: 'x' }, { id: 'b', name: 'B', href: 'b.html', group: 'y' }, { id: 'c', name: 'C', href: 'c.html', group: 'x' }],
-      edges: [{ source: 'a', target: 'b', kind: 'calls' }],
-    }, theme);
-    expect(graph.legend.data).toEqual(['x', 'y']);
-    expect(graph.series[0].data.map((d) => [d.href, d.category, d.label.show])).toEqual([['a.html', 0, true], ['b.html', 1, true], ['c.html', 0, true]]);
-    expect(graph.series[0].data[0].symbolSize).toBeGreaterThan(graph.series[0].data[2].symbolSize);
-    expect(graph.tooltip.formatter({ dataType: 'edge', data: { source: 'a', target: 'b', value: 'calls' } })).toBe('a → b: calls');
-    expect(graph.tooltip.formatter({ data: { name: 'A' } })).toBe('A: open its page');
-    const big = charts.graphOption({ nodes: Array.from({ length: 60 }, (_, i) => ({ id: `n${i}`, name: `n${i}`, href: 'x.html', group: 'g' })), edges: [] }, theme);
-    expect(big.series[0].data[0].label.show).toBe(false);
   });
 });

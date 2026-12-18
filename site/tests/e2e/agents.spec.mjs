@@ -69,6 +69,7 @@ test.describe('WebMCP', () => {
     await open(page, 'agents.html');
     await expect(page.locator('[data-webmcp-native]')).toContainText('present');
     await reload(page);
+    await page.waitForFunction(() => document.body.dataset.webmcp); // registered after the page is ready
     expect(await page.evaluate(() => window.__registered.length)).toBe(TOOLS.length);
   });
 

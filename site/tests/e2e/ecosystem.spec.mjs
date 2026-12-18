@@ -76,13 +76,17 @@ test.describe('ecosystem on a phone', () => {
     await open(page, 'ecosystem.html');
     await drawn(page, 'eco-graph');
     await expect.poll(edges).toEqual(of(eco.center));
-    // every project stays, and every kind stays in the legend
-    expect(await page.evaluate(() => window.__graphs['eco-graph'].nodes().length)).toBe(g.nodes.length);
+    // only what it relates to is drawn; every project can be chosen, and every kind stays in the legend
+    const near = (name) => [...new Set([name, ...g.edges.filter((e) => e.from === name || e.to === name).flatMap((e) => [e.from, e.to])])].sort();
+    const names = () => page.evaluate(() => window.__graphs['eco-graph'].nodes().sort());
+    expect(await names()).toEqual(near(eco.center));
+    await expect(page.locator('#eco-graph-of option')).toHaveCount(g.nodes.length);
     await expect(page.locator('#eco-graph [data-graph-legend] li')).toHaveCount(g.kinds.length);
     const other = g.nodes.filter((n) => !n.center).sort((a, b) => of(b.name).length - of(a.name).length)[0].name;
     expect(of(other)).not.toEqual(of(eco.center));
     await page.locator(`#eco-graph [data-graph-node="${other}"]`).tap();
     await expect.poll(edges).toEqual(of(other));
+    expect(await names()).toEqual(near(other));
     expect(query(page).get('of')).toBe(other);
     expect(await marked(page, 'eco-graph', 'selected', 'nodes')).toEqual([other]);
     const line = page.locator('#eco-graph [data-graph-one]');

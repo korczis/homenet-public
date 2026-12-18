@@ -31,6 +31,7 @@ audience: developers and CI
 | [`e2e-coverage.mjs`](e2e-coverage.mjs) | Gate the site's own browser code on line coverage from the Playwright suite. |
 | [`ecosystem.mjs`](ecosystem.mjs) | Derive public/ecosystem.json: homenet among the owner's related public repositories, found by scanning the workspace on the owner's Mac (rule project.ecosystem-derived). |
 | [`elk-layout.mjs`](elk-layout.mjs) | Where every node of a GraphSpec (src/lib/graph-spec.mjs) stands, computed by ELK at build time, so the browser downloads no layout engine: the positions ship with the page. |
+| [`elk-worker.mjs`](elk-worker.mjs) | The worker thread src/lib/graph-layout.mjs asks for layouts: a GraphSpec as JSON in, its layouts (or what went wrong) out, then the waiting thread is woken. |
 | [`features.mjs`](features.mjs) | The feature existence matrix and its gate (fleet rule fleet.capability-exists-on-every-surface, project rule project.capability-exists-on-every-surface). |
 | [`figures.mjs`](figures.mjs) | Figures for the public README, rendered at build time from the public data: ECharts server-side rendering (SVG) for charts; graphs are placed by the site's own layouts (ELK for the topology, the rings of ringLayout for the ecosystem) and drawn as plain SVG. |
 | [`flowbite-classes.mjs`](flowbite-classes.mjs) | Write .flowbite-react/class-list.json: the Tailwind classes of exactly the flowbite-react components the app imports, which app/globals.css hands to Tailwind with @source. |
@@ -39,6 +40,7 @@ audience: developers and CI
 | [`leak-gate.mjs`](leak-gate.mjs) | Generic public leak gate: refuse any IPv4 literal, IPv6 literal or MAC address (any of the separators `:` `-` or the dotted xxxx.xxxx.xxxx form). |
 | [`private-readme.mjs`](private-readme.mjs) | The private repository's README "At a glance" section and its figures, derived from the same public data and the same renderers as the public README (ECharts server-side SVG for charts, SVG at ELK's positions for graphs). |
 | [`readme.mjs`](readme.mjs) | Generate the public README.md and its figures (docs/figures/*.svg) from the public data. |
+| [`round-nodes.mjs`](round-nodes.mjs) | A right-angled line from one node of a finished drawing to another, round every node between them, for the links a layout leaves out: the tailnet links of machines that also have a cable (scripts/elk-layout.mjs). |
 | [`serve.mjs`](serve.mjs) | A minimal static server for the static export in out/ (tests and local preview). |
 | [`served.mjs`](served.mjs) | Wait, a bounded number of times, until production serves a given commit (revision.txt). |
 <!-- gen:contents:end -->
