@@ -17,7 +17,7 @@ export function Freshness({ commit }: { commit: string }) {
   }, [commit]);
   if (!live) return null;
   return (
-    <div id="fresh-banner" role="status" className="fixed end-4 bottom-4 z-50 flex items-center gap-3 rounded-lg bg-primary-50 p-4 text-sm text-primary-800 shadow-sm dark:bg-gray-800 dark:text-primary-400">
+    <div id="fresh-banner" role="status" className="fixed end-4 bottom-4 z-50 flex items-center gap-3 rounded-lg bg-primary-50 p-4 text-base sm:text-sm text-primary-800 shadow-sm dark:bg-gray-800 dark:text-primary-400">
       A newer build (<code>{live.slice(0, 7)}</code>) is live. <a href="" className="font-medium underline">Reload</a>
     </div>
   );

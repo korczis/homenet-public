@@ -4,9 +4,9 @@
 // to the file on GitHub, or to plain text when the file is not public), glossary terms linked to
 // their pages at their first mention in each block, and Mermaid blocks kept apart for
 // components/viz/Mermaid.client.tsx. Pure: the caller gives the files, the tree and the glossary.
-import { Marked } from 'marked';
+import { Marked, Renderer } from 'marked';
 import { RAW, blob, tree as folder } from './deploy.mjs';
-import { file, termPattern } from './routes.mjs';
+import { file, firstTerm } from './routes.mjs';
 
 // 'docs/publishing.md' -> 'publishing', 'site/app/README.md' -> 'site-app', 'LICENSE.md' -> 'license'.
 export function docSlug(path) {
@@ -83,15 +83,12 @@ const esc = (s) => s.replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>'
 export function linkTerms(inline, glossary) {
   const done = new Set();
   const split = (t) => {
-    const hits = glossary.filter((g) => !done.has(g.id))
-      .map((g) => ({ g, m: termPattern(g).exec(t.text) })).filter((x) => x.m)
-      .sort((a, b) => a.m.index - b.m.index || b.m[0].length - a.m[0].length);
-    if (!hits.length) return [t];
-    const { g, m } = hits[0];
+    const hit = firstTerm(t.text, glossary, done);
+    if (!hit) return [t];
+    const { term: g, index, word } = hit;
     done.add(g.id);
-    const word = m[0];
-    const before = t.text.slice(0, m.index);
-    const after = { ...t, raw: t.text.slice(m.index + word.length), text: t.text.slice(m.index + word.length) };
+    const before = t.text.slice(0, index);
+    const after = { ...t, raw: t.text.slice(index + word.length), text: t.text.slice(index + word.length) };
     const a = `<a href="${file('term', g.id)}" class="term-link" title="${esc(g.definition)}">${t.escaped ? word : esc(word)}</a>`;
     return [...(before ? [{ ...t, raw: before, text: before }] : []), { type: 'html', raw: a, text: a, block: false }, ...(after.text ? split(after) : [])];
   };
@@ -133,6 +130,11 @@ export function renderDoc(doc, bySource, tree, glossary = []) {
         const inner = this.parser.parseInline(tokens);
         const to = linkTarget(doc.path, href, bySource, tree);
         return to === null ? inner : `<a href="${to}"${t ? ` title="${t}"` : ''}>${inner}</a>`;
+      },
+      // A code block scrolls sideways, so a keyboard must reach it (axe scrollable-region-focusable):
+      // marked's own block, made focusable.
+      code(token) {
+        return Renderer.prototype.code.call(this, token).replace(/^<pre>/, '<pre tabindex="0">');
       },
       image({ href, text }) {
         if (/^[a-z]+:/i.test(href)) return `<img src="${href}" alt="${text}" loading="lazy">`;

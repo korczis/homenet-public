@@ -13,8 +13,14 @@ const VARIANT: Record<Variant, string> = {
   icon: 'text-gray-500 hover:bg-gray-100 hover:text-gray-900 focus:ring-gray-200 dark:text-gray-400 dark:hover:bg-gray-700 dark:hover:text-white dark:focus:ring-gray-700',
   danger: 'gap-1 bg-red-100 text-red-800 hover:bg-red-200 focus:ring-red-300 dark:bg-red-900 dark:text-red-300 dark:hover:bg-red-800 dark:focus:ring-red-800',
 };
+// Below sm: every size is a 44 px tap target with 16 px text (mobile first); sm: and up keep the
+// Pro sizes. An icon button is a 44 px square on a phone.
 const SIZE: Record<Size, string> = {
-  xs: 'px-3 py-1.5 text-xs', sm: 'px-3 py-2 text-sm', md: 'px-5 py-2.5 text-sm', lg: 'px-5 py-3 text-base', icon: 'p-2 text-sm',
+  xs: 'min-h-11 px-3 py-1.5 text-xs sm:min-h-0',
+  sm: 'min-h-11 px-3 py-2 text-base sm:min-h-0 sm:text-sm',
+  md: 'min-h-11 px-5 py-2.5 text-base sm:min-h-0 sm:text-sm',
+  lg: 'min-h-11 px-5 py-3 text-base',
+  icon: 'min-h-11 min-w-11 p-2 text-base sm:min-h-0 sm:min-w-0 sm:text-sm',
 };
 
 type Look = { variant?: Variant; size?: Size };

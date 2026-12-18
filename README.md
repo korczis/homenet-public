@@ -495,6 +495,7 @@ Every folder has a `README.md` with frontmatter (`title`, `description`, `audien
 | [`site/tests/`](site/tests/) | **tests**: Unit tests for the scripts and the model, and end-to-end tests in a real browser. | developers and CI |
 | [`site/tests/e2e/`](site/tests/e2e/) | **e2e**: Playwright tests of every route in a real browser - the shell, every entity page, charts, tables, search, maximize and Escape. | developers and CI |
 | [`site/tests/unit/`](site/tests/unit/) | **unit**: Vitest tests of the model, the route table, every script, and every server component rendered through every route. | developers |
+| [`site/tests/unit/baselines/`](site/tests/unit/baselines/) | **baselines**: The findings the information-architecture gates still tolerate - stub pages and unlinked names - lists that only shrink. | developers |
 
 ## Run it yourself
 

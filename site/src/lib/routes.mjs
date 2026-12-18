@@ -202,6 +202,42 @@ export const termPattern = (t) => new RegExp(`(?<![\\w-])(?:${[t.term, ...t.alia
 // What a reader sees of an entity, the text a term or a recipe is looked for in.
 const said = (e) => `${e.title} ${e.lead} ${e.text}`;
 
+// The first glossary term a text mentions that is not in `done`: the earliest, the longest of two
+// at one place; null when there is none. The one rule for linking terms in prose (here for entity
+// pages, in src/lib/docs.mjs for documents).
+export function firstTerm(text, glossary, done) {
+  const hits = glossary.filter((g) => !done.has(g.id))
+    .map((g) => ({ g, m: termPattern(g).exec(text) })).filter((x) => x.m)
+    .sort((a, b) => a.m.index - b.m.index || b.m[0].length - a.m[0].length);
+  return hits.length ? { term: hits[0].g, index: hits[0].m.index, word: hits[0].m[0] } : null;
+}
+
+// One block of plain text (a lead, a fact) with each glossary term linked at its first mention,
+// as inline content: the text itself when it mentions none. `self` is the id of a term whose page
+// it is on, which never links to itself.
+export function withTerms(text, glossary, self) {
+  const done = new Set(self ? [self] : []);
+  const out = [];
+  let rest = text;
+  for (let hit = firstTerm(rest, glossary, done); hit; hit = firstTerm(rest, glossary, done)) {
+    done.add(hit.term.id);
+    if (hit.index) out.push(rest.slice(0, hit.index));
+    out.push({ link: file('term', hit.term.id), text: hit.word, entity: key('term', hit.term.id), term: true, title: hit.term.definition });
+    rest = rest.slice(hit.index + hit.word.length);
+  }
+  if (!out.length) return text;
+  if (rest) out.push(rest);
+  return out;
+}
+
+// The sections of an entity page with the glossary linked in every fact that is plain text: one
+// fact is one block. Headings, badges, stats, tables and graphs are left as they are.
+export function linkFacts(specs, glossary, self) {
+  return specs.map((s) => (s.component === 'facts'
+    ? { ...s, rows: s.rows.map(([k, v]) => [k, typeof v === 'string' ? withTerms(v, glossary, self) : v]) }
+    : s));
+}
+
 // The terms an entity's text uses, in glossary order (never the entity itself).
 export function termsIn(data, e) {
   return (data.glossary || []).filter((t) => !(e.kind === 'term' && e.id === t.id) && termPattern(t).test(said(e)));

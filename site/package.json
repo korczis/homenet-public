@@ -30,7 +30,8 @@
     "e2e": "rm -rf coverage/e2e && playwright test && node scripts/e2e-coverage.mjs",
     "e2e:production": "node -e \"process.env.BASE_URL || (console.error('e2e:production needs BASE_URL (and EXPECT_COMMIT to pin the commit)'), process.exit(2))\" && playwright test",
     "verify": "yarn verify:build && yarn verify:public && yarn verify:tests",
-    "verify:build": "yarn ecosystem:check && yarn build",
+    "verify:build": "yarn ecosystem:check && yarn build && yarn ia:check",
+    "ia:check": "node scripts/ia-gate.mjs",
     "verify:public": "yarn readme:check && yarn features:check && node scripts/leak-gate.mjs ..",
     "verify:tests": "yarn typecheck && yarn test && yarn e2e"
   },

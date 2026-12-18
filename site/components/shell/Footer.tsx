@@ -3,14 +3,14 @@
 import { blob, REPO_URL } from '../../src/lib/deploy.mjs';
 import { Freshness } from './Freshness.client';
 import type { Nav } from './Sidebar.client';
-import { A } from '../ui/Link';
+import { A, TAP } from '../ui/Link';
 
 function Column({ title, links }: { title: string; links: [string, string][] }) {
   return (
     <div>
       <h2 className="mb-3 text-sm font-semibold uppercase text-gray-900 dark:text-white">{title}</h2>
-      <ul className="space-y-2 text-sm text-gray-500 dark:text-gray-400">
-        {links.map(([t, h]) => <li key={h}><a href={h} className="hover:underline">{t}</a></li>)}
+      <ul className="space-y-2 text-base text-gray-500 sm:text-sm dark:text-gray-400">
+        {links.map(([t, h]) => <li key={h}><a href={h} className={`${TAP} hover:underline`}>{t}</a></li>)}
       </ul>
     </div>
   );
@@ -30,7 +30,7 @@ export function Footer({ nav, built }: { nav: Nav; built: { schema: string; comm
           commit <code data-commit>{built.commit}</code>.{' '}
           <A href={blob('LICENSE.md')} data-licence>General Honest License (GHL)</A>.
         </p>
-        <A href={REPO_URL} className="text-sm">{REPO_URL.replace('https://', '')}</A>
+        <A href={REPO_URL} cta className="text-base sm:text-sm">{REPO_URL.replace('https://', '')}</A>
       </div>
       <Freshness commit={built.commit} />
     </footer>

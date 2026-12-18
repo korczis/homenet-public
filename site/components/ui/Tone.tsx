@@ -21,5 +21,5 @@ const NOTE = {
 };
 
 export function Note({ tone = 'primary', children }: { tone?: keyof typeof NOTE; children: ReactNode }) {
-  return <div className={`rounded-lg p-4 text-sm ${NOTE[tone]}`} role="status">{children}</div>;
+  return <div className={`rounded-lg p-4 text-base sm:text-sm ${NOTE[tone]}`} role="status">{children}</div>;
 }

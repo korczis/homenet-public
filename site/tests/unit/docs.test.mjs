@@ -97,6 +97,10 @@ describe('rendering', () => {
     expect(readme.segments.map((s) => Object.keys(s)[0])).toEqual(['html', 'mermaid', 'html']);
     expect(readme.segments[1].mermaid).toBe('graph LR\n  A --> B');
     expect(readme.segments[2].html).toContain('language-js');
+    // A code block scrolls sideways, so the keyboard reaches it (axe scrollable-region-focusable).
+    expect(readme.segments[2].html).toContain('<pre tabindex="0"><code class="language-js">let x;\n</code></pre>');
+    const plain = d.docsModel([{ path: 'p.md', text: '```\na < b\n```\n' }], new Set(['p.md']))[0].segments[0].html;
+    expect(plain).toBe('<pre tabindex="0"><code>a &lt; b\n</code></pre>\n');
   });
 
   it('drops a row of a generated contents table whose entry is not public, as the export does', () => {

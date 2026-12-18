@@ -400,3 +400,60 @@ describe('a service page: what runs it, what probes it, what can page for it, al
     expect(ob.items.every((it) => it.values.every((v) => v === null))).toBe(true);
   });
 });
+
+describe('glossary terms on entity pages', () => {
+  const glossary = [
+    { id: 'inventory', term: 'inventory', aliases: ['hosts.yaml'], definition: 'The one file.' },
+    { id: 'derived', term: 'derived', aliases: [], definition: 'Built by a script.' },
+    { id: 'derived-file', term: 'derived file', aliases: [], definition: 'A derived output.' },
+  ];
+  const term = (id, word, definition) => ({ link: `term-${id}.html`, text: word, entity: `term:${id}`, term: true, title: definition });
+
+  it('finds the earliest term, the longer of two at one place, and none once all are done', () => {
+    expect(r.firstTerm('a derived file and the inventory', glossary, new Set())).toMatchObject({ term: { id: 'derived-file' }, index: 2, word: 'derived file' });
+    expect(r.firstTerm('a derived file', glossary, new Set(['derived-file']))).toMatchObject({ term: { id: 'derived' }, word: 'derived' });
+    expect(r.firstTerm('nothing here', glossary, new Set())).toBeNull();
+  });
+
+  it('links each term once in a block of text, keeps the text around it, and never a term on its own page', () => {
+    expect(r.withTerms('The inventory is derived from hosts.yaml and the inventory.', glossary)).toEqual([
+      'The ', term('inventory', 'inventory', 'The one file.'), ' is ', term('derived', 'derived', 'Built by a script.'), ' from hosts.yaml and the inventory.',
+    ]);
+    expect(r.withTerms('inventory', glossary)).toEqual([term('inventory', 'inventory', 'The one file.')]);
+    expect(r.withTerms('The inventory, derived.', glossary, 'inventory')).toEqual(['The inventory, ', term('derived', 'derived', 'Built by a script.'), '.']);
+    expect(r.withTerms('Nothing to link.', glossary)).toBe('Nothing to link.');
+  });
+
+  it('links plain-text facts only, and leaves every other section and value as it is', () => {
+    const specs = [
+      { component: 'facts', title: 'Facts', rows: [['Text', 'from the inventory'], ['Link', { link: 'x.html', text: 'inventory' }], ['Number', 3]] },
+      { component: 'badges', title: 'Badges', items: ['inventory'], empty: '' },
+    ];
+    expect(r.linkFacts(specs, glossary)).toEqual([
+      { component: 'facts', title: 'Facts', rows: [['Text', ['from the ', term('inventory', 'inventory', 'The one file.')]], ['Link', { link: 'x.html', text: 'inventory' }], ['Number', 3]] },
+      specs[1],
+    ]);
+  });
+
+  it('renders a term link with its definition and a dotted underline, in a fact and in the lead', async () => {
+    const { Rich } = await import('../../components/sections/Rich.tsx');
+    const { PageHeader } = await import('../../components/shell/PageHeader.tsx');
+    const link = renderToStaticMarkup(h(Rich, { value: r.withTerms('the inventory', glossary) }));
+    expect(link).toContain('href="term-inventory.html"');
+    expect(link).toContain('data-entity="term:inventory"');
+    expect(link).toContain('title="The one file."');
+    expect(link).toContain('term-link underline decoration-dotted');
+    expect(renderToStaticMarkup(h(Rich, { value: { link: 'x.html', text: 'x' } }))).not.toContain('term-link');
+    const head = (p) => renderToStaticMarkup(h(PageHeader, { title: 'T', lead: 'the inventory', crumbs: [], ...p }));
+    expect(head({})).toContain('<p class="mt-2 text-base text-gray-500 dark:text-gray-400" data-lead="true">the inventory</p>');
+    expect(head({ leadTerms: r.withTerms('the inventory', glossary) })).toContain('term-inventory.html');
+  });
+
+  it('links the real glossary on a real entity page: the term page never links to itself', () => {
+    const t = (data.glossary || [])[0];
+    const e = index.get(r.key('term', t.id));
+    const linked = r.linkFacts(r.COMPOSE.term(e, data, index), data.glossary, t.id);
+    const facts = JSON.stringify(linked.filter((s) => s.component === 'facts'));
+    expect(facts).not.toContain(`term-${t.id}.html`);
+  });
+});

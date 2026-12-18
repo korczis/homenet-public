@@ -32,6 +32,16 @@ This is rule `project.every-entity-has-a-page`.
   components. The ego graph, hop charts, bars and the tables with search and sort are client
   components.
 - Every mention of an entity on any page links to it through `linkTo()`.
+- Two gates hold the information architecture (`src/lib/ia.mjs`, `scripts/ia-gate.mjs`, run by
+  `yarn ia:check` at the end of `verify:build`):
+  - **No stub page.** Each page shows at least three non-empty, data-derived sections (facts,
+    stats, badges, tables, graphs, charts; actions do not count).
+  - **Every name is a link.** A badge, label (`dt`, `th`, `td`, `span`, a stat's label) or
+    `h2`/`h3` heading whose whole text names an entity or a collection is a link.
+  - Each gate is held against a baseline in `tests/unit/baselines/` (`stub-pages.json`,
+    `unlinked-mentions.json`) that only shrinks: a new finding is refused, and so is an entry
+    that is no longer found. `node scripts/ia-gate.mjs --write-baseline` rewrites both lists
+    after a slice that fixes some.
 
 ## The related projects, scanned
 
@@ -163,7 +173,8 @@ from static files:
 | `yarn typecheck` | `tsc --noEmit` |
 | `yarn test` | unit tests: 100 % line coverage of `src/`, `scripts/`, `mcp/`, `app/` and every server component |
 | `yarn e2e` | Playwright over the export served under `/homenet-public/`; 100 % line coverage of every client component (run `yarn test` first) |
-| `yarn verify` | the one gate, run by CI as is: `verify:build` (snapshot check, build), `verify:public` (README check, generic leak gate over the repository) and `verify:tests` (typecheck, `yarn test`, `yarn e2e`) |
+| `yarn ia:check` | the information-architecture gates over `out/`: no new stub page, no new unlinked name (baselines in `tests/unit/baselines/`) |
+| `yarn verify` | the one gate, run by CI as is: `verify:build` (snapshot check, build, `ia:check`), `verify:public` (README check, generic leak gate over the repository) and `verify:tests` (typecheck, `yarn test`, `yarn e2e`) |
 | `yarn e2e:production` | the Playwright suite against a served site: needs `BASE_URL`, and `EXPECT_COMMIT` to pin the commit (the `Verify production` job) |
 
 `just site-test` in the private repository runs `verify:build` and `verify:tests`: there

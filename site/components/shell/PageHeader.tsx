@@ -1,19 +1,21 @@
 // The Flowbite Pro page header: breadcrumb (homenet › catalogue › entity), the title with the
-// entity's kind, and the lead. Every page starts with it.
+// entity's kind, and the lead (on an entity page, with its glossary terms linked). Every page
+// starts with it.
 import { pageHref } from '../../src/lib/links.mjs';
 import { ButtonLink } from '../ui/Button';
 import { Icon } from '../ui/Icon';
+import { Rich, type Inline } from '../sections/Rich';
 
 export interface Crumb { title: string; href?: string }
 
-export function PageHeader({ title, lead, crumbs, kindLabel }: { title: string; lead: string; crumbs: Crumb[]; kindLabel?: string }) {
+export function PageHeader({ title, lead, leadTerms, crumbs, kindLabel }: { title: string; lead: string; leadTerms?: Inline; crumbs: Crumb[]; kindLabel?: string }) {
   return (
     <div className="block items-center justify-between border-b border-gray-200 bg-white p-4 sm:flex lg:mt-1.5 dark:border-gray-700 dark:bg-gray-800">
       <div className="mb-1 w-full">
         <nav className="mb-5 flex" aria-label="Breadcrumb">
           <ol className="inline-flex items-center space-x-1 md:space-x-2 rtl:space-x-reverse">
             <li className="inline-flex items-center">
-              <a href={pageHref('overview')} className="inline-flex items-center text-gray-700 hover:text-primary-600 dark:text-gray-300 dark:hover:text-white">
+              <a href={pageHref('overview')} className="inline-flex min-h-11 items-center text-base text-gray-700 hover:text-primary-600 sm:min-h-0 sm:text-sm dark:text-gray-300 dark:hover:text-white">
                 <Icon name="overview" className="me-2.5 h-5 w-5" />homenet
               </a>
             </li>
@@ -22,8 +24,8 @@ export function PageHeader({ title, lead, crumbs, kindLabel }: { title: string; 
                 <div className="flex items-center">
                   <Icon name="chevron" className="h-6 w-6 text-gray-400" />
                   {c.href
-                    ? <a href={c.href} className="ms-1 text-sm font-medium text-gray-700 hover:text-primary-600 md:ms-2 dark:text-gray-300 dark:hover:text-white">{c.title}</a>
-                    : <span className="ms-1 text-sm font-medium text-gray-500 md:ms-2 dark:text-gray-400" aria-current="page">{c.title}</span>}
+                    ? <a href={c.href} className="ms-1 inline-flex min-h-11 items-center text-base font-medium text-gray-700 hover:text-primary-600 sm:min-h-0 sm:text-sm md:ms-2 dark:text-gray-300 dark:hover:text-white">{c.title}</a>
+                    : <span className="ms-1 text-base font-medium text-gray-500 sm:text-sm md:ms-2 dark:text-gray-400" aria-current="page">{c.title}</span>}
                 </div>
               </li>
             ))}
@@ -33,7 +35,7 @@ export function PageHeader({ title, lead, crumbs, kindLabel }: { title: string; 
           {kindLabel ? <span className="me-2 text-base font-medium text-gray-500 dark:text-gray-400" data-kind-label>{kindLabel}</span> : null}
           {title}
         </h1>
-        <p className="mt-2 text-base text-gray-500 dark:text-gray-400">{lead}</p>
+        <p className="mt-2 text-base text-gray-500 dark:text-gray-400" data-lead>{leadTerms === undefined ? lead : <Rich value={leadTerms} />}</p>
       </div>
     </div>
   );

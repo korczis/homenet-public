@@ -16,6 +16,7 @@ Network access is never used: fetches are injected.
 <!-- gen:contents:begin -->
 | Entry | What it is |
 |---|---|
+| [`baselines/`](baselines/README.md) | The findings the information-architecture gates still tolerate - stub pages and unlinked names - lists that only shrink. |
 | [`api.test.mjs`](api.test.mjs) |  |
 | [`browser.test.mjs`](browser.test.mjs) | The browser-only platform files (scripts/browser.mjs): the self-hosted SQLite engine and the offline service worker generated from the export's own file list. |
 | [`build.test.mjs`](build.test.mjs) | The post-export completer: it refuses an export that lacks a page of the route table, and writes every file that is not a page. |
@@ -27,8 +28,10 @@ Network access is never used: fetches are injected.
 | [`ecosystem.test.mjs`](ecosystem.test.mjs) | scripts/ecosystem.mjs: the forge listings, the workspace scan over a fixture tree of real git repositories, the snapshot and its offline check. |
 | [`features.test.mjs`](features.test.mjs) | The feature existence matrix (scripts/features.mjs): the records it reads, each column it judges, the gate's findings and baseline, the committed features.json and every flag of the command line, on fixture trees (fixture()) and on this repository. |
 | [`flowbite-classes.test.mjs`](flowbite-classes.test.mjs) | The Tailwind classes of the flowbite-react components the app imports, without the CLI. |
+| [`graph-labels.test.mjs`](graph-labels.test.mjs) | The relation graphs of the catalogues (rules, recipes, terms) are judged as a reader sees them: each is rendered from the site's own data by ECharts (SVG, server side, the box sizes the page gives it on a desktop and a phone), and no two visible labels may overlap or leave the box. |
 | [`h5bp.test.mjs`](h5bp.test.mjs) | The HTML5 Boilerplate files (src/lib/h5bp.mjs and the app routes that serve them): the web app manifest, the icons, humans.txt and security.txt, all derived from the data and the routes. |
 | [`helpers.mjs`](helpers.mjs) | A minimal public-repository tree in a temporary directory, built from this checkout's public data and folder READMEs, for tests that must not depend on the private-side export. |
+| [`ia.test.mjs`](ia.test.mjs) | The information-architecture gates (src/lib/ia.mjs, scripts/ia-gate.mjs): no new stub page and no new unlinked badge, label or heading, each held against a baseline that only shrinks (tests/unit/baselines/). |
 | [`install.test.mjs`](install.test.mjs) |  |
 | [`leak-gate.test.mjs`](leak-gate.test.mjs) | Address-shaped fixtures are assembled at run time, so this file passes the gate it tests. |
 | [`links.test.mjs`](links.test.mjs) | The one link layer (src/lib/links.mjs): a story page by its id, any other route file checked against the route table (exactly while the build renders, by shape in the browser), an entity's file that throws on a miss, one canonical() on the deployment's address, and no component, library or script that writes an internal address by hand, builds an absolute one on PAGES_URL, or reads an entity's .file directly. |

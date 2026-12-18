@@ -26,6 +26,8 @@ const icon = (name: string) => {
 };
 
 const ON = 'bg-gray-100 dark:bg-gray-700';
+// Every entry is a 44 px tap target (the sidebar is the phone's menu).
+const ITEM = 'min-h-11';
 const HEADING = 'px-2 pt-2 pb-1 text-xs font-semibold uppercase tracking-wide text-gray-500 dark:text-gray-400';
 
 export function AppSidebar({ nav }: { nav: Nav }) {
@@ -46,15 +48,15 @@ export function AppSidebar({ nav }: { nav: Nav }) {
               {heading(g.title)}
               {g.pages.map((p) => (
                 <SidebarItem key={p.id} href={p.file} icon={icon(p.id)} data-nav={p.id} active={active.page === p.id}
-                  aria-current={active.page === p.id ? 'page' : undefined} className={active.page === p.id ? ON : ''}>
+                  aria-current={active.page === p.id ? 'page' : undefined} className={`${ITEM} ${active.page === p.id ? ON : ''}`}>
                   {p.title}
                 </SidebarItem>
               ))}
               {g.pages.some((p) => p.id === 'docs') ? (
-                <SidebarCollapse icon={icon('docs')} label="Every document" open={Boolean(doc)}>
+                <SidebarCollapse icon={icon('docs')} label="Every document" open={Boolean(doc)} className={ITEM}>
                   {(nav.docs || []).map((d) => (
                     <SidebarItem key={d.slug} href={d.file} data-nav-doc={d.slug} aria-current={doc === d ? 'page' : undefined}
-                      className={doc === d ? ON : ''}>
+                      className={`${ITEM} ${doc === d ? ON : ''}`}>
                       {d.title}
                     </SidebarItem>
                   ))}
@@ -64,10 +66,10 @@ export function AppSidebar({ nav }: { nav: Nav }) {
           ))}
           <SidebarItemGroup>
             {heading('Catalogue')}
-            <SidebarCollapse icon={icon('network')} label="Every machine" open={active.kind === 'host'}>
+            <SidebarCollapse icon={icon('network')} label="Every machine" open={active.kind === 'host'} className={ITEM}>
               {nav.hosts.map((h) => (
                 <SidebarItem key={h.id} href={h.file} data-nav-host={h.id} aria-current={active.host === h.id ? 'page' : undefined}
-                  className={active.host === h.id ? ON : ''}>
+                  className={`${ITEM} ${active.host === h.id ? ON : ''}`}>
                   {h.id}
                 </SidebarItem>
               ))}
@@ -75,14 +77,14 @@ export function AppSidebar({ nav }: { nav: Nav }) {
             {nav.kinds.map((k) => (
               <SidebarItem key={k.kind} href={k.index} icon={icon(k.icon)} label={String(k.count)} labelColor="gray"
                 data-nav-kind={k.kind} aria-current={active.catalogue && active.kind === k.kind ? 'page' : undefined}
-                className={active.kind === k.kind ? ON : ''}>
+                className={`${ITEM} ${active.kind === k.kind ? ON : ''}`}>
                 {k.plural}
               </SidebarItem>
             ))}
           </SidebarItemGroup>
           <SidebarItemGroup>
-            <SidebarItem href={REPO_URL} icon={icon('link')}>Source on GitHub</SidebarItem>
-            <SidebarItem href="data/homenet.json" icon={icon('link')}>The data (JSON)</SidebarItem>
+            <SidebarItem href={REPO_URL} icon={icon('link')} className={ITEM}>Source on GitHub</SidebarItem>
+            <SidebarItem href="data/homenet.json" icon={icon('link')} className={ITEM}>The data (JSON)</SidebarItem>
           </SidebarItemGroup>
         </SidebarItems>
       </Sidebar>

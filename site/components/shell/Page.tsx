@@ -5,11 +5,14 @@
 import type { ReactNode } from 'react';
 import { breadcrumbList } from '../../src/lib/seo.mjs';
 import { Body, PageHeader, Pager, type Crumb, type PagerLink } from './PageHeader';
+import type { Inline } from '../sections/Rich';
 
 const ld = (o: object) => ({ __html: JSON.stringify(o).replace(/</g, '\\u003c') });
 
 export interface PageMeta {
   file: string; title: string; lead: string; crumbs: Crumb[]; kindLabel?: string;
+  // The lead as inline content with its glossary terms linked; `lead` stays the plain description.
+  leadTerms?: Inline;
   pager?: { prev: PagerLink | null; next: PagerLink | null }; jsonld: object; header?: boolean;
 }
 
@@ -20,7 +23,7 @@ export function Page({ meta, children }: { meta: PageMeta; children: ReactNode }
     <>
       <script type="application/ld+json" dangerouslySetInnerHTML={ld(meta.jsonld)} />
       {trail ? <script type="application/ld+json" data-breadcrumbs dangerouslySetInnerHTML={ld(trail)} /> : null}
-      {header ? <PageHeader title={meta.title} lead={meta.lead} crumbs={meta.crumbs} kindLabel={meta.kindLabel} /> : null}
+      {header ? <PageHeader title={meta.title} lead={meta.lead} leadTerms={meta.leadTerms} crumbs={meta.crumbs} kindLabel={meta.kindLabel} /> : null}
       <Body>
         {children}
         {meta.pager ? <Pager prev={meta.pager.prev} next={meta.pager.next} /> : null}

@@ -59,7 +59,7 @@ export function Navbar() {
               <span className="sr-only">Open the menu</span>
               <Icon name={open ? 'close' : 'menu'} />
             </Button>
-            <a href={pageHref('overview')} className="me-4 flex items-center md:me-14">
+            <a href={pageHref('overview')} className="me-4 flex min-h-11 items-center md:me-14">
               <span className="me-3 inline-flex h-8 w-8 items-center justify-center rounded-lg bg-primary-700 font-bold text-white">h</span>
               <span className="self-center whitespace-nowrap text-2xl font-semibold dark:text-white">homenet</span>
             </a>

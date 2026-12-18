@@ -13,6 +13,11 @@ icons of the sidebar and the shell; the button group and the accordion item are 
 This is the one place those class lists are written: `tests/unit/ui-layer.test.mjs` refuses
 them anywhere else.
 
+Mobile first: below `sm:` every button is a 44 px tap target with 16 px text, and a link that
+stands alone (`<A cta>`, the `TAP` class: a call to action, a crumb, a footer entry) is 44 px
+tall; a link inside a sentence keeps its line (WCAG 2.5.8 inline exception). Tables, notes and
+stat notes are 16 px on a phone. `tests/e2e/phone.spec.mjs` measures it at 390 px.
+
 ## Contents
 
 <!-- gen:contents:begin -->

@@ -2,6 +2,7 @@
 // section's props and the theme tokens, so the same option is built in the browser and checked
 // in the unit tests. Every mark that has a page carries its href; the layer opens it on click.
 import type { Theme } from '../viz/layer.client';
+import { forceLayout } from './force-layout';
 
 export interface EgoProps {
   nodes: { id: string; href: string; center: boolean; kind: string }[];
@@ -66,27 +67,52 @@ export interface GraphProps {
   edges: { source: string; target: string; kind: string }[];
 }
 
+// At most this many names stay on a relation graph: the hubs (most edges, ties by id) keep theirs,
+// every other name shows when its node is hovered or focused, and ECharts drops a kept name that
+// would still overlap another (labelLayout.hideOverlap, applied once to the precomputed layout).
+export const GRAPH_LABELS = 12;
+// A name longer than this many pixels ends in an ellipsis; the tooltip and its page carry it whole.
+export const GRAPH_LABEL_WIDTH = 150;
+// The least space between two shown names; hideOverlap drops a name that would come closer.
+export const GRAPH_LABEL_GAP = 6;
+
 // A whole kind as one force-directed graph: a node per entity, coloured by its group and sized by
 // its degree, an arrow per relation; dragging and zooming are on, and a click opens the page.
+// The positions come from forceLayout (deterministic) and ECharts fits them to the box with room
+// for the names at the sides, so the overlap rule sees the final picture.
 export function graphOption(props: GraphProps, t: Theme) {
   const groups = [...new Set(props.nodes.map((n) => n.group))].sort();
   const degree = new Map<string, number>();
   for (const e of props.edges) for (const v of [e.source, e.target]) degree.set(v, (degree.get(v) || 0) + 1);
+  const deg = (id: string) => degree.get(id) || 0;
+  const named = new Set([...props.nodes]
+    .filter((n) => deg(n.id) > 0 || props.nodes.length <= GRAPH_LABELS)
+    .sort((a, b) => deg(b.id) - deg(a.id) || a.id.localeCompare(b.id))
+    .slice(0, GRAPH_LABELS)
+    .map((n) => n.id));
+  // The colour and the legend already say the group, so a name drops its `<group>.` prefix,
+  // unless another node's name would then read the same.
+  const cut = (n: GraphProps['nodes'][number]) => (n.name.startsWith(`${n.group}.`) ? n.name.slice(n.group.length + 1) : n.name);
+  const uses = new Map<string, number>();
+  for (const n of props.nodes) uses.set(cut(n), (uses.get(cut(n)) || 0) + 1);
+  const short = (n: GraphProps['nodes'][number]) => (uses.get(cut(n)) === 1 ? cut(n) : n.name);
+  const pos = forceLayout(props.nodes.map((n) => n.id), props.edges);
   return {
     tooltip: { formatter: (p: Tip) => (p.dataType === 'edge' ? `${p.data.source} → ${p.data.target}: ${p.data.value}` : `${p.data.name}: open its page`) },
     legend: { data: groups, bottom: 0, textStyle: { color: t.muted } },
     series: [{
-      type: 'graph', layout: 'force', roam: true, draggable: true, cursor: 'pointer',
-      force: { repulsion: 140, edgeLength: [40, 110], gravity: 0.08 },
+      type: 'graph', layout: 'none', roam: true, draggable: true, cursor: 'pointer',
+      left: '14%', right: '14%', top: 24, bottom: 48,
       categories: groups.map((g, i) => ({ name: g, itemStyle: { color: t.palette[i % t.palette.length] } })),
       data: props.nodes.map((n) => ({
         id: n.id, name: n.name, href: n.href, category: groups.indexOf(n.group),
-        symbolSize: 10 + 4 * Math.sqrt(degree.get(n.id) || 0),
-        label: { show: (degree.get(n.id) || 0) > 0 || props.nodes.length < 50, color: t.ink, fontSize: 11 },
+        x: pos.get(n.id)!.x, y: pos.get(n.id)!.y,
+        symbolSize: 10 + 4 * Math.sqrt(deg(n.id)),
+        label: { show: named.has(n.id), formatter: short(n), color: t.ink, fontSize: 11, width: GRAPH_LABEL_WIDTH, overflow: 'truncate', minMargin: GRAPH_LABEL_GAP },
       })),
       links: props.edges.map((e) => ({ source: e.source, target: e.target, value: e.kind, lineStyle: { color: t.muted, opacity: 0.6, curveness: 0.1 } })),
       edgeSymbol: ['none', 'arrow'], edgeSymbolSize: 6,
-      emphasis: { focus: 'adjacency' }, labelLayout: { hideOverlap: true },
+      emphasis: { focus: 'adjacency', label: { show: true } }, labelLayout: { hideOverlap: true },
     }],
   };
 }

@@ -4,7 +4,7 @@
 // the global search works from the keyboard and the mouse; every entity page as served carries
 // its canonical address, OpenGraph and JSON-LD.
 import { test, expect, ready, save, open, point, data, eco, docs, siteFile, LIVE } from './fixtures.mjs';
-import { KINDS, entities } from '../../src/lib/routes.mjs';
+import { KINDS, entities, withTerms } from '../../src/lib/routes.mjs';
 import { PAGES_URL } from '../../src/lib/deploy.mjs';
 import { headProblems } from '../../scripts/build.mjs';
 
@@ -19,6 +19,26 @@ const index = entities(data, eco, docs);
 // answer 200. Finally every route of the build's own sitemap must have been reached.
 // WALKERS tabs walk at once; each records its coverage as the fixture's page does.
 const WALKERS = 4;
+
+// An entity (not a term) whose lead mentions a glossary term: its page links the term in the lead.
+const withTerm = [...index.values()].find((e) => !['term', 'doc'].includes(e.kind) && Array.isArray(withTerms(e.lead, data.glossary)));
+
+test.describe('glossary terms on an entity page', () => {
+  test('a term in the lead links to its page, with its definition on hover', async ({ page }) => {
+    await open(page, withTerm.file);
+    const term = page.locator('[data-lead] a.term-link').first();
+    const href = await term.getAttribute('href');
+    expect(href).toMatch(/^term-[a-z0-9-]+\.html$/);
+    await expect(term).toHaveAttribute('title', /\S/);
+    await expect(term).toHaveAttribute('data-entity', /^term:/);
+    await expect(term).toHaveCSS('text-decoration-style', 'dotted');
+    await expect(page.locator('h1 a.term-link')).toHaveCount(0);
+    await save(page);
+    await term.click();
+    await expect(page).toHaveURL(new RegExp(`${href}$`));
+    await expect(page.locator('h1')).toBeVisible();
+  });
+});
 
 test.describe('the walk', () => {
   test('every page of the sitemap is reached by following links from the index, and each mounts', async ({ page, context, request, baseURL }) => {

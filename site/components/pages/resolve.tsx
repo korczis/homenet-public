@@ -3,7 +3,7 @@
 // gives the routes; this file says what each kind of route shows. A story page is the
 // component named by its id in STORY; an entity's schema.org type is its kind's `schema`.
 import type { ReactNode } from 'react';
-import { crumbs, KIND, pager } from '../../src/lib/routes.mjs';
+import { crumbs, KIND, pager, withTerms } from '../../src/lib/routes.mjs';
 import { pageById } from '../../src/lib/site.mjs';
 import { canonical, siteUrl } from '../../src/lib/links.mjs';
 import { ogImage } from '../../src/lib/seo.mjs';
@@ -70,6 +70,7 @@ export function resolve(slug: string): { meta: PageMeta; body: ReactNode } {
   return {
     meta: {
       file: e.file, title: e.title, lead: e.lead, crumbs: crumbs(e), kindLabel: KIND[e.kind].label,
+      leadTerms: withTerms(e.lead, s.data.glossary || [], e.kind === 'term' ? e.id : undefined),
       pager: { prev: link(prev), next: link(next) },
       jsonld: { '@context': 'https://schema.org', '@type': KIND[e.kind].schema, name: e.title, description: e.lead, url: canonical(e.file), isPartOf: { '@type': 'WebSite', name: 'homenet', url: siteUrl() } },
     },

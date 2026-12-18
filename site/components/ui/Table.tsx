@@ -7,7 +7,7 @@ import type { HTMLAttributes, ReactNode, TableHTMLAttributes, TdHTMLAttributes }
 export function Table({ head, children, ...rest }: TableHTMLAttributes<HTMLTableElement> & { head: ReactNode[] }) {
   return (
     <div className="relative overflow-x-auto rounded-lg focus-visible:outline-2 focus-visible:outline-primary-700 dark:focus-visible:outline-primary-300" tabIndex={0}>
-      <table className="min-w-full divide-y divide-gray-200 text-left text-sm dark:divide-gray-600" {...rest}>
+      <table className="min-w-full divide-y divide-gray-200 text-left text-base sm:text-sm dark:divide-gray-600" {...rest}>
         <thead className="bg-gray-50 dark:bg-gray-700">
           <tr>
             {head.map((h, i) => (
