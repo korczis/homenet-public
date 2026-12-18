@@ -19,6 +19,11 @@ const index = entities(data, eco, docs);
 // answer 200. Finally every route of the build's own sitemap must have been reached.
 // WALKERS tabs walk at once; each records its coverage as the fixture's page does.
 const WALKERS = 4;
+// The walk's time is derived from the pages it must load, never typed: a fixed bound fell behind
+// the site (300 s held for ~380 pages, then the hosted runner timed out at 445). The budget per
+// page is what one walker needs on a slow hosted runner (2 vCPU), with room; production is slower.
+const PAGE_MS = { build: 6_000, live: 12_000 };
+const walkTimeout = (pages, live) => Math.max(120_000, Math.ceil(pages / WALKERS) * (live ? PAGE_MS.live : PAGE_MS.build));
 
 // An entity (not a term) whose lead mentions a glossary term: its page links the term in the lead.
 const withTerm = [...index.values()].find((e) => !['term', 'doc'].includes(e.kind) && Array.isArray(withTerms(e.lead, data.glossary)));
@@ -42,7 +47,8 @@ test.describe('glossary terms on an entity page', () => {
 
 test.describe('the walk', () => {
   test('every page of the sitemap is reached by following links from the index, and each mounts', async ({ page, context, request, baseURL }) => {
-    test.setTimeout(LIVE ? 900_000 : 300_000);
+    const routesOf = (xml) => [...xml.matchAll(/<loc>([^<]+)<\/loc>/g)].map((m) => m[1].slice(PAGES_URL.length) || 'index.html');
+    test.setTimeout(walkTimeout(routesOf(await (await request.get('sitemap.xml')).text()).length, LIVE));
     const byFile = new Map([...index.values()].map((e) => [e.file, e]));
     const catalogues = new Map(KINDS.map((k) => [k.index, k]));
     const plural = new Map(KINDS.map((k) => [k.kind, k.plural]));
@@ -123,7 +129,7 @@ test.describe('the walk', () => {
     for (const tab of tabs.slice(1)) await save(tab, false);
     expect.soft(problems, 'what the pages reached showed').toEqual([]);
     const sitemap = await (await request.get('sitemap.xml')).text();
-    const routes = [...sitemap.matchAll(/<loc>([^<]+)<\/loc>/g)].map((m) => m[1].slice(PAGES_URL.length) || 'index.html');
+    const routes = routesOf(sitemap);
     expect(routes.length).toBeGreaterThan(KINDS.length);
     expect(routes.filter((f) => !seen.has(f)), 'routes of the sitemap that no link leads to').toEqual([]);
   });

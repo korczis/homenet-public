@@ -4,12 +4,17 @@
 // The owner named "things overlap" a defect (rules.html, 2026-12-18: dozens of names on top of
 // each other at 1440 px); this test fails on that graph option.
 import { describe, expect, it } from 'vitest';
-import * as echarts from 'echarts';
+import { SVGRenderer } from 'echarts/renderers';
 import { DEFAULT_TEXT_WIDTH_MAP } from 'zrender/lib/core/platform.js';
 
 const { site } = await import('../../src/data.ts');
 const { relationGraph, RELATION_KINDS } = await import('../../src/lib/routes.mjs');
 const { graphOption, GRAPH_LABELS, GRAPH_LABEL_GAP } = await import('../../components/sections/charts.ts');
+// The site's own ECharts registry plus the SVG renderer. This server-side reading uses zrender's
+// fallback metric, not the page's font, and passed a build whose names overlapped on production;
+// tests/e2e/graph-labels.spec.mjs reads the drawn chart in a real browser and is the gate.
+const { echarts } = await import('../../components/viz/echarts.client.ts');
+echarts.use([SVGRenderer]);
 
 const theme = { dark: false, palette: ['#1a56db', '#e3a008', '#0e9f6e', '#e02424', '#7e3af2', '#ff5a1f', '#16bdca', '#d61f69'], ink: '#111827', muted: '#6b7280', grid: '#e5e7eb', surface: '#ffffff' };
 // The graph box: h-[32rem] (512 px) inside the page column at 1440 px and at 390 px.

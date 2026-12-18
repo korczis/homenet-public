@@ -1,9 +1,14 @@
 // A deterministic force-directed layout for the relation graphs (Fruchterman and Reingold, 1991):
-// nodes repel, edges pull, a weak gravity keeps loose nodes near the centre, and the step cools
+// nodes repel, edges pull, gravity keeps loose nodes near the centre, and the step cools
 // to zero. It starts from a sunflower spiral in node order, so the same graph always gets the
 // same picture; ECharts then fits the positions to its box (layout 'none'), which its own force
 // layout does not, and its label overlap rule sees the final positions.
 export interface Point { x: number; y: number }
+
+// The pull towards the centre. At 0.1 the loose nodes drifted far out, so fitting the box squeezed
+// the clusters: 52 node pairs of the rules graph sat closer than 14 px on a desktop box. At 0.6
+// none of the three relation graphs has a pair that close (measured on the site's data).
+export const GRAVITY = 0.6;
 
 export function forceLayout(ids: string[], edges: { source: string; target: string }[], iterations = 300): Map<string, Point> {
   const n = ids.length;
@@ -36,8 +41,8 @@ export function forceLayout(ids: string[], edges: { source: string; target: stri
       dx[a] -= ux * f; dy[a] -= uy * f; dx[b] += ux * f; dy[b] += uy * f;
     }
     for (let i = 0; i < n; i++) {
-      dx[i] -= 0.1 * x[i]; // gravity towards the centre
-      dy[i] -= 0.1 * y[i];
+      dx[i] -= GRAVITY * x[i]; // gravity towards the centre
+      dy[i] -= GRAVITY * y[i];
       const len = Math.sqrt(dx[i] * dx[i] + dy[i] * dy[i]);
       const scale = Math.min(len, step) / (len + 1e-12); // never move further than the step
       x[i] += dx[i] * scale;
