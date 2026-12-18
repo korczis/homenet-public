@@ -20,7 +20,11 @@ export default defineConfig({
   reporter: [['list']],
   use: {
     baseURL: live || `http://localhost:${PORT}${BASE_PATH}/`,
-    trace: 'retain-on-failure',
+    // Local and CI runs keep a screenshot of a failure, not a trace of every test: the traces took
+    // 1.5 GB per run (measured 2026-12-18) and are deleted only at its end. To trace a failing
+    // test, run it alone with `--trace on`. Production traces its one retry.
+    trace: live ? 'on-first-retry' : 'off',
+    screenshot: 'only-on-failure',
     // The offline service worker would answer every request of a page once it took over, and
     // page.route() does not see requests a service worker makes: every spec runs without it,
     // and tests/e2e/offline.spec.mjs allows it to test the worker itself.

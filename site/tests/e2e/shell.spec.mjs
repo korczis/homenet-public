@@ -3,7 +3,7 @@
 // layer's refusals, the maximize deep link and the topology graph work with real clicks, keys
 // and wheels (the overview and the theme are in overview.spec.mjs). The same file runs against
 // production with BASE_URL (and EXPECT_COMMIT to pin the served commit).
-import { test, expect, ready, save, open, query, data, servedCommit } from './fixtures.mjs';
+import { test, expect, ready, save, open, drawn, query, data, servedCommit } from './fixtures.mjs';
 import { PAGES } from '../../src/lib/site.mjs';
 
 test.describe('shell', () => {
@@ -116,6 +116,7 @@ test.describe('viz layer', () => {
 test.describe('topology graph', () => {
   test('draws every node, zooms only with Ctrl, restyles with the theme, and chooses a node', async ({ page }) => {
     await open(page, 'network.html');
+    await drawn(page, 'topology');
     const n = await page.evaluate(() => window.__graphs.topology.nodes().length);
     expect(n).toBe(data.hosts.length + 2);
     const box = await page.locator('#topology').boundingBox();
@@ -137,6 +138,8 @@ test.describe('topology graph', () => {
     await page.locator('#theme-toggle').click();
     // On the Network lab a click chooses the machine (its panel and the address); the panel's
     // own link opens its page (network.spec.mjs covers the navigation).
+    // The zoom may have moved the machine out of the box: Fit brings every node back.
+    await page.locator('#topology').getByLabel('Fit the graph').click();
     await page.locator('#topology [data-graph-node="core"]').click();
     await expect(page).toHaveURL(/[?&]node=core(&|$)/);
   });

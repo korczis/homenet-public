@@ -78,7 +78,7 @@ export function RouteFinder({ spec, names, links, kinds, from: from0, to: to0 }:
   return (
     <>
       <Graph id="route" title="Route finder (Dijkstra, as algoglyph runs it)" label="Graph with the cheapest route between two nodes highlighted"
-        height="h-[22rem] sm:h-[26rem]" controls={controls} spec={spec} layouts={LAYOUTS} marks={marks} on={on} />
+        height="h-[26rem] sm:h-[34rem]" controls={controls} spec={spec} layouts={LAYOUTS} marks={marks} on={on} />
       <p id="route-hint" className="-mt-2 text-sm text-gray-500 dark:text-gray-400">
         Click a node on the graph to make it the route&apos;s <b data-pick={pick}>{pick === 'from' ? 'start' : 'end'}</b>; the next click sets the {pick === 'from' ? 'end' : 'start'}. A Ctrl or middle click opens the node&apos;s page; Ctrl + wheel zooms.
       </p>

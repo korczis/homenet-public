@@ -7,7 +7,7 @@ audience: developers changing the landing page
 # components/pages/overview/
 
 `Preview.client.tsx` is the landing page's network preview: every machine and link, a GraphSpec
-drawn by the viz layer's graph component (`../../viz/Graph.client.tsx`, React Flow, laid out
+drawn by the viz layer's graph component (`../../viz/Graph.client.tsx`, Cytoscape.js, laid out
 by ELK at build time), in a layout the reader picks (`?preview=`); clicking a node opens the
 Network page focused on it. The rest of the landing page is static markup in
 `../Overview.tsx`:

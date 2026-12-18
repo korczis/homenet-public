@@ -1,14 +1,14 @@
 // Heavy libraries load on use, in a real browser: every story page (PAGES, the route table's
 // story pages, never a typed list) is opened with its network recorded. Its first load (the
 // scripts its HTML names) stays under the byte budget; a page whose visuals mount no chart and no
-// graph downloads neither ECharts nor React Flow, and a page with them downloads
+// graph downloads neither ECharts nor Cytoscape.js, and a page with them downloads
 // exactly the libraries they are drawn with. ECharts arriving after the theme changed draws once, with the
 // new theme.
 import { test, expect, open, LIVE } from './fixtures.mjs';
 import { PAGES } from '../../src/lib/site.mjs';
 
 // The most JavaScript a page may name in its HTML (its first load, decoded bytes); a library
-// loaded on use (ECharts, React Flow, Mermaid, the SQL engine) is not part of it. Measured
+// loaded on use (ECharts, Cytoscape.js, Mermaid, the SQL engine) is not part of it. Measured
 // 2026-12-17: 821 KB on every page once ECharts (623 KB) and Cytoscape (438 KB) left the first
 // load, 1.9 MB before. Raise it only with the reason in the commit.
 export const FIRST_LOAD_JS = 900_000;
@@ -16,7 +16,7 @@ export const FIRST_LOAD_JS = 900_000;
 // How a library's chunk is recognised in a response body: a name only its own code carries.
 export const LIBRARIES = {
   echarts: (body) => body.includes('registerPreprocessor'),
-  xyflow: (body) => body.includes('react-flow__pane'),
+  cytoscape: (body) => body.includes('__________cytoscape_container'),
 };
 
 // Open a page and record every script response until it is hydrated and the network is idle:

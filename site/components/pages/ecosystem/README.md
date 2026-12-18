@@ -20,6 +20,6 @@ workspace (rule `project.ecosystem-derived`).
 <!-- gen:contents:begin -->
 | Entry | What it is |
 |---|---|
-| [`EcoGraph.client.tsx`](EcoGraph.client.tsx) | The relation graph of the Ecosystem page: homenet in the middle, every related repository on a ring by its distance from it (ringLayout in src/lib/model.mjs, placed by graph-preset.mjs), drawn by the viz layer's graph component. |
+| [`EcoGraph.client.tsx`](EcoGraph.client.tsx) | The relation graph of the Ecosystem page: homenet in the middle, the repositories it touches around it and the rest as a frame, each at its side (ringLayout in src/lib/model.mjs, framed in graph-preset.mjs) and with its whole name, drawn by the viz layer's graph component. |
 | [`Languages.client.tsx`](Languages.client.tsx) | The primary languages of the owner's public repositories, as the forges report them: one horizontal bar per language, drawn by ECharts through the layer. |
 <!-- gen:contents:end -->

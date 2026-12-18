@@ -46,6 +46,9 @@ export function handler(dir, base) {
 
 export function serve({ dir, port, base }) {
   const server = createServer(handler(resolve(dir), base));
+  // Node closes a connection idle for 5 s; a client that reuses it at that moment gets ECONNRESET,
+  // and the walk over every page failed on it. It stays open for longer than any suite runs.
+  server.keepAliveTimeout = 3_600_000;
   return new Promise((ok) => server.listen(port, 'localhost', () => ok(server)));
 }
 

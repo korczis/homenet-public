@@ -1,13 +1,15 @@
 'use client';
-// The relation graph of the Ecosystem page: homenet in the middle, every related repository on a
-// ring by its distance from it (ringLayout in src/lib/model.mjs, placed by graph-preset.mjs),
+// The relation graph of the Ecosystem page: homenet in the middle, the repositories it
+// touches around it and the rest as a frame, each at its side (ringLayout in src/lib/model.mjs,
+// framed in graph-preset.mjs) and with its whole name,
 // drawn by the viz layer's graph component. The relation filter keeps its kinds in the address
 // (?rel=); a click on a repository scrolls to its card and lights it up for a moment (a Ctrl or
-// middle click opens the repository's page).
+// middle click opens the repository's page). A phone shows the relations of one repository at a
+// time, homenet's first; a tap shows another's, and a button leads to its card.
 import { useEffect, useMemo, useState } from 'react';
 import { ringLayout } from '../../../src/lib/model.mjs';
 import { ecoSpec } from '../../../src/lib/graph-spec.mjs';
-import { levels, withPreset } from '../../../src/lib/graph-preset.mjs';
+import { framed, levels, withPreset } from '../../../src/lib/graph-preset.mjs';
 import { Checkbox } from '../../viz/Controls';
 import { Graph, type GraphSpec } from '../../viz/Graph.client';
 import { getState, setState } from '../../viz/url-state.client';
@@ -25,7 +27,8 @@ export function shownSpec(nodes: EcoNode[], edges: EcoEdge[], center: string, al
   const hub = kept.find((n) => n.name === center) ?? kept[0];
   const centres = (hub ? ringLayout(kept.map((n) => n.name), shown, hub.name) : {}) as Record<string, { x: number; y: number }>;
   const spec = ecoSpec({ nodes: kept, edges: shown, kinds: all });
-  return withPreset(spec, centres, levels(kept.map((n) => n.name), spec.edges, hub?.name), { wide: 'compact' }) as GraphSpec;
+  const ranks = levels(kept.map((n) => n.name), spec.edges, hub?.name);
+  return withPreset(spec, centres, ranks, { wide: hub && framed(spec, centres, ranks) }) as GraphSpec;
 }
 
 const RING = ['ring-4', 'ring-primary-300'];
@@ -61,5 +64,5 @@ export function EcoGraph({ center, nodes, edges, kinds, label }: {
       ))}
     </div>
   );
-  return <Graph id="eco-graph" title="Related projects" label={label} height="h-[32rem] lg:h-[44rem]" controls={controls} spec={spec} layout="preset" on={on} />;
+  return <Graph id="eco-graph" title="Related projects" label={label} height="h-[32rem] lg:h-[54rem]" controls={controls} spec={spec} layout="preset" on={on} one={spec.nodes.some((n) => n.id === center) ? center : undefined} />;
 }

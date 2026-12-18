@@ -1,7 +1,7 @@
 // Observability (observability.html) in a real browser: the "break a part" simulator (the
 // layered pipeline, what goes silent, the timeline, play and scrub, the hold), every failure at a
 // glance, the alert rules filtered by severity, and the charts of what is watched.
-import { test, expect, save, open, reload, query, clickNode, marked, point, maximizeAndEscape, toggleTheme, data } from './fixtures.mjs';
+import { test, expect, save, open, drawn, reload, query, clickNode, marked, point, maximizeAndEscape, toggleTheme, data } from './fixtures.mjs';
 import { pipeline, pipelineImpact } from '../../src/lib/model.mjs';
 
 const p = pipeline(data);
@@ -53,6 +53,7 @@ test.describe('observability', () => {
 test.describe('observability pipeline', () => {
   test('breaking a part greys out what goes silent and names who finds out', async ({ page }) => {
     await open(page, 'observability.html');
+    await drawn(page, 'pipeline');
     await expect(page.locator('[data-impact]')).toHaveAttribute('data-impact', 'none');
     await expect(page.locator('#pipeline-timeline')).toHaveCount(0);
     await page.locator('#break').selectOption('prometheus');
@@ -113,10 +114,11 @@ test.describe('observability pipeline', () => {
 
   test('the pipeline graph fills its box: no empty band above or below it', async ({ page }) => {
     await open(page, 'observability.html');
+    await drawn(page, 'pipeline');
     await expect.poll(() => page.evaluate(() => window.__graphs?.pipeline?.nodes().length)).toBe(p.nodes.length);
     const gaps = () => page.evaluate(() => {
       const g = window.__graphs.pipeline;
-      const r = document.querySelector('#pipeline .react-flow').getBoundingClientRect();
+      const r = document.querySelector('#pipeline [data-graph-variant]').getBoundingClientRect();
       const bs = g.nodes().map((n) => g.box(n));
       const [x1, y1] = [Math.min(...bs.map((b) => b.x)), Math.min(...bs.map((b) => b.y))];
       const [x2, y2] = [Math.max(...bs.map((b) => b.x + b.width)), Math.max(...bs.map((b) => b.y + b.height))];

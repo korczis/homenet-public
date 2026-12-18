@@ -7,7 +7,7 @@
 
 // The boxes a node is drawn in: a card (icon, name, role), a compact round icon with its name,
 // or the same on a phone, where a longer name takes more lines of LINE each.
-export const SIZE = { card: [188, 56], compact: [76, 56], phone: [96, 58] };
+export const SIZE = { card: [188, 56], compact: [92, 56], phone: [96, 58] };
 export const LINE = 16;
 // Where an edge meets a compact node: the centre of its round icon, and its radius.
 export const ICON = 18;
@@ -81,6 +81,10 @@ export function levels(ids, edges, root) {
   return out;
 }
 
+// Centres that run left to right, turned to run top to bottom: what followed to the right stands
+// below, and what stood under another stands beside it.
+export const downward = (centres) => Object.fromEntries(Object.entries(centres).map(([id, c]) => [id, { x: c.y, y: c.x }]));
+
 // The layers of an arrangement that runs left to right, each from its top to its bottom.
 export function columns(centres) {
   const by = new Map();
@@ -123,10 +127,11 @@ export const drawn = (n) => [
   { x: n.x, y: n.y + 2 * RADIUS, w: n.w, h: n.h - 2 * RADIUS },
 ];
 
-// Where each label shown on a phone stands: on its edge, as near the middle as it can without
-// covering a node or a label already placed. The box is the 12 px text with its halo, whose
+// Where each label shown between round icons stands: on its edge, as near the middle as it can
+// without covering a node or a label already placed, or beside an edge too short for it. The box is the 12 px text with its halo, whose
 // baseline the renderer draws 4 px above the spot. `shown` is the edges that carry a label now,
 // so a label never gives way to one nobody sees.
+const BY = 6;
 const TRIES = Array.from({ length: 19 }, (_, i) => 0.5 + (i % 2 ? 1 : -1) * Math.ceil(i / 2) * 0.05);
 export function labelSpots(shown, { nodes, edges }) {
   const taken = Object.values(nodes).flatMap(drawn);
@@ -134,11 +139,87 @@ export function labelSpots(shown, { nodes, edges }) {
     const [[x1, y1], [x2, y2]] = edges[id];
     const w = label.length * 6.5 + 8;
     const boxAt = ([x, y]) => ({ x: x - w / 2, y: y - 17, w, h: 18 });
-    const at = TRIES.map((t) => [x1 + (x2 - x1) * t, y1 + (y2 - y1) * t]);
+    const on = TRIES.map((t) => [x1 + (x2 - x1) * t, y1 + (y2 - y1) * t]);
+    const beside = [BY, BY + RADIUS].flatMap((d) => [w / 2 + d, -w / 2 - d]);
+    const at = [0, ...beside].flatMap((dx) => on.map(([x, y]) => [x + dx, y]));
     const spot = at.find((p) => !taken.some((n) => over(boxAt(p), n))) || at[0];
     taken.push(boxAt(spot));
     return [id, spot];
   }));
+}
+
+// How tall each node is under an icon, with all the lines of its name.
+const heights = (spec) => Object.fromEntries(spec.nodes.map((n) => [n.id, SIZE.phone[1] + LINE * (linesOf(n.label) - 1)]));
+
+// Where a line from the icon of `n` towards `p` leaves what the node draws: its round icon, or its
+// name when the line runs through it, so an arrow never ends under a name.
+export function rim(n, p) {
+  const c = [n.x + n.w / 2, n.y + ICON];
+  const [dx, dy] = [p[0] - c[0], p[1] - c[1]];
+  const len = Math.hypot(dx, dy) || 1;
+  // along the line, where it is beside the name and where it is level with it
+  const across = n.w / 2 / Math.abs(dx || 1e-9);
+  const [from, to] = [n.y + 2 * RADIUS - c[1], n.y + n.h - c[1]].map((d) => d / (dy || 1e-9));
+  const t = dy > 0 && from < across ? Math.min(to, across) : RADIUS / len;
+  return [c[0] + dx * Math.min(t, 1), c[1] + dy * Math.min(t, 1)];
+}
+
+// A wide arrangement with every name whole: the first of `ranks` in the middle, the second around
+// it, and the rest as a frame around both, at most COLUMNS wide, each at the side `centres` (a ring
+// layout) put it. Nodes are the phone's, so nothing has to shrink to fit: 31 nodes on one circle
+// need a circle so large that no name on it can be read.
+const COLUMNS = 9;
+const CELL = SIZE.phone[0] + 8;
+export function framed(spec, centres, ranks) {
+  const [[hub], next = [], ...more] = ranks;
+  const [inner, outer] = more.length ? [next, more.flat()] : [[], next];
+  const [w, tall, n] = [SIZE.phone[0], heights(spec), outer.length];
+  const angle = (id) => Math.atan2(centres[id].y - centres[hub].y, centres[id].x - centres[hub].x);
+  const cols = Math.max(1, Math.min(COLUMNS, Math.round(n * 0.3)));
+  const side = Math.max(0, Math.ceil((n - 2 * cols) / 2));
+  const below = Math.max(0, n - cols - 2 * side);
+  const most = Math.max(...Object.values(tall));
+  const row = (count, at) => Array.from({ length: count }, (_, i) => at(i, count));
+  // the places of the frame, clockwise from its top left, as [x, y] from -1 to 1
+  const slots = [
+    ...row(Math.min(n, cols), (i, k) => ({ x: (2 * i + 1) / k - 1, y: -1 })),
+    ...row(side, (i, k) => ({ x: 1, y: (2 * i + 1) / k - 1, row: i })),
+    ...row(below, (i, k) => ({ x: 1 - (2 * i + 1) / k, y: 1 })),
+    ...row(side, (i, k) => ({ x: -1, y: 1 - (2 * i + 1) / k, row: k - 1 - i })),
+  ];
+  // the nodes in the same order, turned until each stands nearest to where its ring had it
+  const byAngle = [...outer].sort((a, b) => angle(a) - angle(b));
+  const off = (a, b) => Math.abs(Math.atan2(Math.sin(a - b), Math.cos(a - b)));
+  const turned = byAngle.map((_, k) => [...byAngle.slice(k), ...byAngle.slice(0, k)]);
+  const cost = (ids) => ids.reduce((sum, id, i) => sum + off(angle(id), Math.atan2(slots[i].y, slots[i].x)), 0);
+  const ids = turned.sort((a, b) => cost(a) - cost(b))[0] || [];
+
+  // the middle: wide enough for the inner ring, whose nodes keep their angles
+  const rowHeight = row(side, (i) => Math.max(...ids.filter((_, k) => slots[k].row === i).map((id) => tall[id])) + GAP / 2);
+  const stacked = rowHeight.reduce((a, b) => a + b, 0);
+  const round = { [hub]: { x: 0, y: 0 }, ...Object.fromEntries(inner.map((id) => [id, { x: Math.cos(angle(id)) * cols * CELL * 0.27, y: Math.sin(angle(id)) * Math.max(stacked, most) * 0.3 }])) };
+  const s = inner.length ? Math.max(1, spread(round, [w, most])) : 1;
+  const reach = (axis) => s * Math.max(...Object.values(round).map((c) => Math.abs(c[axis])));
+  const middle = { w: 2 * reach('x') + w + 2 * GAP, h: Math.max(stacked, 2 * reach('y') + most + 2 * GAP) };
+  const width = Math.max(cols * CELL, middle.w + (side ? 2 * CELL : 0));
+  const top = Math.max(0, ...ids.filter((_, i) => slots[i].y === -1).map((id) => tall[id]));
+  const centre = { x: PAD + width / 2, y: PAD + top + GAP / 2 + middle.h / 2 };
+  const spare = side ? (middle.h - stacked) / side : 0;
+  const nodes = Object.fromEntries([
+    ...Object.entries(round).map(([id, c]) => [id, { x: centre.x + c.x * s - w / 2, y: centre.y + c.y * s - tall[id] / 2 }]),
+    ...ids.map((id, i) => {
+      const { x, y, row: r } = slots[i];
+      if (r === undefined) return [id, { x: centre.x + (x * width) / 2 - w / 2, y: y < 0 ? PAD : centre.y + middle.h / 2 + GAP / 2 }];
+      const above = rowHeight.slice(0, r).reduce((a, b) => a + b + spare, 0);
+      return [id, { x: centre.x + x * (width / 2 - CELL / 2) - w / 2, y: centre.y - middle.h / 2 + above + spare / 2 }];
+    }),
+  ].map(([id, p]) => [id, { x: Math.round(p.x), y: Math.round(p.y), w, h: tall[id] }]));
+  const icon = (b) => [b.x + w / 2, b.y + ICON];
+  const edges = Object.fromEntries(spec.edges.map((e) => {
+    const [a, b] = [nodes[e.source], nodes[e.target]];
+    return [e.id, [rim(a, icon(b)), rim(b, icon(a))].map((p) => p.map((v) => Math.round(v * 10) / 10))];
+  }));
+  return { width: Math.round(width + 2 * PAD), height: Math.max(...Object.values(nodes).map((b) => b.y + b.h)) + PAD, shape: 'phone', nodes, edges };
 }
 
 // The arrangement for a phone: the levels as rows under each other, each centred, `gap` apart,
@@ -147,7 +228,7 @@ export function labelSpots(shown, { nodes, edges }) {
 export function phone(spec, ranks, gap = GAP) {
   const w = SIZE.phone[0];
   const width = PER_ROW * w + (PER_ROW - 1) * BESIDE + 2 * PAD;
-  const tall = Object.fromEntries(spec.nodes.map((n) => [n.id, SIZE.phone[1] + LINE * (linesOf(n.label) - 1)]));
+  const tall = heights(spec);
   const nodes = {};
   let y = PAD;
   for (const ids of ranks.flatMap(split)) {
@@ -166,9 +247,10 @@ export function phone(spec, ranks, gap = GAP) {
   return { width, height: y - gap + PAD, shape: 'phone', nodes, edges };
 }
 
-// A spec with one arrangement, `preset`: cards (or `wide`) in a wide box, `gap` apart, and on a
-// phone the rows `ranks` (`rowGap` apart).
-export const withPreset = (spec, centres, ranks, { wide = 'card', gap = GAP, rowGap = GAP } = {}) => ({
+// A spec with one arrangement, `preset`: cards (or `wide`, an arrangement of its own) in a wide
+// box, `gap` apart, and on a phone the rows `ranks` (`rowGap` apart).
+/** @type {(spec: any, centres: any, ranks: any, how?: { wide?: object, gap?: number, rowGap?: number }) => any} */
+export const withPreset = (spec, centres, ranks, { wide, gap = GAP, rowGap = GAP } = {}) => ({
   ...spec, layout: { ...spec.layout, kind: 'preset' },
-  layouts: { preset: { wide: preset(spec, centres, wide, gap), narrow: phone(spec, ranks, rowGap) } },
+  layouts: { preset: { wide: wide ?? preset(spec, centres, 'card', gap), narrow: phone(spec, ranks, rowGap) } },
 });

@@ -82,6 +82,13 @@ export function siteFile(href, baseURL) {
   return decodeURIComponent(u.pathname.slice(base.pathname.length)) || 'index.html';
 }
 
+// Bring a graph into view and wait until it is drawn: its library loads only when it comes near
+// the viewport (components/viz/Graph.client.tsx).
+export async function drawn(page, graph) {
+  await page.locator(`#${graph}`).scrollIntoViewIfNeeded();
+  await page.waitForFunction((g) => document.getElementById(g).dataset.synced === 'true', graph);
+}
+
 // Click a node of a graph (components/viz/Graph.client.tsx): it is an element on the page, so
 // a plain click reaches it wherever the arrangement put it.
 export async function clickNode(page, graph, id) {

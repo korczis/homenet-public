@@ -13,6 +13,7 @@ describe('static server', () => {
     mkdirSync(join(dir, 'sub'));
     writeFileSync(join(dir, 'sub', 'index.html'), 'sub');
     const server = await serve({ dir, port: 0, base: '/b/' });
+    expect(server.keepAliveTimeout).toBeGreaterThan(600_000); // Node's 5 s reset a reused connection
     // the address it listens on: in a container `localhost` was the IPv6 loopback for the server and
     // the IPv4 one for fetch
     const { address, family, port } = server.address();

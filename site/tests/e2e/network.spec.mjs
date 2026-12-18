@@ -2,7 +2,7 @@
 // algoglyph paths lit on the graph) and the what-if (stop a node, cut a link) recomputed in the
 // browser, checked against an independent run of the same Dijkstra from src/lib/model.mjs.
 import {
-  test, expect, open, reload, query, clickNode, clickEdge, marked, maximizeAndEscape, toggleTheme, data,
+  test, expect, open, drawn, reload, query, clickNode, clickEdge, marked, maximizeAndEscape, toggleTheme, data,
 } from './fixtures.mjs';
 import { nodes, summary, linkKinds, shortestPath, algoglyphPaths } from '../../src/lib/model.mjs';
 
@@ -18,9 +18,7 @@ const losers = (to, stop, cut = []) => data.hosts
   .map((h) => h.name);
 
 // The lab applies the address after hydration; wait until the graph shows it.
-async function settle(page) {
-  await page.waitForFunction(() => document.getElementById('topology')?.dataset.synced === 'true');
-}
+const settle = (page) => drawn(page, 'topology');
 
 async function go(page, path) {
   await open(page, path);
@@ -296,9 +294,9 @@ test.describe('zoom buttons', () => {
   for (const [url, id] of [['network.html', 'topology'], ['network.html?layout=cose', 'topology'], ['tooling.html', 'route'], ['observability.html', 'pipeline'], ['ecosystem.html', 'eco-graph'], ['index.html', 'preview']]) {
     test(`cover no node of ${id} on ${url}`, async ({ page }) => {
       await open(page, url);
-      await page.waitForFunction((g) => document.getElementById(g)?.dataset.synced === 'true', id);
+      await drawn(page, id);
       const under = () => page.evaluate((g) => {
-        const c = document.querySelector(`#${g} .react-flow__controls`).getBoundingClientRect();
+        const c = document.querySelector(`#${g} [data-graph-tools]`).getBoundingClientRect();
         const h = window.__graphs[g];
         return h.nodes().filter((n) => { const b = h.box(n); return b.x < c.right && c.x < b.x + b.width && b.y < c.bottom && c.y < b.y + b.height; });
       }, id);

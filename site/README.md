@@ -11,7 +11,7 @@ The public site of homenet and the generator of the root README. Everything is c
 
 The site is a Next.js 16 static export served by GitHub Pages under `/homenet-public/`. It uses
 the App Router, React 19, TypeScript, Tailwind CSS 4 and flowbite-react 0.12, on the Flowbite
-Pro admin shell. ECharts draws the charts, React Flow the graphs (laid out by ELK at build time) and Mermaid the diagrams.
+Pro admin shell. ECharts draws the charts, Cytoscape.js the graphs (laid out by ELK at build time) and Mermaid the diagrams.
 Every route is exported as the same flat `X.html` the earlier site had. Read
 [`CONVENTIONS.md`](CONVENTIONS.md) before you add or port a page.
 

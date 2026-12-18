@@ -4,7 +4,8 @@
 // arrangement and box shape:
 //
 //   tree  wide    layered, left to right from the root, nodes as cards
-//   rings wide    radial around the root over a spanning tree of every link, compact nodes
+//   rings wide    radial around the root over a spanning tree of every link, flattened to the
+//                 shape of a page's box, compact nodes
 //   force wide    stress majorization over every shaping link (the "physics" of the Network
 //                 lab), compact nodes
 //   all   narrow  rows under each other, so a 390 px phone shows every name unscaled: by
@@ -73,9 +74,24 @@ const OPTIONS = {
   force: { 'elk.algorithm': 'stress', 'elk.stress.desiredEdgeLength': '110', 'elk.spacing.nodeNode': '24' },
 };
 
+// Rings take as much height as width, and a page's box is wider than tall: they are flattened until
+// the closest two nodes over each other are SPACING apart, so the names are drawn larger. Nodes that
+// stand beside each other never limit it.
+const SPACING = 12;
+export function flattened({ nodes, width, height, ...rest }) {
+  const all = Object.values(nodes);
+  let k = 0;
+  all.forEach((a, i) => all.slice(i + 1).forEach((b) => {
+    if (Math.abs(a.x - b.x) < a.w + SPACING) k = Math.max(k, (a.h + SPACING) / Math.abs(a.y - b.y));
+  }));
+  const s = Math.min(1, k || 1);
+  const at = Object.fromEntries(Object.entries(nodes).map(([id, n]) => [id, { ...n, y: n.y * s }]));
+  return { ...rest, nodes: at, width, height: height - Math.max(...all.map((n) => n.y)) * (1 - s) };
+}
+
 // One arrangement: lay out every part, set the parts beside or under each other, then route
 // every edge (ELK's route where it has one, else straight between centres).
-async function arrange(elk, spec, parts, { options, size, across, withEdges }) {
+async function arrange(elk, spec, parts, { options, size, across, withEdges, shaped = (p) => p }) {
   const all = { nodes: {}, edges: {} };
   let offset = 0;
   let width = 0;
@@ -83,7 +99,7 @@ async function arrange(elk, spec, parts, { options, size, across, withEdges }) {
   for (const part of parts) {
     const ids = new Set(part.nodes);
     const own = withEdges(part).filter((e) => ids.has(e.from) && ids.has(e.to));
-    const p = await place(elk, part, own, options, size);
+    const p = shaped(await place(elk, part, own, options, size));
     const [dx, dy] = across ? [offset, 0] : [0, offset];
     for (const [id, n] of Object.entries(p.nodes)) all.nodes[id] = { ...n, x: n.x + dx, y: n.y + dy };
     for (const [id, r] of Object.entries(p.routes)) all.edges[id] = r.map(([x, y]) => [x + dx, y + dy]);
@@ -114,7 +130,7 @@ export async function layout(spec) {
     return { ...e, from: a, to: b };
   });
   const ringParts = spanning(ids, spec.edges, root);
-  const rings = await arrange(elk, spec, ringParts, { options: OPTIONS.rings, size: SIZE.compact, across: true, withEdges: (p) => p.tree });
+  const rings = await arrange(elk, spec, ringParts, { options: OPTIONS.rings, size: SIZE.compact, across: true, withEdges: (p) => p.tree, shaped: flattened });
   const force = await arrange(elk, spec, treeParts, { options: OPTIONS.force, size: SIZE.compact, across: true, withEdges: shapingOf });
   return {
     tree: {

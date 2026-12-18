@@ -1,10 +1,10 @@
 // Tooling (tooling.html) in a real browser: the route finder runs Dijkstra on the chosen
 // endpoints and link kinds, draws the route and its single points of failure on the graph, and
 // picks endpoints from clicks on the graph.
-import { test, expect, open, reload, query, clickNode, marked, maximizeAndEscape, toggleTheme, data } from './fixtures.mjs';
+import { test, expect, open, drawn, reload, query, clickNode, marked, maximizeAndEscape, toggleTheme, data } from './fixtures.mjs';
 import { linkKinds, shortestPath, chokepoints } from '../../src/lib/model.mjs';
 
-const settle = (page) => page.waitForFunction(() => document.getElementById('route')?.dataset.synced === 'true');
+const settle = (page) => drawn(page, 'route');
 
 test.describe('tooling', () => {
   const away = data.hosts.filter((h) => h.attachment === 'tailnet').pop().name;

@@ -212,7 +212,7 @@ function Latest({ site }: { site: Site }) {
   const ports = m.hosts.reduce((n, h) => n + h.services.length, 0);
   return (
     <Card title="Latest measurement" id="latest-measurement" subtitle="Measured, not remembered: what the core saw, with its date and its tools.">
-      <dl className="mb-4 grid grid-cols-2 gap-4">
+      <dl className="mb-4 grid grid-cols-2 gap-4 sm:grid-cols-4">
         <div><dt className={DT}>Measured on</dt><dd className={DD}><time dateTime={m.measured_at} data-measured-at>{m.measured_at}</time></dd></div>
         <div><dt className={DT}>From</dt><dd className={DD} data-vantage><Rich value={linkTo(site.index, 'host', m.vantage)} /></dd></div>
         <div><dt className={DT}>Answered</dt><dd className={DD} data-up>{up} of {m.hosts.length}</dd></div>
@@ -269,12 +269,8 @@ export function Overview({ site }: { site: Site }) {
         <Stat value={s.probes} label="probes" href={pageHref('observability')} note={`${plural(s.agents, 'machine')} send their own metrics; ${s.paging} of them may wake someone up.`} />
         <Stat value={s.adrs} label="decisions" href={pageHref('decisions')} note={`${plural(s.rounds, 'consensus round')} held with independent models and peers; ${s.resolutions} findings acted on.`} />
       </Grid>
-      <div className="grid grid-cols-1 gap-4 xl:grid-cols-3">
-        <div className="min-w-0 xl:col-span-2">
-          <Preview spec={spec} label={`Network graph of ${s.nodes} nodes and ${s.links} links`} />
-        </div>
-        <Latest site={site} />
-      </div>
+      <Preview spec={spec} label={`Network graph of ${s.nodes} nodes and ${s.links} links`} />
+      <Latest site={site} />
       <Card title="What you can do here" subtitle="Every page of the site, each computed from the same public data." id="tasks">
         <div className="grid grid-cols-1 gap-2 sm:grid-cols-2 xl:grid-cols-3">
           {tasks.map((p) => (

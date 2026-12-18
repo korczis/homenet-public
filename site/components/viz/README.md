@@ -1,6 +1,6 @@
 ---
 title: viz
-description: "The viz layer: the one door to ECharts, the one graph component (React Flow, laid out by ELK at build time), the maximizable frame, URL state, Mermaid and the form controls of a view."
+description: "The viz layer: the one door to ECharts, the one graph component (Cytoscape.js, laid out by ELK at build time), the maximizable frame, URL state, Mermaid and the form controls of a view."
 audience: developers drawing a chart, a graph or a diagram
 ---
 
@@ -9,8 +9,8 @@ audience: developers drawing a chart, a graph or a diagram
 - `layer.client.ts`: `ecInit()`, the only place that creates an ECharts instance; the palette,
   theme tokens, motion and the theme watcher. It is light: `ecInit()` loads ECharts
   (`echarts.client.ts`, where the chart types are registered) with `import()` on the first
-  chart, and the graph component loads React Flow the same way, so a page without a chart or
-  a graph downloads neither (`tests/e2e/budget.spec.mjs` holds the first-load byte budget).
+  chart, and the graph component loads Cytoscape.js when a graph comes near the viewport, so a
+  page without a chart or a graph downloads neither (`tests/e2e/budget.spec.mjs` holds the first-load byte budget).
 - `Graph.client.tsx`: the one graph component (rule `project.viz-one-layer`). It draws a
   GraphSpec (`src/lib/graph-spec.mjs`: nodes, edges, groups, link kinds, layout hint, built
   from the public data) with the positions ELK computed at build time
@@ -19,11 +19,15 @@ audience: developers drawing a chart, a graph or a diagram
   view marks nodes and edges by id and hears clicks on a node, an edge and the background. On a
   phone every arrangement is rows from the top down (`phone()` in `graph-preset.mjs`), in a box
   as tall as they are, so each name is whole and at least 12 px
-  (`tests/e2e/phone-graphs.spec.mjs` opens every view and every layout at 390 px). `RENDERERS` names the library that draws it: today `flow`
-  (`flow/FlowGraph.client.tsx`, React Flow), loaded with `import()` when a graph mounts. Its
+  (`tests/e2e/phone-graphs.spec.mjs` opens every view and every layout at 390 and 1440 px; on the
+  desktop a view gives its graph a box tall and wide enough, never smaller cards). A graph with
+  too many links for a phone names a node in `one`: there only that node's links are drawn, and
+  a tap shows another's (`?of=`; the related repositories). `RENDERERS` names the library that draws it: today
+  `cytoscape` (`cytoscape/CytoscapeGraph.client.tsx`), loaded with `import()` when a graph comes
+  near the viewport; a load that fails is said, and the list of nodes and links is shown. Its
   test handle `window.__graphs[id]` is renderer-neutral (`library`, `layout`, `variant`,
   `nodes()`, `edges()`, `box(id)`, `marked(mark)`, `labelled()`, `edgePoint(id)`, `empty()`,
-  `zoom()`). Every graph of the site is drawn by it: the landing page's network, the Network
+  `zoom()`, `pan()`). Every graph of the site is drawn by it: the landing page's network, the Network
   lab, the route finder, the monitoring pipeline and the related repositories.
 - `use-echart.client.ts`: the hook that mounts a chart into a frame's box and redraws it with
   the theme.
@@ -38,7 +42,7 @@ audience: developers drawing a chart, a graph or a diagram
 <!-- gen:contents:begin -->
 | Entry | What it is |
 |---|---|
-| [`flow/`](flow/README.md) | The React Flow renderer of the graph component; loaded with import() when a graph mounts. |
+| [`cytoscape/`](cytoscape/README.md) | The Cytoscape.js renderer of the graph component; loaded with import() when a graph comes near the viewport. |
 | [`Controls.tsx`](Controls.tsx) | The parameters of a view, in the Flowbite form style: a labelled select and a checkbox. |
 | [`echarts.client.ts`](echarts.client.ts) | ECharts itself, with exactly the charts and components the site uses. |
 | [`Frame.client.tsx`](Frame.client.tsx) | The maximizable frame around every visual (the layer's job, never a chart's): a Pro card with a toolbar (title, the view's parameters, maximize) and the box the visual draws into. |

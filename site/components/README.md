@@ -16,7 +16,7 @@ time and gated by the unit suite. See [`../CONVENTIONS.md`](../CONVENTIONS.md).
 | [`pages/`](pages/) | one body per story page, the catalogue and entity pages, and the route resolver |
 | [`sections/`](sections/) | the data-driven sections an entity page is composed of |
 | [`ui/`](ui/) | Flowbite Pro primitives: card, stat, badge, note, icon |
-| [`viz/`](viz/) | the viz layer: ECharts, the one graph component (React Flow), the maximizable frame, URL state, Mermaid, controls |
+| [`viz/`](viz/) | the viz layer: ECharts, the one graph component (Cytoscape.js), the maximizable frame, URL state, Mermaid, controls |
 
 ## Contents
 
@@ -28,6 +28,6 @@ time and gated by the unit suite. See [`../CONVENTIONS.md`](../CONVENTIONS.md).
 | [`sections/`](sections/README.md) | The data-driven sections an entity page is composed of: facts, stats, badges, actions, tables, the ego graph, hop charts and bars. |
 | [`shell/`](shell/README.md) | The Flowbite Pro admin shell: navbar with search and theme toggle, sidebar drawer, page header with breadcrumb, pager, footer and freshness banner. |
 | [`ui/`](ui/README.md) | Flowbite Pro primitives: card, grid, stat card, badge, note, button, button group, table, link, accordion and the icon set. |
-| [`viz/`](viz/README.md) | The viz layer: the one door to ECharts, the one graph component (React Flow, laid out by ELK at build time), the maximizable frame, URL state, Mermaid and the form controls of a view. |
+| [`viz/`](viz/README.md) | The viz layer: the one door to ECharts, the one graph component (Cytoscape.js, laid out by ELK at build time), the maximizable frame, URL state, Mermaid and the form controls of a view. |
 | [`webmcp/`](webmcp/README.md) | The browser side of the one tool registry - WebMCP registration, the in-page tool runtime and the self-hosted SQLite engine. |
 <!-- gen:contents:end -->

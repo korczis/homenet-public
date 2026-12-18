@@ -5,7 +5,7 @@ import { describe, expect, it } from 'vitest';
 import { readFileSync } from 'node:fs';
 import { graphSpec, ROLE_LOOK, KIND_LOOK, OVERLAY_KIND } from '../../src/lib/graph-spec.mjs';
 import { withLayouts } from '../../src/lib/graph-layout.mjs';
-import { layout, main, spanning, SIZE } from '../../scripts/elk-layout.mjs';
+import { flattened, layout, main, spanning, SIZE } from '../../scripts/elk-layout.mjs';
 import { readData, rootOf } from '../../src/lib/source.mjs';
 import { roleNoun } from '../../src/lib/site.mjs';
 
@@ -97,6 +97,18 @@ describe('the layouts ELK gives a spec', () => {
     expect(l.tree.wide.nodes.gw.w).toBe(SIZE.card[0]);
     expect([l.rings.wide.shape, l.force.wide.shape]).toEqual(['compact', 'compact']);
     for (const v of Object.values(l)) expect(v.narrow.shape).toBe('phone');
+  });
+
+  it('flattens rings until the closest two nodes over each other are 12 px apart, and no more', () => {
+    const box = (x, y) => ({ x, y, w: 92, h: 56 });
+    const tall = { nodes: { a: box(0, 0), b: box(0, 136), c: box(200, 10), d: box(0, 272) }, routes: {}, width: 292, height: 328 };
+    const flat = flattened(tall);
+    expect(Object.values(flat.nodes).map((n) => n.y)).toEqual([0, 68, 5, 136]);
+    expect([flat.width, flat.height]).toEqual([292, 192]);
+    expect(flat.routes).toBe(tall.routes);
+    // nodes already close, or none over another, stay where they are
+    expect(flattened({ nodes: { a: box(0, 0), b: box(0, 60) }, width: 92, height: 116 }).nodes.b.y).toBe(60);
+    expect(flattened({ nodes: { a: box(0, 0), b: box(200, 40) }, width: 292, height: 96 }).height).toBe(96);
   });
 
   it('starts the tree at the root, sets the part it does not reach under it, and joins compact nodes at their icons', async () => {

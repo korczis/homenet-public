@@ -411,7 +411,7 @@ flowchart TB
 
 ## Every thing has its own page
 
-The site derives one page per entity of the data (663 in all) and links it from every place that names it; each kind has a searchable, sortable catalogue, and a global search (`/`) reaches any of them.
+The site derives one page per entity of the data (664 in all) and links it from every place that names it; each kind has a searchable, sortable catalogue, and a global search (`/`) reaches any of them.
 
 ![Pages per kind](docs/figures/catalogue.svg)
 
@@ -457,7 +457,7 @@ flowchart LR
 ```
 
 - **Data**: `public/homenet.json` (schema `homenet.public/v1`) is exported by the private repository after its own leak gate passes: before every sync it scans the exact public tree for its real private words. The private words themselves are never published, not even hashed: a hash of a short word is found by a dictionary. This repository's CI keeps the generic check: no IPv4, IPv6 or MAC address anywhere.
-- **Site**: a [Next.js](https://nextjs.org) static export (React, TypeScript), with [Flowbite](https://flowbite.com) on Tailwind for the shell, [React Flow](https://reactflow.dev) for graphs (laid out by [ELK](https://eclipse.dev/elk/) at build time), [Apache ECharts](https://echarts.apache.org) for charts, [Mermaid](https://mermaid.js.org) for diagrams, [marked](https://marked.js.org) for Markdown and [sql.js](https://sql.js.org) for SQL in the browser. Every view keeps its parameters in the address and can be maximized (Escape restores).
+- **Site**: a [Next.js](https://nextjs.org) static export (React, TypeScript), with [Flowbite](https://flowbite.com) on Tailwind for the shell, [Cytoscape.js](https://js.cytoscape.org) for graphs (laid out by [ELK](https://eclipse.dev/elk/) at build time), [Apache ECharts](https://echarts.apache.org) for charts, [Mermaid](https://mermaid.js.org) for diagrams, [marked](https://marked.js.org) for Markdown and [sql.js](https://sql.js.org) for SQL in the browser. Every view keeps its parameters in the address and can be maximized (Escape restores).
 - **Figures in this README** are rendered at build time by ECharts (server-side SVG) and, for graphs, as SVG at the positions ELK computes for the site; `yarn readme:check` fails CI when one is stale.
 - **Automation**: every push rebuilds, gates, tests and deploys, then a Playwright run checks the live site at the deployed commit. The ecosystem snapshot refreshes itself daily.
 
@@ -492,8 +492,8 @@ Every folder has a `README.md` with frontmatter (`title`, `description`, `audien
 | [`site/components/sections/`](site/components/sections/) | **sections**: The data-driven sections an entity page is composed of: facts, stats, badges, actions, tables, the ego graph, hop charts and bars. | developers adding a kind of section or a fact to a page |
 | [`site/components/shell/`](site/components/shell/) | **shell**: The Flowbite Pro admin shell: navbar with search and theme toggle, sidebar drawer, page header with breadcrumb, pager, footer and freshness banner. | developers changing the chrome around every page |
 | [`site/components/ui/`](site/components/ui/) | **ui**: Flowbite Pro primitives: card, grid, stat card, badge, note, button, button group, table, link, accordion and the icon set. | developers building a page |
-| [`site/components/viz/`](site/components/viz/) | **viz**: The viz layer: the one door to ECharts, the one graph component (React Flow, laid out by ELK at build time), the maximizable frame, URL state, Mermaid and the form controls of a view. | developers drawing a chart, a graph or a diagram |
-| [`site/components/viz/flow/`](site/components/viz/flow/) | **flow**: The React Flow renderer of the graph component; loaded with import() when a graph mounts. | developers changing how a graph is drawn |
+| [`site/components/viz/`](site/components/viz/) | **viz**: The viz layer: the one door to ECharts, the one graph component (Cytoscape.js, laid out by ELK at build time), the maximizable frame, URL state, Mermaid and the form controls of a view. | developers drawing a chart, a graph or a diagram |
+| [`site/components/viz/cytoscape/`](site/components/viz/cytoscape/) | **cytoscape**: The Cytoscape.js renderer of the graph component; loaded with import() when a graph comes near the viewport. | developers changing how a graph is drawn |
 | [`site/components/webmcp/`](site/components/webmcp/) | **webmcp**: The browser side of the one tool registry - WebMCP registration, the in-page tool runtime and the self-hosted SQLite engine. | developers changing the tools agents call |
 | [`site/mcp/`](site/mcp/) | **mcp**: A stdio MCP server that answers questions about homenet from the public data. | AI agents and the developers who register them |
 | [`site/scripts/`](site/scripts/) | **scripts**: Build, README and figures, leak gate, ecosystem refresh, public export, local server and production wait. | developers and CI |

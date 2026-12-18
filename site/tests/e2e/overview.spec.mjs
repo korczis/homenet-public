@@ -2,10 +2,10 @@
 // build label and the install line with its copy button; the three demos open their simulators
 // on the scenario they describe; the numbers and the latest measurement come from the data; the
 // "what you can do here" cards and the catalogue map come from the route table; the network
-// preview draws every machine as a card (React Flow through the viz layer's graph component),
+// preview draws every machine as a card (Cytoscape.js through the viz layer's graph component),
 // fits its box on a desktop and a phone, keeps its layout in the address, maximizes, and opens
 // the Network page focused on a clicked node; the theme survives a reload; a 390 px phone gets one column.
-import { test, expect, ready, save, open, reload, query, maximizeAndEscape, toggleTheme, data } from './fixtures.mjs';
+import { test, expect, ready, save, open, drawn, marked, reload, query, maximizeAndEscape, toggleTheme, data } from './fixtures.mjs';
 import { pageHref } from '../../src/lib/links.mjs';
 import { KINDS, RELATION_KINDS, entities, hubs } from '../../src/lib/routes.mjs';
 import { summary } from '../../src/lib/model.mjs';
@@ -74,7 +74,7 @@ test.describe('overview', () => {
     await net.click();
     await page.waitForURL(/network\.html\?(stop|cut)=/);
     await ready(page);
-    await page.waitForFunction(() => document.getElementById('topology')?.dataset.synced === 'true');
+    await drawn(page, 'topology');
     expect(lost).toBeGreaterThan(0);
     await expect(page.locator('#whatif-table [data-status*="no-internet"]')).toHaveCount(lost);
     // the DNS simulator: the resolver the card takes down is down in the simulator
@@ -126,8 +126,9 @@ test.describe('overview', () => {
 
   test('the network preview draws every machine as a card, keeps its layout in the address, maximizes and opens a node', async ({ page }) => {
     await open(page, '');
+    await drawn(page, 'preview');
     await expect.poll(async () => (await graph(page))?.nodes.length).toBe(s.nodes);
-    expect(await graph(page)).toMatchObject({ library: 'xyflow', layout: 'tree', variant: 'wide', edges: data.links.length });
+    expect(await graph(page)).toMatchObject({ library: 'cytoscape', layout: 'tree', variant: 'wide', edges: data.links.length });
     await expect(page.locator('#preview [data-graph-node]')).toHaveCount(s.nodes);
     const name = data.hosts[0].name;
     const card = page.locator(`#preview [data-graph-node="${name}"]`);
@@ -137,7 +138,7 @@ test.describe('overview', () => {
     await expect.poll(() => outside(page)).toEqual([]);
     // pointing at a node lights its links
     await card.hover();
-    await expect.poll(() => page.locator('#preview .react-flow__edge path[style*="opacity: 1"]').count()).toBeGreaterThan(0);
+    await expect.poll(() => marked(page, 'preview', 'lit', 'edges')).not.toEqual([]);
     await card.focus();
     await page.locator('#preview-layout').focus();
     // the theme redraws the edges and the legend in its palette
@@ -158,6 +159,7 @@ test.describe('overview', () => {
     await page.goto(page.url().replace(/(\?.*)?$/, '?preview=nonsense'));
     await ready(page);
     await expect(page.locator('#preview-layout')).toHaveValue('tree');
+    await drawn(page, 'preview');
     await save(page);
     await page.locator(`#preview [data-graph-node="${name}"]`).click();
     await page.waitForURL(new RegExp(`network\\.html\\?node=${name}$`));
@@ -167,10 +169,11 @@ test.describe('overview', () => {
   test('on a 390 px phone the preview shows every node unclipped, as compact nodes, without zoom buttons', async ({ page }) => {
     await page.setViewportSize({ width: 390, height: 844 });
     await open(page, '');
+    await drawn(page, 'preview');
     await expect.poll(async () => (await graph(page))?.variant).toBe('narrow');
     await page.locator('#preview').scrollIntoViewIfNeeded();
     await expect.poll(() => outside(page)).toEqual([]);
-    await expect(page.locator('#preview .react-flow__controls')).toHaveCount(0);
+    await expect(page.locator('#preview [data-graph-tools]')).toHaveCount(0);
     // a name stays readable: its line is drawn at least 12 px tall (16 px unscaled)
     const smallest = await page.locator('#preview [data-graph-label]').evaluateAll((els) => Math.min(...els.map((e) => e.getBoundingClientRect().height)));
     expect(smallest).toBeGreaterThan(12);

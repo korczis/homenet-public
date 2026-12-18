@@ -8,6 +8,10 @@ import { KINDS, entities, withTerms } from '../../src/lib/routes.mjs';
 import { PAGES_URL } from '../../src/lib/deploy.mjs';
 import { headProblems } from '../../scripts/build.mjs';
 
+// No trace, not even of a retry on production: the walk's grew to 1.9 GB over 740 pages (measured
+// 2026-12-18), and the walk names every page that fails and why.
+test.use({ trace: 'off' });
+
 const index = entities(data, eco, docs);
 
 // The walk, as a reader moves: from the served index, follow every link of every page reached
@@ -19,6 +23,9 @@ const index = entities(data, eco, docs);
 // answer 200. Finally every route of the build's own sitemap must have been reached.
 // WALKERS tabs walk at once; each records its coverage as the fixture's page does.
 const WALKERS = 4;
+// A tab keeps the memory and the coverage of every page it showed, so a walk in four tabs slowed
+// from 220 pages a minute to 5 (measured 2026-12-18). Each tab is replaced after this many pages.
+const TAB_PAGES = 20;
 // The walk's time is derived from the pages it must load, never typed: a fixed bound fell behind
 // the site (300 s held for ~380 pages, then the hosted runner timed out at 445). The budget per
 // page is what one walker needs on a slow hosted runner (2 vCPU), with room; production is slower.
@@ -46,7 +53,7 @@ test.describe('glossary terms on an entity page', () => {
 });
 
 test.describe('the walk', () => {
-  test('every page of the sitemap is reached by following links from the index, and each mounts', async ({ page, context, request, baseURL }) => {
+  test('every page of the sitemap is reached by following links from the index, and each mounts', async ({ context, request, baseURL }) => {
     const routesOf = (xml) => [...xml.matchAll(/<loc>([^<]+)<\/loc>/g)].map((m) => m[1].slice(PAGES_URL.length) || 'index.html');
     test.setTimeout(walkTimeout(routesOf(await (await request.get('sitemap.xml')).text()).length, LIVE));
     const byFile = new Map([...index.values()].map((e) => [e.file, e]));
@@ -98,16 +105,37 @@ test.describe('the walk', () => {
       }
     }
 
-    async function walker(tab) {
-      for (;;) {
+    // a tab of the walk fails it on a console error or an uncaught exception as the fixture's page
+    // does, and saves its coverage the same way
+    async function freshTab() {
+      const tab = await context.newPage();
+      tab.on('pageerror', (err) => problems.push(`${tab.walking}: ${err}`));
+      tab.on('console', (m) => { if (m.type() === 'error') problems.push(`${tab.walking}: ${m.text()}`); });
+      if (!LIVE) await tab.coverage.startJSCoverage({ resetOnNavigation: false });
+      return tab;
+    }
+    async function leave(tab) {
+      await save(tab, false);
+      await tab.close();
+    }
+
+    async function walker() {
+      let tab = await freshTab();
+      for (let visits = 0; ; ) {
         const file = queue.shift();
         if (file === undefined) {
-          if (!busy) return;
+          if (!busy) return leave(tab);
           await new Promise((ok) => setTimeout(ok, 25));
           continue;
         }
         busy += 1;
         try {
+          if (visits === TAB_PAGES) {
+            await leave(tab);
+            tab = await freshTab();
+            visits = 0;
+          }
+          visits += 1;
           await visit(tab, file);
         } finally {
           busy -= 1;
@@ -115,18 +143,7 @@ test.describe('the walk', () => {
       }
     }
 
-    // the fixture's page is one tab; the others fail the walk on a console error or an uncaught
-    // exception as it does, and save their coverage the same way
-    const tabs = [page];
-    for (let i = 1; i < WALKERS; i += 1) {
-      const tab = await context.newPage();
-      tab.on('pageerror', (err) => problems.push(`${tab.walking}: ${err}`));
-      tab.on('console', (m) => { if (m.type() === 'error') problems.push(`${tab.walking}: ${m.text()}`); });
-      if (!LIVE) await tab.coverage.startJSCoverage({ resetOnNavigation: false });
-      tabs.push(tab);
-    }
-    await Promise.all(tabs.map(walker));
-    for (const tab of tabs.slice(1)) await save(tab, false);
+    await Promise.all(Array.from({ length: WALKERS }, walker));
     expect.soft(problems, 'what the pages reached showed').toEqual([]);
     const sitemap = await (await request.get('sitemap.xml')).text();
     const routes = routesOf(sitemap);

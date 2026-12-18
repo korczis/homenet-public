@@ -14,7 +14,7 @@ import { h5bpFiles, iconElement } from '../src/lib/h5bp.mjs';
 
 const SITE = resolve(fileURLToPath(new URL('..', import.meta.url)));
 const pkg = JSON.parse(await import('node:fs').then((fs) => fs.readFileSync(join(SITE, 'package.json'), 'utf8')));
-export const COMPONENTS = ['next', 'react', 'flowbite-react', 'echarts', '@xyflow/react', 'elkjs', 'mermaid'];
+export const COMPONENTS = ['next', 'react', 'flowbite-react', 'echarts', 'cytoscape', 'elkjs', 'mermaid'];
 
 export async function png(px) {
   return Buffer.from(await new ImageResponse(iconElement(px), { width: px, height: px }).arrayBuffer());

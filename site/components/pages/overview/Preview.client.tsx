@@ -11,7 +11,7 @@ const LAYOUTS: [string, string][] = [['tree', 'Tree'], ['rings', 'Rings']];
 
 export function Preview({ spec, label }: { spec: GraphSpec; label: string }) {
   return (
-    <Graph id="preview" title="The network, live" label={label} spec={spec} layouts={LAYOUTS}
+    <Graph id="preview" title="The network, live" label={label} spec={spec} layouts={LAYOUTS} height="h-[26rem] sm:h-[34rem]"
       controls={<A href={pageHref('network')} data-preview-open className="text-sm">Open the Network page</A>} />
   );
 }

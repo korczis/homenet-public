@@ -1,7 +1,8 @@
 // One viz layer: a chart, graph or diagram library is imported in components/viz/ only, so the
 // library that draws a view changes in one place (rule project.viz-one-layer). Browser code
 // (components/, app/, src/) is checked line by line; build scripts that render README figures on
-// the server (scripts/) are not browser code. A listed exception names its file and line and the
+// the server (scripts/) are not browser code. A node graph is drawn by Cytoscape.js alone: no
+// other graph library is a dependency. A listed exception names its file and line and the
 // slice that removes it, and leaves the list when it is gone (the list only shrinks).
 import { describe, expect, it } from 'vitest';
 import { readdirSync, readFileSync, statSync } from 'node:fs';
@@ -29,7 +30,18 @@ export function imports(path, text) {
   return text.split('\n').flatMap((line, i) => (IMPORT.test(line) && !/^\s*\/\//.test(line) ? [`${path}:${i + 1}`] : []));
 }
 
+// Graph libraries the site left or never chose (owner, 2026-12-18: Cytoscape.js with ELK everywhere).
+const OTHERS = /^(@xyflow\/|reactflow$|react-flow|sigma$|vis-network$|@antv\/g6$|cytoscape-elk$)/;
+export const otherGraphLibraries = (pkg) => Object.keys({ ...pkg.dependencies, ...pkg.devDependencies }).filter((d) => OTHERS.test(d));
+
 describe('one viz layer (components/viz/)', () => {
+  it('depends on one library for node graphs', () => {
+    const pkg = JSON.parse(readFileSync(join(SITE, 'package.json'), 'utf8'));
+    expect(pkg.dependencies).toHaveProperty('cytoscape');
+    expect(otherGraphLibraries(pkg)).toEqual([]);
+    expect(otherGraphLibraries({ dependencies: { '@xyflow/react': '13.1.0', echarts: '6' }, devDependencies: { 'cytoscape-elk': '2' } })).toEqual(['@xyflow/react', 'cytoscape-elk']);
+  });
+
   it('no browser code outside components/viz/ imports a chart, graph or diagram library', () => {
     const files = ['components', 'app', 'src'].flatMap((d) => walk(join(SITE, d)));
     expect(files.length).toBeGreaterThan(20);

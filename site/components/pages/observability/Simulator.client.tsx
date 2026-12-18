@@ -101,7 +101,7 @@ export function Simulator({ p, spec, options }: { p: Pipeline; spec: GraphSpec; 
       <div className="xl:col-span-2" style={{ '--graph-aspect': aspect } as CSSProperties}>
         <Graph id="pipeline" title="Break a part and see who finds out" controls={controls} spec={spec} layout="preset" marks={marks} on={on}
           label="Graph of the monitoring pipeline; a chosen failure marks what breaks, what goes silent and the way the page travels"
-          height="aspect-(--graph-aspect) max-h-[30rem] min-h-[16rem]">
+          height="aspect-(--graph-aspect) max-h-[42rem] min-h-[16rem]">
           <ul>{p.nodes.map((n) => <li key={n.id}>{n.label} on {n.host}: {n.text}</li>)}</ul>
         </Graph>
       </div>

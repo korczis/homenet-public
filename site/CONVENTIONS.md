@@ -33,7 +33,7 @@ The rules here are enforced by `yarn test`, `yarn build`, `yarn e2e` and their c
 | Shared section components | `components/sections/` | server, with `*.client.tsx` parts |
 | The shell | `components/shell/` | server, with `*.client.tsx` parts |
 | Pro primitives (card, stat, badge, note, icon, button, button group, table, link, accordion) | `components/ui/` | server, with `*.client.tsx` parts |
-| The viz layer (ECharts, the React Flow graph component, frames, URL state, controls) | `components/viz/` | client utilities |
+| The viz layer (ECharts, the Cytoscape.js graph component, frames, URL state, controls) | `components/viz/` | client utilities |
 | Pure model and derivations (Node and browser) | `src/lib/*.mjs` | plain ES modules, no build step |
 
 - One folder per page: `components/pages/network/` belongs to the Network page only. Files
@@ -72,9 +72,9 @@ The rules here are enforced by `yarn test`, `yarn build`, `yarn e2e` and their c
 
 ## The viz layer
 
-- Heavy libraries load on use. ECharts and React Flow are never imported statically: the
-  layer loads them with `import()` when the first chart or graph of a page mounts, so a page
-  without one does not download them. `tests/e2e/budget.spec.mjs` records the network of a page
+- Heavy libraries load on use. ECharts and Cytoscape.js are never imported statically: the
+  layer loads them with `import()` when the first chart of a page mounts, or when a graph comes
+  near the viewport, so a page without one does not download them. `tests/e2e/budget.spec.mjs` records the network of a page
   without a chart (neither library, and its JavaScript under the first-load budget) and of
   pages with one (the library loads and the chart mounts). A new heavy library follows the
   same pattern; Mermaid already does (`Mermaid.client.tsx`).
