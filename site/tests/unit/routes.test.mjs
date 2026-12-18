@@ -457,3 +457,111 @@ describe('glossary terms on entity pages', () => {
     expect(facts).not.toContain(`term-${t.id}.html`);
   });
 });
+
+describe('detailed pages for links, link kinds, roles and open ports, all derived', () => {
+  const nonEmpty = (specs) => specs.filter((s) => {
+    const items = s.rows || s.items || s.series || s.nodes;
+    return !Array.isArray(items) || items.length > 0;
+  });
+  const links = (specs) => JSON.stringify(specs);
+
+  it('gives every page of the four kinds at least five derived sections', () => {
+    for (const e of index.values()) {
+      if (!['link', 'kind', 'role', 'port'].includes(e.kind)) continue;
+      expect(nonEmpty(r.COMPOSE[e.kind](e, data, index, eco)).length, e.file).toBeGreaterThanOrEqual(5);
+    }
+  });
+
+  it('a link page links both ends and their roles, draws both neighbourhoods and says what is lost without it', () => {
+    const l = data.links.find((x) => x.from === 'switch-ap' && x.to === 'core');
+    const specs = r.COMPOSE.link(index.get(r.key('link', m.linkId(l))), data, index, eco);
+    const ego = specs.find((s) => s.component === 'ego');
+    expect(ego.title).toBe('Around its two ends');
+    expect(ego.nodes.filter((n) => n.center).map((n) => n.id).sort()).toEqual(['core', 'switch-ap']);
+    expect(new Set(ego.edges.map((x) => [x.source, x.target].sort().join('--'))).size).toBe(ego.edges.length);
+    const facts = section(specs, 'Facts').rows;
+    expect(r.plain(facts.find(([k]) => k === 'Roles of its ends')[1])).toBe('switch-ap ↔ server');
+    const lost = section(specs, 'Without this link').rows.map((row) => row.map(r.plain));
+    expect(lost.find((row) => row[0] === 'core')).toEqual(['core', 'cost 3 → cost 6', 'unchanged']);
+    expect(links(specs)).toContain('"entity":"role:server"');
+    const bars = specs.find((s) => s.component === 'bars');
+    expect(bars.title).toMatch(new RegExp(`measured from ${data.measured.vantage} on ${data.measured.measured_at}$`));
+  });
+
+  it('a link to a virtual node names the node, and a link no path crosses changes nothing', () => {
+    const l = data.links.find((x) => x.from === 'internet');
+    const specs = r.COMPOSE.link(index.get(r.key('link', m.linkId(l))), data, index, eco);
+    expect(r.plain(section(specs, 'Facts').rows.find(([k]) => k === 'Roles of its ends')[1])).toMatch(/^virtual node ↔ /);
+    const side = { ...data, links: [...data.links, { from: 'nas', to: 'desktop', kind: 'wire', cost: 50 }] };
+    const si = r.entities(side, eco, docs);
+    const quiet = r.COMPOSE.link(si.get(r.key('link', 'nas--desktop')), side, si, eco);
+    expect(section(quiet, 'Without this link').rows).toEqual([]);
+    expect(section(quiet, 'Shortest paths over this link').rows).toEqual([]);
+  });
+
+  it('links a stat whose label is a glossary term to the term', () => {
+    const t = data.glossary.find((g) => g.term === 'routing cost');
+    expect(r.termHref(data, index, 'Routing Cost')).toBe(index.get(r.key('term', t.id)).file);
+    expect(r.termHref(data, index, 'no such word')).toBe(undefined);
+    expect(r.termHref({ ...data, glossary: undefined }, index, 'routing cost')).toBe(undefined);
+    const l = data.links[0];
+    expect(r.COMPOSE.link(index.get(r.key('link', m.linkId(l))), data, index, eco)[0].items[0].href).toBe(index.get(r.key('term', t.id)).file);
+  });
+
+  it('reads a lost way, another path at the same cost and an unchanged one', () => {
+    const p = (path, cost) => ({ path, cost });
+    expect(r.change(p(['a', 'b'], 2), p(['a', 'b'], 2))).toBe('unchanged');
+    expect(r.change(p(['a', 'b'], 2), p(['a', 'c', 'b'], 2))).toBe('another path, cost 2');
+    expect(r.change(p(['a', 'b'], 2), null)).toBe('cost 2 → lost');
+    expect(r.change(null, null)).toBe('unchanged');
+    const cutOff = r.lossWithout(data, data.links.filter((l) => l.from === 'internet').map(m.linkId));
+    expect(cutOff.length).toBe(data.hosts.length);
+    expect(cutOff.every((x) => x.after.out === null)).toBe(true);
+    const inland = { ...data, links: data.links.filter((l) => l.from !== 'internet' && l.to !== 'internet') };
+    expect(r.lossWithout(inland, []).length).toBe(0);
+    expect(r.lossWithout(inland, inland.links.map(m.linkId)).every((x) => x.before.out === null)).toBe(true);
+  });
+
+  it('a link kind lists its links with the paths over each, draws what it joins and compares every kind', () => {
+    const kind = data.links[0].kind;
+    const specs = r.COMPOSE.kind(index.get(r.key('kind', kind)), data, index, eco);
+    expect(section(specs, `Every ${kind} link`).rows.length).toBe(data.links.filter((l) => l.kind === kind).length);
+    const graph = specs.find((s) => s.component === 'graph');
+    expect(graph.id).toBe('joins');
+    expect(graph.nodes.every((n) => n.href.endsWith('.html'))).toBe(true);
+    const compared = section(specs, 'Every link kind, compared').rows;
+    expect(compared.length).toBe(m.linkKinds(data).length);
+    expect(compared.find((row) => r.plain(row[0]) === kind)[0]).toEqual({ b: kind });
+  });
+
+  it('a role lists its machines, their services, their links by kind and the rules that can fire for them', () => {
+    const specs = r.COMPOSE.role(index.get(r.key('role', 'server')), data, index, eco);
+    const servers = data.hosts.filter((h) => h.role === 'server');
+    expect(section(specs, 'Machines in this role').rows.length).toBe(servers.length);
+    expect(section(specs, 'Services they run').items.map(r.plain)).toEqual([...new Set(servers.flatMap((h) => h.services || []))].sort());
+    const rules = section(specs, 'Alert rules that can fire for them').rows;
+    for (const row of rules) expect(r.plain(row[2]).length).toBeGreaterThan(0);
+    expect(specs.find((s) => s.component === 'graph').id).toBe('role-links');
+    const bare = r.COMPOSE.role(index.get(r.key('role', 'switch')), data, index, eco);
+    expect(section(bare, 'Services they run').items).toEqual([]);
+  });
+
+  it('an open port names who answers, what measured it, and the probes and rules that touch it', () => {
+    const ssh = r.COMPOSE.port(index.get(r.key('port', '22')), data, index, eco);
+    const facts = ssh.find((s) => /^Measured from /.test(s.title || ''));
+    expect(facts.title).toBe(`Measured from ${data.measured.vantage} on ${data.measured.measured_at}`);
+    expect(r.plain(facts.rows.find(([k]) => k === 'Source')[1])).toMatch(/nmap/);
+    expect(section(ssh, 'Blackbox probes and alert rules that touch it').rows.map((row) => r.plain(row[0]))).toEqual(['core-ssh-lan', 'core-ssh-tailnet']);
+    const machines = section(ssh, 'Machines that answer on it').rows;
+    expect(machines.every((row) => row[0].entity && row[1].entity && row[1].entity.startsWith('role:'))).toBe(true);
+    const rare = r.COMPOSE.port(index.get(r.key('port', '9001')), data, index, eco);
+    expect(section(rare, 'Blackbox probes and alert rules that touch it').rows).toEqual([]);
+  });
+
+  it('draws no measured bars where nothing was measured', () => {
+    const bare = { ...data, measured: { ...data.measured, hosts: data.measured.hosts.slice(0, 1) } };
+    const bi = r.entities(bare, eco, docs);
+    const quiet = data.links.find((l) => ![l.from, l.to].includes(bare.measured.hosts[0].name) && data.hosts.some((h) => h.name === l.from));
+    expect(r.COMPOSE.link(bi.get(r.key('link', m.linkId(quiet))), bare, bi, eco).some((s) => s.component === 'bars')).toBe(false);
+  });
+});

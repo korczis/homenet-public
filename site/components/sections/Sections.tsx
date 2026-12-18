@@ -33,8 +33,8 @@ export function Facts({ title, rows }: { title: string; rows: [string, Inline][]
   );
 }
 
-export function Stats({ items }: { items: { value: ReactNode; label: string }[] }) {
-  return <Grid cols="sm:grid-cols-2 xl:grid-cols-4">{items.map((s) => <Stat key={s.label} value={s.value} label={s.label} />)}</Grid>;
+export function Stats({ items }: { items: { value: ReactNode; label: string; href?: string }[] }) {
+  return <Grid cols="sm:grid-cols-2 xl:grid-cols-4">{items.map((s) => <Stat key={s.label} value={s.value} label={s.label} href={s.href} />)}</Grid>;
 }
 
 export function Badges({ title, items, empty }: { title: string; items: Inline[]; empty: string }) {

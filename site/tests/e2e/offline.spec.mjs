@@ -7,6 +7,7 @@
 // this one allows them. Two tests run the export behind a server of their own that can fail a
 // file or serve the worker of a second build.
 import { createServer } from 'node:http';
+import { existsSync, readFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { test, expect, open, ready, save, data, LIVE } from './fixtures.mjs';
 import { handler } from '../../scripts/serve.mjs';
@@ -14,6 +15,12 @@ import { BASE_PATH } from '../../src/lib/deploy.mjs';
 
 const OUT = join(import.meta.dirname, '../../out');
 const WASM = 'vendor/sqljs/sql-wasm-browser.wasm';
+// How long the worker may take to save a build, derived from what it saves (the FILES of the
+// generated sw.js), never typed: fixed bounds fell behind the site (90 s for an install, 5 s for
+// the second build's note, which failed at about 450 pages on a loaded machine).
+const saved = (sw) => JSON.parse(/const FILES = (\[.*?\]);/.exec(sw)[1]).length;
+const SW = join(OUT, 'sw.js');
+const SAVE_MS = Math.max(30_000, (existsSync(SW) ? saved(readFileSync(SW, 'utf8')) : 0) * 200);
 
 // The export behind a server whose answers a test can change: fail some files, or serve another
 // worker script in place of sw.js.
@@ -60,9 +67,9 @@ test.describe('offline', () => {
   test.skip(LIVE, 'a production run does not take the network away');
 
   test('once the worker has saved the build, pages, data and SQL work offline', async ({ page, context }) => {
-    test.setTimeout(120_000);
+    test.setTimeout(SAVE_MS + 60_000); // one save, then the SQL engine and the pages offline
     await open(page, '');
-    await page.waitForFunction(() => document.body.dataset.offline === 'ready', null, { timeout: 90_000 });
+    await page.waitForFunction(() => document.body.dataset.offline === 'ready', null, { timeout: SAVE_MS });
     await expect.poll(() => page.evaluate(() => Boolean(navigator.serviceWorker.controller))).toBe(true);
     // the installer is saved; the SQL engine is not, until the console's first visit
     expect(await cached(page, 'install.sh')).toBe(true);
@@ -87,13 +94,13 @@ test.describe('offline', () => {
   });
 
   test('a second build replaces the first: its own cache, the old one deleted, the reader told', async ({ page }) => {
-    test.setTimeout(120_000);
+    test.setTimeout(3 * SAVE_MS + 60_000); // two saves and the old cache's deletion
     const site = await serveExport();
     try {
       await save(page);
       await page.goto(site.url);
       await ready(page);
-      await page.waitForFunction(() => document.body.dataset.offline === 'ready', null, { timeout: 90_000 });
+      await page.waitForFunction(() => document.body.dataset.offline === 'ready', null, { timeout: SAVE_MS });
       await expect.poll(() => page.evaluate(() => Boolean(navigator.serviceWorker.controller))).toBe(true);
       const [first] = await cacheNames(page);
       // named after the build's commit; 'unknown' when built outside git with no SITE_COMMIT
@@ -102,8 +109,8 @@ test.describe('offline', () => {
       const sw = await (await page.request.get(`${site.url}sw.js`)).text();
       site.state.sw = sw.replace(first, 'homenet-second-build');
       await page.evaluate(async () => (await navigator.serviceWorker.getRegistration()).update());
-      await expect(page.locator('#offline-note')).toContainText('A newer build of the site has been saved');
-      await expect.poll(() => cacheNames(page), { timeout: 60_000 }).toEqual(['homenet-second-build']);
+      await expect(page.locator('#offline-note')).toContainText('A newer build of the site has been saved', { timeout: SAVE_MS });
+      await expect.poll(() => cacheNames(page), { timeout: SAVE_MS }).toEqual(['homenet-second-build']);
       await save(page);
       await page.locator('#offline-note button').click();
       await ready(page);
@@ -114,14 +121,14 @@ test.describe('offline', () => {
   });
 
   test('a file the worker cannot save is reported, and the rest is saved anyway', async ({ page }) => {
-    test.setTimeout(120_000);
+    test.setTimeout(SAVE_MS + 60_000); // one save, with a file refused
     const site = await serveExport();
     site.state.fail.add('llms.txt');
     try {
       await save(page);
       await page.goto(site.url);
       await ready(page);
-      await page.waitForFunction(() => document.body.dataset.offline === 'ready', null, { timeout: 90_000 });
+      await page.waitForFunction(() => document.body.dataset.offline === 'ready', null, { timeout: SAVE_MS });
       await expect(page.locator('#offline-note')).toContainText('1 of');
       await expect(page.locator('#offline-note')).toContainText('could not be saved for offline use');
       expect(await page.evaluate(() => document.body.dataset.offlineMissing)).toBe('1');

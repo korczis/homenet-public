@@ -256,6 +256,13 @@ describe('graph and chart options', () => {
     expect(ego.tooltip.formatter({ dataType: 'edge', data: { source: 'c', target: 'n', value: 'wire' } })).toBe('c ↔ n: wire');
     expect(ego.tooltip.formatter({ data: { name: 'c' } })).toBe('c: open its page');
     expect(charts.egoOption({ nodes: [{ id: 'c', href: 'c.html', center: true, kind: 'host' }], edges: [] }, theme).series[0].data[0].x).toBe(0);
+    // Two centres (a link's ends) sit side by side, never on one spot, inside a wider ring.
+    const pair = charts.egoOption({
+      nodes: [{ id: 'a', href: 'a.html', center: true, kind: 'host' }, { id: 'b', href: 'b.html', center: true, kind: 'host' }, { id: 'n', href: 'n.html', center: false, kind: 'host' }],
+      edges: [{ source: 'a', target: 'n', kind: 'wire', cost: 1 }],
+    }, theme).series[0].data;
+    expect(pair.map((d) => d.x)).toEqual([-45, 45, expect.closeTo(0, 6)]);
+    expect(pair[2].y).toBe(-160);
     const hops = charts.hopsOption({ series: [{ name: 'a', hops: [{ name: 'x', rtt_ms: 1, href: null }] }, { name: 'b', hops: Array.from({ length: 8 }, (_, i) => ({ name: `h${i}`, rtt_ms: i, href: null })) }] }, theme);
     expect(hops.xAxis.data).toHaveLength(8);
     expect(hops.xAxis.axisLabel.rotate).toBe(35);

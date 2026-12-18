@@ -14,13 +14,17 @@ export interface BarsProps { items: { name: string; href: string; values: (numbe
 
 type Tip = { dataType?: string; data: { source?: string; target?: string; value?: string; name?: string } };
 
-// The neighbourhood of one node: the centre in the middle, its neighbours on a ring.
+// The neighbourhood of one node, or of several (a link's two ends): the centres side by side in
+// the middle, their neighbours on a ring wide enough to hold them.
 export function egoOption(props: EgoProps, t: Theme) {
   const ring = props.nodes.filter((n) => !n.center);
+  const centres = props.nodes.filter((n) => n.center);
+  const radius = 100 + 60 * Math.max(centres.length - 1, 0);
   const nodes = props.nodes.map((n) => {
     const a = (2 * Math.PI * ring.indexOf(n)) / Math.max(ring.length, 1) - Math.PI / 2;
+    const cx = (centres.indexOf(n) - (centres.length - 1) / 2) * 90;
     return {
-      id: n.id, name: n.id, href: n.href, x: n.center ? 0 : Math.cos(a) * 100, y: n.center ? 0 : Math.sin(a) * 100,
+      id: n.id, name: n.id, href: n.href, x: n.center ? cx : Math.cos(a) * radius, y: n.center ? 0 : Math.sin(a) * radius,
       symbolSize: n.center ? 52 : 34, symbol: n.kind === 'node' ? 'diamond' : 'circle',
       itemStyle: { color: n.center ? t.palette[0] : t.palette[2], borderColor: t.surface, borderWidth: 2 },
       label: { show: true, color: t.ink, position: n.center ? 'inside' : 'bottom', fontWeight: n.center ? 'bold' : 'normal' },

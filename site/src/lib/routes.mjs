@@ -16,7 +16,7 @@
 //   { up: boolean, text }                      a measured state
 import {
   KIND_TEXT, ROLE_TEXT, neighbours, alertRules, alertsFor, algoglyphPaths, positioning, linkKinds, linkId,
-  measuredOf, nodes, plural, watches, dnsAnswer,
+  measuredOf, nodes, plural, watches, dnsAnswer, shortestPath,
 } from './model.mjs';
 // links.mjs imports this module too; the cycle is safe because neither reads the other at load.
 import { pageHref } from './links.mjs';
@@ -389,17 +389,80 @@ export function counts(index) {
 const L = (index, kind, id, text) => linkTo(index, kind, id, text);
 const vertex = (data, index, name) => L(index, vertexKind(data, name), name);
 
-function ego(data, index, center) {
-  const ns = neighbours(data, center);
+// The neighbourhood of one vertex, or of several at once (a link's two ends): each centre, its
+// neighbours and every link between a centre and a neighbour, each link once.
+function ego(data, index, center, title = 'Neighbourhood') {
+  const centers = [].concat(center);
+  const edges = new Map();
+  for (const c of centers) for (const n of neighbours(data, c)) {
+    const id = [c, n.name].sort().join('--');
+    if (!edges.has(id)) edges.set(id, { source: c, target: n.name, kind: n.kind, cost: n.cost });
+  }
+  const names = [...centers, ...[...edges.values()].map((x) => x.target)].filter((v, i, a) => a.indexOf(v) === i);
   return {
     component: 'ego',
-    title: 'Neighbourhood',
-    label: `Graph of ${center} and its ${ns.length} neighbours`,
-    nodes: [center, ...ns.map((n) => n.name)].filter((v, i, a) => a.indexOf(v) === i).map((n) => ({
-      id: n, href: index.get(key(vertexKind(data, n), n)).file, center: n === center, kind: vertexKind(data, n),
+    title,
+    label: `Graph of ${centers.join(' and ')} and ${plural(names.length - centers.length, 'neighbour')}`,
+    nodes: names.map((n) => ({
+      id: n, href: index.get(key(vertexKind(data, n), n)).file, center: centers.includes(n), kind: vertexKind(data, n),
     })),
-    edges: ns.map((n) => ({ source: center, target: n.name, kind: n.kind, cost: n.cost })),
+    edges: [...edges.values()],
   };
+}
+
+// The part of the network some links make: their vertices (each linked, grouped by role or
+// kind) and the links themselves, drawn by the relation graph of components/sections.
+function subgraph(data, index, links, { id, title, label }) {
+  const names = [...new Set(links.flatMap((l) => [l.from, l.to]))].sort();
+  const groupOf = (n) => (data.hosts.find((h) => h.name === n) || { role: vertexKind(data, n) }).role;
+  return {
+    component: 'graph', id, title, label,
+    nodes: names.map((n) => ({ id: n, name: n, href: index.get(key(vertexKind(data, n), n)).file, group: groupOf(n) })),
+    edges: links.map((l) => ({ source: l.from, target: l.to, kind: l.kind })),
+  };
+}
+
+// The measured round-trip time to some machines, LAN and tailnet side by side: what the core saw,
+// with its date in the title (never the vantage itself, which measures 0). None when nothing was
+// measured for them.
+function rttBars(data, index, names, what) {
+  const v = data.measured;
+  const avg = (p) => (p && p.loss < 1 && p.rtt_ms ? p.rtt_ms.avg : null);
+  const items = names.filter((n) => n !== v.vantage).map((n) => [n, measuredOf(data, n)]).filter(([, m]) => m)
+    .map(([n, m]) => ({ name: n, href: index.get(key('host', n)).file, values: [avg(m.lan), avg(m.tailnet)] }));
+  if (!items.length) return [];
+  return [{ component: 'bars', id: 'rtt', title: `Round-trip time to ${what}, measured from ${v.vantage} on ${v.measured_at}`, label: `Bars of average round-trip time to ${what}, over the LAN and the tailnet`, unit: ' ms', series: ['LAN', 'tailnet'], items }];
+}
+
+// The shortest paths (algoglyph's, from data.paths) that cross a link, either way.
+const pathsOver = (data, l) => algoglyphPaths(data).routes.filter((r) => r.path.some((v, i) => (v === l.from && r.path[i + 1] === l.to) || (v === l.to && r.path[i + 1] === l.from)));
+
+// What every machine loses when some links are gone: its way out (to the internet) and its way to
+// the nearest other DNS resolver, before and after; only the machines whose way changes.
+export function lossWithout(data, cut) {
+  const after = { ...data, links: data.links.filter((l) => !cut.includes(linkId(l))) };
+  const exit = nodes(data).some((n) => n.name === 'internet') ? 'internet' : null;
+  const best = (d, from, tos) => tos.map((t) => shortestPath(d, from, t)).filter(Boolean).sort((a, b) => a.cost - b.cost)[0] || null;
+  const way = (d, h) => ({
+    out: exit ? shortestPath(d, h.name, exit) : null,
+    dns: best(d, h.name, data.dns.resolvers.filter((x) => x !== h.name)),
+  });
+  const same = (a, b) => (a ? a.path.join(' ') : '') === (b ? b.path.join(' ') : '');
+  return data.hosts.map((h) => ({ name: h.name, before: way(data, h), after: way(after, h) }))
+    .filter((x) => !same(x.before.out, x.after.out) || !same(x.before.dns, x.after.dns));
+}
+const costOf = (r) => (r ? `cost ${r.cost}` : 'lost');
+// The page of the glossary term a label names (its term or an alias, any case), so a stat whose
+// label is a term leads to it; undefined when no term names it.
+export function termHref(data, index, label) {
+  const t = (data.glossary || []).find((g) => [g.term, ...g.aliases].some((w) => w.toLowerCase() === label.toLowerCase()));
+  return t ? index.get(key('term', t.id)).file : undefined;
+}
+// One way before and after, as a reader reads it: unchanged, another path at the same cost, or the new cost.
+export function change(before, after) {
+  const path = (r) => (r ? r.path.join(' ') : '');
+  if (path(before) === path(after)) return 'unchanged';
+  return before && after && before.cost === after.cost ? `another path, ${costOf(after)}` : `${costOf(before)} → ${costOf(after)}`;
 }
 
 function linksTable(data, index, name) {
@@ -509,32 +572,104 @@ export const COMPOSE = {
   },
   port(e, data, index) {
     const pt = e.port;
+    const v = data.measured;
+    const words = [...new Set(pt.names.split(', '))];
+    const touches = (t) => { const ws = String(t).toLowerCase().split(/[^a-z0-9]+/); return words.some((w) => ws.includes(w.toLowerCase())) || ws.includes(String(pt.port)); };
+    const probes = ((data.monitoring || {}).blackbox || []).filter((p) => touches(`${p.name} ${p.check}`));
+    const rules = alertRules(data).rules.filter((r) => touches(`${r.alert} ${r.text}`));
+    const services = [...new Set(words)].map((w) => index.get(key('service', w))).filter(Boolean);
+    const hostE = pt.hosts.map((h) => index.get(key('host', h)));
     return [
-      { component: 'facts', title: 'Facts', rows: [['Port', `${pt.port}/${pt.proto}`], ['Service, as nmap names it', pt.names], ['Open on', String(pt.hosts.length)]] },
-      { component: 'badges', title: 'Machines that answer on it', items: pt.hosts.map((h) => L(index, 'host', h)), empty: 'None.' },
+      { component: 'stats', items: [
+        { value: pt.hosts.length, label: pt.hosts.length === 1 ? 'machine answers on it' : 'machines answer on it' },
+        { value: words.length, label: words.length === 1 ? 'service name, as nmap reads it' : 'service names, as nmap reads them' },
+        { value: probes.length, label: 'blackbox probes touch it' },
+        { value: rules.length, label: 'alert rules name it' },
+      ] },
+      { component: 'facts', title: `Measured from ${v.vantage} on ${v.measured_at}`, rows: [
+        ['Port', `${pt.port}/${pt.proto}`], ['Service, as nmap names it', pt.names], ['Open on', plural(pt.hosts.length, 'machine')],
+        ['Source', `${Object.entries(v.tools).map(([t, ver]) => `${t} ${ver}`).join(', ')}; a TCP connect scan of the 200 most common ports, run by just measure`],
+      ] },
+      relEgo(e, [...hostE.map((x) => rel(x, 'open on')), ...services.map((x) => rel(x, 'service')), ...probes.map((p) => rel(index.get(key('probe', p.name)), 'probed by')), ...rules.map((r) => rel(index.get(key('alert', r.alert)), 'alerts'))], 'How it connects'),
+      { component: 'table', title: 'Machines that answer on it', sort: true, headers: ['Machine', 'Role', 'Service there', 'Open ports there'],
+        rows: pt.hosts.map((h) => {
+          const m = measuredOf(data, h);
+          const here = m.services.filter((x) => x.port === pt.port).map((x) => L(index, 'service', x.name));
+          return [L(index, 'host', h), L(index, 'role', data.hosts.find((x) => x.name === h).role), join(here, ', '), join(m.services.filter((x) => x.port !== pt.port).map((x) => L(index, 'port', String(x.port))), ', ')];
+        }), empty: 'None.' },
+      ...rttBars(data, index, pt.hosts, `the machines that answer on ${pt.port}`),
+      { component: 'table', title: 'Blackbox probes and alert rules that touch it', subtitle: `Derived: a probe or a rule whose name or text names ${pt.names} or the port number.`, headers: ['Check', 'Kind', 'What it says'],
+        rows: [...probes.map((p) => [L(index, 'probe', p.name), 'probe', p.check]), ...rules.map((r) => [L(index, 'alert', r.alert), sev(r.severity), r.text])],
+        empty: 'No probe or rule names it.' },
+      { component: 'actions', title: 'See it in context', items: [{ text: 'What the core measured', href: pageHref('measured') }, { text: 'Every open port', href: KIND.port.index }] },
     ];
   },
   link(e, data, index) {
     const l = e.link;
-    const g = algoglyphPaths(data);
-    const uses = g.routes.filter((r) => r.path.some((v, i) => (v === l.from && r.path[i + 1] === l.to) || (v === l.to && r.path[i + 1] === l.from)));
+    const uses = pathsOver(data, l);
+    const lost = lossWithout(data, [linkId(l)]);
+    const ends = [l.from, l.to];
+    const roleOf = (n) => (data.hosts.find((h) => h.name === n) ? L(index, 'role', data.hosts.find((h) => h.name === n).role) : L(index, 'node', n, 'virtual node'));
+    const same = data.links.filter((x) => x.kind === l.kind && linkId(x) !== linkId(l));
     return [
-      { component: 'facts', title: 'Facts', rows: [['From', vertex(data, index, l.from)], ['To', vertex(data, index, l.to)], ['Kind', L(index, 'kind', l.kind)], ['Routing cost', String(l.cost)], ['What it is', KIND_TEXT[l.kind] || l.kind]] },
-      { component: 'table', title: 'Shortest paths over this link', headers: ['From', 'To', 'Path', 'Cost'], rows: uses.map((r) => [vertex(data, index, r.from), vertex(data, index, r.to), join(r.path.map((v) => vertex(data, index, v)), ' → '), String(r.cost)]), empty: 'No computed shortest path uses it.' },
+      { component: 'stats', items: [
+        { value: l.cost, label: 'routing cost', href: termHref(data, index, 'routing cost') },
+        { value: uses.length, label: uses.length === 1 ? 'shortest path crosses it' : 'shortest paths cross it' },
+        { value: lost.length, label: lost.length === 1 ? 'machine reroutes or is cut off without it' : 'machines reroute or are cut off without it' },
+        { value: same.length + 1, label: `${l.kind} links in all` },
+      ] },
+      { component: 'facts', title: 'Facts', rows: [['From', vertex(data, index, l.from)], ['To', vertex(data, index, l.to)], ['Kind', L(index, 'kind', l.kind)], ['Routing cost', String(l.cost)], ['What it is', KIND_TEXT[l.kind] || l.kind], ['Roles of its ends', join(ends.map(roleOf), ' ↔ ')]] },
+      ego(data, index, ends, 'Around its two ends'),
+      { component: 'table', title: 'Shortest paths over this link', subtitle: `Computed by algoglyph over the link costs.`, headers: ['From', 'To', 'Path', 'Cost'], rows: uses.map((r) => [vertex(data, index, r.from), vertex(data, index, r.to), join(r.path.map((v) => vertex(data, index, v)), ' → '), String(r.cost)]), empty: 'No computed shortest path uses it.' },
+      { component: 'table', title: 'Without this link', subtitle: 'Derived: every machine\'s way out and its way to the nearest other DNS resolver, recomputed without it (Dijkstra over the link costs).', headers: ['Machine', 'Way out', 'Way to a resolver'],
+        rows: lost.map((x) => [L(index, 'host', x.name), change(x.before.out, x.after.out), change(x.before.dns, x.after.dns)]),
+        empty: 'Nothing changes: every machine keeps its way out and its way to a resolver.' },
+      ...rttBars(data, index, ends.filter((n) => data.hosts.some((h) => h.name === n)), `its ends`),
+      { component: 'badges', title: `Other ${l.kind} links`, items: same.map((x) => L(index, 'link', linkId(x), `${x.from} ↔ ${x.to}`)), empty: `The only ${l.kind} link.` },
+      { component: 'actions', title: 'See it in context', items: [{ text: 'The network graph', href: pageHref('network', { node: l.from }) }, { text: 'Every link', href: KIND.link.index }] },
     ];
   },
   kind(e, data, index) {
     const links = data.links.filter((l) => l.kind === e.id);
+    const joined = [...new Set(links.flatMap((l) => [l.from, l.to]))];
+    const crossing = new Set(links.flatMap((l) => pathsOver(data, l).map((r) => `${r.from}>${r.to}`)));
     return [
+      { component: 'stats', items: [
+        { value: links.length, label: links.length === 1 ? 'link' : 'links' },
+        { value: joined.length, label: 'nodes it joins' },
+        { value: e.linkKind.cost, label: 'routing cost', href: termHref(data, index, 'routing cost') },
+        { value: crossing.size, label: 'shortest paths use it' },
+      ] },
       { component: 'facts', title: 'Facts', rows: [['What it is', e.linkKind.text], ['Routing cost', String(e.linkKind.cost)], ['Links', String(links.length)]] },
-      { component: 'table', title: `Every ${e.id} link`, headers: ['From', 'To', 'Link'], rows: links.map((l) => [vertex(data, index, l.from), vertex(data, index, l.to), L(index, 'link', linkId(l), 'details')]), empty: 'None.' },
+      subgraph(data, index, links, { id: 'joins', title: `What the ${e.id} links join`, label: `Graph of every ${e.id} link and the nodes it joins; click a node to open its page` }),
+      { component: 'table', title: `Every ${e.id} link`, sort: true, headers: ['From', 'To', 'Cost', 'Shortest paths over it', 'Link'], rows: links.map((l) => [vertex(data, index, l.from), vertex(data, index, l.to), String(l.cost), String(pathsOver(data, l).length), L(index, 'link', linkId(l), 'details')]), empty: 'None.' },
+      ...rttBars(data, index, joined.filter((n) => data.hosts.some((h) => h.name === n)), `the machines ${e.id} links join`),
+      { component: 'table', title: 'Every link kind, compared', sort: true, headers: ['Kind', 'What it is', 'Routing cost', 'Links'], rows: linkKinds(data).map((k) => [k.kind === e.id ? { b: k.kind } : L(index, 'kind', k.kind), k.text, String(k.cost), String(k.links)]), empty: 'None.' },
+      { component: 'actions', title: 'See it in context', items: [{ text: 'The network graph', href: pageHref('network') }, { text: 'Every link kind', href: KIND.kind.index }] },
     ];
   },
   role(e, data, index) {
     const hosts = data.hosts.filter((h) => h.role === e.id);
+    const names = hosts.map((h) => h.name);
+    const links = data.links.filter((l) => names.includes(l.from) || names.includes(l.to));
+    const services = [...new Set(hosts.flatMap((h) => h.services || []))].sort();
+    const rules = [...new Map(hosts.flatMap((h) => alertsFor(data, h.name)).map((r) => [r.alert, r])).values()];
+    const byKind = linkKinds(data).map((k) => [k.kind, links.filter((l) => l.kind === k.kind).length]).filter(([, n]) => n);
     return [
-      { component: 'facts', title: 'Facts', rows: [['Machines', String(hosts.length)], ['May page', yes(data.monitoring.page_roles.includes(e.id))]] },
-      { component: 'table', title: 'Machines in this role', headers: ['Machine', 'OS', 'Attached by', 'Tailnet'], rows: hosts.map((h) => [L(index, 'host', h.name), h.os, h.attachment, yes(h.tailnet)]), empty: 'None.' },
+      { component: 'stats', items: [
+        { value: hosts.length, label: hosts.length === 1 ? 'machine' : 'machines' },
+        { value: services.length, label: 'services they run' },
+        { value: links.length, label: 'links they have' },
+        { value: rules.length, label: 'alert rules can fire for them' },
+      ] },
+      { component: 'facts', title: 'Facts', rows: [['What it is for', ROLE_TEXT[e.id] || e.id], ['Machines', String(hosts.length)], ['May page', yes(data.monitoring.page_roles.includes(e.id))]] },
+      { component: 'table', title: 'Machines in this role', sort: true, headers: ['Machine', 'OS', 'Attached by', 'Tailnet', 'Services it runs', 'Its links'], rows: hosts.map((h) => [L(index, 'host', h.name), h.os, h.attachment, yes(h.tailnet), String((h.services || []).length), String(neighbours(data, h.name).length)]), empty: 'None.' },
+      subgraph(data, index, links, { id: 'role-links', title: `Where the ${plural(hosts.length, e.id)} sit`, label: `Graph of the machines in the ${e.id} role, their neighbours and the links between them; click a node to open its page` }),
+      { component: 'badges', title: 'Services they run', items: services.map((x) => L(index, 'service', x)), empty: 'No declared services.' },
+      { component: 'table', title: 'Their links, by kind', headers: ['Kind', 'How many'], rows: byKind.map(([k, n]) => [L(index, 'kind', k), String(n)]), empty: 'No links.' },
+      ...rttBars(data, index, names, `the machines in this role`),
+      { component: 'table', title: 'Alert rules that can fire for them', headers: ['Rule', 'Severity', 'Machines'], rows: rules.map((r) => [L(index, 'alert', r.alert), sev(r.severity), join(names.filter((n) => alertsFor(data, n).some((x) => x.alert === r.alert)).map((n) => L(index, 'host', n)), ', ')]), empty: 'No rule watches them.' },
+      { component: 'actions', title: 'See it in context', items: [{ text: 'The network graph', href: pageHref('network') }, { text: 'Every role', href: KIND.role.index }] },
     ];
   },
   service(e, data, index) {
