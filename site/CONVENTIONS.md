@@ -33,7 +33,7 @@ The rules here are enforced by `yarn test`, `yarn build`, `yarn e2e` and their c
 | Shared section components | `components/sections/` | server, with `*.client.tsx` parts |
 | The shell | `components/shell/` | server, with `*.client.tsx` parts |
 | Pro primitives (card, stat, badge, note, icon, button, button group, table, link, accordion) | `components/ui/` | server, with `*.client.tsx` parts |
-| The viz layer (ECharts, Cytoscape, frames, URL state, controls) | `components/viz/` | client utilities |
+| The viz layer (ECharts, the React Flow graph component, frames, URL state, controls) | `components/viz/` | client utilities |
 | Pure model and derivations (Node and browser) | `src/lib/*.mjs` | plain ES modules, no build step |
 
 - One folder per page: `components/pages/network/` belongs to the Network page only. Files
@@ -57,7 +57,7 @@ The rules here are enforced by `yarn test`, `yarn build`, `yarn e2e` and their c
 - A server page component takes `{ site }`, the `Site` returned by `site()` in `src/data.ts`
   (data, ecosystem, entity index, routes, nav, build stamp). It never reads files itself.
 - A client component takes plain serialisable props, derived on the server: names, hrefs,
-  numbers, the ECharts or Cytoscape elements. It never imports `src/data.ts` or the JSON
+  numbers, the ECharts options or a GraphSpec. It never imports `src/data.ts` or the JSON
   data: the data reaches the browser only in the page's HTML and RSC payload, which the leak
   gate scans.
 - Inline text in a section spec is rich content, never HTML. It is a string, an array, or a
@@ -72,7 +72,7 @@ The rules here are enforced by `yarn test`, `yarn build`, `yarn e2e` and their c
 
 ## The viz layer
 
-- Heavy libraries load on use. ECharts and Cytoscape are never imported statically: the
+- Heavy libraries load on use. ECharts and React Flow are never imported statically: the
   layer loads them with `import()` when the first chart or graph of a page mounts, so a page
   without one does not download them. `tests/e2e/budget.spec.mjs` records the network of a page
   without a chart (neither library, and its JavaScript under the first-load budget) and of
@@ -87,11 +87,16 @@ The rules here are enforced by `yarn test`, `yarn build`, `yarn e2e` and their c
 - `useEChart(box, build, deps, onClick?)` in `use-echart.client.ts`:
   - mounts a chart, redraws it when the theme or the inputs change;
   - on click, opens the mark's `href` by default.
-- `useGraph(box, elements, layout)` in `use-graph.client.ts`:
-  - mounts a Cytoscape graph with the shared style (`graph.ts`);
-  - Ctrl + wheel zooms, and a plain wheel scrolls the page;
-  - refits when the box resizes, restyles when the theme changes;
-  - registers `window.__graphs[box.id]` and returns the instance once mounted.
+- `Graph({ id, spec, layouts | layout, marks, on })` in `Graph.client.tsx` is the only way to
+  draw a graph (rule `project.viz-one-layer`):
+  - the view gives a GraphSpec (`src/lib/graph-spec.mjs`), laid out at build time by ELK
+    (`withLayouts`) or from its own centres (`withPreset`, `src/lib/graph-preset.mjs`);
+  - it marks nodes and edges by id (`marks`: route, hit, selected, faded, stopped, lost, cut,
+    labelled, ...) and hears clicks (`on.node`, `on.edge`, `on.background`); a node stays a link
+    to its page, so a Ctrl or middle click opens it;
+  - Ctrl + wheel zooms, a plain wheel scrolls the page, and the graph refits when its box
+    resizes and redraws with the theme;
+  - `window.__graphs[id]` is the renderer-neutral test handle.
 - `Frame` in `Frame.client.tsx` wraps every visual. It renders the Pro card, the toolbar
   (title, the view's `controls`, the maximize button) and the box.
   - Maximize fills the viewport and makes the rest inert.

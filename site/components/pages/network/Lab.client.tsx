@@ -1,17 +1,16 @@
 'use client';
-// The topology lab of the Network page: the graph (the tree from the internet down, the tailnet
-// overlay in a column to the right, a green ring on every tailnet machine), the kind filter, the
+// The topology lab of the Network page: the graph (the tree from the internet, the machines
+// only the tailnet joins under it, a green dot on every tailnet machine), the kind filter, the
 // layout, the node panel, the algoglyph shortest paths lit on the graph, and the what-if (stop a
-// machine, cut a link) recomputed in the browser. Its whole view lives in the address.
-import type cytoscape from 'cytoscape';
-import { useEffect, useRef, useState, type ReactNode } from 'react';
+// machine, cut a link) recomputed in the browser. Its whole view lives in the address. The graph
+// is drawn by the viz layer's graph component from a GraphSpec; this view only says what to
+// mark, which links to hide and what a click does.
+import { useEffect, useMemo, useState, type ReactNode } from 'react';
 import { shortestPath } from '../../../src/lib/model.mjs';
 import { ButtonGroup } from '../../ui/ButtonGroup.client';
 import { Checkbox, Select } from '../../viz/Controls';
-import { Frame } from '../../viz/Frame.client';
-import { layoutFor } from '../../viz/graph';
+import { Graph, type GraphSpec, type Marks } from '../../viz/Graph.client';
 import { getState, setState } from '../../viz/url-state.client';
-import { useGraph } from '../../viz/use-graph.client';
 import { NodePanel, type PanelHost } from './NodePanel.client';
 import { RouteCard, type AlgoRoute, type RouteResult } from './RouteCard.client';
 import { WhatIf } from './WhatIf.client';
@@ -22,7 +21,9 @@ type View = {
   cut: string[]; stop: string[]; tool: string;
 };
 
+// The layouts by the names the address has always used, each with the arrangement it draws.
 export const LAYOUTS: [string, string][] = [['breadthfirst', 'tree'], ['concentric', 'rings'], ['cose', 'physics']];
+const ARRANGEMENT: Record<string, string> = { breadthfirst: 'tree', concentric: 'rings', cose: 'force' };
 const TOOLS: [string, string][] = [['inspect', 'Inspect'], ['stop', 'Stop a node'], ['cut', 'Cut a link']];
 const HINT: Record<string, string> = {
   inspect: 'Click a node to open its panel; click the background to close it.',
@@ -31,42 +32,44 @@ const HINT: Record<string, string> = {
 };
 const uniq = (xs: string[]) => [...new Set(xs)].sort();
 
-// The tree runs from the internet down through the wires and Wi-Fi. The tailnet is an overlay:
-// its node, and the machines that reach home only through it, stand in a column to the right.
-function arrange(cy: cytoscape.Core, layout: string, root?: string) {
-  if (layout !== 'breadthfirst') { cy.layout(layoutFor(layout, root) as cytoscape.LayoutOptions).run(); return; }
-  const overlay = cy.edges('.kind-tailnet');
-  const hub = cy.nodes('.virtual').filter((n) => n.id() !== root);
-  const away = cy.nodes().not(hub).filter((n: cytoscape.NodeSingular) => n.id() !== root && n.connectedEdges().not(overlay).empty());
-  const tree = cy.elements().not(overlay).not(hub).not(away);
-  tree.layout(layoutFor(layout, root) as cytoscape.LayoutOptions).run();
-  const bb = tree.nodes().boundingBox();
-  const mid = (bb.y1 + bb.y2) / 2;
-  hub.forEach((n) => { n.position({ x: bb.x2 + 160, y: mid }); });
-  away.forEach((n, i) => { n.position({ x: bb.x2 + 300, y: mid + (i - (away.length - 1) / 2) * 90 }); });
-  cy.fit(undefined, 30);
-}
+type Edge = GraphSpec['edges'][number];
 
-// Light a path: its nodes and the edges between them that are drawn; returns how many of its
-// steps have no drawn edge (hidden by the kind filter).
-function light(cy: cytoscape.Core, path: string[]) {
-  const on = cy.collection();
+// What the graph marks for a view: stopped machines, cut links and the machines that lost the
+// internet or DNS; then a lit path (every other node and link off the route), or else the chosen
+// machine (its links labelled, everything beyond its neighbours faded). Returns the marks and
+// how many steps of the path have no drawn link (hidden by the kind filter).
+export function marksOf(spec: GraphSpec, view: View, lost: string[], lit?: string[]) {
+  const nodes: Record<string, string[]> = {};
+  const edges: Record<string, string[]> = {};
+  const add = (to: Record<string, string[]>, id: string, mark: string) => { (to[id] ||= []).push(mark); };
+  const drawn = spec.edges.filter((e) => view.kinds.includes(e.kind));
+  const touches = (e: Edge, n: string) => e.source === n || e.target === n;
+  for (const n of view.stop) add(nodes, n, 'stopped');
+  for (const e of drawn) if (view.cut.includes(e.id) || view.stop.some((n) => touches(e, n))) add(edges, e.id, 'cut');
+  for (const n of lost) add(nodes, n, 'lost');
   let hidden = 0;
-  path.forEach((id, i) => {
-    on.merge(cy.getElementById(id));
-    if (i === 0) return;
-    const prev = path[i - 1];
-    const edges = cy.edges().filter((e) => (e.source().id() === prev && e.target().id() === id)
-      || (e.source().id() === id && e.target().id() === prev));
-    if (edges.length) on.merge(edges); else hidden += 1;
-  });
-  on.addClass('route');
-  cy.elements().not(on).addClass('off-route');
-  return hidden;
+  if (lit) {
+    const on = new Set(lit);
+    lit.forEach((n, i) => {
+      if (!i) return;
+      const step = drawn.filter((e) => touches(e, n) && touches(e, lit[i - 1]));
+      if (!step.length) hidden += 1;
+      for (const e of step) on.add(e.id);
+    });
+    for (const n of spec.nodes) add(nodes, n.id, on.has(n.id) ? 'route' : 'off-route');
+    for (const e of drawn) add(edges, e.id, on.has(e.id) ? 'route' : 'off-route');
+  } else if (view.node) {
+    const near = new Set([view.node, ...drawn.filter((e) => touches(e, view.node)).flatMap((e) => [e.source, e.target])]);
+    add(nodes, view.node, 'selected');
+    for (const n of spec.nodes) if (!near.has(n.id)) add(nodes, n.id, 'faded');
+    for (const e of drawn) add(edges, e.id, touches(e, view.node) ? 'labelled' : 'faded');
+  }
+  const marks: Marks = { nodes, edges, hidden: spec.edges.filter((e) => !view.kinds.includes(e.kind)).map((e) => e.id) };
+  return { marks, hidden };
 }
 
-export function Lab({ elements, root, label, files, linkFiles, hosts, links, resolvers, kinds, routes, version, algoglyph, intro }: {
-  elements: object[]; root?: string; label: string; files: Record<string, string>; linkFiles: Record<string, string>;
+export function Lab({ spec, label, files, linkFiles, hosts, links, resolvers, kinds, routes, version, algoglyph, intro }: {
+  spec: GraphSpec; label: string; files: Record<string, string>; linkFiles: Record<string, string>;
   hosts: PanelHost[]; links: Link[]; resolvers: string[];
   kinds: { kind: string; text: string; cost: number; links: number }[];
   routes: AlgoRoute[]; version: string | null; algoglyph: string; intro: ReactNode;
@@ -78,10 +81,6 @@ export function Lab({ elements, root, label, files, linkFiles, hosts, links, res
   const targets = uniq(routes.map((r) => r.to));
   const defaults: View = { kinds: all, layout: 'breadthfirst', node: '', from: '', to: targets[0] || '', cut: [], stop: [], tool: 'inspect' };
   const [view, setView] = useState(defaults);
-  const [loaded, setLoaded] = useState(false);
-  const box = useRef<HTMLDivElement>(null);
-  const cy = useGraph(box, elements as cytoscape.ElementDefinition[], { name: 'null' });
-  const shape = useRef('');
 
   useEffect(() => {
     const s = getState(defaults);
@@ -95,7 +94,6 @@ export function Lab({ elements, root, label, files, linkFiles, hosts, links, res
       stop: s.stop.filter((n) => names.includes(n)),
       tool: TOOLS.some(([v]) => v === s.tool) ? s.tool : defaults.tool,
     });
-    setLoaded(true);
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
 
@@ -111,49 +109,16 @@ export function Lab({ elements, root, label, files, linkFiles, hosts, links, res
   const algo = view.from ? routes.find((r) => r.from === view.from && r.to === view.to) ?? null : null;
   const after = algo && active ? shortestPath({ links: remaining(links, removed) }, view.from, view.to) as { path: string[]; cost: number } | null : null;
   const lit = active ? after?.path : algo?.path;
-  const [hidden, setHidden] = useState(0);
+  const lost = [...result.lostInternet, ...result.lostDns];
+  const { marks, hidden } = useMemo(() => marksOf(spec, view, lost, lit), [spec, view, lost.join(), lit?.join()]); // eslint-disable-line react-hooks/exhaustive-deps
   const res: RouteResult = { from: view.from, to: view.to, algo, active, after, hidden };
 
-  // Taps reach the latest view through a ref, so the handlers are bound once.
-  const act = useRef<{ node: (id: string) => void; edge: (id: string) => void; background: () => void }>(null!);
-  act.current = {
-    node: (id) => (view.tool === 'stop' ? update({ stop: toggle(view.stop, id) }) : update({ node: id, from: '' })),
-    edge: (id) => { if (view.tool === 'cut') update({ cut: toggle(view.cut, id) }); },
+  // what a click on the graph does, by the tool in hand
+  const on = {
+    node: (id: string) => (view.tool === 'stop' ? update({ stop: toggle(view.stop, id) }) : update({ node: id, from: '' })),
+    edge: (id: string) => { if (view.tool === 'cut') update({ cut: toggle(view.cut, id) }); },
     background: () => update({ node: '' }),
   };
-  useEffect(() => {
-    if (!cy) return;
-    cy.on('tap', 'node', (e) => act.current.node(e.target.id()));
-    cy.on('tap', 'edge', (e) => act.current.edge(e.target.id()));
-    cy.on('tap', (e) => { if (e.target === cy) act.current.background(); });
-  }, [cy]);
-
-  useEffect(() => {
-    if (!cy || !loaded) return;
-    const key = `${view.kinds.join(',')}|${view.layout}`;
-    if (shape.current !== key) {
-      shape.current = key;
-      cy.batch(() => {
-        cy.edges().remove();
-        cy.add((elements as { data: { source?: string; kind?: string } }[]).filter((e) => e.data.source && view.kinds.includes(e.data.kind!)) as cytoscape.ElementDefinition[]);
-      });
-      arrange(cy, view.layout, root);
-    }
-    cy.elements().removeClass('faded labelled route off-route stopped cut lost');
-    cy.nodes().unselect();
-    for (const n of view.stop) cy.getElementById(n).addClass('stopped');
-    cy.edges().filter((e) => view.cut.includes(e.id()) || view.stop.includes(e.source().id()) || view.stop.includes(e.target().id())).addClass('cut');
-    for (const n of [...result.lostInternet, ...result.lostDns]) cy.getElementById(n).addClass('lost');
-    setHidden(lit ? light(cy, lit) : 0);
-    if (!lit && view.node) {
-      const n = cy.getElementById(view.node);
-      n.select();
-      n.connectedEdges().addClass('labelled');
-      cy.elements().not(n.closedNeighborhood()).addClass('faded');
-    }
-    box.current!.dataset.synced = 'true';
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [cy, loaded, view, lit?.join(' ')]);
 
   const controls = (
     <>
@@ -171,9 +136,8 @@ export function Lab({ elements, root, label, files, linkFiles, hosts, links, res
   const host = hosts.find((h) => h.name === view.node);
   return (
     <>
-      <Frame id="topology" title="Topology" label={label} height="h-[26rem] sm:h-[34rem]" boxRef={box} controls={controls}>
-        <ul className="sr-only">{Object.entries(files).map(([n, f]) => <li key={n}><a href={f}>{n}</a></li>)}</ul>
-      </Frame>
+      <Graph id="topology" title="Topology" label={label} height="h-[26rem] sm:h-[34rem]" controls={controls}
+        spec={spec} layout={ARRANGEMENT[view.layout]} marks={marks} on={on} />
       <p id="tool-hint" className="-mt-2 text-sm text-gray-500 dark:text-gray-400">{HINT[view.tool]} Ctrl + wheel zooms; the maximize button fills the screen and Escape restores it.</p>
       <div className={`grid grid-cols-1 gap-4 ${routes.length ? 'lg:grid-cols-2' : ''}`}>
         <NodePanel name={view.node} host={host} links={links} files={files} stopped={view.stop} cut={view.cut}

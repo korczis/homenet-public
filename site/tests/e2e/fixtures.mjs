@@ -82,15 +82,22 @@ export function siteFile(href, baseURL) {
   return decodeURIComponent(u.pathname.slice(base.pathname.length)) || 'index.html';
 }
 
-// Click a Cytoscape node where it is drawn on the canvas.
+// Click a node of a graph (components/viz/Graph.client.tsx): it is an element on the page, so
+// a plain click reaches it wherever the arrangement put it.
 export async function clickNode(page, graph, id) {
-  // Scroll first and let the scroll events be delivered: Cytoscape maps a click through the
-  // container offset it cached at the last scroll.
+  await page.locator(`#${graph} [data-graph-node="${id}"]`).click();
+}
+
+// Click an edge of a graph at the middle of its line, where the renderer's handle says it is.
+export async function clickEdge(page, graph, id) {
   await page.locator(`#${graph}`).scrollIntoViewIfNeeded();
   await page.evaluate(() => new Promise((ok) => requestAnimationFrame(() => requestAnimationFrame(ok))));
-  const p = await page.evaluate(([g, n]) => window.__graphs[g].getElementById(n).renderedPosition(), [graph, id]);
-  await page.locator(`#${graph}`).click({ position: { x: p.x, y: p.y } });
+  const p = await page.evaluate(([g, e]) => window.__graphs[g].edgePoint(e), [graph, id]);
+  await page.mouse.click(p.x, p.y);
 }
+
+// The ids a graph marks with `mark` (nodes, edges or both), from its renderer-neutral handle.
+export const marked = (page, graph, mark, of) => page.evaluate(([g, m, o]) => window.__graphs[g].marked(m, o), [graph, mark, of]);
 
 // The page coordinates of a data point of a chart, from ECharts' own coordinate conversion.
 export async function point(page, id, finder, value) {

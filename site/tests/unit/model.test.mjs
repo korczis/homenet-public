@@ -86,15 +86,7 @@ describe('shortest paths', () => {
   });
 });
 
-describe('graph elements and neighbours', () => {
-  it('builds cytoscape elements, optionally filtered', () => {
-    const all = m.graphElements(data, null);
-    expect(all.filter((e) => e.data.source).length).toBe(data.links.length);
-    const wires = m.graphElements(data, ['wire']);
-    expect(wires.filter((e) => e.data.source).every((e) => e.data.kind === 'wire')).toBe(true);
-    expect(all.find((e) => e.data.id === 'internet').classes).toBe('virtual');
-  });
-
+describe('neighbours', () => {
   it('lists neighbours by cost', () => {
     const n = m.neighbours(data, 'core');
     expect(n.length).toBe(data.links.filter((l) => l.from === 'core' || l.to === 'core').length);

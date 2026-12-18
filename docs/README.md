@@ -18,5 +18,5 @@ The documentation of this public repository.
 <!-- gen:contents:begin -->
 | Entry | What it is |
 |---|---|
-| [`figures/`](figures/README.md) | SVG figures of the root README, rendered at build time by ECharts (server-side) and Cytoscape (headless layout). |
+| [`figures/`](figures/README.md) | SVG figures of the root README, rendered at build time by ECharts (server-side) and, for graphs, as SVG at the positions ELK computes. |
 <!-- gen:contents:end -->

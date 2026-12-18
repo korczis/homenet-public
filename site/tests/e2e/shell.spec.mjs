@@ -130,17 +130,14 @@ test.describe('topology graph', () => {
     await page.mouse.wheel(0, -200);
     await page.keyboard.up('Control');
     await expect.poll(zoom).toBeGreaterThan(z0);
-    const ink = () => page.evaluate(() => window.__graphs.topology.nodes()[0].style('color'));
+    const ink = () => page.locator('#topology [data-graph-label]').first().evaluate((e) => getComputedStyle(e).color);
     const light = await ink();
     await page.locator('#theme-toggle').click();
     await expect.poll(ink).not.toBe(light);
     await page.locator('#theme-toggle').click();
-    await page.locator('#topology').scrollIntoViewIfNeeded();
-    await page.evaluate(() => new Promise((ok) => requestAnimationFrame(() => requestAnimationFrame(ok))));
-    const p = await page.evaluate(() => window.__graphs.topology.getElementById('core').renderedPosition());
-    // On the Network lab a tap chooses the machine (its panel and the address); the panel's
+    // On the Network lab a click chooses the machine (its panel and the address); the panel's
     // own link opens its page (network.spec.mjs covers the navigation).
-    await page.locator('#topology').click({ position: { x: p.x, y: p.y } });
+    await page.locator('#topology [data-graph-node="core"]').click();
     await expect(page).toHaveURL(/[?&]node=core(&|$)/);
   });
 });

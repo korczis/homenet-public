@@ -1,7 +1,11 @@
 // Tooling (tooling.html): Majordomus, algoglyph and the review loop; the route finder, which
 // runs Dijkstra between two nodes over the allowed link kinds, draws the route on the graph and
 // marks the single points of failure on the way.
-import { graphElements, linkKinds, nodes } from '../../src/lib/model.mjs';
+import { linkKinds, nodes } from '../../src/lib/model.mjs';
+import { graphSpec } from '../../src/lib/graph-spec.mjs';
+import { withLayouts } from '../../src/lib/graph-layout.mjs';
+import { entityFile } from '../../src/lib/links.mjs';
+import { vertexKind } from '../../src/lib/routes.mjs';
 import { toolingFlow } from '../../src/lib/diagrams.mjs';
 import type { Site } from '../../src/data';
 import { Card, P } from '../ui/Card';
@@ -12,13 +16,15 @@ import { A } from '../ui/Link';
 type Host = { name: string; attachment: string; tailnet: boolean; role: string };
 
 export function Tooling({ site }: { site: Site }) {
-  const { data } = site;
+  const { data, index } = site;
   const hosts = data.hosts as Host[];
   const names = (nodes(data) as { name: string }[]).map((n) => n.name);
   const from = hosts.filter((h) => h.attachment === 'tailnet').map((h) => h.name).pop() || names[0];
   const to = hosts.find((h) => !h.tailnet && h.role === 'nas')?.name || names[names.length - 1];
   const kinds = linkKinds(data) as { kind: string; cost: number }[];
-  const root = names.includes('internet') ? 'internet' : undefined;
+  const root = names.includes('internet') ? 'internet' : hosts.find((h) => h.role === 'gateway')?.name;
+  // every node opens its own page, through the one link function (entityFile)
+  const spec = withLayouts(graphSpec(data, { href: (name: string) => entityFile(index, vertexKind(data, name), name) as string, root }));
   return (
     <>
       <Card title="Three tools">
@@ -28,7 +34,7 @@ export function Tooling({ site }: { site: Site }) {
       <Card title="The route finder">
         <P>Pick two nodes, or click them on the graph, and switch link kinds off to see how the cheapest route changes. The route is computed here in the browser with the same Dijkstra algoglyph runs, over the costs of the links in the data. A node with a yellow halo is a single point of failure: without it there is no route at all.</P>
       </Card>
-      <RouteFinder elements={graphElements(data)} names={names} links={data.links} kinds={kinds.map((k) => k.kind)} root={root} from={from} to={to} />
+      <RouteFinder spec={spec} names={names} links={data.links} kinds={kinds.map((k) => k.kind)} from={from} to={to} />
       <Card title="Why shortest paths matter here">
         <P>Edge costs come from the link kind: {kinds.map((k) => `${k.kind} ${k.cost}`).join(', ')}. A cheaper link is preferred. A <em>single point of failure</em> is a node whose loss leaves no route at all; finding one is what made the project add a second subnet router.</P>
       </Card>

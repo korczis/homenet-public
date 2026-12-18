@@ -34,7 +34,7 @@ describe('the GraphSpec of the network', () => {
     expect(spec.edges).toHaveLength(data.links.length);
     for (const n of spec.nodes) expect(n.href).toBe(href(n.id));
     expect(spec.layout).toEqual({ kind: 'tree', root: 'internet' });
-    expect(spec.highlight).toEqual({});
+    for (const e of spec.edges) expect(e.label).toBe(e.kind);
   });
 
   it('draws each role with its look, a virtual node apart, and a link kind with its line', () => {
@@ -76,7 +76,7 @@ describe('the layouts ELK gives a spec', () => {
   it('places every node and routes every edge, in every arrangement, without overlap', async () => {
     const s = graphSpec(small, { href });
     const l = await layout(s);
-    expect(Object.keys(l)).toEqual(['tree', 'rings']);
+    expect(Object.keys(l)).toEqual(['tree', 'rings', 'force']);
     for (const [name, v] of Object.entries(l)) {
       for (const at of [v.wide, v.narrow]) {
         expect(Object.keys(at.nodes).sort(), name).toEqual(s.nodes.map((n) => n.id).sort());
@@ -95,19 +95,21 @@ describe('the layouts ELK gives a spec', () => {
     }
     expect(l.tree.wide.shape).toBe('card');
     expect(l.tree.wide.nodes.gw.w).toBe(SIZE.card[0]);
-    expect(l.tree.narrow.shape).toBe('compact');
-    expect(l.rings.wide).toEqual(l.rings.narrow);
+    expect([l.rings.wide.shape, l.force.wide.shape]).toEqual(['compact', 'compact']);
+    for (const v of Object.values(l)) expect(v.narrow.shape).toBe('phone');
   });
 
   it('starts the tree at the root, sets the part it does not reach under it, and joins compact nodes at their icons', async () => {
     const l = await layout(graphSpec(small, { href }));
-    const { nodes, edges } = l.tree.narrow;
-    expect(nodes.internet.x).toBeLessThan(nodes.gw.x);
-    expect(nodes.gw.x).toBeLessThan(nodes.a.x);
+    // a phone reads it from the top down
+    const { nodes } = l.tree.narrow;
+    expect(nodes.internet.y).toBeLessThan(nodes.gw.y);
+    expect(nodes.gw.y).toBeLessThan(nodes.a.y);
     // the tailnet part (tailnet, away) lies below the main part
     const main = Math.max(...['internet', 'gw', 'a', 'b'].map((n) => nodes[n].y + nodes[n].h));
     expect(Math.min(nodes.tailnet.y, nodes.away.y)).toBeGreaterThan(main);
-    expect(edges['gw--a']).toEqual([[nodes.gw.x + nodes.gw.w / 2, nodes.gw.y + 18], [nodes.a.x + nodes.a.w / 2, nodes.a.y + 18]]);
+    const ring = l.rings.wide;
+    expect(ring.edges['gw--a']).toEqual(['gw', 'a'].map((n) => [ring.nodes[n].x + ring.nodes[n].w / 2, ring.nodes[n].y + 18]));
     // a card takes ELK's route for a laid-out edge and a straight line for the overlay
     const wide = l.tree.wide;
     const c = (n) => [wide.nodes[n].x + wide.nodes[n].w / 2, wide.nodes[n].y + wide.nodes[n].h / 2];

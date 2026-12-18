@@ -1,7 +1,7 @@
 // Observability (observability.html) in a real browser: the "break a part" simulator (the
 // layered pipeline, what goes silent, the timeline, play and scrub, the hold), every failure at a
 // glance, the alert rules filtered by severity, and the charts of what is watched.
-import { test, expect, save, open, reload, query, clickNode, point, maximizeAndEscape, toggleTheme, data } from './fixtures.mjs';
+import { test, expect, save, open, reload, query, clickNode, marked, point, maximizeAndEscape, toggleTheme, data } from './fixtures.mjs';
 import { pipeline, pipelineImpact } from '../../src/lib/model.mjs';
 
 const p = pipeline(data);
@@ -57,7 +57,8 @@ test.describe('observability pipeline', () => {
     await expect(page.locator('#pipeline-timeline')).toHaveCount(0);
     await page.locator('#break').selectOption('prometheus');
     await expect(page.locator('[data-impact]')).toHaveAttribute('data-impact', 'the watchdog');
-    expect(await page.evaluate(() => window.__graphs.pipeline.nodes('.silent').length)).toBeGreaterThan(1);
+    expect((await marked(page, 'pipeline', 'silent', 'nodes')).length).toBeGreaterThan(1);
+    expect(await marked(page, 'pipeline', 'broken', 'nodes')).toEqual(['prometheus']);
     await page.locator('#break').selectOption('ntfy');
     await expect(page.locator('[data-impact]')).toHaveAttribute('data-impact', 'nobody');
     await expect(page.locator('[data-event="lost"]')).toHaveCount(1);
@@ -65,12 +66,14 @@ test.describe('observability pipeline', () => {
     await expect(page.locator('[data-impact]')).toHaveAttribute('data-impact', 'the alert pipeline');
     await page.locator('#break').selectOption(core);
     await expect(page.locator('[data-impact]')).toHaveAttribute('data-impact', 'the watchdog');
-    const labels = () => page.evaluate(() => {
-      const cy = window.__graphs.pipeline;
-      const on = (e) => e.style('label') !== '';
-      return { watch: cy.edges('.kind-watch').filter(on).length, data: cy.edges('.kind-data').filter(on).length,
-        dataAll: cy.edges('.kind-data').length, watchdogWatch: cy.getElementById('watchdog').connectedEdges('.kind-watch').length };
-    });
+    // which edges say what flows: every data edge always, a watch edge only when its part is chosen
+    const kindOf = Object.fromEntries(p.edges.map((e, i) => [`p${i}`, e.kind]));
+    const watchdogWatch = p.edges.filter((e) => e.kind === 'watch' && (e.from === 'watchdog' || e.to === 'watchdog')).length;
+    const labels = async () => {
+      const on = await page.evaluate(() => window.__graphs.pipeline.labelled());
+      return { watch: on.filter((e) => kindOf[e] === 'watch').length, data: on.filter((e) => kindOf[e] === 'data').length,
+        dataAll: p.edges.filter((e) => e.kind === 'data').length, watchdogWatch };
+    };
     const quiet = await labels();
     expect(quiet.watch).toBe(0);
     expect(quiet.data).toBe(quiet.dataAll);
@@ -86,9 +89,21 @@ test.describe('observability pipeline', () => {
     await page.locator('#part-close').click();
     await expect(page.locator('#pipeline-panel')).toBeHidden();
     expect(query(page).has('part')).toBe(false);
+    // the keyboard reaches every part, with a page or without one, and Enter chooses it
+    await expect(page.locator('#pipeline a[data-graph-node]:not([href])')).toHaveCount(0);
+    for (const id of p.nodes.map((n) => n.id)) {
+      const part = page.locator(`#pipeline [data-graph-node="${id}"]`);
+      await part.focus();
+      await expect(part).toBeFocused();
+      await page.keyboard.press('Enter');
+      await expect.poll(() => query(page).get('part')).toBe(id);
+    }
+    await page.locator('#part-close').click();
+    await expect(page.locator('#pipeline-panel')).toBeHidden();
     await maximizeAndEscape(page, 'pipeline');
     await toggleTheme(page);
-    expect(await page.evaluate(() => window.__graphs.pipeline.nodes()[0].style('text-wrap'))).toBe('wrap');
+    // every part says the machine it runs on, in either theme
+    await expect(page.locator('#pipeline [data-graph-node="prometheus"] [data-graph-sub]')).toHaveText(p.nodes.find((n) => n.id === 'prometheus').host);
     await toggleTheme(page);
     await open(page, 'observability.html?break=bogus&part=bogus&hold=7&at=x');
     await expect(page.locator('#break')).toHaveValue('');
@@ -100,15 +115,29 @@ test.describe('observability pipeline', () => {
     await open(page, 'observability.html');
     await expect.poll(() => page.evaluate(() => window.__graphs?.pipeline?.nodes().length)).toBe(p.nodes.length);
     const gaps = () => page.evaluate(() => {
-      const cy = window.__graphs.pipeline;
-      const bb = cy.elements().renderedBoundingBox();
-      return { top: bb.y1, bottom: cy.height() - bb.y2, left: bb.x1, right: cy.width() - bb.x2, height: cy.height() };
+      const g = window.__graphs.pipeline;
+      const r = document.querySelector('#pipeline .react-flow').getBoundingClientRect();
+      const bs = g.nodes().map((n) => g.box(n));
+      const [x1, y1] = [Math.min(...bs.map((b) => b.x)), Math.min(...bs.map((b) => b.y))];
+      const [x2, y2] = [Math.max(...bs.map((b) => b.x + b.width)), Math.max(...bs.map((b) => b.y + b.height))];
+      return { top: y1 - r.y, bottom: r.bottom - y2, left: x1 - r.x, right: r.right - x2, height: r.height };
     });
-    // the box takes the graph's proportions, so the fit is tight on both axes (padding 30)
+    // the box takes the graph's proportions, so the fit is tight on both axes
     await expect.poll(async () => { const g = await gaps(); return Math.max(g.top, g.bottom) < g.height * 0.2; }).toBe(true);
     const g = await gaps();
     expect(Math.abs(g.top - g.bottom)).toBeLessThan(20);
     expect(Math.min(g.left, g.right)).toBeGreaterThan(10);
+    // the parts stand far enough apart for every label of an edge to be read
+    const covered = await page.evaluate(() => {
+      const g = window.__graphs.pipeline;
+      const boxes = g.nodes().map((n) => [n, g.box(n)]);
+      return [...document.querySelectorAll('#pipeline [data-edge-label]')].flatMap((l) => {
+        const r = l.getBoundingClientRect();
+        return boxes.filter(([, b]) => r.x < b.x + b.width - 2 && b.x < r.right - 2 && r.y < b.y + b.height - 2 && b.y < r.bottom - 2)
+          .map(([n]) => `${l.textContent} / ${n}`);
+      });
+    });
+    expect(covered).toEqual([]);
     // the Break and Hold selects are the one Flowbite select of the viz layer
     for (const id of ['break', 'hold']) {
       expect(await page.locator(`#${id}`).evaluate((e) => getComputedStyle(e).appearance)).toBe('none');
@@ -122,13 +151,13 @@ test.describe('observability pipeline', () => {
     await expect(events.first()).toHaveAttribute('data-event', 'break');
     await expect(events.last()).toHaveAttribute('data-event', 'page');
     await expect(page.locator('[data-past="false"]')).toHaveCount(0);
-    const hits = () => page.evaluate(() => window.__graphs.pipeline.elements('.hit').length);
+    const hits = async () => (await marked(page, 'pipeline', 'hit')).length;
     expect(await hits()).toBeGreaterThan(0);
     // the clock at zero: only the broken part is marked
     await page.locator('#at').fill('0');
     expect(query(page).get('at')).toBe('0');
     await expect(page.locator('[data-clock]')).toHaveText('0:00');
-    expect(await page.evaluate(() => window.__graphs.pipeline.nodes('.silent').map((n) => n.id()))).toEqual(['prometheus']);
+    expect(await marked(page, 'pipeline', 'silent', 'nodes')).toEqual(['prometheus']);
     expect(await hits()).toBe(0);
     await expect(page.locator('[data-past="true"]')).toHaveCount(1);
     // play runs the clock to the end

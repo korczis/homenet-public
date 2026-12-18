@@ -19,7 +19,7 @@ export type Impact = { rows: Row[]; lostInternet: string[]; lostDns: string[]; r
 
 export const NONE: Removed = { cut: [], stop: [] };
 
-// The id of a link, as graphElements() in src/lib/model.mjs names its edge.
+// The id of a link, as the GraphSpec (src/lib/graph-spec.mjs) names its edge.
 export const linkId: (l: Link) => string = idOf;
 
 // The node that stands for the internet: the virtual `internet`, else the gateway, else none.

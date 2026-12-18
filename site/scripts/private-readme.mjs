@@ -1,7 +1,7 @@
 #!/usr/bin/env node
 // The private repository's README "At a glance" section and its figures, derived from the same
-// public data and the same renderers as the public README (ECharts server-side SVG, Cytoscape
-// headless layout). Runs only in the private repository (it has inventory/hosts.yaml).
+// public data and the same renderers as the public README (ECharts server-side SVG for charts,
+// SVG at ELK's positions for graphs). Runs only in the private repository (it has inventory/hosts.yaml).
 //
 //   node scripts/private-readme.mjs [--check] [--root DIR]
 import { existsSync, mkdirSync, readFileSync, writeFileSync } from 'node:fs';
@@ -27,7 +27,7 @@ export function glance(data, eco) {
     `|${' --- |'.repeat(6)}`,
     `| ${[s.hosts, s.links, s.resolvers, (data.observability.alerts || []).length, s.adrs, index.size].join(' | ')} |`,
     '',
-    '![Topology laid out by Cytoscape](docs/figures/topology.svg)',
+    '![Topology laid out by ELK](docs/figures/topology.svg)',
     '',
   ];
   if (m) {

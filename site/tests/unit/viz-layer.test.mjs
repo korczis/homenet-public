@@ -14,12 +14,9 @@ export const LIBRARIES = ['cytoscape', 'echarts', 'mermaid', '@xyflow/react', '@
 const lib = LIBRARIES.map((l) => l.replace(/[/@]/g, '\\$&')).join('|');
 const IMPORT = new RegExp(`(?:from\\s+|import\\s*\\(\\s*|import\\s+)['"](?:${lib})(?:/[^'"]*)?['"]`);
 
-// Type-only imports of Cytoscape in the two views that still draw with it; each leaves this list
-// when its view moves to the graph component (components/viz/Graph.client.tsx).
-export const EXCEPTIONS = [
-  'components/pages/network/Lab.client.tsx:6',
-  'components/pages/tooling/RouteFinder.client.tsx:6',
-];
+// None: every graph view draws through the graph component (components/viz/Graph.client.tsx).
+// A new entry needs its file:line and the slice that removes it.
+export const EXCEPTIONS = [];
 
 const walk = (dir) => readdirSync(dir).flatMap((f) => {
   const p = join(dir, f);

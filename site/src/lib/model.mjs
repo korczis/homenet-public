@@ -157,24 +157,6 @@ export function chokepoints(data, from, to) {
   });
 }
 
-// Cytoscape elements; `kinds` keeps only those link kinds (null = all).
-export function graphElements(data, kinds) {
-  const allowed = kinds ? new Set(kinds) : null;
-  const deg = degree(data);
-  const ns = nodes(data).map((n) => ({
-    data: {
-      id: n.name, label: n.name, role: n.role, virtual: n.virtual,
-      os: n.os || '', degree: deg[n.name] || 0,
-    },
-    classes: n.virtual ? 'virtual' : `role-${n.role}${n.tailnet ? ' on-tailnet' : ''}`,
-  }));
-  const es = data.links.filter((l) => !allowed || allowed.has(l.kind)).map((l) => ({
-    data: { id: linkId(l), source: l.from, target: l.to, kind: l.kind, cost: l.cost },
-    classes: `kind-${l.kind}`,
-  }));
-  return [...ns, ...es];
-}
-
 export function neighbours(data, name) {
   return data.links.filter((l) => l.from === name || l.to === name)
     .map((l) => ({ name: l.from === name ? l.to : l.from, kind: l.kind, cost: l.cost }))

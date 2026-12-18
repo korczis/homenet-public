@@ -1,20 +1,17 @@
 'use client';
 // The hero of the Observability page: break a part of the monitoring pipeline and watch who
-// finds out. The graph is laid out in layers (barycenter order, the watchdog in its own lane;
-// src/lib/model.mjs layered()); a chosen failure marks what breaks, and as the clock runs, what
-// goes silent and the way the page travels to the phone. The timeline lists the same moments.
+// finds out. The graph (a GraphSpec drawn by the viz layer's graph component) is laid out in
+// layers (barycenter order, the watchdog in its own lane; src/lib/model.mjs layered(), placed by
+// graph-preset.mjs); a chosen failure marks what breaks, and as the clock runs, what goes silent
+// and the way the page travels to the phone. The timeline lists the same moments.
 // Parameters in the URL: break, part, hold (how long a rule holds), at (the clock, in seconds).
-import { useCallback, useEffect, useMemo, useRef, useState, type CSSProperties } from 'react';
+import { useCallback, useEffect, useMemo, useState, type CSSProperties } from 'react';
 import { Select } from '../../viz/Controls';
-import { Frame } from '../../viz/Frame.client';
-import { onThemeChange, reducedMotion } from '../../viz/layer.client';
+import { Graph, type GraphSpec, type Marks } from '../../viz/Graph.client';
+import { reducedMotion } from '../../viz/layer.client';
 import { getState, setState } from '../../viz/url-state.client';
-import { useGraph } from '../../viz/use-graph.client';
 import { HOLDS, TIMING, clock, timeline, type Kind, type Pipeline } from './timeline';
 import { Button } from '../../ui/Button';
-
-// The room the labels take around the outermost nodes, in the layout's units.
-const LABEL = { x: 200, y: 140 };
 
 const DEFAULTS = { break: '', part: '', hold: String(TIMING.hold), at: '' };
 type State = typeof DEFAULTS;
@@ -27,22 +24,11 @@ const DOT: Record<Kind, string> = {
   lost: 'bg-red-100 text-red-800 dark:bg-red-900 dark:text-red-300',
 };
 
-export function Simulator({ p, positions, options }: {
-  p: Pipeline; positions: Record<string, { x: number; y: number }>; options: [string, string][];
-}) {
-  const box = useRef<HTMLDivElement>(null);
-  const elements = useMemo(() => [
-    ...p.nodes.map((n) => ({ data: { id: n.id, label: `${n.label}\n${n.host}`, degree: 4 }, classes: `group-${n.group}` })),
-    ...p.edges.map((e, i) => ({ data: { id: `p${i}`, source: e.from, target: e.to, kind: e.label }, classes: `kind-${e.kind}${e.kind === 'watch' ? '' : ' always-labelled'}` })),
-  ], [p]);
-  const cy = useGraph(box, elements, { name: 'preset', positions, fit: true, padding: 30, animate: false } as never);
-  // The box takes the graph's own proportions (plus room for the labels), so the fitted graph
-  // fills it with no empty band above or below; min and max heights keep it legible.
-  const aspect = useMemo(() => {
-    const xs = Object.values(positions).map((q) => q.x);
-    const ys = Object.values(positions).map((q) => q.y);
-    return ((Math.max(...xs) - Math.min(...xs) + LABEL.x) / (Math.max(...ys) - Math.min(...ys) + LABEL.y)).toFixed(3);
-  }, [positions]);
+export function Simulator({ p, spec, options }: { p: Pipeline; spec: GraphSpec; options: [string, string][] }) {
+  // The box takes the graph's own proportions, so the fitted graph fills it with no empty band
+  // above or below; min and max heights keep it legible.
+  const wide = spec.layouts.preset.wide;
+  const aspect = (wide.width / wide.height).toFixed(3);
   const [state, set] = useState<State>(DEFAULTS);
   const [playing, setPlaying] = useState(false);
   const update = useCallback((next: Partial<State>) => set((s) => {
@@ -63,35 +49,23 @@ export function Simulator({ p, positions, options }: {
   const at = state.at === '' ? tl.end : Math.min(Number(state.at), tl.end);
   const part = p.nodes.find((n) => n.id === state.part);
 
-  // Labels wrap (name, then host); the theme watcher restyles the graph, so wrap again after it.
-  useEffect(() => {
-    if (!cy) return undefined;
-    cy.on('tap', 'node', (e) => update({ part: e.target.id() }));
-    const wrap = () => cy.style().selector('node').style({ 'text-wrap': 'wrap' }).update();
-    wrap();
-    return onThemeChange(wrap);
-  }, [cy, update]);
-
-  // The chosen part labels its edges; watch lines stay quiet until their part is chosen.
-  useEffect(() => {
-    if (!cy) return;
-    cy.edges().removeClass('labelled');
-    if (state.part) cy.getElementById(state.part).connectedEdges().addClass('labelled');
-  }, [cy, state.part]);
-
-  // The failure at the clock: broken parts, what has gone silent by now, the page's way.
-  useEffect(() => {
-    if (!cy) return;
-    cy.elements().removeClass('silent broken hit');
-    for (const id of tl.down) cy.getElementById(id).addClass('broken');
-    for (const [id, t] of Object.entries(tl.silentAt)) if (t <= at) cy.getElementById(id).addClass('silent');
-    if (tl.pagedAt !== null && at >= tl.pagedAt) {
-      tl.path.forEach((id, i) => {
-        cy.getElementById(id).addClass('hit');
-        if (i) cy.edges(`[source = "${tl.path[i - 1]}"][target = "${id}"]`).addClass('hit');
-      });
+  // The failure at the clock: broken parts, what has gone silent by now, the page's way; the
+  // chosen part labels its edges (watch lines stay quiet until their part is chosen).
+  const marks = useMemo(() => {
+    const nodes: Record<string, string[]> = {};
+    const edges: Record<string, string[]> = {};
+    const add = (to: Record<string, string[]>, id: string, mark: string) => { (to[id] ||= []).push(mark); };
+    for (const id of tl.down) add(nodes, id, 'broken');
+    for (const [id, t] of Object.entries(tl.silentAt)) if (t <= at) add(nodes, id, 'silent');
+    const paged = tl.pagedAt !== null && at >= tl.pagedAt;
+    for (const e of spec.edges) {
+      if (e.source === state.part || e.target === state.part) add(edges, e.id, 'labelled');
+      if (paged && tl.path.some((id, i) => i && tl.path[i - 1] === e.source && id === e.target)) add(edges, e.id, 'hit');
     }
-  }, [cy, tl, at]);
+    if (paged) for (const id of tl.path) add(nodes, id, 'hit');
+    return { nodes, edges } as Marks;
+  }, [spec, tl, at, state.part]);
+  const on = useMemo(() => ({ node: (id: string) => update({ part: id }) }), [update]);
 
   // Play runs the clock from the break to a minute after the page; reduced motion jumps there.
   useEffect(() => {
@@ -123,13 +97,13 @@ export function Simulator({ p, positions, options }: {
     </>
   );
   return (
-    <div className="grid grid-cols-1 gap-4 xl:grid-cols-3">
+    <div className="grid grid-cols-1 gap-4 xl:grid-cols-2">
       <div className="xl:col-span-2" style={{ '--graph-aspect': aspect } as CSSProperties}>
-        <Frame id="pipeline" title="Break a part and see who finds out" controls={controls} boxRef={box}
+        <Graph id="pipeline" title="Break a part and see who finds out" controls={controls} spec={spec} layout="preset" marks={marks} on={on}
           label="Graph of the monitoring pipeline; a chosen failure marks what breaks, what goes silent and the way the page travels"
           height="aspect-(--graph-aspect) max-h-[30rem] min-h-[16rem]">
-          <ul className="sr-only">{p.nodes.map((n) => <li key={n.id}>{n.label} on {n.host}: {n.text}</li>)}</ul>
-        </Frame>
+          <ul>{p.nodes.map((n) => <li key={n.id}>{n.label} on {n.host}: {n.text}</li>)}</ul>
+        </Graph>
       </div>
       <div className="space-y-4">
         <div id="pipeline-result" aria-live="polite" className={`rounded-lg p-4 text-sm ${tone}`} role="status" data-impact={tl.down.length ? tl.notifiedBy : 'none'}>
@@ -154,6 +128,8 @@ export function Simulator({ p, positions, options }: {
             </>
           ) : null}
         </div>
+      </div>
+      <div>
         <div className="rounded-lg bg-white p-4 shadow-sm sm:p-6 dark:bg-gray-800">
           <h3 className="mb-2 text-xl font-bold leading-none text-gray-900 dark:text-white">What happens, minute by minute</h3>
           {tl.events.length ? (

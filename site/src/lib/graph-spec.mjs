@@ -3,12 +3,15 @@
 // one place. A GraphSpec is plain data, serialisable from a server component to the browser:
 //
 //   nodes   { id, label, group, sub, href, size, badges, virtual }
-//   edges   { id, source, target, kind, cost, overlay }   overlay: drawn, never laid out
+//   edges   { id, source, target, kind, cost, overlay,    overlay: drawn, never laid out
+//             label, directed?, faint?, always? }        label: shown when the view marks
+//                                                         the edge (always: shown always)
 //   groups  { id, label, slot, icon }                      slot: index into the layer's palette
 //   kinds   { id, label, slot, line }                      line: solid | dashed | dotted
-//   layout  { kind: 'tree' | 'rings' | 'preset', root }    the default arrangement
-//   highlight { path, selected }                           what a view marks
+//   layout  { kind: 'tree' | 'rings' | 'force' | 'preset', root }    the default arrangement
 //
+// What a view marks (a lit route, a stopped machine, a faded neighbourhood) is not part of it
+// either: the view passes marks to the graph component, by node and edge id.
 // Positions are not part of it: src/lib/graph-layout.mjs adds them at build time.
 import { KIND_TEXT, degree, nodes } from './model.mjs';
 import { roleNoun } from './site.mjs';
@@ -56,7 +59,7 @@ export function graphSpec(data, { href, root = 'internet' }) {
     };
   });
   const es = data.links.map((l) => ({
-    id: `${l.from}--${l.to}`, source: l.from, target: l.to, kind: l.kind, cost: l.cost,
+    id: `${l.from}--${l.to}`, source: l.from, target: l.to, kind: l.kind, cost: l.cost, label: l.kind,
     // an overlay link of a machine that has a cable: its cable shapes the layout, not the tunnel
     overlay: l.kind === OVERLAY_KIND && [l.from, l.to].every((n) => physical.has(n) || n === OVERLAY_KIND),
   }));
@@ -67,5 +70,65 @@ export function graphSpec(data, { href, root = 'internet' }) {
   const kinds = [...new Set(es.map((e) => e.kind))].map((k) => ({
     id: k, label: KIND_TEXT[k] || k, ...(KIND_LOOK[k] || { slot: 0, line: 'solid' }),
   }));
-  return { nodes: ns, edges: es, groups, kinds, layout: { kind: 'tree', root }, highlight: {} };
+  return { nodes: ns, edges: es, groups, kinds, layout: { kind: 'tree', root } };
+}
+
+// The look of a part of the monitoring pipeline, by its group.
+export const PART_LOOK = {
+  collect: { slot: 0, icon: 'measured' },
+  store: { slot: 6, icon: 'query' },
+  alert: { slot: 1, icon: 'observability' },
+  notify: { slot: 2, icon: 'link' },
+  view: { slot: 3, icon: 'compare' },
+  watch: { slot: 4, icon: 'search' },
+};
+const PIPE_KINDS = {
+  data: { label: 'data flow', slot: null, line: 'solid' },
+  watch: { label: 'watches', slot: 4, line: 'dashed' },
+};
+
+// The monitoring pipeline (model.mjs pipeline()) as a GraphSpec: each part a card with the
+// machine it runs on, each edge directed; a data edge always says what flows, a watch edge only
+// when its part is chosen. `href(part)` is the page a part opens, if it has one.
+export function pipelineSpec(p, { href }) {
+  const lookOf = (g) => PART_LOOK[g] || PART_LOOK.collect;
+  const ns = p.nodes.map((n) => ({
+    id: n.id, label: n.label, group: n.group, sub: n.host, href: href(n), size: 0, virtual: false, icon: lookOf(n.group).icon, badges: [],
+  }));
+  const es = p.edges.map((e, i) => ({
+    id: `p${i}`, source: e.from, target: e.to, kind: e.kind, cost: 1, overlay: false, label: e.label, directed: true, always: e.kind !== 'watch',
+  }));
+  const groups = [...new Set(ns.map((n) => n.group))].map((g) => ({ id: g, label: g, ...lookOf(g) }));
+  const kinds = [...new Set(es.map((e) => e.kind))].map((k) => ({ id: k, ...(PIPE_KINDS[k] || PIPE_KINDS.data) }));
+  return { nodes: ns, edges: es, groups, kinds, layout: { kind: 'preset' } };
+}
+
+// The palette slots of the kinds of relation between repositories, in the order of `kinds`.
+const RELATION_SLOTS = [2, 1, 6, 3, 5];
+export const MENTION = 'links to';
+
+// The repositories around the centre (model.mjs ecosystemGraph()) as a GraphSpec: the centre, the
+// supervised repositories and the rest, each relation a directed edge coloured by its kind (the
+// order of `kinds`, so a kind keeps its colour when others are filtered out); a mere mention is
+// faint and dashed.
+export function ecoSpec({ nodes: repos, edges, kinds }) {
+  const groupOf = (n) => (n.center ? 'center' : n.supervised ? 'supervised' : 'repo');
+  const GROUP = {
+    center: { label: 'this repository', slot: 7, icon: 'overview' },
+    supervised: { label: 'supervised repository', slot: 0, icon: 'ecosystem' },
+    repo: { label: 'related repository', slot: 4, icon: 'ecosystem' },
+  };
+  const ns = repos.map((n) => ({
+    id: n.name, label: n.name, group: groupOf(n), sub: GROUP[groupOf(n)].label, href: n.file, size: n.degree, virtual: false, icon: GROUP[groupOf(n)].icon, badges: [],
+  }));
+  const es = edges.map((e) => ({
+    id: `${e.from}->${e.to}:${e.kind}`, source: e.from, target: e.to, kind: e.kind, cost: 1, overlay: false, label: e.kind, directed: true, faint: e.kind === MENTION,
+  }));
+  const used = new Set(es.map((e) => e.kind));
+  return {
+    nodes: ns, edges: es,
+    groups: [...new Set(ns.map((n) => n.group))].map((g) => ({ id: g, ...GROUP[g] })),
+    kinds: kinds.map((k, i) => ({ id: k, label: k, slot: RELATION_SLOTS[i % RELATION_SLOTS.length], line: k === MENTION ? 'dashed' : 'solid' })).filter((k) => used.has(k.id)),
+    layout: { kind: 'preset' },
+  };
 }

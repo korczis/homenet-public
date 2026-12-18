@@ -1,5 +1,6 @@
-import { describe, expect, it } from 'vitest';
+import { describe, expect, it, vi } from 'vitest';
 import { mkdirSync, readFileSync, writeFileSync } from 'node:fs';
+import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import * as r from '../../scripts/readme.mjs';
 import { publicTree } from './helpers.mjs';
@@ -95,6 +96,16 @@ describe('figures', () => {
     expect(svg).toContain('<circle');
     const odd = { ...data, hosts: [...data.hosts.filter((h) => h.role !== 'gateway')], links: data.links };
     expect(f.topologyFigure(odd)).toContain('<svg');
+  });
+
+  it('lays the topology out from any working directory, as the export does from the repository root', () => {
+    const here = f.topologyFigure(data);
+    const cwd = vi.spyOn(process, 'cwd').mockReturnValue(join(tmpdir(), 'elsewhere/site'));
+    try {
+      expect(f.topologyFigure(data)).toBe(here);
+    } finally {
+      cwd.mockRestore();
+    }
   });
 });
 

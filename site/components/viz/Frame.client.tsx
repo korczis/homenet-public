@@ -42,7 +42,7 @@ export function Frame({ id, title, label, height = 'h-[28rem]', controls, boxRef
   }, [max, maximize]);
   return (
     <section ref={section} id={`frame-${id}`} data-frame={id}
-      className={`viz-frame rounded-lg bg-white p-4 shadow-sm sm:p-6 dark:bg-gray-800${max ? ' viz-max' : ''}`}>
+      className={`viz-frame @container rounded-lg bg-white p-4 shadow-sm sm:p-6 dark:bg-gray-800${max ? ' viz-max' : ''}`}>
       <div className="mb-4 flex flex-wrap items-center justify-between gap-3">
         <h3 className="text-xl font-bold leading-none text-gray-900 dark:text-white">{title}</h3>
         <div className="flex flex-wrap items-center gap-2">

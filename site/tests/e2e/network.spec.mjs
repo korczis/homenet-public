@@ -2,7 +2,7 @@
 // algoglyph paths lit on the graph) and the what-if (stop a node, cut a link) recomputed in the
 // browser, checked against an independent run of the same Dijkstra from src/lib/model.mjs.
 import {
-  test, expect, open, reload, query, clickNode, maximizeAndEscape, toggleTheme, data,
+  test, expect, open, reload, query, clickNode, clickEdge, marked, maximizeAndEscape, toggleTheme, data,
 } from './fixtures.mjs';
 import { nodes, summary, linkKinds, shortestPath, algoglyphPaths } from '../../src/lib/model.mjs';
 
@@ -27,15 +27,8 @@ async function go(page, path) {
   await settle(page);
 }
 
-// Click a Cytoscape edge at its midpoint.
-async function clickEdge(page, graph, edge) {
-  await page.locator(`#${graph}`).scrollIntoViewIfNeeded();
-  await page.evaluate(() => new Promise((ok) => requestAnimationFrame(() => requestAnimationFrame(ok))));
-  const p = await page.evaluate(([g, e]) => window.__graphs[g].getElementById(e).renderedMidpoint(), [graph, edge]);
-  await page.locator(`#${graph}`).click({ position: { x: p.x, y: p.y } });
-}
-
-const classed = (page, cls) => page.evaluate((c) => window.__graphs.topology.elements(`.${c}`).map((e) => e.id()).sort(), cls);
+// The ids the topology marks with `cls`, nodes and edges together.
+const classed = (page, cls) => marked(page, 'topology', cls);
 
 test.describe('algoglyph paths', () => {
   test('a chosen path lights up on the topology and survives a reload', async ({ page }) => {
@@ -49,10 +42,10 @@ test.describe('algoglyph paths', () => {
     await expect(state).toHaveAttribute('data-route-path', via.path.join(' '));
     await expect(state).toContainText(`cost ${via.cost}`);
     await expect(page.locator('#route-result a')).toHaveAttribute('href', /algoglyph/);
-    const lit = () => page.evaluate(() => ({
-      nodes: window.__graphs.topology.nodes('.route').map((n) => n.id()),
-      edges: window.__graphs.topology.edges('.route').length,
-    }));
+    const lit = async () => ({
+      nodes: await marked(page, 'topology', 'route', 'nodes'),
+      edges: (await marked(page, 'topology', 'route', 'edges')).length,
+    });
     await expect.poll(async () => (await lit()).nodes.sort()).toEqual([...via.path].sort());
     expect((await lit()).edges).toBe(via.path.length - 1);
     expect(query(page).get('from')).toBe(via.from);
@@ -86,7 +79,9 @@ test.describe('network', () => {
     expect(query(page).get('kinds').split(',')).not.toContain(first.kind);
     await page.locator('#layout').selectOption('concentric');
     expect(query(page).get('layout')).toBe('concentric');
+    await expect(page.locator('#topology')).toHaveAttribute('data-layout', 'rings');
     await page.locator('#layout').selectOption('cose');
+    await expect(page.locator('#topology')).toHaveAttribute('data-layout', 'force');
     await reload(page);
     await settle(page);
     expect(await count()).toEqual([nodes(data).length, data.links.length - first.links]);
@@ -97,22 +92,24 @@ test.describe('network', () => {
   test('clicking a machine opens its panel; neighbours and the background navigate', async ({ page }) => {
     await go(page, 'network.html');
     await expect(page.locator('#node-empty')).toContainText('No node chosen');
-    const look = () => page.evaluate(() => {
-      const cy = window.__graphs.topology;
-      const x = (id) => cy.getElementById(id).position('x');
-      const tree = cy.nodes().not('.virtual').filter((n) => n.connectedEdges().not('.kind-tailnet').nonempty());
-      const away = cy.nodes().not('.virtual').filter((n) => n.connectedEdges().not('.kind-tailnet').empty());
+    // the machines only the tailnet joins stand under the tree, a green dot marks every
+    // tailnet machine, and no link is labelled until a machine is chosen
+    const tailnetOnly = data.hosts.filter((h) => data.links.every((l) => (l.from !== h.name && l.to !== h.name) || l.kind === 'tailnet')).map((h) => h.name);
+    const look = () => page.evaluate((away) => {
+      const g = window.__graphs.topology;
+      const tree = g.nodes().filter((n) => !away.includes(n) && n !== 'tailnet');
       return {
-        labelled: cy.edges().filter((e) => e.style('label') !== '').map((e) => e.id()).sort(),
-        ringed: cy.nodes('.on-tailnet').length,
-        rightOfTree: Math.max(...tree.map((n) => n.position('x'))) < Math.min(x('tailnet'), ...away.map((n) => n.position('x'))),
-        coreEdges: cy.getElementById('core').connectedEdges().map((e) => e.id()).sort(),
+        labelled: g.labelled(),
+        ringed: document.querySelectorAll('#topology [data-graph-node][data-badges~="tailnet"]').length,
+        underTree: Math.max(...tree.map((n) => g.box(n).y + g.box(n).height)) <= Math.min(...away.map((n) => g.box(n).y)),
+        coreEdges: g.edges().filter((e) => e.split('--').includes('core')).sort(),
       };
-    });
+    }, tailnetOnly);
     const before = await look();
     expect(before.labelled).toEqual([]);
     expect(before.ringed).toBe(s.tailnet);
-    expect(before.rightOfTree).toBe(true);
+    expect(tailnetOnly.length).toBeGreaterThan(0);
+    expect(before.underTree).toBe(true);
     await clickNode(page, 'topology', 'core');
     await expect(page.locator('[data-panel-title]')).toHaveText('core');
     expect(query(page).get('node')).toBe('core');
@@ -126,8 +123,17 @@ test.describe('network', () => {
     await page.locator('[data-node-link="tailnet"]').click();
     await expect(page.locator('[data-panel-title]')).toHaveText('tailnet');
     await expect(page.locator('#node-panel')).toContainText('virtual node');
-    const box = await page.locator('#topology').boundingBox();
-    await page.locator('#topology').click({ position: { x: 5, y: box.height - 5 } });
+    // the chosen machine is ringed and every machine beyond its neighbours fades
+    expect(await classed(page, 'selected')).toEqual(['tailnet']);
+    expect((await marked(page, 'topology', 'faded', 'nodes')).length).toBeGreaterThan(0);
+    // a Ctrl (or Cmd) click on a machine opens its own page in a new tab, through its link
+    const node = page.locator('#topology [data-graph-node="core"]');
+    const [tab] = await Promise.all([page.context().waitForEvent('page'), node.click({ modifiers: ['ControlOrMeta'] })]);
+    await expect.poll(() => tab.url()).toMatch(/host-core\.html$/);
+    await tab.close();
+    await expect(page.locator('[data-panel-title]')).toHaveText('tailnet');
+    const blank = await page.evaluate(() => window.__graphs.topology.empty());
+    await page.mouse.click(blank.x, blank.y);
     await expect(page.locator('#node-panel')).toBeHidden();
     expect(query(page).has('node')).toBe(false);
   });
@@ -268,29 +274,35 @@ test.describe('network on a phone', () => {
   });
 });
 
-// Every label is readable: in every layout no node's label overlaps another label or another
-// node's body (a label may sit on its own node's edge). The boxes are Cytoscape's own, in model
-// coordinates, so the check does not depend on the zoom.
-test.describe('topology labels', () => {
+// Every node is readable: in every layout no node (its card, or its icon and name) overlaps
+// another, read from the boxes the browser drew.
+test.describe('topology nodes', () => {
   for (const layout of ['breadthfirst', 'concentric', 'cose']) {
-    test(`no label overlaps another label or node in the ${layout} layout`, async ({ page }) => {
+    test(`no node overlaps another in the ${layout} layout`, async ({ page }) => {
       await go(page, `network.html?layout=${layout}`);
       const clashes = await page.evaluate(() => {
-        const cy = window.__graphs.topology;
-        const hit = (a, b) => a.x1 < b.x2 && b.x1 < a.x2 && a.y1 < b.y2 && b.y1 < a.y2;
-        const ns = cy.nodes().filter((n) => n.visible());
-        const label = (n) => n.boundingBox({ includeNodes: false, includeEdges: false, includeLabels: true });
-        const body = (n) => n.boundingBox({ includeNodes: true, includeEdges: false, includeLabels: false });
-        const out = [];
-        ns.forEach((a) => ns.forEach((b) => {
-          if (a.id() >= b.id()) return;
-          if (hit(label(a), label(b))) out.push(`${a.id()} label / ${b.id()} label`);
-          if (hit(label(a), body(b))) out.push(`${a.id()} label / ${b.id()} node`);
-          if (hit(label(b), body(a))) out.push(`${b.id()} label / ${a.id()} node`);
-        }));
-        return out;
+        const g = window.__graphs.topology;
+        const hit = (a, b) => a.x < b.x + b.width - 1 && b.x < a.x + a.width - 1 && a.y < b.y + b.height - 1 && b.y < a.y + a.height - 1;
+        const ns = g.nodes();
+        return ns.flatMap((a, i) => ns.slice(i + 1).filter((b) => hit(g.box(a), g.box(b))).map((b) => `${a} / ${b}`));
       });
       expect(clashes).toEqual([]);
+    });
+  }
+});
+
+// The zoom buttons stand in a margin of their own: they cover no node of any graph.
+test.describe('zoom buttons', () => {
+  for (const [url, id] of [['network.html', 'topology'], ['network.html?layout=cose', 'topology'], ['tooling.html', 'route'], ['observability.html', 'pipeline'], ['ecosystem.html', 'eco-graph'], ['index.html', 'preview']]) {
+    test(`cover no node of ${id} on ${url}`, async ({ page }) => {
+      await open(page, url);
+      await page.waitForFunction((g) => document.getElementById(g)?.dataset.synced === 'true', id);
+      const under = () => page.evaluate((g) => {
+        const c = document.querySelector(`#${g} .react-flow__controls`).getBoundingClientRect();
+        const h = window.__graphs[g];
+        return h.nodes().filter((n) => { const b = h.box(n); return b.x < c.right && c.x < b.x + b.width && b.y < c.bottom && c.y < b.y + b.height; });
+      }, id);
+      await expect.poll(under).toEqual([]);
     });
   }
 });

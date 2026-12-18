@@ -1,7 +1,7 @@
 // Tooling (tooling.html) in a real browser: the route finder runs Dijkstra on the chosen
 // endpoints and link kinds, draws the route and its single points of failure on the graph, and
 // picks endpoints from clicks on the graph.
-import { test, expect, open, reload, query, clickNode, maximizeAndEscape, toggleTheme, data } from './fixtures.mjs';
+import { test, expect, open, reload, query, clickNode, marked, maximizeAndEscape, toggleTheme, data } from './fixtures.mjs';
 import { linkKinds, shortestPath, chokepoints } from '../../src/lib/model.mjs';
 
 const settle = (page) => page.waitForFunction(() => document.getElementById('route')?.dataset.synced === 'true');
@@ -17,10 +17,18 @@ test.describe('tooling', () => {
     await expect(page.locator('[data-route]')).toHaveAttribute('data-route', best.path.join('>'));
     await expect(page.locator('[data-route]')).toHaveAttribute('data-cost', String(best.cost));
     await expect(page.locator('[data-choke]')).toHaveAttribute('data-choke', chokepoints(data, away, nas).join(','));
-    await expect.poll(() => page.evaluate(() => window.__graphs.route.elements('.hit').length)).toBe(best.path.length + best.hops.length);
-    expect(await page.evaluate(() => window.__graphs.route.nodes('.choke').map((n) => n.id()).sort())).toEqual(chokepoints(data, away, nas).sort());
+    await expect.poll(async () => (await marked(page, 'route', 'hit')).length).toBe(best.path.length + best.hops.length);
+    expect(await marked(page, 'route', 'choke', 'nodes')).toEqual(chokepoints(data, away, nas).sort());
+    // the reader may lay the graph out as rings; the route stays lit
+    await page.locator('#route-layout').selectOption('rings');
+    expect(query(page).get('route')).toBe('rings');
+    await expect(page.locator('#route')).toHaveAttribute('data-layout', 'rings');
+    expect((await marked(page, 'route', 'hit')).length).toBe(best.path.length + best.hops.length);
+    await page.locator('#route-layout').selectOption('tree');
     await page.locator('input[name="route-kind"][value="tailnet"]').uncheck();
     await expect(page.locator('[data-route]')).toHaveAttribute('data-route', 'none');
+    // the links of a kind switched off fade
+    expect(await marked(page, 'route', 'faded', 'edges')).toEqual(data.links.filter((l) => l.kind === 'tailnet').map((l) => `${l.from}--${l.to}`).sort());
     for (const k of linkKinds(data)) await page.locator(`input[name="route-kind"][value="${k.kind}"]`).uncheck();
     await expect(page.locator('#route-result')).toContainText('no link kinds');
     await page.locator('input[name="route-kind"][value="tailnet"]').check();

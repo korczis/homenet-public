@@ -4,8 +4,11 @@
 // arrangement and box shape:
 //
 //   tree  wide    layered, left to right from the root, nodes as cards
-//   tree  narrow  the same with compact nodes, so a 390 px phone shows it nearly unscaled
-//   rings both    radial around the root over a spanning tree of every link, compact nodes
+//   rings wide    radial around the root over a spanning tree of every link, compact nodes
+//   force wide    stress majorization over every shaping link (the "physics" of the Network
+//                 lab), compact nodes
+//   all   narrow  rows under each other, so a 390 px phone shows every name unscaled: by
+//                 distance from the root (tree, rings) or as the force put them
 //
 // A part of the graph the root does not reach (the machines only the tailnet joins) is laid out
 // on its own, from its best-connected node, and set under the main part. Overlay edges and the
@@ -14,11 +17,12 @@
 import ELK from 'elkjs/lib/elk.bundled.js';
 import { resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
+import { grid, ICON, levels, phone, SIZE } from '../src/lib/graph-preset.mjs';
 
-export const SIZE = { card: [188, 56], compact: [76, 56] };
-// Where an edge meets a compact node: the centre of its round icon (36 px, at the top).
-const ICON = 18;
+export { SIZE };
 const GAP = 48;
+// Between the rows of a phone: room for the label of a link on the lit route.
+const ROWS = 24;
 
 const centre = (n) => [n.x + n.w / 2, n.y + n.h / 2];
 
@@ -65,8 +69,8 @@ async function place(elk, part, edges, options, [w, h]) {
 
 const OPTIONS = {
   wide: { 'elk.algorithm': 'layered', 'elk.direction': 'RIGHT', 'elk.spacing.nodeNode': '16', 'elk.layered.spacing.nodeNodeBetweenLayers': '56', 'elk.edgeRouting': 'ORTHOGONAL', 'elk.layered.mergeEdges': 'true' },
-  narrow: { 'elk.algorithm': 'layered', 'elk.direction': 'RIGHT', 'elk.spacing.nodeNode': '8', 'elk.layered.spacing.nodeNodeBetweenLayers': '16', 'elk.layered.spacing.edgeNodeBetweenLayers': '6', 'elk.layered.spacing.edgeEdgeBetweenLayers': '4', 'elk.padding': '[top=4,left=4,bottom=4,right=4]', 'elk.edgeRouting': 'ORTHOGONAL' },
   rings: { 'elk.algorithm': 'radial', 'elk.spacing.nodeNode': '12' },
+  force: { 'elk.algorithm': 'stress', 'elk.stress.desiredEdgeLength': '110', 'elk.spacing.nodeNode': '24' },
 };
 
 // One arrangement: lay out every part, set the parts beside or under each other, then route
@@ -96,7 +100,7 @@ async function arrange(elk, spec, parts, { options, size, across, withEdges }) {
   return { width, height, shape, nodes: all.nodes, edges: all.edges };
 }
 
-// Every arrangement of a spec: { tree: { wide, narrow }, rings: { wide, narrow } }.
+// Every arrangement of a spec: { tree, rings, force }, each { wide, narrow }.
 export async function layout(spec) {
   const elk = new ELK();
   // best-connected first: a part the root does not reach starts at its hub
@@ -111,12 +115,14 @@ export async function layout(spec) {
   });
   const ringParts = spanning(ids, spec.edges, root);
   const rings = await arrange(elk, spec, ringParts, { options: OPTIONS.rings, size: SIZE.compact, across: true, withEdges: (p) => p.tree });
+  const force = await arrange(elk, spec, treeParts, { options: OPTIONS.force, size: SIZE.compact, across: true, withEdges: shapingOf });
   return {
     tree: {
       wide: await arrange(elk, spec, treeParts, { options: OPTIONS.wide, size: SIZE.card, across: false, withEdges: shapingOf }),
-      narrow: await arrange(elk, spec, treeParts, { options: OPTIONS.narrow, size: SIZE.compact, across: false, withEdges: shapingOf }),
+      narrow: phone(spec, levels(ids, shaping, root), ROWS),
     },
-    rings: { wide: rings, narrow: rings },
+    rings: { wide: rings, narrow: phone(spec, levels(ids, spec.edges, root), ROWS) },
+    force: { wide: force, narrow: phone(spec, grid(force.nodes), ROWS) },
   };
 }
 

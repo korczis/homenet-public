@@ -211,7 +211,7 @@ export function renderReadme(data, eco, map, script = null) {
     '',
     mermaid(topology(data)),
     '',
-    '![Topology laid out by Cytoscape](docs/figures/topology.svg)',
+    '![Topology laid out by ELK](docs/figures/topology.svg)',
     '',
     ...pathLines(data),
     ...measuredLines(data),
@@ -330,10 +330,10 @@ export function renderReadme(data, eco, map, script = null) {
       + 'The private words themselves are never published, not even hashed: a hash of a short word is found by a dictionary. '
       + 'This repository\'s CI keeps the generic check: no IPv4, IPv6 or MAC address anywhere.',
     '- **Site**: a [Next.js](https://nextjs.org) static export (React, TypeScript), with [Flowbite](https://flowbite.com) '
-      + 'on Tailwind for the shell, [Cytoscape.js](https://js.cytoscape.org) for graphs, [Apache ECharts](https://echarts.apache.org) '
+      + 'on Tailwind for the shell, [React Flow](https://reactflow.dev) for graphs (laid out by [ELK](https://eclipse.dev/elk/) at build time), [Apache ECharts](https://echarts.apache.org) '
       + 'for charts, [Mermaid](https://mermaid.js.org) for diagrams, [marked](https://marked.js.org) for Markdown and '
       + '[sql.js](https://sql.js.org) for SQL in the browser. Every view keeps its parameters in the address and can be maximized (Escape restores).',
-    '- **Figures in this README** are rendered at build time by ECharts (server-side SVG) and Cytoscape (headless layout); '
+    '- **Figures in this README** are rendered at build time by ECharts (server-side SVG) and, for graphs, as SVG at the positions ELK computes for the site; '
       + '`yarn readme:check` fails CI when one is stale.',
     '- **Automation**: every push rebuilds, gates, tests and deploys, then a Playwright run checks the live site at the '
       + 'deployed commit. The ecosystem snapshot refreshes itself daily.',

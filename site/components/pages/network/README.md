@@ -26,7 +26,7 @@ browser from the data the page hands over; there is no server.
 <!-- gen:contents:begin -->
 | Entry | What it is |
 |---|---|
-| [`Lab.client.tsx`](Lab.client.tsx) | The topology lab of the Network page: the graph (the tree from the internet down, the tailnet overlay in a column to the right, a green ring on every tailnet machine), the kind filter, the layout, the node panel, the algoglyph shortest paths lit on the graph, and the what-if (stop a machine, cut a link) recomputed in the browser. |
+| [`Lab.client.tsx`](Lab.client.tsx) | The topology lab of the Network page: the graph (the tree from the internet, the machines only the tailnet joins under it, a green dot on every tailnet machine), the kind filter, the layout, the node panel, the algoglyph shortest paths lit on the graph, and the what-if (stop a machine, cut a link) recomputed in the browser. |
 | [`NodePanel.client.tsx`](NodePanel.client.tsx) | The node panel of the Network page: the chosen node's facts, services and links, each link a way to the neighbour's panel or a what-if cut, and the node itself a what-if stop. |
 | [`RouteCard.client.tsx`](RouteCard.client.tsx) | The algoglyph shortest paths of the Network page: pick a machine and a target, and the path algoglyph computed lights up on the topology. |
 | [`WhatIf.client.tsx`](WhatIf.client.tsx) | The what-if card of the Network page: stop a node or cut a link (here, in the node panel or on the graph), then read who loses the internet or DNS and every machine's new shortest path, all computed in the browser from the data (components/sections/what-if.ts over the Dijkstra of src/lib/model.mjs). |

@@ -1,7 +1,9 @@
 // Network (network.html): the topology lab (graph, kind filter, layout, node panel, algoglyph
 // shortest paths, and the "cut a link / stop a machine" what-if), what a single loss cuts off,
 // how to read the graph, and every machine with its links. Static markup carries every fact.
-import { graphElements, linkKinds, neighbours, nodes, algoglyphPaths, ALGOGLYPH_URL } from '../../src/lib/model.mjs';
+import { linkKinds, neighbours, nodes, algoglyphPaths, ALGOGLYPH_URL } from '../../src/lib/model.mjs';
+import { graphSpec } from '../../src/lib/graph-spec.mjs';
+import { withLayouts } from '../../src/lib/graph-layout.mjs';
 import { join, linkTo, vertexKind } from '../../src/lib/routes.mjs';
 import { entityFile, pageHref } from '../../src/lib/links.mjs';
 import { plural } from '../../src/lib/site.mjs';
@@ -28,6 +30,8 @@ export function Network({ site }: { site: Site }) {
   const files = Object.fromEntries(all.map((n) => [n.name, entityFile(index, vertexKind(data, n.name), n.name) as string]));
   const linkFiles = Object.fromEntries(links.map((l) => [linkId(l), entityFile(index, 'link', linkId(l)) as string]));
   const root = all.some((n) => n.name === 'internet') ? 'internet' : hosts.find((h) => h.role === 'gateway')?.name;
+  // every node opens its own page, through the one link function (entityFile)
+  const spec = withLayouts(graphSpec(data, { href: (name: string) => files[name], root }));
   const net: Net = { hosts, links, resolvers: data.dns.resolvers };
   const who = (names: string[]) => (names.length ? join(names.map((n) => linkTo(index, 'host', n)), ', ') : '-');
   const rows = hosts.map((h) => [
@@ -51,7 +55,7 @@ export function Network({ site }: { site: Site }) {
   return (
     <>
       <Lab
-        elements={graphElements(data)} root={root} files={files} linkFiles={linkFiles}
+        spec={spec} files={files} linkFiles={linkFiles}
         label={`Network graph of ${all.length} nodes and ${links.length} links`}
         hosts={hosts} links={links} resolvers={data.dns.resolvers} kinds={kinds}
         routes={g.routes} version={g.version} algoglyph={ALGOGLYPH_URL} intro={intro}
@@ -65,8 +69,8 @@ export function Network({ site }: { site: Site }) {
       <Card title="How to read it">
         <ul className="space-y-1 text-gray-500 dark:text-gray-400">
           {kinds.map((k) => <li key={k.kind}><Rich value={linkTo(index, 'kind', k.kind)} />: {k.text}, routing cost {k.cost}, {plural(k.links, 'link')}</li>)}
-          <li>A green ring marks a machine on the tailnet. The tree runs from the internet down; the tailnet and the machines that reach home only through it stand in a column to the right.</li>
-          <li>Edge labels appear only on the links of the chosen machine and of a lit path.</li>
+          <li>A green dot marks a machine on the tailnet. The tree runs from the internet to the right; the tailnet and the machines that reach home only through it stand under it. The rings put the internet in the middle; the physics layout lets the links pull and the machines push apart.</li>
+          <li>Link labels appear only on the links of the chosen machine and of a lit path. A click on a machine opens its panel here; a Ctrl or middle click opens its own page.</li>
         </ul>
       </Card>
       <Sections specs={[{ component: 'table', id: 'host-table', title: 'Machines', headers: ['Machine', 'Role', 'OS', 'Arch', 'Attached by', 'Tailnet', 'DNS', 'Services', 'Neighbours'], rows, empty: 'No machines.' }]} />

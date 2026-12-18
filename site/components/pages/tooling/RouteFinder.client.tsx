@@ -1,16 +1,15 @@
 'use client';
 // The route finder of the Tooling page: Dijkstra over the link costs, as algoglyph runs it,
-// between two nodes of the data and over the allowed link kinds. The route is drawn on the graph,
-// its single points of failure are marked with a halo, and a click on a node picks the next
-// endpoint. The endpoints and kinds live in the address.
-import type cytoscape from 'cytoscape';
-import { useEffect, useRef, useState } from 'react';
+// between two nodes of the data and over the allowed link kinds. The route is drawn on the graph
+// (the viz layer's graph component, from a GraphSpec), its single points of failure are marked
+// with a halo, the links of a kind that is switched off fade, and a click on a node picks the
+// next endpoint (a Ctrl or middle click opens its page). The endpoints, kinds and layout live in
+// the address.
+import { useEffect, useMemo, useState } from 'react';
 import { chokepoints, shortestPath } from '../../../src/lib/model.mjs';
 import { Checkbox, Select } from '../../viz/Controls';
-import { Frame } from '../../viz/Frame.client';
-import { layoutFor } from '../../viz/graph';
+import { Graph, type GraphSpec, type Marks } from '../../viz/Graph.client';
 import { getState, setState } from '../../viz/url-state.client';
-import { useGraph } from '../../viz/use-graph.client';
 import { Note } from '../../ui/Tone';
 import { Button } from '../../ui/Button';
 
@@ -18,14 +17,14 @@ type Link = { from: string; to: string; kind: string; cost: number };
 type Best = { path: string[]; cost: number; expansions: number; hops: Link[] } | null;
 
 
-export function RouteFinder({ elements, names, links, kinds, root, from: from0, to: to0 }: {
-  elements: object[]; names: string[]; links: Link[]; kinds: string[]; root?: string; from: string; to: string;
+const LAYOUTS: [string, string][] = [['tree', 'Tree'], ['rings', 'Rings']];
+
+export function RouteFinder({ spec, names, links, kinds, from: from0, to: to0 }: {
+  spec: GraphSpec; names: string[]; links: Link[]; kinds: string[]; from: string; to: string;
 }) {
   const defaults = { from: from0, to: to0, via: kinds };
   const [s, set] = useState(defaults);
   const [pick, setPick] = useState<'from' | 'to'>('from');
-  const box = useRef<HTMLDivElement>(null);
-  const cy = useGraph(box, elements as cytoscape.ElementDefinition[], layoutFor('breadthfirst', root) as cytoscape.LayoutOptions);
 
   useEffect(() => {
     const q = getState(defaults);
@@ -44,24 +43,23 @@ export function RouteFinder({ elements, names, links, kinds, root, from: from0, 
   const best = shortestPath({ links }, s.from, s.to, s.via) as Best;
   const choke = best && s.via.length === kinds.length ? chokepoints({ links }, s.from, s.to) as string[] : [];
 
-  // A tap picks the next endpoint: first the start, then the end.
-  const tap = useRef<(id: string) => void>(null!);
-  tap.current = (id) => { update({ [pick]: id }); setPick(pick === 'from' ? 'to' : 'from'); };
-  useEffect(() => { cy?.on('tap', 'node', (e) => tap.current(e.target.id())); }, [cy]);
+  // A click picks the next endpoint: first the start, then the end.
+  const on = { node: (id: string) => { update({ [pick]: id }); setPick(pick === 'from' ? 'to' : 'from'); } };
 
-  useEffect(() => {
-    if (!cy) return;
-    cy.elements().removeClass('hit faded choke');
-    cy.edges().filter((e) => !s.via.includes(e.data('kind'))).addClass('faded');
-    for (const n of choke) cy.getElementById(n).addClass('choke');
-    if (best) {
-      for (const n of best.path) cy.getElementById(n).addClass('hit');
-      for (const h of best.hops) {
-        cy.edges().filter((e) => (e.data('source') === h.from && e.data('target') === h.to) || (e.data('source') === h.to && e.data('target') === h.from)).addClass('hit');
-      }
+  // the route lit (its nodes and the links of its hops), its single points of failure haloed,
+  // the links of a kind that is switched off faded
+  const marks = useMemo(() => {
+    const nodes: Record<string, string[]> = {};
+    const edges: Record<string, string[]> = {};
+    const add = (to: Record<string, string[]>, id: string, mark: string) => { (to[id] ||= []).push(mark); };
+    for (const e of spec.edges) if (!s.via.includes(e.kind)) add(edges, e.id, 'faded');
+    for (const n of choke) add(nodes, n, 'choke');
+    for (const n of best?.path || []) add(nodes, n, 'hit');
+    for (const h of best?.hops || []) {
+      for (const e of spec.edges) if ([e.source, e.target].sort().join() === [h.from, h.to].sort().join()) add(edges, e.id, 'hit');
     }
-    box.current!.dataset.synced = 'true';
-  }, [cy, s, best?.path.join('>'), choke.join()]);
+    return { nodes, edges } as Marks;
+  }, [spec, s.via.join(), best?.path.join('>'), choke.join()]); // eslint-disable-line react-hooks/exhaustive-deps
 
   const controls = (
     <>
@@ -79,9 +77,10 @@ export function RouteFinder({ elements, names, links, kinds, root, from: from0, 
   );
   return (
     <>
-      <Frame id="route" title="Route finder (Dijkstra, as algoglyph runs it)" label="Graph with the cheapest route between two nodes highlighted" height="h-[22rem] sm:h-[26rem]" controls={controls} boxRef={box} />
+      <Graph id="route" title="Route finder (Dijkstra, as algoglyph runs it)" label="Graph with the cheapest route between two nodes highlighted"
+        height="h-[22rem] sm:h-[26rem]" controls={controls} spec={spec} layouts={LAYOUTS} marks={marks} on={on} />
       <p id="route-hint" className="-mt-2 text-sm text-gray-500 dark:text-gray-400">
-        Click a node on the graph to make it the route&apos;s <b data-pick={pick}>{pick === 'from' ? 'start' : 'end'}</b>; the next click sets the {pick === 'from' ? 'end' : 'start'}. Ctrl + wheel zooms.
+        Click a node on the graph to make it the route&apos;s <b data-pick={pick}>{pick === 'from' ? 'start' : 'end'}</b>; the next click sets the {pick === 'from' ? 'end' : 'start'}. A Ctrl or middle click opens the node&apos;s page; Ctrl + wheel zooms.
       </p>
       <div id="route-result" aria-live="polite">
         {best ? (

@@ -1,12 +1,19 @@
 // Figures for the public README, rendered at build time from the public data:
-// ECharts server-side rendering (SVG) for charts, Cytoscape (headless layout) for graphs.
+// ECharts server-side rendering (SVG) for charts; graphs are placed by the site's own layouts
+// (ELK for the topology, the rings of ringLayout for the ecosystem) and drawn as plain SVG.
 // Deterministic: no animation, no randomness, fixed sizes, so `readme.mjs --check` can compare.
+import { resolve } from 'node:path';
+import { fileURLToPath } from 'node:url';
 import * as echarts from 'echarts';
-import cytoscape from 'cytoscape';
 import {
-  graphElements, observability, ecosystemGraph, ringLayout, linkKinds, PALETTE,
+  observability, ecosystemGraph, ringLayout, linkKinds, PALETTE,
 } from '../src/lib/model.mjs';
+import { graphSpec } from '../src/lib/graph-spec.mjs';
+import { withLayouts } from '../src/lib/graph-layout.mjs';
 import { KINDS, entities } from '../src/lib/routes.mjs';
+
+// This repository, wherever the command was started: the export runs from its root, not from site/.
+const ROOT = resolve(fileURLToPath(new URL('../..', import.meta.url)));
 
 const INK = '#111827';
 const MUTED = '#6b7280';
@@ -122,23 +129,18 @@ const KIND_STYLE = {
 };
 const ROLE_COLOR = { gateway: C[1], 'switch-ap': C[3], nas: C[6], workstation: C[4], server: C[0], virtual: MUTED };
 
+// The topology as the Network page's tree draws it: ELK's arrangement (src/lib/graph-layout.mjs),
+// each node at the centre of its card.
 export function topologyFigure(data) {
-  const els = graphElements(data, null);
-  const root = data.hosts.find((h) => h.role === 'gateway')?.name || 'internet';
-  const cy = cytoscape({
-    headless: true,
-    styleEnabled: false,
-    elements: els,
-    layout: { name: 'breadthfirst', roots: [root], boundingBox: { x1: 0, y1: 0, w: 900, h: 420 }, animate: false },
-  });
-  const nodes = cy.nodes().map((n) => ({
-    id: n.id(), label: n.id(), x: n.position('x'), y: n.position('y'),
-    r: 8 + Math.sqrt(n.degree()) * 2.5, color: ROLE_COLOR[n.data('role')] || C[0],
+  const spec = withLayouts(graphSpec(data, { href: (n) => n }), ROOT);
+  const at = spec.layouts.tree.wide.nodes;
+  const nodes = spec.nodes.map((n) => ({
+    id: n.id, label: n.id, x: at[n.id].x + at[n.id].w / 2, y: at[n.id].y + at[n.id].h / 2,
+    r: 8 + Math.sqrt(n.size) * 2.5, color: ROLE_COLOR[n.group] || C[0],
   }));
-  const edges = cy.edges().map((e) => ({ source: e.data('source'), target: e.data('target'), ...KIND_STYLE[e.data('kind')] }));
-  cy.destroy();
+  const edges = spec.edges.map((e) => ({ source: e.source, target: e.target, ...KIND_STYLE[e.kind] }));
   return graphSvg({
-    nodes, edges, width: 900, height: 460, title: 'Topology (laid out by Cytoscape)',
+    nodes, edges, width: 900, height: 460, title: 'Topology (laid out by ELK)',
     legend: linkKinds(data).map((k) => ({ label: k.kind, ...KIND_STYLE[k.kind] })),
   });
 }
@@ -148,27 +150,17 @@ export function ecosystemFigure(eco) {
   const pos = ringLayout(g.nodes.map((n) => n.name), g.edges, g.center, 200);
   const EDGE = [C[2], C[1], C[6], C[3], C[5]];
   const relColor = Object.fromEntries(g.kinds.map((k, i) => [k.key, EDGE[i % EDGE.length]]));
-  const cy = cytoscape({
-    headless: true,
-    styleEnabled: false,
-    elements: [
-      ...g.nodes.map((n) => ({ data: { id: n.name, center: n.center, supervised: n.supervised, degree: n.degree } })),
-      ...g.edges.map((e, i) => ({ data: { id: `e${i}`, source: e.from, target: e.to, kind: e.kind } })),
-    ],
-    layout: { name: 'preset', positions: (n) => pos[n.id()], animate: false },
-  });
-  const nodes = cy.nodes().map((n) => ({
-    id: n.id(), label: n.id(), x: n.position('x'), y: n.position('y'),
-    r: n.data('center') ? 14 : 7 + Math.sqrt(n.degree()) * 1.5,
-    color: n.data('center') ? C[7] : (n.data('supervised') ? C[0] : C[4]),
+  const nodes = g.nodes.map((n) => ({
+    id: n.name, label: n.name, x: pos[n.name].x, y: pos[n.name].y,
+    r: n.center ? 14 : 7 + Math.sqrt(n.degree) * 1.5,
+    color: n.center ? C[7] : (n.supervised ? C[0] : C[4]),
   }));
   // Frequent kinds first, so a rare relation is drawn on top of a common one.
   const rank = Object.fromEntries(g.kinds.map((k, i) => [k.key, i]));
-  const edges = cy.edges().map((e) => ({ source: e.data('source'), target: e.data('target'), kind: e.data('kind'), color: relColor[e.data('kind')] }))
+  const edges = g.edges.map((e) => ({ source: e.from, target: e.to, kind: e.kind, color: relColor[e.kind] }))
     .sort((a, b) => rank[a.kind] - rank[b.kind]);
-  cy.destroy();
   return graphSvg({
-    nodes, edges, width: 900, height: 640, title: 'homenet among related public repositories (Cytoscape preset layout)',
+    nodes, edges, width: 900, height: 640, title: 'homenet among related public repositories (rings by distance)',
     legend: g.kinds.map((k) => ({ label: k.key, color: relColor[k.key] })),
   });
 }

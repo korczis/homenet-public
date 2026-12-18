@@ -4,7 +4,7 @@
 import {
   test, expect, open, reload, save, query, clickNode, maximizeAndEscape, toggleTheme, eco,
 } from './fixtures.mjs';
-import { ecosystemGraph } from '../../src/lib/model.mjs';
+import { ecosystemGraph, ringLayout } from '../../src/lib/model.mjs';
 
 test.describe('ecosystem', () => {
   const g = ecosystemGraph(eco, eco.center);
@@ -13,8 +13,18 @@ test.describe('ecosystem', () => {
     await open(page, 'ecosystem.html');
     const count = () => page.evaluate(() => window.__graphs['eco-graph'].nodes().length);
     await expect.poll(count).toBe(g.nodes.length);
-    const centre = await page.evaluate((c) => window.__graphs['eco-graph'].getElementById(c).position(), eco.center);
-    expect(centre).toEqual({ x: 0, y: 0 });
+    // homenet sits in the middle: every other repository is drawn from it at the angle and
+    // distance ringLayout gives, scaled by one factor
+    const pos = ringLayout(g.nodes.map((n) => n.name), g.edges, eco.center);
+    const drawn = await page.evaluate(() => {
+      const h = window.__graphs['eco-graph'];
+      return Object.fromEntries(h.nodes().map((n) => { const b = h.box(n); return [n, [b.x + b.width / 2, b.y]]; }));
+    });
+    const [cx, cy] = drawn[eco.center];
+    const ks = Object.entries(pos).filter(([n, q]) => n !== eco.center && Math.hypot(q.x, q.y) > 1)
+      .map(([n, q]) => (Math.abs(q.x) > Math.abs(q.y) ? (drawn[n][0] - cx) / q.x : (drawn[n][1] - cy) / q.y));
+    expect(Math.min(...ks)).toBeGreaterThan(0);
+    expect(Math.max(...ks) - Math.min(...ks)).toBeLessThan(0.05 * Math.max(...ks));
     const [top] = g.kinds;
     await page.locator(`#relation-filter input[value="${top.key}"]`).uncheck();
     await expect.poll(count).toBeLessThan(g.nodes.length);

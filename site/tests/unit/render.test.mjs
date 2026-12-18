@@ -27,7 +27,6 @@ const { Icon, ICONS } = await import('../../components/ui/Icon.tsx');
 const { PAGES, GROUPS } = await import('../../src/lib/site.mjs');
 const { KINDS, entities } = await import('../../src/lib/routes.mjs');
 const { Select, Checkbox } = await import('../../components/viz/Controls.tsx');
-const { graphStyle, layoutFor } = await import('../../components/viz/graph.ts');
 const charts = await import('../../components/sections/charts.ts');
 const { apiFiles } = await import('../../src/lib/api.mjs');
 
@@ -233,22 +232,7 @@ describe('components', () => {
   });
 });
 
-describe('graph and chart options', () => {
-  it('styles every class from the theme and lays out three ways', () => {
-    const style = graphStyle(theme);
-    expect(style.find((x) => x.selector === 'edge.route').style['line-color']).toBe('#8');
-    const c = layoutFor('concentric', 'a');
-    expect(c.concentric({ id: () => 'a', degree: () => 3 })).toBe(100);
-    expect(c.concentric({ id: () => 'b', degree: () => 3 })).toBe(3);
-    expect(c.levelWidth()).toBe(2);
-    const cose = layoutFor('cose');
-    expect([cose.nodeRepulsion(), cose.idealEdgeLength()]).toEqual([9000, 90]);
-    expect(layoutFor('breadthfirst', 'r').roots).toEqual(['r']);
-    expect(layoutFor('other').roots).toBe(undefined);
-    for (const name of ['breadthfirst', 'concentric', 'cose']) expect(layoutFor(name).nodeDimensionsIncludeLabels).toBe(true);
-    expect(layoutFor('breadthfirst').avoidOverlap).toBe(true);
-  });
-
+describe('chart options', () => {
   it('builds the ego, hop and bar options with links and readable tooltips', () => {
     const ego = charts.egoOption({
       nodes: [{ id: 'c', href: 'c.html', center: true, kind: 'host' }, { id: 'n', href: 'n.html', center: false, kind: 'node' }],

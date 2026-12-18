@@ -4,6 +4,9 @@
 // their severity filter, and the charts of what is watched (observability/Charts.client.tsx).
 import { alertRules, groupHosts, layered, observability, pipeline, summary } from '../../src/lib/model.mjs';
 import { observabilityFlow } from '../../src/lib/diagrams.mjs';
+import { pipelineSpec } from '../../src/lib/graph-spec.mjs';
+import { columns, withPreset } from '../../src/lib/graph-preset.mjs';
+import type { GraphSpec } from '../viz/Graph.client';
 import { fileHref, pageHref } from '../../src/lib/links.mjs';
 import { join, KIND, linkTo, SEVERITY_TEXT, SEVERITY_TONE } from '../../src/lib/routes.mjs';
 import { A, Rich } from '../sections/Rich';
@@ -58,6 +61,10 @@ export function Observability({ site }: { site: Site }) {
   const groups = Object.fromEntries(GROUP_BY.map(([by]) => [by, (groupHosts(data, by) as { key: string; value: number }[])
     .map((g) => (by === 'role' ? { ...g, href: roleHref(g.key) } : g))]));
   const coverage = { ...o, roles: o.roles.map((r: string) => ({ key: r, href: roleHref(r) })) };
+  // a part opens its service's page, else its machine's, through the one link function
+  const partHref = (part: { id: string; host: string }) => [linkTo(index, 'service', part.id), linkTo(index, 'host', part.host)]
+    .map((x) => (typeof x === 'string' ? undefined : (x as { link: string }).link)).find(Boolean);
+  const centres = layered(p) as Record<string, { x: number; y: number }>;
   return (
     <>
       <Card title="Measured, stored, alerted">
@@ -65,7 +72,7 @@ export function Observability({ site }: { site: Site }) {
         <P>Only some machines may wake someone up: roles {data.monitoring.page_roles.map((r: string, i: number) => <span key={r}>{i ? ', ' : ''}<code>{r}</code></span>)} page, workstations never do. A second machine watches the first, and the alert pipeline itself, so silence never means &quot;all good&quot; by accident.</P>
         <P>Below, break any part, or a whole machine, and the simulator shows what goes silent and when who gets paged. Play runs the clock; the slider scrubs it. Prometheus scrapes every {TIMING.scrape} s, Alertmanager waits {TIMING.groupWait} s before it sends, and the watchdog (<Rich value={join(((data.observability || {}).watchdogs || []).map((w: string) => linkTo(index, 'watchdog', w, `on ${w}`)), ', ')} />) checks every {TIMING.checkEvery} s and pages after {TIMING.checkFails} failed checks or {clock(TIMING.silence)} without a heartbeat; how long a rule holds before it fires is yours to choose. Click a part to read what it does; only then does it label its watch lines.</P>
       </Card>
-      <Simulator p={p} positions={layered(p) as Record<string, { x: number; y: number }>} options={options} />
+      <Simulator p={p} spec={withPreset(pipelineSpec(p, { href: partHref }), centres, columns(centres), { gap: 80, rowGap: 44 }) as GraphSpec} options={options} />
       <Sections specs={[{
         component: 'table', id: 'failures-table', title: 'Every failure at a glance',
         subtitle: `The simulator's answer for each part and machine, with a rule that holds ${clock(TIMING.hold)}.`,

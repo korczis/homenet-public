@@ -39,7 +39,6 @@
     "@fontsource-variable/inter": "5.3.2",
     "@modelcontextprotocol/sdk": "1.32.2",
     "@xyflow/react": "13.1.0",
-    "cytoscape": "3.35.1",
     "echarts": "6.1.0",
     "elkjs": "0.12.2",
     "flowbite-react": "0.12.17",
