@@ -23,12 +23,22 @@
     {
       "id": "0005",
       "status": "accepted",
+      "title": "The build cache: MinIO on the nas, sccache and ccache on every node"
+    },
+    {
+      "id": "0005",
+      "status": "accepted",
       "title": "LLM inference mesh over the home fleet"
     },
     {
       "id": "0006",
       "status": "accepted;",
       "title": "Edge access, SSH keys, and overlay interconnect (no HE.net 6in4)"
+    },
+    {
+      "id": "0006",
+      "status": "accepted",
+      "title": "Package, HTTP and container caches on the build cache's MinIO"
     },
     {
       "id": "0007",
@@ -1689,6 +1699,60 @@
         "pages": true
       },
       {
+        "check": "a 2xx status over HTTP",
+        "grace": "",
+        "host": "core",
+        "kind": "http",
+        "local": false,
+        "name": "buildcache-ccache",
+        "pages": false
+      },
+      {
+        "check": "a 2xx status over HTTPS",
+        "grace": "",
+        "host": "core",
+        "kind": "http",
+        "local": false,
+        "name": "buildcache-s3",
+        "pages": false
+      },
+      {
+        "check": "a 2xx status over HTTPS",
+        "grace": "",
+        "host": "core",
+        "kind": "http",
+        "local": false,
+        "name": "caches-dockerhub",
+        "pages": false
+      },
+      {
+        "check": "a 2xx status over HTTPS",
+        "grace": "",
+        "host": "core",
+        "kind": "http",
+        "local": false,
+        "name": "caches-ghcr",
+        "pages": false
+      },
+      {
+        "check": "a 2xx status over HTTPS",
+        "grace": "",
+        "host": "core",
+        "kind": "http",
+        "local": false,
+        "name": "caches-pkgproxy",
+        "pages": false
+      },
+      {
+        "check": "a 2xx status over HTTPS",
+        "grace": "",
+        "host": "core",
+        "kind": "http",
+        "local": false,
+        "name": "caches-pkgproxy-private",
+        "pages": false
+      },
+      {
         "check": "a 2xx status over HTTPS",
         "grace": "",
         "host": "core",
@@ -1748,7 +1812,7 @@
         "host": null,
         "kind": "http",
         "local": true,
-        "name": "registry-mirror",
+        "name": "registry-dockerhub",
         "pages": true
       },
       {
@@ -1768,6 +1832,15 @@
         "local": false,
         "name": "waveglass",
         "pages": false
+      },
+      {
+        "check": "a TCP connection",
+        "grace": "",
+        "host": "core",
+        "kind": "tcp",
+        "local": false,
+        "name": "apt-cacher-ng",
+        "pages": true
       },
       {
         "check": "a TCP connection",
@@ -1823,8 +1896,8 @@
     ],
     "probes": {
       "dns": 2,
-      "http": 11,
-      "tcp": 5
+      "http": 17,
+      "tcp": 6
     }
   },
   "observability": {
@@ -1841,6 +1914,48 @@
         "group": "backups",
         "severity": "warning",
         "summary": "{{ $labels.public_name }} has no successful backup for 26 h"
+      },
+      {
+        "alert": "BuildCacheBucketNearQuota",
+        "group": "buildcache",
+        "severity": "warning",
+        "summary": "bucket mesh-build-cache is above 90 % of its 300 GiB quota: writes start failing (clients keep their local level)"
+      },
+      {
+        "alert": "BuildCacheDown",
+        "group": "buildcache",
+        "severity": "warning",
+        "summary": "MinIO on {{ $labels.public_name }} is not answering: every build runs on its local cache alone"
+      },
+      {
+        "alert": "BuildCacheDriveOffline",
+        "group": "buildcache",
+        "severity": "warning",
+        "summary": "MinIO lost its drive: the nas mount under it is gone or hung"
+      },
+      {
+        "alert": "CacheBucketNearQuota",
+        "group": "caches",
+        "severity": "warning",
+        "summary": "bucket pkgproxy is above 90 % of its 200 GiB quota: its service evicts on its own, check its size limit"
+      },
+      {
+        "alert": "CacheProxyDown",
+        "group": "caches",
+        "severity": "warning",
+        "summary": "{{ $labels.job }} on {{ $labels.public_name }} is not answering: the nodes' gates take its mirrors out and every fetch goes upstream"
+      },
+      {
+        "alert": "CacheStorageErrors",
+        "group": "caches",
+        "severity": "warning",
+        "summary": "pkgproxy failed to read or write its bucket in the last 15 min (MinIO or the nas)"
+      },
+      {
+        "alert": "CacheUpstreamBreakerOpen",
+        "group": "caches",
+        "severity": "warning",
+        "summary": "pkgproxy stopped asking {{ $labels.registry }}: uncached downloads from it fail with 502 until it answers again"
       },
       {
         "alert": "ClockSkew",
@@ -3110,6 +3225,154 @@
     {
       "calls": [],
       "deps": [],
+      "doc": "NixOS VM test: a nas that squashes like the Synology, MinIO on it, cold sccache and ccache hits",
+      "group": "buildcache",
+      "name": "buildcache-vm-test",
+      "params": []
+    },
+    {
+      "calls": [
+        "buildcache-caddy",
+        "buildcache-status",
+        "hashi-build"
+      ],
+      "deps": [],
+      "doc": "on core: install the profile (MinIO included), provision buckets, keys and passwords, publish",
+      "group": "buildcache",
+      "name": "buildcache-deploy",
+      "params": []
+    },
+    {
+      "calls": [],
+      "deps": [],
+      "doc": "",
+      "group": "buildcache",
+      "name": "buildcache-status",
+      "params": []
+    },
+    {
+      "calls": [],
+      "deps": [],
+      "doc": "replace only the buildcache block of the mothership Caddyfile, with the ccache password hashes",
+      "group": "buildcache",
+      "name": "buildcache-caddy",
+      "params": []
+    },
+    {
+      "calls": [],
+      "deps": [],
+      "doc": "ONLY=files,ccache changes just those parts (files, wrapper, cargo, sccache, ccache, restart)",
+      "group": "buildcache",
+      "name": "buildcache-rollout",
+      "params": [
+        "*nodes"
+      ]
+    },
+    {
+      "calls": [],
+      "deps": [],
+      "doc": "scratch crate, the second served by the store",
+      "group": "buildcache",
+      "name": "buildcache-verify",
+      "params": [
+        "*nodes"
+      ]
+    },
+    {
+      "calls": [],
+      "deps": [],
+      "doc": "on each node, two cold ccache compiles of a scratch C file: the second must be a remote hit",
+      "group": "buildcache",
+      "name": "buildcache-ccache-verify",
+      "params": [
+        "*nodes"
+      ]
+    },
+    {
+      "calls": [],
+      "deps": [],
+      "doc": "what each node could free (caches only); OFFLOAD_APPLY=1 empties them through their own tools",
+      "group": "buildcache",
+      "name": "buildcache-offload",
+      "params": [
+        "*nodes"
+      ]
+    },
+    {
+      "calls": [],
+      "deps": [],
+      "doc": "Playwright: the MinIO console shows both buckets, the Grafana build cache dashboard is green",
+      "group": "buildcache",
+      "name": "buildcache-e2e",
+      "params": []
+    },
+    {
+      "calls": [],
+      "deps": [],
+      "doc": "NixOS VM test: MinIO on an NFS export, pkgproxy and a registry on it, a second fetch is a hit",
+      "group": "caches",
+      "name": "caches-vm-test",
+      "params": []
+    },
+    {
+      "calls": [
+        "caches-caddy",
+        "caches-status",
+        "hashi-build"
+      ],
+      "deps": [],
+      "doc": "and MinIO are not restarted), keys, apt on the nas, Caddy (reloaded, never restarted), status",
+      "group": "caches",
+      "name": "caches-deploy",
+      "params": []
+    },
+    {
+      "calls": [],
+      "deps": [],
+      "doc": "",
+      "group": "caches",
+      "name": "caches-status",
+      "params": []
+    },
+    {
+      "calls": [],
+      "deps": [],
+      "doc": "takes over), validated before it goes live",
+      "group": "caches",
+      "name": "caches-caddy",
+      "params": []
+    },
+    {
+      "calls": [],
+      "deps": [],
+      "doc": "write each node's mirrors, its gate (per-minute timer) and doctor; docker and apt with sudo -n",
+      "group": "caches",
+      "name": "caches-rollout",
+      "params": [
+        "*nodes"
+      ]
+    },
+    {
+      "calls": [],
+      "deps": [],
+      "doc": "drift on each node: managed blocks, gate state, docker and apt mirrors, lockfiles naming core",
+      "group": "caches",
+      "name": "caches-doctor",
+      "params": [
+        "*nodes"
+      ]
+    },
+    {
+      "calls": [],
+      "deps": [],
+      "doc": "later one a hit served from S3 (ECOSYSTEMS=cargo,npm limits it; NODES=a,b too)",
+      "group": "caches",
+      "name": "caches-verify",
+      "params": []
+    },
+    {
+      "calls": [],
+      "deps": [],
       "doc": "run HashiStack gates on the HashiStack host from any machine (exit 12 when it cannot tell)",
       "group": "hashistack",
       "name": "hashi-gate",
@@ -3227,6 +3490,24 @@
     },
     {
       "class": "blocking",
+      "depends_on": [
+        "fleet.a-missing-or-cancelled-check-is-not-a-verdict"
+      ],
+      "description": "No GitHub workflow of the fleet triggers on pull_request and also on push to branches other than the trunk, so a pull request's head starts one run, not two.",
+      "id": "fleet.ci-runs-once-per-change",
+      "source": "fleet",
+      "statement": "A workflow that runs on `pull_request` runs on `push` only for the trunk (and long-lived branches the repository names), or for tags; work on a branch is judged by its pull request's run, or by `workflow_dispatch` when it has none. A duplicate is not started and then cancelled, because a cancelled run reads as a failed required check. `ci-runs-once.py <repo>` passes on the trunk, and a file that must keep both triggers says why in `# ci-runs-once: exempt <reason>`.",
+      "status": "active",
+      "tags": [
+        "ci",
+        "cost",
+        "github",
+        "runners"
+      ],
+      "title": "A change runs its CI once"
+    },
+    {
+      "class": "blocking",
       "depends_on": [],
       "description": "Nothing is reported done until its commit is on main or master, the repository's web target serves that commit, and the production checks (Playwright against the deployed page plus the tests) passed on it; finish asks this live through an at-finish gate, and a surface that no route, CI job or deploy serves is deleted.",
       "id": "fleet.done-means-deployed-and-verified",
@@ -3263,6 +3544,64 @@
         "ui"
       ],
       "title": "Every entity of a product's data has its own derived, linked, indexed, explained and interactive page"
+    },
+    {
+      "class": "blocking",
+      "depends_on": [
+        "fleet.every-entity-has-a-page"
+      ],
+      "description": "A page or document built from data (a decision document, a report, a single-page artifact, a landing that routes readers) gives every entity one anchor, links every mention through one derived linker, derives every count and relation from the data, and refuses to build when an id does not resolve, an entity is an orphan or nothing cites it, a count is typed by hand, or an empty value leaks into the output.",
+      "id": "fleet.generated-document-enforces-its-ia",
+      "source": "fleet",
+      "statement": "Build the document from one model (entities, relations, parties) plus narrative Markdown; derive the linkable tokens, the counts, the inverse relations and the backlinks from that model; link each token at its first mention per block, never inside headings, badges or code and never to the block it sits in; route each reader (party) to the slice of the model at their own granularity; and gate the build so that it refuses an unknown or duplicate id, an id family shared by two kinds, an entity no flow or scenario reaches, an entity nothing mentions, a count or id range typed into the template, a link without a target, a link to a state the data does not hold, a block element inside a paragraph, and an undefined or null in the output. Every refusal is proven by a unit test against a fixture that breaks exactly that one thing.",
+      "status": "active",
+      "tags": [
+        "derived",
+        "documents",
+        "gates",
+        "information-architecture",
+        "links",
+        "typography"
+      ],
+      "title": "A generated document enforces its information architecture at build time"
+    },
+    {
+      "class": "blocking",
+      "depends_on": [],
+      "description": "Work that delivers a plan issue is merged from a branch and pull request Majordomus reads as delivering it, and an issue is DONE only when `majordomus plan delivery --at HEAD` reads it as merged, released or deployed, or a shrink-only list names it.",
+      "id": "fleet.landed-work-names-its-issue",
+      "source": "fleet",
+      "statement": "A change that delivers a plan issue lands from a branch with a path component equal to the issue's slug (and, once the id grammar reads it, a pull request title and commit subjects that end with the id in parentheses); an issue's status is DONE only when `majordomus plan delivery --at HEAD --format json` reads its stage as merged, released or deployed, unless the repository's delivery baseline lists it; that list may only shrink, and a gate in CI refuses any other DONE.",
+      "status": "active",
+      "tags": [
+        "ci",
+        "delivery",
+        "plan",
+        "traceability"
+      ],
+      "title": "Landed work names its plan issue, and DONE is proven by a merge Majordomus reads back"
+    },
+    {
+      "class": "blocking",
+      "depends_on": [
+        "fleet.done-means-deployed-and-verified",
+        "fleet.every-entity-has-a-page"
+      ],
+      "description": "Pages, Markdown, GitHub Pages sites and landings are brought to the owner's current bar whenever a change touches the repository, and a CI gate (site-audit on the build, again on production) plus a Markdown gate refuse any regression, with a baseline that only shrinks.",
+      "id": "fleet.public-surfaces-stay-modern",
+      "source": "fleet",
+      "statement": "A repository with a public surface (a GitHub Pages site, a landing, published Markdown) runs the owner's site-audit on the build it deploys and on production after each deploy, and a Markdown gate over its published docs; a failing check not in the repository's shrink-only baseline refuses the change, a listed check that now passes must leave the list, and every change that touches the repository modernizes the surfaces it touches, so the baseline converges to empty.",
+      "status": "active",
+      "tags": [
+        "doctrine",
+        "gates",
+        "markdown",
+        "mobile",
+        "seo",
+        "site",
+        "ui"
+      ],
+      "title": "Every public surface is modernized with every change, and a gate keeps it at the owner's bar"
     },
     {
       "class": "blocking",

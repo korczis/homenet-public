@@ -8,7 +8,7 @@ audience: anyone curious how a small network can be run with the discipline of a
 
 # homenet
 
-**A home network kept as code.** 11 machines, 16 links, 2 DNS resolvers, 4 metrics agents, 7 architecture decisions and 42 binding resolutions, all described once and everything else derived.
+**A home network kept as code.** 11 machines, 16 links, 2 DNS resolvers, 4 metrics agents, 9 architecture decisions and 42 binding resolutions, all described once and everything else derived.
 
 **Live site: [korczis.github.io/homenet-public/](https://korczis.github.io/homenet-public/)**: interactive topology, a DNS simulator, charts, decisions and the ecosystem.
 
@@ -132,7 +132,7 @@ sequenceDiagram
 
 ## Observability
 
-4 machines run a Grafana Alloy agent; 18 blackbox probes test services from outside. Prometheus keeps the metrics, TimescaleDB the hourly rollups and alert history, Grafana draws them, and Alertmanager pages through ntfy. Roles that may page: gateway, switch-ap, server, nas.
+4 machines run a Grafana Alloy agent; 25 blackbox probes test services from outside. Prometheus keeps the metrics, TimescaleDB the hourly rollups and alert history, Grafana draws them, and Alertmanager pages through ntfy. Roles that may page: gateway, switch-ap, server, nas.
 
 ```mermaid
 flowchart LR
@@ -165,8 +165,8 @@ flowchart LR
 ```
 
 - **Alloy agents** (ci-runner, core, edge-ai, pi): A small program on 4 machines (ci-runner, core, edge-ai, pi) that measures CPU, memory, disks and network and sends the numbers in.
-- **blackbox probes** (core): Checks from the outside, like a visitor would: 2 dns, 11 http, 5 tcp. A service that stops answering is noticed even if its machine looks fine. Pinned at v0.
-- **Prometheus** (core): The time-series database that receives every number, keeps recent history and evaluates the 32 alert rules every few seconds. Pinned at v3.
+- **blackbox probes** (core): Checks from the outside, like a visitor would: 2 dns, 17 http, 6 tcp. A service that stops answering is noticed even if its machine looks fine. Pinned at v0.
+- **Prometheus** (core): The time-series database that receives every number, keeps recent history and evaluates the 39 alert rules every few seconds. Pinned at v3.
 - **Alertmanager** (core): Groups and de-duplicates firing alerts, so one outage sends one message, not fifty. Pinned at v0.
 - **alert bridge** (core): Turns an alert into a short push message with minimal text: what is wrong and where, nothing private.
 - **ntfy** (outside): A hosted push service outside the home network, so a message still gets out when the home is in trouble.
@@ -178,11 +178,13 @@ flowchart LR
 
 [Break a part in the interactive pipeline](https://korczis.github.io/homenet-public/observability.html) to see what goes silent and who still finds out.
 
-Prometheus evaluates 32 alert rules; 12 page, 12 warning, 7 info, 1 none. Only `page` reaches the phone at once; the message is the rule's short summary with the machine's public name.
+Prometheus evaluates 39 alert rules; 12 page, 19 warning, 7 info, 1 none. Only `page` reaches the phone at once; the message is the rule's short summary with the machine's public name.
 
 | Group | page | warning | info | none |
 | --- | ---: | ---: | ---: | ---: |
 | backups | 0 | 4 | 0 | 0 |
+| buildcache | 0 | 3 | 0 | 0 |
+| caches | 0 | 4 | 0 | 0 |
 | hashistack | 4 | 1 | 0 | 0 |
 | heartbeat | 1 | 0 | 0 | 0 |
 | hosts | 3 | 4 | 5 | 0 |
@@ -205,7 +207,7 @@ flowchart LR
   R2 -- APPROVE --> IMP["implement<br/>under Majordomus"]
 ```
 
-### Architecture decisions (7)
+### Architecture decisions (9)
 
 | ADR | Title | Status |
 | --- | --- | --- |
@@ -213,8 +215,10 @@ flowchart LR
 | 0002 | Monitoring, reporting and alerting on core | accepted |
 | 0003 | Replacing the Huawei ONT, staged | accepted |
 | 0004 | Consul, Vault and Nomad on core, from Nix | accepted |
+| 0005 | The build cache: MinIO on the nas, sccache and ccache on every node | accepted |
 | 0005 | LLM inference mesh over the home fleet | accepted |
 | 0006 | Edge access, SSH keys, and overlay interconnect (no HE.net 6in4) | accepted; |
+| 0006 | Package, HTTP and container caches on the build cache's MinIO | accepted |
 | 0007 | Fleet access and secrets — SSH keys, Keychain, Vault | accepted; |
 
 ### Consensus round 2026-12-13
@@ -406,7 +410,7 @@ flowchart TB
 
 ## Every thing has its own page
 
-The site derives one page per entity of the data (611 in all) and links it from every place that names it; each kind has a searchable, sortable catalogue, and a global search (`/`) reaches any of them.
+The site derives one page per entity of the data (659 in all) and links it from every place that names it; each kind has a searchable, sortable catalogue, and a global search (`/`) reaches any of them.
 
 ![Pages per kind](docs/figures/catalogue.svg)
 
