@@ -20,21 +20,45 @@ type Tip = { dataType?: string; data: { source?: string; target?: string; value?
 // overlap another; hovering a node shows both, and the static list carries every neighbour.
 // A small ring sets no labelLayout at all: its mere presence moves the rotated edge names away.
 const CROWD = 16;
+// A name on at most LINES lines of about MAX letters, broken at its spaces and at a hyphen before a letter;
+// a longer one ends in an ellipsis (the tooltip and the static list say it whole).
+const MAX = 13;
+const LINES = 3;
+export function wrapped(name: string) {
+  const lines: string[] = [];
+  for (const part of name.split(/(?= )|(?<=-)(?=[a-z])/i)) {
+    const last = lines.length - 1;
+    if (last >= 0 && lines[last].length + part.length <= MAX) lines[last] += part;
+    else lines.push(part.trimStart());
+  }
+  return lines.length > LINES ? `${lines.slice(0, LINES).join('\n')}…` : lines.join('\n');
+}
+
 export function egoOption(props: EgoProps, t: Theme) {
   const ring = props.nodes.filter((n) => !n.center);
   const centres = props.nodes.filter((n) => n.center);
   const radius = 100 + 60 * Math.max(centres.length - 1, 0);
   const crowded = ring.length > CROWD;
-  const nodes = props.nodes.map((n) => {
-    const a = (2 * Math.PI * ring.indexOf(n)) / Math.max(ring.length, 1) - Math.PI / 2;
+  // The ring starts at the top, or half a step after it when the count is even, so no neighbour
+  // stands right below the middle, where the name of the middle is.
+  const start = -Math.PI / 2 + (ring.length % 2 ? 0 : Math.PI / Math.max(ring.length, 1));
+  const marks = props.nodes.map((n) => {
+    const a = start + (2 * Math.PI * ring.indexOf(n)) / Math.max(ring.length, 1);
     const cx = (centres.indexOf(n) - (centres.length - 1) / 2) * 90;
     return {
       id: n.id, name: n.id, href: n.href, x: n.center ? cx : Math.cos(a) * radius, y: n.center ? 0 : Math.sin(a) * radius,
       symbolSize: n.center ? 52 : crowded ? 16 : 34, symbol: n.kind === 'node' ? 'diamond' : 'circle',
       itemStyle: { color: n.center ? t.palette[0] : t.palette[2], borderColor: t.surface, borderWidth: 2 },
-      label: { show: true, color: t.ink, position: n.center ? 'inside' : 'bottom', fontWeight: n.center ? 'bold' : 'normal' },
+      // Beside the mark, on the side away from the middle, and on the card's own colour.
+      label: {
+        show: true, color: t.ink, position: !n.center && Math.sin(a) < -0.01 ? 'top' : 'bottom', fontWeight: n.center ? 'bold' : 'normal',
+        formatter: wrapped(n.id), backgroundColor: t.surface, padding: [1, 3],
+      },
     };
   });
+  // ECharts scales the layout to its outermost marks: two unseen corners keep the ring's size the
+  // same for one neighbour as for ten.
+  const nodes = [...marks, ...[-radius, radius].map((v) => ({ id: `corner ${v}`, name: '', x: v, y: v, symbolSize: 0, label: { show: false }, tooltip: { show: false } }))];
   const links = props.edges.map((e) => ({
     source: e.source, target: e.target, value: e.kind,
     lineStyle: { color: t.muted, width: Math.max(1, 4 - Math.log2(e.cost)), type: e.kind === 'tailnet' || e.kind === 'wifi' ? 'dashed' : 'solid', opacity: 0.8 },
@@ -42,7 +66,7 @@ export function egoOption(props: EgoProps, t: Theme) {
   }));
   return {
     tooltip: { formatter: (p: Tip) => (p.dataType === 'edge' ? `${p.data.source} ↔ ${p.data.target}: ${p.data.value}` : `${p.data.name}: open its page`) },
-    series: [{ type: 'graph', layout: 'none', roam: 'move', data: nodes, links, edgeLabel: { show: !crowded }, emphasis: { focus: 'adjacency', label: { show: true }, edgeLabel: { show: true } }, ...(crowded ? { labelLayout: { hideOverlap: true } } : {}), cursor: 'pointer' }],
+    series: [{ type: 'graph', layout: 'none', roam: 'move', left: 52, right: 52, top: 64, bottom: 64, preserveAspect: true, data: nodes, links, edgeLabel: { show: !crowded }, emphasis: { focus: 'adjacency', label: { show: true }, edgeLabel: { show: true } }, ...(crowded ? { labelLayout: { hideOverlap: true } } : {}), cursor: 'pointer' }],
   };
 }
 

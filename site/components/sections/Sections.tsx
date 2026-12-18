@@ -33,8 +33,10 @@ export function Facts({ title, rows }: { title: string; rows: [string, Inline][]
   );
 }
 
+// A tile that would say 0 is left out: the section that lists those things says why there are none.
 export function Stats({ items }: { items: { value: ReactNode; label: string; href?: string }[] }) {
-  return <Grid cols="sm:grid-cols-2 xl:grid-cols-4">{items.map((s) => <Stat key={s.label} value={s.value} label={s.label} href={s.href} />)}</Grid>;
+  const said = items.filter((s) => s.value !== 0);
+  return said.length ? <Grid cols="sm:grid-cols-2 xl:grid-cols-4">{said.map((s) => <Stat key={s.label} value={s.value} label={s.label} href={s.href} />)}</Grid> : null;
 }
 
 export function Badges({ title, items, empty }: { title: string; items: Inline[]; empty: string }) {

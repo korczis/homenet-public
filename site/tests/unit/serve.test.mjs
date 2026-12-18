@@ -13,7 +13,10 @@ describe('static server', () => {
     mkdirSync(join(dir, 'sub'));
     writeFileSync(join(dir, 'sub', 'index.html'), 'sub');
     const server = await serve({ dir, port: 0, base: '/b/' });
-    const url = `http://localhost:${server.address().port}`;
+    // the address it listens on: in a container `localhost` was the IPv6 loopback for the server and
+    // the IPv4 one for fetch
+    const { address, family, port } = server.address();
+    const url = `http://${family === 'IPv6' ? `[${address}]` : address}:${port}`;
     try {
       const get = (p) => fetch(`${url}${p}`, { redirect: 'manual' });
       expect((await get('/elsewhere')).status).toBe(302);

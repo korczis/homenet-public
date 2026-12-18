@@ -43,7 +43,7 @@
     {
       "id": "0009",
       "status": "accepted",
-      "title": "The build cache: MinIO on the nas, sccache and ccache on every node"
+      "title": "The build cache: MinIO on the NAS, sccache and ccache on every node"
     },
     {
       "id": "0010",
@@ -1936,7 +1936,7 @@
         "alert": "BuildCacheDriveOffline",
         "group": "buildcache",
         "severity": "warning",
-        "summary": "MinIO lost its drive: the nas mount under it is gone or hung"
+        "summary": "MinIO lost its drive: the NAS mount under it is gone or hung"
       },
       {
         "alert": "CacheBucketNearQuota",
@@ -1954,7 +1954,7 @@
         "alert": "CacheStorageErrors",
         "group": "caches",
         "severity": "warning",
-        "summary": "pkgproxy failed to read or write its bucket in the last 15 min (MinIO or the nas)"
+        "summary": "pkgproxy failed to read or write its bucket in the last 15 min (MinIO or the NAS)"
       },
       {
         "alert": "CacheUpstreamBreakerOpen",
@@ -2776,7 +2776,7 @@
       {
         "id": "R3-4",
         "point": "backups that restore: alert history, Grafana, device configs, Vault snapshots",
-        "resolution": "done for homenet's own state (): daily to the nas, BackupStale/BackupMissing, and a restore drill (35 of 35 and 113 of 113 rows restored). Vault snapshots still wait on the owner's token decision",
+        "resolution": "done for homenet's own state (): daily to the NAS, BackupStale/BackupMissing, and a restore drill (35 of 35 and 113 of 113 rows restored). Vault snapshots still wait on the owner's token decision",
         "status": "done",
         "voices": "Codex 2, DeepSeek (owed), core peer"
       },
@@ -2790,7 +2790,7 @@
       {
         "id": "R3-6",
         "point": "drill the alert path with injected failures and a delivery receipt; the pager must survive the core being off",
-        "resolution": "done, proven needed the same evening: at 17:24 core lost mains power, then the switch-ap, nas, pi and ci-runner went dark together. The watchdog shares the core's power, so nothing paged. Now a second watchdog on edge-ai, in another power domain, and each watchdog watches the others",
+        "resolution": "done, proven needed the same evening: at 17:24 core lost mains power, then the switch-ap, NAS, pi and ci-runner went dark together. The watchdog shares the core's power, so nothing paged. Now a second watchdog on edge-ai, in another power domain, and each watchdog watches the others",
         "status": "done",
         "voices": "Codex 3, DeepSeek 6 and risk 1"
       },
@@ -2929,6 +2929,16 @@
       "params": [
         "dir"
       ]
+    },
+    {
+      "calls": [
+        "public-export"
+      ],
+      "deps": [],
+      "doc": "would this commit publish? export it and run every public gate but the browser suite",
+      "group": "public",
+      "name": "public-check",
+      "params": []
     },
     {
       "calls": [
@@ -3074,7 +3084,7 @@
       "deps": [
         "on-trunk"
       ],
-      "doc": "install the daily encrypted Vault, Consul and Nomad snapshots to the nas, their tokens, and run one",
+      "doc": "install the daily encrypted Vault, Consul and Nomad snapshots to the NAS, their tokens, and run one",
       "group": "hashistack",
       "name": "hashi-snapshot",
       "params": []
@@ -3230,7 +3240,7 @@
     {
       "calls": [],
       "deps": [],
-      "doc": "NixOS VM test: a nas that squashes like the Synology, MinIO on it, cold sccache and ccache hits",
+      "doc": "NixOS VM test: a NAS that squashes like the Synology, MinIO on it, cold sccache and ccache hits",
       "group": "buildcache",
       "name": "buildcache-vm-test",
       "params": []
@@ -3326,7 +3336,7 @@
         "hashi-build"
       ],
       "deps": [],
-      "doc": "and MinIO are not restarted), keys, apt on the nas, Caddy (reloaded, never restarted), status",
+      "doc": "and MinIO are not restarted), keys, apt on the NAS, Caddy (reloaded, never restarted), status",
       "group": "caches",
       "name": "caches-deploy",
       "params": []
@@ -3424,7 +3434,7 @@
     {
       "calls": [],
       "deps": [],
-      "doc": "read the nas tuning and the readahead of the core mount; exit 1 when one does not hold",
+      "doc": "read the NAS tuning and the readahead of the core mount; exit 1 when one does not hold",
       "group": "nas",
       "name": "nas-check",
       "params": []
@@ -3432,7 +3442,7 @@
     {
       "calls": [],
       "deps": [],
-      "doc": "measure NFS write and cold read from core (2 GiB, nas cache evicted)",
+      "doc": "measure NFS write and cold read from core (2 GiB, NAS cache evicted)",
       "group": "nas",
       "name": "nas-bench",
       "params": []
@@ -3440,7 +3450,7 @@
     {
       "calls": [],
       "deps": [],
-      "doc": "mount the nas at /mnt/nas on this Mac through autofs (admin password once)",
+      "doc": "mount the NAS at /mnt/nas on this Mac through autofs (admin password once)",
       "group": "nas",
       "name": "nas-mount-mac",
       "params": []

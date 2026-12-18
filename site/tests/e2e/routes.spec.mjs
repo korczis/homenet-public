@@ -156,8 +156,9 @@ test.describe('components', () => {
     await page.mouse.move(centre.x, centre.y);
     const props = JSON.parse(await page.locator('#ego').getAttribute('data-props'));
     const n = props.nodes.filter((x) => !x.center)[0];
-    const a = -Math.PI / 2;
-    const target = await point(page, 'ego', { seriesIndex: 0 }, [Math.cos(a) * 100, Math.sin(a) * 100]);
+    // where the chart itself puts that neighbour
+    const at = await page.evaluate((id) => { const d = window.__charts.ego.getOption().series[0].data.find((x) => x.id === id); return [d.x, d.y]; }, n.id);
+    const target = await point(page, 'ego', { seriesIndex: 0 }, at);
     await page.mouse.move((centre.x + target.x) / 2, (centre.y + target.y) / 2);
     // an edge has no page: the click handler runs and the page stays
     await page.mouse.click((centre.x + target.x) / 2, (centre.y + target.y) / 2);

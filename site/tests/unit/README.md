@@ -48,6 +48,7 @@ Network access is never used: fetches are injected.
 | [`render.test.mjs`](render.test.mjs) | Every server component, rendered to static markup through every route of the site (the same |
 | [`routes.test.mjs`](routes.test.mjs) | The route layer against the data (rule project.every-entity-has-a-page): one page per entity of each kind, counted from the data on its own and proven able to fail (drop one entity and the count check names its kind); the pages at the edges of the data; the head an exported entity page carries; and the host page and the API saying the same thing about every machine (one alertsFor, one measuredOf, in model.mjs). |
 | [`serve.test.mjs`](serve.test.mjs) |  |
+| [`setup.mjs`](setup.mjs) | After each test the worker's event loop turns once. |
 | [`site-static-only.test.mjs`](site-static-only.test.mjs) | Rule project.site-static-only: the site needs no server of ours. |
 | [`site.test.mjs`](site.test.mjs) | The site's registry (story pages, groups, route table, canonical addresses, the sidebar's current item), the search ranking and where the build reads its data and commit. |
 | [`story-views.test.mjs`](story-views.test.mjs) | The pure parts of the Observability, Decisions, Compare and Install views: the "break a part" timeline, the chart options, the decision records and the installer walk-through. |

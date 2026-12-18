@@ -219,7 +219,7 @@ flowchart LR
 | 0006 | Edge access, SSH keys, and overlay interconnect (no HE.net 6in4) | accepted; |
 | 0007 | Fleet access and secrets — SSH keys, Keychain, Vault | accepted; |
 | 0008 | Data services live on core: object store, search and databases | accepted |
-| 0009 | The build cache: MinIO on the nas, sccache and ccache on every node | accepted |
+| 0009 | The build cache: MinIO on the NAS, sccache and ccache on every node | accepted |
 | 0010 | Package, HTTP and container caches on the build cache's MinIO | accepted |
 
 ### Consensus round 2026-12-13
@@ -329,9 +329,9 @@ From consensus round 3: two independent language-model reviews of the public exp
 | R3-1 | PSI instead of load, reboot detection, watched systemd units with restart counts (runner offline, crash loops) | done | done, live on core |
 | R3-2 | memory caps and size-bounded retention so CI and the stack cannot starve each other | done | done |
 | R3-3 | a-service grace 5 min, body checks, Meilisearch health, 30 GiB floor, RSS recorded only | done | done |
-| R3-4 | backups that restore: alert history, Grafana, device configs, Vault snapshots | done | done for homenet's own state (): daily to the nas, BackupStale/BackupMissing, and a restore drill (35 of 35 and 113 of 113 rows restored). Vault snapshots still wait on the owner's token decision |
+| R3-4 | backups that restore: alert history, Grafana, device configs, Vault snapshots | done | done for homenet's own state (): daily to the NAS, BackupStale/BackupMissing, and a restore drill (35 of 35 and 113 of 113 rows restored). Vault snapshots still wait on the owner's token decision |
 | R3-5 | run the real parsers, plus rule and route tests | done | done: promtool rule tests (6 cases fail on the old rules) and amtool route checks in `just obs-check` |
-| R3-6 | drill the alert path with injected failures and a delivery receipt; the pager must survive the core being off | done | done, proven needed the same evening: at 17:24 core lost mains power, then the switch-ap, nas, pi and ci-runner went dark together. The watchdog shares the core's power, so nothing paged. Now a second watchdog on edge-ai, in another power domain, and each watchdog watches the others |
+| R3-6 | drill the alert path with injected failures and a delivery receipt; the pager must survive the core being off | done | done, proven needed the same evening: at 17:24 core lost mains power, then the switch-ap, NAS, pi and ci-runner went dark together. The watchdog shares the core's power, so nothing paged. Now a second watchdog on edge-ai, in another power domain, and each watchdog watches the others |
 | R3-7 | the at-finish gate cannot pass while production is down, even for the fix | kept | kept: a change is not done until production runs it. A degraded mode tied to an outage record is routed to Majordomus as a data point |
 | R3-8 | the export says more than it needs (exact versions, attachment) | done | done: services leave with their major version only; host OS was already only its family; no exact version string is left in the public tree (checked over `just public-export`) |
 | R3-9 | model DHCP, measure the topology, SNMP for RouterOS and DSM | partly | partly done: `just verify` now measures each tailnet peer's real LAN endpoint (Tailscale `CurAddr`) against the inventory; run on the pre-merge inventory it refuses edge-ai's stale address. DHCP reservations, a read-only RouterOS user for bridge-table and SNMP reads, and DSM SNMP wait on the owner |
@@ -411,7 +411,7 @@ flowchart TB
 
 ## Every thing has its own page
 
-The site derives one page per entity of the data (662 in all) and links it from every place that names it; each kind has a searchable, sortable catalogue, and a global search (`/`) reaches any of them.
+The site derives one page per entity of the data (663 in all) and links it from every place that names it; each kind has a searchable, sortable catalogue, and a global search (`/`) reaches any of them.
 
 ![Pages per kind](docs/figures/catalogue.svg)
 

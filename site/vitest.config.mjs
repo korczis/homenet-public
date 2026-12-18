@@ -9,6 +9,7 @@ export default defineConfig({
   test: {
     include: ['tests/unit/**/*.test.mjs'],
     testTimeout: 60_000,
+    setupFiles: ['tests/unit/setup.mjs'],
     coverage: {
       provider: 'v8',
       include: [

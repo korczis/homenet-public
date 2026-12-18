@@ -26,7 +26,7 @@ test.describe('one detailed page per kind', () => {
         for (const s of specs.filter((x) => x.title)) {
           await expect(page.getByRole('heading', { name: s.title, exact: true }).first()).toBeVisible();
         }
-        if (specs.some((s) => s.component === 'stats')) await expect(page.locator('[data-stat]').first()).toBeVisible();
+        if (specs.some((s) => s.component === 'stats' && s.items.some((i) => i.value !== 0))) await expect(page.locator('[data-stat]').first()).toBeVisible();
         for (const s of specs.filter((x) => CHARTS.includes(x.component))) {
           const id = s.component === 'ego' ? 'ego' : s.id;
           await expect.poll(() => page.evaluate((x) => Boolean(window.__charts?.[x]), id), `${e.file} ${id}`).toBe(true);

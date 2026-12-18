@@ -42,11 +42,12 @@ const variant = (data, extra = {}) => ({ ...s, data, ...extra });
 const theme = { dark: false, palette: ['#1', '#2', '#3', '#4', '#5', '#6', '#7', '#8'], ink: '#i', muted: '#m', grid: '#g', surface: '#s' };
 
 describe('every route', () => {
-  it('renders every page of the route table, and every internal link resolves', async () => {
-    const params = route.generateStaticParams();
-    expect(params.length).toBe(s.routes.length - 1);
-    expect(route.dynamicParams).toBe(false);
-    for (const r of s.routes) {
+  // In batches: one test over every page held its worker for 161 s on the slowest CI runner, past
+  // the test's own limit and the one for a worker's answer.
+  const BATCH = 50;
+  const batches = Array.from({ length: Math.ceil(s.routes.length / BATCH) }, (_, i) => s.routes.slice(i * BATCH, (i + 1) * BATCH));
+  it.each(batches.map((b, i) => [i * BATCH + 1, i * BATCH + b.length, b]))('renders pages %i to %i of the route table, and every internal link resolves', async (_from, _to, batch) => {
+    for (const r of batch) {
       const props = { params: Promise.resolve({ page: r.slug }) };
       const el = r.slug ? await route.default(props) : Index();
       const markup = html(el);
@@ -62,6 +63,12 @@ describe('every route', () => {
         expect(m.alternates.canonical).toMatch(new RegExp(`${r.file}$`));
       }
     }
+  });
+
+  it('has one route per page, and none for any other name', () => {
+    expect(batches.flat()).toEqual(s.routes);
+    expect(route.generateStaticParams().length).toBe(s.routes.length - 1);
+    expect(route.dynamicParams).toBe(false);
     expect(indexPage.metadata.alternates.canonical).toBe('https://korczis.github.io/homenet-public/');
     expect(() => resolve('nowhere')).toThrow('no route for "nowhere"');
   });
@@ -206,6 +213,9 @@ describe('components', () => {
     expect(html(h(Card, { title: 'T', subtitle: 'S', id: 'i' }, 'x'))).toMatch(/id="i".*<h3.*T.*S/s);
     expect(html(h(Grid, { cols: 'c' }, h(P, null, 'p')))).toContain('gap-4 c');
     expect(html(h(Stat, { value: 1, label: 'l' }))).toMatch(/^<div/);
+    // A tile that would say 0 is left out; the section below it says why there are none.
+    expect(html(h(Sections, { specs: [{ component: 'stats', items: [{ value: 0, label: 'none' }, { value: 2, label: 'some' }, { value: '0 of 3', label: 'part' }] }] })).match(/data-stat[^>]*>[^<]*/g).map((x) => x.split('>')[1])).toEqual(['2', '0 of 3']);
+    expect(html(h(Sections, { specs: [{ component: 'stats', items: [{ value: 0, label: 'none' }] }] }))).not.toContain('grid');
     expect(html(h(Stat, { value: 1, label: 'l', href: 'a.html', note: 'n' }))).toMatch(/^<a href="a.html".*data-stat-note/s);
     expect(html(h(Badge, null, 'b'))).toContain('bg-gray-100');
     expect(html(h(Note, { tone: 'yellow' }, 'n'))).toContain('bg-yellow-50');
@@ -238,7 +248,7 @@ describe('chart options', () => {
       nodes: [{ id: 'c', href: 'c.html', center: true, kind: 'host' }, { id: 'n', href: 'n.html', center: false, kind: 'node' }],
       edges: [{ source: 'c', target: 'n', kind: 'tailnet', cost: 2 }, { source: 'c', target: 'n', kind: 'odd', cost: 3 }],
     }, theme);
-    expect(ego.series[0].data.map((d) => d.symbol)).toEqual(['circle', 'diamond']);
+    expect(ego.series[0].data.map((d) => d.symbol)).toEqual(['circle', 'diamond', undefined, undefined]);
     expect(ego.tooltip.formatter({ dataType: 'edge', data: { source: 'c', target: 'n', value: 'wire' } })).toBe('c ↔ n: wire');
     expect(ego.tooltip.formatter({ data: { name: 'c' } })).toBe('c: open its page');
     expect(charts.egoOption({ nodes: [{ id: 'c', href: 'c.html', center: true, kind: 'host' }], edges: [] }, theme).series[0].data[0].x).toBe(0);
@@ -247,13 +257,24 @@ describe('chart options', () => {
       nodes: [{ id: 'c', href: 'c.html', center: true, kind: 'host' }, ...Array.from({ length: n }, (_, i) => ({ id: `n${i}`, href: `n${i}.html`, center: false, kind: 'host' }))],
       edges: Array.from({ length: n }, (_, i) => ({ source: 'c', target: `n${i}`, kind: 'wire', cost: 1 })),
     }, theme).series[0];
+    // Whatever the count, no neighbour stands right below the middle, where its name is; each name
+    // is on the side away from the middle, and the ring has one size.
+    for (let n = 1; n <= 20; n += 1) {
+      const all = ringOf(n).data;
+      const marks = all.slice(1, n + 1);
+      expect(marks.filter((d) => Math.abs(d.x) < 1 && d.y > 0)).toEqual([]);
+      expect(marks.map((d) => d.label.position)).toEqual(marks.map((d) => (d.y < -1 ? 'top' : 'bottom')));
+      expect(all.slice(n + 1).map((d) => [d.x, d.y, d.symbolSize, d.href])).toEqual([[-100, -100, 0, undefined], [100, 100, 0, undefined]]);
+    }
+    expect(charts.wrapped('ADR 0002: Monitoring, reporting and alerting on core')).toBe('ADR 0002:\nMonitoring,\nreporting and…');
+    expect(['core', 'split-horizon DNS', 'kube-prometheus-stack', 'Round 1 (2026-12-13)'].map(charts.wrapped)).toEqual(['core', 'split-horizon\nDNS', 'kube-\nprometheus-\nstack', 'Round 1\n(2026-12-13)']);
     expect([ringOf(16), ringOf(17)].map((x) => [x.edgeLabel.show, x.links[0].label.show, x.labelLayout])).toEqual([[true, true, undefined], [false, false, { hideOverlap: true }]]);
     // Two centres (a link's ends) sit side by side, never on one spot, inside a wider ring.
     const pair = charts.egoOption({
       nodes: [{ id: 'a', href: 'a.html', center: true, kind: 'host' }, { id: 'b', href: 'b.html', center: true, kind: 'host' }, { id: 'n', href: 'n.html', center: false, kind: 'host' }],
       edges: [{ source: 'a', target: 'n', kind: 'wire', cost: 1 }],
     }, theme).series[0].data;
-    expect(pair.map((d) => d.x)).toEqual([-45, 45, expect.closeTo(0, 6)]);
+    expect(pair.slice(0, 3).map((d) => d.x)).toEqual([-45, 45, expect.closeTo(0, 6)]);
     expect(pair[2].y).toBe(-160);
     const hops = charts.hopsOption({ series: [{ name: 'a', hops: [{ name: 'x', rtt_ms: 1, href: null }] }, { name: 'b', hops: Array.from({ length: 8 }, (_, i) => ({ name: `h${i}`, rtt_ms: i, href: null })) }] }, theme);
     expect(hops.xAxis.data).toHaveLength(8);
