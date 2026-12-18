@@ -9,7 +9,7 @@ import { DEFAULT_TEXT_WIDTH_MAP } from 'zrender/lib/core/platform.js';
 
 const { site } = await import('../../src/data.ts');
 const { relationGraph, RELATION_KINDS } = await import('../../src/lib/routes.mjs');
-const { graphOption, GRAPH_LABELS, GRAPH_LABEL_GAP } = await import('../../components/sections/charts.ts');
+const { graphOption, fitAspect, GRAPH_MARGIN, GRAPH_LABELS, GRAPH_LABEL_GAP } = await import('../../components/sections/charts.ts');
 // The site's own ECharts registry plus the SVG renderer. This server-side reading uses zrender's
 // fallback metric, not the page's font, and passed a build whose names overlapped on production;
 // tests/e2e/graph-labels.spec.mjs reads the drawn chart in a real browser and is the gate.
@@ -76,7 +76,7 @@ describe('relation graphs show their names without overlap', () => {
     const props = relationGraph(s.data, s.index, kind);
     for (const box of BOXES) {
       it(`${kind}: ${props.nodes.length} nodes at ${box.name} width`, () => {
-        const option = graphOption({ nodes: props.nodes, edges: props.edges }, theme);
+        const option = graphOption({ nodes: props.nodes, edges: props.edges }, theme, box);
         const svg = render(option, box);
         const named = (b) => !option.legend.data.includes(b.text);
         const labels = labelBoxes(svg).filter(named);
@@ -107,6 +107,21 @@ describe('relation graphs show their names without overlap', () => {
     expect(byId.get('fleet.a').label.show).toBe(false);
     // The same graph lays out the same way every time.
     expect(graphOption({ nodes, edges }, theme).series[0].data.map((d) => [d.x, d.y])).toEqual(data.map((d) => [d.x, d.y]));
+  });
+
+  it('the layout is stretched to the plot area of its box, and kept without a box', () => {
+    const pos = new Map([['a', { x: -1, y: -1 }], ['b', { x: 1, y: 1 }], ['c', { x: 0, y: 0 }]]);
+    const box = { width: 1000, height: 472 };
+    const fit = fitAspect(pos, box);
+    const w = box.width * (1 - 2 * GRAPH_MARGIN.side), h = box.height - GRAPH_MARGIN.top - GRAPH_MARGIN.bottom;
+    expect((fit.get('b').x - fit.get('a').x) / (fit.get('b').y - fit.get('a').y)).toBeCloseTo(w / h, 9);
+    expect(fit.get('c')).toEqual({ x: 0, y: 0 });
+    expect(fitAspect(pos)).toBe(pos);
+    expect(fitAspect(pos, { width: 0, height: 0 })).toBe(pos);
+    const line = new Map([['a', { x: 0, y: 0 }], ['b', { x: 0, y: 3 }]]);
+    expect(fitAspect(line, box)).toBe(line);
+    const option = graphOption({ nodes: [{ id: 'a', name: 'a', href: 'a.html', group: 'g' }], edges: [] }, theme, box);
+    expect(option.series[0].preserveAspect).toBe(true);
   });
 
   it('the measure sees an overlap when two labels share a place', () => {

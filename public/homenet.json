@@ -4419,6 +4419,25 @@
         "project.every-entity-has-a-page",
         "project.site-static-only"
       ],
+      "description": "A chart, graph or diagram library is imported in site/components/viz/ only; every graph is a renderer-neutral GraphSpec built from the public data and drawn by the one graph component, so the library that draws it changes in one place.",
+      "id": "project.viz-one-layer",
+      "source": "project",
+      "statement": "Browser code outside site/components/viz/ imports no chart, graph or diagram library (cytoscape, echarts, mermaid, @xyflow/react, @xyflow/system, elkjs); a graph is a GraphSpec built by a pure function in site/src/lib from the public data (site/src/lib/graph-spec.mjs), laid out at build time (site/src/lib/graph-layout.mjs, ELK), and drawn by site/components/viz/Graph.client.tsx, whose RENDERERS name the only library that draws it; the renderer's code loads with import() when a graph mounts; a type-only import outside the layer is a listed, shrinking exception.",
+      "status": "active",
+      "tags": [
+        "charts",
+        "graph",
+        "site",
+        "viz"
+      ],
+      "title": "Every chart, graph and diagram is drawn through one viz layer, from the data"
+    },
+    {
+      "class": "blocking",
+      "depends_on": [
+        "project.every-entity-has-a-page",
+        "project.site-static-only"
+      ],
       "description": "Every kind of entity in the route table has one tool that agents call over WebMCP in the browser and over the stdio MCP server, and one JSON API file that is the tool's answer without arguments; the three lists are generated from one registry, never typed.",
       "id": "project.webmcp-every-entity",
       "source": "project",

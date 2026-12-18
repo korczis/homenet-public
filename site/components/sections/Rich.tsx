@@ -1,5 +1,6 @@
 // Inline content of a section spec (src/lib/routes.mjs): text, arrays, and the nodes for an
-// entity link (a glossary term's with its definition), an external link, code, bold, a badge and a measured state. No HTML strings: what
+// entity link (a glossary term's with its definition), an external link, code, bold, a badge (a link
+// when it names a facet value) and a measured state. No HTML strings: what
 // the data says is rendered as React elements, so it is escaped and every link is one component.
 import type { ReactNode } from 'react';
 import { A } from '../ui/Link';
@@ -9,7 +10,7 @@ export type Inline =
   | string | number | null | undefined | Inline[]
   | { link: string; text: string; entity?: string; term?: boolean; title?: string }
   | { code: string } | { b: string }
-  | { badge: string; tone: string; severity?: string }
+  | { badge: string; tone: string; severity?: string; link?: string; entity?: string }
   | { up: boolean; text: string };
 
 // The one anchor of the site (components/ui/Link.tsx), re-exported for the pages that render rich text.
@@ -19,6 +20,11 @@ export function Rich({ value }: { value: Inline }): ReactNode {
   if (value === null || value === undefined) return null;
   if (Array.isArray(value)) return value.map((v, i) => <Rich key={i} value={v} />);
   if (typeof value !== 'object') return String(value);
+  if ('badge' in value) {
+    const badge = <span data-severity={value.severity}><Badge tone={value.tone as ToneName}>{value.badge}</Badge></span>;
+    // A badge that names a facet value is the link to its page (src/lib/routes.mjs facetLink).
+    return value.link ? <A href={value.link} entity={value.entity}>{badge}</A> : badge;
+  }
   if ('link' in value) {
     // A glossary term (src/lib/routes.mjs withTerms): dotted underline, its definition on hover.
     const term = value.term ? 'term-link underline decoration-dotted underline-offset-4' : undefined;
@@ -26,6 +32,5 @@ export function Rich({ value }: { value: Inline }): ReactNode {
   }
   if ('code' in value) return <code>{value.code}</code>;
   if ('b' in value) return <b>{value.b}</b>;
-  if ('badge' in value) return <span data-severity={value.severity}><Badge tone={value.tone as ToneName}>{value.badge}</Badge></span>;
   return <span data-up={String(value.up)}>{value.text}</span>;
 }

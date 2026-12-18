@@ -82,9 +82,14 @@ export const GRAPH_LABEL_GAP = 6;
 
 // A whole kind as one force-directed graph: a node per entity, coloured by its group and sized by
 // its degree, an arrow per relation; dragging and zooming are on, and a click opens the page.
-// The positions come from forceLayout (deterministic) and ECharts fits them to the box with room
-// for the names at the sides, so the overlap rule sees the final picture.
-export function graphOption(props: GraphProps, t: Theme) {
+// The positions come from forceLayout (deterministic) and are stretched to the aspect of the plot
+// area (the box less room for the names at the sides and the legend below), so the graph fills
+// the box; ECharts then maps them with one scale for both axes (preserveAspect), which keeps each
+// node round: fitted per axis, the nodes were drawn 1.8 times wider than tall on a desktop and
+// half as wide as tall on a phone. The overlap rule sees the final picture.
+export const GRAPH_MARGIN = { side: 0.14, top: 24, bottom: 48 };
+
+export function graphOption(props: GraphProps, t: Theme, box?: { width: number; height: number }) {
   const groups = [...new Set(props.nodes.map((n) => n.group))].sort();
   const degree = new Map<string, number>();
   for (const e of props.edges) for (const v of [e.source, e.target]) degree.set(v, (degree.get(v) || 0) + 1);
@@ -100,13 +105,13 @@ export function graphOption(props: GraphProps, t: Theme) {
   const uses = new Map<string, number>();
   for (const n of props.nodes) uses.set(cut(n), (uses.get(cut(n)) || 0) + 1);
   const short = (n: GraphProps['nodes'][number]) => (uses.get(cut(n)) === 1 ? cut(n) : n.name);
-  const pos = forceLayout(props.nodes.map((n) => n.id), props.edges);
+  const pos = fitAspect(forceLayout(props.nodes.map((n) => n.id), props.edges), box);
   return {
     tooltip: { formatter: (p: Tip) => (p.dataType === 'edge' ? `${p.data.source} → ${p.data.target}: ${p.data.value}` : `${p.data.name}: open its page`) },
     legend: { data: groups, bottom: 0, textStyle: { color: t.muted } },
     series: [{
-      type: 'graph', layout: 'none', roam: true, draggable: true, cursor: 'pointer',
-      left: '14%', right: '14%', top: 24, bottom: 48,
+      type: 'graph', layout: 'none', roam: true, draggable: true, cursor: 'pointer', preserveAspect: true,
+      left: `${GRAPH_MARGIN.side * 100}%`, right: `${GRAPH_MARGIN.side * 100}%`, top: GRAPH_MARGIN.top, bottom: GRAPH_MARGIN.bottom,
       categories: groups.map((g, i) => ({ name: g, itemStyle: { color: t.palette[i % t.palette.length] } })),
       data: props.nodes.map((n) => ({
         id: n.id, name: n.name, href: n.href, category: groups.indexOf(n.group),
@@ -119,4 +124,17 @@ export function graphOption(props: GraphProps, t: Theme) {
       emphasis: { focus: 'adjacency', label: { show: true } }, labelLayout: { hideOverlap: true },
     }],
   };
+}
+
+// Stretch a layout so its bounding box has the aspect of the graph's plot area in `box`; without
+// a box (or a degenerate layout) the positions are kept as they are.
+export function fitAspect(pos: Map<string, { x: number; y: number }>, box?: { width: number; height: number }) {
+  const pts = [...pos.values()];
+  const w = box ? box.width * (1 - 2 * GRAPH_MARGIN.side) : 0;
+  const h = box ? box.height - GRAPH_MARGIN.top - GRAPH_MARGIN.bottom : 0;
+  const spanX = Math.max(...pts.map((p) => p.x)) - Math.min(...pts.map((p) => p.x));
+  const spanY = Math.max(...pts.map((p) => p.y)) - Math.min(...pts.map((p) => p.y));
+  if (!(w > 0 && h > 0 && spanX > 0 && spanY > 0)) return pos;
+  const k = (w / h) / (spanX / spanY);
+  return new Map([...pos].map(([id, p]) => [id, { x: p.x * k, y: p.y }]));
 }

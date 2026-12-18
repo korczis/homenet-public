@@ -43,6 +43,8 @@ export { plural };
 // A role as a reader says it, counted: "4 servers", "1 ISP gateway", "1 switch with Wi-Fi".
 const ROLE_NOUN = { gateway: ['ISP gateway'], nas: ['NAS', 'NASes'], 'switch-ap': ['switch with Wi-Fi', 'switches with Wi-Fi'] };
 export const roleText = (role, n) => plural(n, ...(ROLE_NOUN[role] || [role]));
+// The same role named once, without a count: "ISP gateway", "switch with Wi-Fi", "server".
+export const roleNoun = (role) => (ROLE_NOUN[role] || [role])[0];
 export const roles = (data) => countBy(data.hosts, 'role').map((r) => roleText(r.key, r.value)).join(', ');
 
 // The route table: every exported file, in sitemap order (story pages, catalogues, entities).

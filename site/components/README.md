@@ -28,6 +28,6 @@ time and gated by the unit suite. See [`../CONVENTIONS.md`](../CONVENTIONS.md).
 | [`sections/`](sections/README.md) | The data-driven sections an entity page is composed of: facts, stats, badges, actions, tables, the ego graph, hop charts and bars. |
 | [`shell/`](shell/README.md) | The Flowbite Pro admin shell: navbar with search and theme toggle, sidebar drawer, page header with breadcrumb, pager, footer and freshness banner. |
 | [`ui/`](ui/README.md) | Flowbite Pro primitives: card, grid, stat card, badge, note, button, button group, table, link, accordion and the icon set. |
-| [`viz/`](viz/README.md) | The viz layer: the one door to ECharts, the Cytoscape graph hook and style, the maximizable frame, URL state, Mermaid and the form controls of a view. |
+| [`viz/`](viz/README.md) | The viz layer: the one door to ECharts, the one graph component (React Flow, laid out by ELK at build time), the Cytoscape hook of the views not yet moved, the maximizable frame, URL state, Mermaid and the form controls of a view. |
 | [`webmcp/`](webmcp/README.md) | The browser side of the one tool registry - WebMCP registration, the in-page tool runtime and the self-hosted SQLite engine. |
 <!-- gen:contents:end -->

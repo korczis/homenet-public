@@ -1,41 +1,17 @@
 'use client';
-// The landing page's network preview: every machine and link drawn by Cytoscape through the
-// shared graph layer, in a layout the reader picks (kept in the address as ?preview=). Tapping a
-// node opens the Network page focused on it (the Network page's ?node=<name>).
-import { useEffect, useRef, useState } from 'react';
+// The landing page's network preview: every machine and link, drawn by the viz layer's one graph
+// component from a GraphSpec the page builds from the public data (src/lib/graph-spec.mjs, laid
+// out at build time by src/lib/graph-layout.mjs). The reader picks the arrangement (kept in the
+// address as ?preview=); a node opens the Network page focused on it (?node=<name>).
 import { pageHref } from '../../../src/lib/links.mjs';
-import { Select } from '../../viz/Controls';
-import { Frame } from '../../viz/Frame.client';
-import { layoutFor } from '../../viz/graph';
-import { getState, setState } from '../../viz/url-state.client';
-import { useGraph } from '../../viz/use-graph.client';
+import { Graph, type GraphSpec } from '../../viz/Graph.client';
 import { A } from '../../ui/Link';
 
-const LAYOUTS: [string, string][] = [['breadthfirst', 'Tree'], ['concentric', 'Rings'], ['cose', 'Physics']];
-const DEFAULTS = { preview: 'breadthfirst' };
+const LAYOUTS: [string, string][] = [['tree', 'Tree'], ['rings', 'Rings']];
 
-export const focus = (name: string) => pageHref('network', { node: name });
-
-export function Preview({ elements, label, nodes }: { elements: object[]; label: string; nodes: string[] }) {
-  const box = useRef<HTMLDivElement>(null);
-  const [state, set] = useState(DEFAULTS);
-  const cy = useGraph(box, elements as never, layoutFor(DEFAULTS.preview, 'internet') as never);
-  useEffect(() => set(getState(DEFAULTS)), []);
-  useEffect(() => {
-    if (!cy) return;
-    cy.on('tap', 'node', (e) => { location.href = focus(e.target.id()); });
-  }, [cy]);
-  useEffect(() => {
-    if (cy) cy.layout(layoutFor(state.preview, 'internet') as never).run();
-  }, [cy, state.preview]);
-  const update = (preview: string) => { set({ preview }); setState({ preview }, DEFAULTS); };
+export function Preview({ spec, label }: { spec: GraphSpec; label: string }) {
   return (
-    <Frame id="preview" title="The network, live" label={label} height="h-[26rem]" boxRef={box}
-      controls={<>
-        <Select id="preview-layout" label="Layout" options={LAYOUTS} value={state.preview} onChange={update} />
-        <A href={pageHref('network')} data-preview-open className="text-sm">Open the Network page</A>
-      </>}>
-      <ul className="sr-only">{nodes.map((n) => <li key={n}><a href={focus(n)}>{n}</a></li>)}</ul>
-    </Frame>
+    <Graph id="preview" title="The network, live" label={label} spec={spec} layouts={LAYOUTS}
+      controls={<A href={pageHref('network')} data-preview-open className="text-sm">Open the Network page</A>} />
   );
 }

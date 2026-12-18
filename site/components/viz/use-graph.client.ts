@@ -10,7 +10,9 @@ import { graphStyle } from './graph';
 import { onThemeChange, theme, track } from './layer.client';
 
 declare global {
-  interface Window { __graphs?: Record<string, cytoscape.Core> }
+  // every graph of the page by its box id: a Cytoscape core here, a renderer-neutral handle from
+  // Graph.client.tsx (flow/FlowGraph.client.tsx GraphHandle); tests tell them apart by `library`
+  interface Window { __graphs?: Record<string, unknown> }
 }
 
 let loading: Promise<typeof cytoscape> | undefined;

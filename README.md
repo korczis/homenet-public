@@ -406,7 +406,7 @@ flowchart TB
 
 ## Every thing has its own page
 
-The site derives one page per entity of the data (374 in all) and links it from every place that names it; each kind has a searchable, sortable catalogue, and a global search (`/`) reaches any of them.
+The site derives one page per entity of the data (611 in all) and links it from every place that names it; each kind has a searchable, sortable catalogue, and a global search (`/`) reaches any of them.
 
 ![Pages per kind](docs/figures/catalogue.svg)
 
@@ -430,6 +430,7 @@ The site derives one page per entity of the data (374 in all) and links it from 
 | [Glossary](https://korczis.github.io/homenet-public/glossary.html) | Every word homenet uses, defined in a sentence, with the pages that explain it and every page that mentions it. |
 | [Rules and principles](https://korczis.github.io/homenet-public/rules.html) | The rules every worker on the repository follows (this repository's, the owner's fleet pack and Majordomus's own): what each requires, and what it builds on. |
 | [Recipes](https://korczis.github.io/homenet-public/recipes.html) | Every just recipe: the one way a person, CI and an agent run a step, with what it needs and what it calls. |
+| [Facets](https://korczis.github.io/homenet-public/facets.html) | Every value that groups entities (a recipe group, a rule tag, a severity, an operating system, a language): each with its members, how they relate, what else they share and the words they use. |
 | [Documents](https://korczis.github.io/homenet-public/documents.html) | Every Markdown document the public repository publishes, rendered as a page. |
 
 For programs: [the JSON API](https://korczis.github.io/homenet-public/api.html) with its [OpenAPI document](https://korczis.github.io/homenet-public/api/openapi.json), [llms.txt](https://korczis.github.io/homenet-public/llms.txt), and an MCP server: `claude mcp add homenet -- node site/mcp/server.mjs`.
@@ -486,7 +487,8 @@ Every folder has a `README.md` with frontmatter (`title`, `description`, `audien
 | [`site/components/sections/`](site/components/sections/) | **sections**: The data-driven sections an entity page is composed of: facts, stats, badges, actions, tables, the ego graph, hop charts and bars. | developers adding a kind of section or a fact to a page |
 | [`site/components/shell/`](site/components/shell/) | **shell**: The Flowbite Pro admin shell: navbar with search and theme toggle, sidebar drawer, page header with breadcrumb, pager, footer and freshness banner. | developers changing the chrome around every page |
 | [`site/components/ui/`](site/components/ui/) | **ui**: Flowbite Pro primitives: card, grid, stat card, badge, note, button, button group, table, link, accordion and the icon set. | developers building a page |
-| [`site/components/viz/`](site/components/viz/) | **viz**: The viz layer: the one door to ECharts, the Cytoscape graph hook and style, the maximizable frame, URL state, Mermaid and the form controls of a view. | developers drawing a chart, a graph or a diagram |
+| [`site/components/viz/`](site/components/viz/) | **viz**: The viz layer: the one door to ECharts, the one graph component (React Flow, laid out by ELK at build time), the Cytoscape hook of the views not yet moved, the maximizable frame, URL state, Mermaid and the form controls of a view. | developers drawing a chart, a graph or a diagram |
+| [`site/components/viz/flow/`](site/components/viz/flow/) | **flow**: The React Flow renderer of the graph component; loaded with import() when a graph mounts. | developers changing how a graph is drawn |
 | [`site/components/webmcp/`](site/components/webmcp/) | **webmcp**: The browser side of the one tool registry - WebMCP registration, the in-page tool runtime and the self-hosted SQLite engine. | developers changing the tools agents call |
 | [`site/mcp/`](site/mcp/) | **mcp**: A stdio MCP server that answers questions about homenet from the public data. | AI agents and the developers who register them |
 | [`site/scripts/`](site/scripts/) | **scripts**: Build, README and figures, leak gate, ecosystem refresh, public export, local server and production wait. | developers and CI |

@@ -10,7 +10,7 @@ import { graphOption, type GraphProps } from './charts';
 export function Graph({ id, title, label, nodes, edges }: GraphProps & { id: string; title: string; label: string }) {
   const box = useRef<HTMLDivElement>(null);
   const props = { nodes, edges };
-  useEChart(box, (t) => graphOption(props, t), [nodes, edges]);
+  useEChart(box, (t) => graphOption(props, t, box.current ? { width: box.current.clientWidth, height: box.current.clientHeight } : undefined), [nodes, edges]);
   const name = new Map(nodes.map((n) => [n.id, n]));
   return (
     <Frame id={id} title={title} label={label} height="h-[32rem]" boxRef={box}

@@ -21,9 +21,17 @@ This is rule `project.every-entity-has-a-page`.
 
 - `src/lib/routes.mjs` derives every entity from the data: machines, virtual nodes, links,
   link kinds, roles, services, alert rules, blackbox probes, watchdogs, DNS views, decisions,
-  consensus rounds, compared tools, repositories, open ports and documents. `KINDS` is the
-  list; the Overview's count of kinds, the sidebar, the catalogues, the search, the API and the
-  WebMCP tools all read it.
+  consensus rounds, compared tools, repositories, open ports, glossary terms, rules, recipes,
+  facets and documents. `KINDS` is the list; the Overview's count of kinds, the sidebar, the
+  catalogues, the search, the API and the WebMCP tools all read it.
+- Facets come from one declaration list, `FACETS`. Each entry names a field that groups the
+  entities of a kind, such as a recipe's group, a rule's class, source or tags, an alert's group
+  or severity, a probe's kind, a tool's category, a repository's language, topics or forge, or a
+  machine's operating system, attachment or architecture. Every value the data holds becomes a
+  facet page built from one template: stats, its members, how they relate, what else they share,
+  every value of the facet and the glossary terms they use. Every cell, fact and badge that shows
+  the value links to that page through `facetLink`. A catalogue's prose columns link the glossary
+  at a term's first mention in the cell.
 - For each one it derives the route, the breadcrumbs, the previous and next, the catalogue
   row, the search entry and the page sections. `src/lib/site.mjs` turns them into the route
   table.

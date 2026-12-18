@@ -1,7 +1,8 @@
 // The relation graphs of the catalogues (rules, recipes, terms) as a reader sees them: the built
 // page in a real browser, its real font and canvas, at a desktop and a phone width. The names the
 // chart draws are read from the chart itself (zrender's display list, each text's box in canvas
-// pixels after its transform), and no two of them may overlap or leave the box.
+// pixels after its transform), and no two of them may overlap or leave the box. Its nodes are drawn
+// round: fitted to the box per axis, they were ellipses (1.8:1 on a desktop, 0.54:1 on a phone).
 // tests/unit/graph-labels.test.mjs renders the same option server side, but with zrender's
 // fallback metric and without the page's font it passed a graph whose names lay on top of each
 // other on production (rules.html, 2026-12-18, the site's ECharts lacking LabelLayout, so
@@ -20,6 +21,15 @@ async function labels(page, id) {
     const chart = window.__charts[box];
     const el = document.getElementById(box);
     const out = [];
+    // Each node's drawn symbol (not the edge arrows), as width / height on the canvas.
+    const data = chart.getModel().getSeriesByIndex(0).getData();
+    const nodes = [];
+    for (let i = 0; i < data.count(); i++) {
+      const symbol = data.getItemGraphicEl(i).childAt(0);
+      const s = symbol.getBoundingRect().clone();
+      s.applyTransform(symbol.getComputedTransform());
+      nodes.push(s.width / s.height);
+    }
     chart.getZr().storage.getDisplayList(true).forEach((d) => {
       const text = d.style && d.style.text;
       if (typeof text !== 'string' || !text || d.ignore || d.invisible || (d.style.opacity ?? 1) < 0.01) return;
@@ -27,7 +37,7 @@ async function labels(page, id) {
       r.applyTransform(d.getComputedTransform());
       out.push({ text, x: r.x, y: r.y, w: r.width, h: r.height });
     });
-    return { labels: out, width: el.clientWidth, height: el.clientHeight };
+    return { labels: out, nodes, width: el.clientWidth, height: el.clientHeight };
   }, id);
 }
 
@@ -39,7 +49,9 @@ for (const kind of RELATION_KINDS) {
       await page.setViewportSize({ width: w.width, height: w.height });
       await open(page, KIND[kind].index);
       await page.locator('#relations').scrollIntoViewIfNeeded();
-      const { labels: ls, width, height } = await labels(page, 'relations');
+      const { labels: ls, nodes, width, height } = await labels(page, 'relations');
+      expect(nodes.length, 'the graph draws its nodes').toBeGreaterThan(10);
+      expect(nodes.filter((r) => r < 0.9 || r > 1.1), 'nodes drawn as ellipses').toEqual([]);
       expect(ls.length, 'the graph names its hubs').toBeGreaterThan(3);
       const touching = [];
       for (let i = 0; i < ls.length; i++) {

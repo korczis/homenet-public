@@ -2,9 +2,10 @@
 // build label and the install line with its copy button; the three demos open their simulators
 // on the scenario they describe; the numbers and the latest measurement come from the data; the
 // "what you can do here" cards and the catalogue map come from the route table; the network
-// preview draws every node, keeps its layout in the address, maximizes, and opens the Network
-// page focused on a tapped node; the theme survives a reload; a 390 px phone gets one column.
-import { test, expect, ready, save, open, reload, query, maximizeAndEscape, data } from './fixtures.mjs';
+// preview draws every machine as a card (React Flow through the viz layer's graph component),
+// fits its box on a desktop and a phone, keeps its layout in the address, maximizes, and opens
+// the Network page focused on a clicked node; the theme survives a reload; a 390 px phone gets one column.
+import { test, expect, ready, save, open, reload, query, maximizeAndEscape, toggleTheme, data } from './fixtures.mjs';
 import { pageHref } from '../../src/lib/links.mjs';
 import { KINDS, RELATION_KINDS, entities, hubs } from '../../src/lib/routes.mjs';
 import { summary } from '../../src/lib/model.mjs';
@@ -107,24 +108,73 @@ test.describe('overview', () => {
     await expect(page.locator('[data-cta="install"]')).toBeInViewport();
   });
 
-  test('the network preview changes layout from the address, maximizes and opens a node', async ({ page }) => {
+  // The preview is drawn by the viz layer's graph component (components/viz/Graph.client.tsx);
+  // window.__graphs.preview is its renderer-neutral handle.
+  const graph = (page) => page.evaluate(() => {
+    const g = window.__graphs?.preview;
+    return g && { library: g.library, layout: g.layout, variant: g.variant, nodes: g.nodes(), edges: g.edges().length };
+  });
+  // The nodes whose card lies outside the graph's box, by id.
+  const outside = (page) => page.evaluate(() => {
+    const g = window.__graphs.preview;
+    const box = document.getElementById('preview').getBoundingClientRect();
+    return g.nodes().filter((id) => {
+      const r = g.box(id);
+      return r.x < box.x - 1 || r.y < box.y - 1 || r.x + r.width > box.x + box.width + 1 || r.y + r.height > box.y + box.height + 1;
+    });
+  });
+
+  test('the network preview draws every machine as a card, keeps its layout in the address, maximizes and opens a node', async ({ page }) => {
     await open(page, '');
-    await expect.poll(() => page.evaluate(() => window.__graphs?.preview?.nodes().length)).toBe(s.nodes);
-    await page.locator('#preview-layout').selectOption('concentric');
-    expect(query(page).get('preview')).toBe('concentric');
-    await reload(page);
-    await expect(page.locator('#preview-layout')).toHaveValue('concentric');
-    await maximizeAndEscape(page, 'preview');
-    await page.locator('#preview-layout').selectOption('breadthfirst');
-    expect(query(page).has('preview')).toBe(false);
+    await expect.poll(async () => (await graph(page))?.nodes.length).toBe(s.nodes);
+    expect(await graph(page)).toMatchObject({ library: 'xyflow', layout: 'tree', variant: 'wide', edges: data.links.length });
+    await expect(page.locator('#preview [data-graph-node]')).toHaveCount(s.nodes);
     const name = data.hosts[0].name;
-    await page.locator('#preview').scrollIntoViewIfNeeded();
-    await page.evaluate(() => new Promise((ok) => requestAnimationFrame(() => requestAnimationFrame(ok))));
-    const p = await page.evaluate((n) => window.__graphs.preview.getElementById(n).renderedPosition(), name);
+    const card = page.locator(`#preview [data-graph-node="${name}"]`);
+    await expect(card).toHaveAttribute('href', pageHref('network', { node: name }));
+    await expect(card).toContainText(name);
+    await expect(page.locator('#preview [data-graph-legend] li')).toHaveCount(new Set(data.links.map((l) => l.kind)).size + 1);
+    await expect.poll(() => outside(page)).toEqual([]);
+    // pointing at a node lights its links
+    await card.hover();
+    await expect.poll(() => page.locator('#preview .react-flow__edge path[style*="opacity: 1"]').count()).toBeGreaterThan(0);
+    await card.focus();
+    await page.locator('#preview-layout').focus();
+    // the theme redraws the edges and the legend in its palette
+    const legend = () => page.locator('#preview [data-graph-legend] line').first().getAttribute('stroke');
+    const light = await legend();
+    await toggleTheme(page);
+    await expect.poll(legend).not.toBe(light);
+    await toggleTheme(page);
+    await page.locator('#preview-layout').selectOption('rings');
+    expect(query(page).get('preview')).toBe('rings');
+    await reload(page);
+    await expect(page.locator('#preview-layout')).toHaveValue('rings');
+    await expect.poll(async () => (await graph(page))?.layout).toBe('rings');
+    await maximizeAndEscape(page, 'preview');
+    await expect.poll(() => outside(page)).toEqual([]);
+    await page.locator('#preview-layout').selectOption('tree');
+    expect(query(page).has('preview')).toBe(false);
+    await page.goto(page.url().replace(/(\?.*)?$/, '?preview=nonsense'));
+    await ready(page);
+    await expect(page.locator('#preview-layout')).toHaveValue('tree');
     await save(page);
-    await page.locator('#preview').click({ position: { x: p.x, y: p.y } });
+    await page.locator(`#preview [data-graph-node="${name}"]`).click();
     await page.waitForURL(new RegExp(`network\\.html\\?node=${name}$`));
     await ready(page);
+  });
+
+  test('on a 390 px phone the preview shows every node unclipped, as compact nodes, without zoom buttons', async ({ page }) => {
+    await page.setViewportSize({ width: 390, height: 844 });
+    await open(page, '');
+    await expect.poll(async () => (await graph(page))?.variant).toBe('narrow');
+    await page.locator('#preview').scrollIntoViewIfNeeded();
+    await expect.poll(() => outside(page)).toEqual([]);
+    await expect(page.locator('#preview .react-flow__controls')).toHaveCount(0);
+    // a name stays readable: its line is drawn at least 12 px tall (16 px unscaled)
+    const smallest = await page.locator('#preview [data-graph-label]').evaluateAll((els) => Math.min(...els.map((e) => e.getBoundingClientRect().height)));
+    expect(smallest).toBeGreaterThan(12);
+    await save(page);
   });
 
   test('the theme toggle switches to dark and the choice survives a reload', async ({ page }) => {

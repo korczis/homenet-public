@@ -75,6 +75,15 @@ function expected(d, e, ds = []) {
     rule: (d.rules || []).length,
     recipe: (d.recipes || []).length,
     doc: ds.length,
+    // one facet page per distinct value of each grouping field, read from the data itself
+    facet: [
+      (d.recipes || []).map((x) => x.group), (d.rules || []).map((x) => x.source), (d.rules || []).map((x) => x.class),
+      (d.rules || []).flatMap((x) => x.tags), ((d.observability || {}).alerts || []).map((x) => x.group),
+      ((d.observability || {}).alerts || []).map((x) => x.severity), ((d.monitoring || {}).blackbox || []).map((x) => x.kind),
+      ((d.positioning || {}).market || []).map((x) => x.category), ((e && e.repos) || []).map((x) => x.language),
+      ((e && e.repos) || []).flatMap((x) => x.topics || []), ((e && e.repos) || []).map((x) => x.host),
+      d.hosts.map((x) => x.os), d.hosts.map((x) => x.attachment), d.hosts.map((x) => x.arch),
+    ].reduce((n, xs) => n + distinct(xs.filter(Boolean)), 0),
   };
 }
 // The kinds whose page count differs from the data, with both numbers; [] when every one agrees.
@@ -299,7 +308,8 @@ describe('glossary terms, rules and recipes: their own pages and every relation 
     const base = data.rules.find((x) => data.rules.some((y) => y.depends_on.includes(x.id)));
     expect(section(compose('rule', base.id), 'What it builds on, and what builds on it').rows.some((row) => row[1] === 'needed by')).toBe(true);
     const from = (src) => section(compose('rule', data.rules.find((x) => x.source === src).id), 'The rule').rows[2][1];
-    expect([from('project'), from('fleet'), from('majordomus')]).toEqual(['this repository', "the owner's fleet pack", "Majordomus's own rules"]);
+    expect([from('project'), from('fleet'), from('majordomus')].map(r.plain)).toEqual(['this repository', "the owner's fleet pack", "Majordomus's own rules"]);
+    expect(from('fleet').entity).toBe('facet:rule-source/fleet');
     expect(section(compose('rule', 'project.measured-not-remembered'), 'Recipes it names').items.map(r.plain)).toContain('just verify');
     const bare = { ...data, rules: [{ id: 'x.y', title: '', description: '', statement: '', class: 'advisory', status: 'active', source: 'project', tags: [], depends_on: [] }] };
     const bi = r.entities(bare, eco);
@@ -563,5 +573,92 @@ describe('detailed pages for links, link kinds, roles and open ports, all derive
     const bi = r.entities(bare, eco, docs);
     const quiet = data.links.find((l) => ![l.from, l.to].includes(bare.measured.hosts[0].name) && data.hosts.some((h) => h.name === l.from));
     expect(r.COMPOSE.link(bi.get(r.key('link', m.linkId(quiet))), bare, bi, eco).some((s) => s.component === 'bars')).toBe(false);
+  });
+});
+
+describe('facets: every value that groups entities has its own page, linked wherever it shows', () => {
+  const facets = [...index.values()].filter((e) => e.kind === 'facet');
+
+  it('derives one page per value of every declared field, each with its members', () => {
+    for (const f of r.FACETS) {
+      const of = [...index.values()].filter((e) => e.kind === f.of);
+      const values = new Set(of.flatMap((e) => f.values(e).filter(Boolean)));
+      const mine = facets.filter((e) => e.facet.family === f.id);
+      expect(mine.map((e) => e.facet.value).sort(), f.id).toEqual([...values].sort());
+      for (const e of mine) {
+        expect(e.facet.members.length, e.id).toBeGreaterThan(0);
+        expect(e.facet.members.every((k) => f.values(index.get(k)).includes(e.facet.value)), e.id).toBe(true);
+      }
+    }
+    expect(r.slug('C++')).toBe('c-plus-plus');
+    expect(r.slug('C#')).toBe('c-sharp');
+    expect(r.many('repository')).toBe('repositories');
+    expect(r.many('day')).toBe('days');
+  });
+
+  it('refuses two values that would share one page', () => {
+    const clash = { ...data, recipes: [...data.recipes, { ...data.recipes[0], name: 'zz-one', group: 'a b' }, { ...data.recipes[0], name: 'zz-two', group: 'a-b' }] };
+    expect(() => r.entities(clash, eco)).toThrow(/would share the page facet-recipe-group-a-b\.html/);
+  });
+
+  it('gives a facet a detailed page from one template: stats, facts, graph, members, shared values, siblings, terms', () => {
+    const page = (id) => r.COMPOSE.facet(index.get(r.key('facet', id)), data, index, eco);
+    const group = data.recipes[0].group;
+    const specs = page(`recipe-group/${group}`);
+    expect(specs.map((s) => s.component)).toEqual(['stats', 'facts', expect.stringMatching(/^(ego|graph)$/), 'table', 'badges', 'badges', 'actions']);
+    const members = section(specs, `The recipes with this recipe group`);
+    expect(members.id).toBe('members');
+    expect(members.rows.map((row) => r.plain(row[0]))).toEqual(data.recipes.filter((x) => x.group === group).map((x) => `just ${x.name}`));
+    const every = section(specs, 'Every recipe group').items;
+    expect(every.filter((x) => x.b)).toHaveLength(1);
+    expect(every.filter((x) => x.link).every((x) => x.entity.startsWith('facet:recipe-group/'))).toBe(true);
+    // rules carry other facets (class, tags): what else they share is linked
+    const source = page('rule-source/project');
+    const shared = section(source, 'What else they share');
+    expect(shared.rows.map(([k]) => k)).toEqual(['Rule class', 'Rule tag']);
+    expect(JSON.stringify(shared.rows)).toContain('"entity":"facet:rule-class/');
+    // members that relate draw their relation subgraph; members that do not, an ego graph
+    const withEdges = facets.filter((e) => r.RELATION_KINDS.includes(e.facet.of)).map((e) => r.COMPOSE.facet(e, data, index, eco)[2]).find((s) => s.component === 'graph');
+    expect(withEdges.edges.length).toBeGreaterThan(0);
+    const keep = new Set(withEdges.nodes.map((n) => n.id));
+    expect(withEdges.edges.every((x) => keep.has(x.source) && keep.has(x.target))).toBe(true);
+    const host = page(`os/${data.hosts[0].os}`);
+    expect(host[2].component).toBe('ego');
+    expect(section(host, 'Glossary terms they use')).toBeTruthy();
+    const solo = facets.find((e) => e.facet.members.length === 1);
+    expect(r.COMPOSE.facet(solo, data, index, eco)[0].items[0].label).toBe(`${r.KIND[solo.facet.of].label.toLowerCase()} with this value`);
+  });
+
+  it('links a facet value from catalogues, facts and badges, and links the glossary in prose columns', () => {
+    const recipes = r.catalogue(index, 'recipe', undefined, data.glossary);
+    const col = recipes.headers.indexOf('Group');
+    expect(recipes.rows.every((row) => row[col].entity === `facet:recipe-group/${row[col].text}`)).toBe(true);
+    expect(recipes.rows.some((row) => Array.isArray(row[recipes.headers.indexOf('What it does')]))).toBe(true);
+    const terms = r.catalogue(index, 'term', undefined, data.glossary);
+    for (const row of terms.rows) {
+      const cell = row[terms.headers.indexOf('What it means')];
+      if (Array.isArray(cell)) expect(cell.filter((x) => x.term).map((x) => x.entity)).not.toContain(row[0].entity);
+    }
+    expect(r.catalogue(index, 'recipe').rows.every((row) => typeof row[recipes.headers.indexOf('What it does')] === 'string')).toBe(true);
+    const alerts = r.catalogue(index, 'alert');
+    expect(alerts.rows.every((row) => row[alerts.headers.indexOf('Severity')].entity.startsWith('facet:severity/'))).toBe(true);
+    const rules = r.catalogue(index, 'rule');
+    expect(rules.rows.every((row) => row[rules.headers.indexOf('Class')].entity.startsWith('facet:rule-class/'))).toBe(true);
+    expect(r.facetLink(index, 'language', '')).toBe('—');
+    expect(r.facetLink(index, 'language', 'no such language')).toBe('no such language');
+    const host = r.COMPOSE.host(index.get(r.key('host', data.hosts[0].name)), data, index, eco);
+    expect(section(host, 'Facts').rows.find(([k]) => k === 'Operating system')[1].entity).toBe(`facet:os/${data.hosts[0].os}`);
+    const facetsTable = r.catalogue(index, 'facet');
+    expect(facetsTable.rows).toHaveLength(facets.length);
+  });
+});
+
+describe('facets on the pages of the other kinds', () => {
+  it('a role links its machines\' operating system, attachment and its rules\' severity to their facets', () => {
+    const specs = r.COMPOSE.role(index.get(r.key('role', 'server')), data, index, eco);
+    const machines = section(specs, 'Machines in this role').rows;
+    expect(machines.every((row) => row[1].entity.startsWith('facet:os/') && row[2].entity.startsWith('facet:attachment/'))).toBe(true);
+    const rules = section(specs, 'Alert rules that can fire for them').rows;
+    expect(rules.every((row) => row[1].entity.startsWith('facet:severity/'))).toBe(true);
   });
 });

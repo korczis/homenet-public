@@ -29,7 +29,7 @@ stopping nodes and cutting links (the Network page and the landing page's networ
 | [`force-layout.ts`](force-layout.ts) | A deterministic force-directed layout for the relation graphs (Fruchterman and Reingold, 1991): nodes repel, edges pull, gravity keeps loose nodes near the centre, and the step cools to zero. |
 | [`Graph.client.tsx`](Graph.client.tsx) | The relation graph of a whole kind (recipes, rules, terms): force-directed, draggable and zoomable, each node a link to its page. |
 | [`Hops.client.tsx`](Hops.client.tsx) | A hop chart: round-trip time per hop, one line per path; a hop with a page opens it. |
-| [`Rich.tsx`](Rich.tsx) | Inline content of a section spec (src/lib/routes.mjs): text, arrays, and the nodes for an entity link (a glossary term's with its definition), an external link, code, bold, a badge and a measured state. |
+| [`Rich.tsx`](Rich.tsx) | Inline content of a section spec (src/lib/routes.mjs): text, arrays, and the nodes for an entity link (a glossary term's with its definition), an external link, code, bold, a badge (a link when it names a facet value) and a measured state. |
 | [`Sections.tsx`](Sections.tsx) | The data-driven sections an entity page (and the catalogues, the Measured and the API pages) is composed of: a list of specs from src/lib/routes.mjs rendered in order. |
 | [`what-if.ts`](what-if.ts) | The what-if model of the Network page and the landing page's network demo: cut links and stop machines, then ask every machine that is still running how it reaches the internet and a DNS resolver. |
 <!-- gen:contents:end -->

@@ -1,8 +1,8 @@
 // Heavy libraries load on use, in a real browser: every story page (PAGES, the route table's
 // story pages, never a typed list) is opened with its network recorded. Its first load (the
 // scripts its HTML names) stays under the byte budget; a page whose visuals mount no chart and no
-// graph downloads neither ECharts nor Cytoscape, and a page with them downloads exactly the
-// libraries they are drawn with. ECharts arriving after the theme changed draws once, with the
+// graph downloads none of ECharts, Cytoscape or React Flow, and a page with them downloads
+// exactly the libraries they are drawn with. ECharts arriving after the theme changed draws once, with the
 // new theme.
 import { test, expect, open, LIVE } from './fixtures.mjs';
 import { PAGES } from '../../src/lib/site.mjs';
@@ -17,6 +17,7 @@ export const FIRST_LOAD_JS = 900_000;
 export const LIBRARIES = {
   echarts: (body) => body.includes('registerPreprocessor'),
   cytoscape: (body) => body.includes('cytoscape'),
+  xyflow: (body) => body.includes('react-flow__pane'),
 };
 
 // Open a page and record every script response until it is hydrated and the network is idle:
@@ -46,11 +47,12 @@ test.describe('heavy libraries load on use', () => {
       const { first, named, loaded } = await recorded(page, pg.file);
       expect(named, `${pg.file}: scripts named by the HTML`).toBeGreaterThan(0);
       expect(first, `${pg.file}: first-load JavaScript`).toBeLessThanOrEqual(FIRST_LOAD_JS);
-      // the libraries the page's mounted visuals were drawn with: a chart is ECharts, a graph Cytoscape
-      const used = await page.evaluate(() => [
-        ...(Object.keys(window.__charts || {}).length ? ['echarts'] : []),
-        ...(Object.keys(window.__graphs || {}).length ? ['cytoscape'] : []),
-      ]);
+      // the libraries the page's mounted visuals were drawn with: a chart is ECharts; a graph is
+      // the library its handle names (the graph component's renderer), else Cytoscape (use-graph)
+      const used = await page.evaluate((names) => {
+        const graphs = Object.values(window.__graphs || {}).map((g) => g.library || 'cytoscape');
+        return names.filter((n) => (n === 'echarts' ? Object.keys(window.__charts || {}).length > 0 : graphs.includes(n)));
+      }, Object.keys(LIBRARIES));
       expect(loaded, `${pg.file}: libraries downloaded`).toEqual(used);
       (used.length ? withViz : without).push(pg.file);
     }

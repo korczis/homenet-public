@@ -6,7 +6,9 @@
 // what-if, the DNS simulator, the observability break-a-part), the four numbers, the network
 // preview beside the latest measurement, what a reader can do here (one card per story page of
 // the route table), the map of every catalogue, the positioning and the culture.
-import { dnsAnswer, graphElements, pipeline, pipelineImpact, positioning, summary } from '../../src/lib/model.mjs';
+import { dnsAnswer, pipeline, pipelineImpact, positioning, summary } from '../../src/lib/model.mjs';
+import { graphSpec } from '../../src/lib/graph-spec.mjs';
+import { withLayouts } from '../../src/lib/graph-layout.mjs';
 import { pageHref } from '../../src/lib/links.mjs';
 import { KIND, KINDS, RELATION_KINDS, hubs, join, linkTo, vertexKind } from '../../src/lib/routes.mjs';
 import { INSTALL, PAGES, plural, roles } from '../../src/lib/site.mjs';
@@ -229,7 +231,8 @@ export function Overview({ site }: { site: Site }) {
   const s = summary(data);
   const pos = positioning(data);
   const tasks = PAGES.filter((p) => p.id !== 'overview');
-  const elements = graphElements(data) as { data: { id: string; source?: string } }[];
+  // the network as the viz layer's GraphSpec; a node opens the Network page focused on it
+  const spec = withLayouts(graphSpec(data, { href: (name: string) => pageHref('network', { node: name }) }));
   return (
     <>
       <section id="hero" className="relative overflow-hidden rounded-lg bg-white shadow-sm dark:bg-gray-800">
@@ -268,8 +271,7 @@ export function Overview({ site }: { site: Site }) {
       </Grid>
       <div className="grid grid-cols-1 gap-4 xl:grid-cols-3">
         <div className="min-w-0 xl:col-span-2">
-          <Preview elements={elements} label={`Network graph of ${s.nodes} nodes and ${s.links} links`}
-            nodes={elements.filter((e) => !e.data.source).map((e) => e.data.id)} />
+          <Preview spec={spec} label={`Network graph of ${s.nodes} nodes and ${s.links} links`} />
         </div>
         <Latest site={site} />
       </div>
