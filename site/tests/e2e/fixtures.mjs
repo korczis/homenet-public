@@ -7,6 +7,7 @@ import { join } from 'node:path';
 import { randomUUID } from 'node:crypto';
 import { readDocs } from '../../src/lib/docs-source.mjs';
 import { docIndex } from '../../src/lib/routes.mjs';
+import { slim } from '../../scripts/e2e-coverage.mjs';
 
 export const LIVE = Boolean(process.env.BASE_URL);
 export const RAW = join(import.meta.dirname, '../../coverage/e2e/raw');
@@ -33,12 +34,13 @@ export { expect };
 
 // V8 drops the counts of a document's scripts when the page navigates away, so the coverage
 // is saved before every navigation and recording starts again. Only the Next.js chunks the
-// build ships are kept; scripts/e2e-coverage.mjs maps them back to the sources.
+// build ships are kept, each with a hash of its text instead of the text, which the export already
+// holds; scripts/e2e-coverage.mjs reads it back and maps it to the sources.
 export async function save(page, again = true) {
   if (LIVE) return;
   const entries = (await page.coverage.stopJSCoverage()).filter((e) => /\/_next\/static\/chunks\/.+\.js$/.test(e.url));
   mkdirSync(RAW, { recursive: true });
-  writeFileSync(join(RAW, `${randomUUID()}.json`), JSON.stringify(entries));
+  writeFileSync(join(RAW, `${randomUUID()}.json`), JSON.stringify(entries.map(slim)));
   if (again) await page.coverage.startJSCoverage({ resetOnNavigation: false });
 }
 

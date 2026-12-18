@@ -4,7 +4,9 @@
 //   node scripts/e2e-coverage.mjs [--min 100] [--clean]
 //
 // tests/e2e/fixtures.mjs saves the V8 coverage of every Next.js chunk a test loaded
-// (coverage/e2e/raw/). Each chunk is mapped back to its sources through the source map the build
+// (coverage/e2e/raw/), with a hash of the chunk's text in place of the text: the walk loads the
+// same chunks on every page, and the export already holds them. The text is read back from the
+// export here and refused when its hash differs. Each chunk is mapped back to its sources through the source map the build
 // ships beside it (productionBrowserSourceMaps; the map is found through the chunk's own
 // sourceMappingURL comment, and Turbopack's sectioned index maps are flattened first), by
 // monocart-coverage-reports. First-party sources are those under the project, outside
@@ -18,6 +20,7 @@
 // Every `c8 ignore` or `v8 ignore` in a gated client file is an exemption; each is printed with
 // its written reason on every run and its lines are left out, and one without a reason fails the
 // gate. Skipped (exit 0) for a production run (BASE_URL set), which collects no coverage.
+import { createHash } from 'node:crypto';
 import { existsSync, readFileSync, readdirSync, rmSync } from 'node:fs';
 import { dirname, join, relative, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
@@ -68,14 +71,31 @@ export function flatten(map) {
   return { version: 3, file: map.file, sources, sourcesContent, names, mappings: encode(lines) };
 }
 
-// The chunk a coverage entry came from, in the export, and its source map (or null).
-export function sourceMapOf(url, out = OUT) {
+// A short hash of a chunk's text, which a stored entry carries instead of the text.
+export const textHash = (text) => createHash('sha256').update(text).digest('hex').slice(0, 16);
+
+// A V8 coverage entry as the fixtures store it: its text replaced by the text's hash. The browser
+// gives some entries no text (a script of a page it already left); those keep no hash.
+export const slim = ({ source, ...entry }) => (source === undefined ? entry : { ...entry, sourceHash: textHash(source) });
+
+// The chunk a coverage entry came from, in the export: its text and its source map (or null).
+export function chunkOf(url, out = OUT) {
   const m = /\/(_next\/static\/chunks\/[^?#]+\.js)$/.exec(new URL(url).pathname);
   if (!m || !existsSync(join(out, m[1]))) return null;
   const chunk = join(out, m[1]);
-  const ref = /\/\/# sourceMappingURL=(\S+)\s*$/.exec(readFileSync(chunk, 'utf8'));
+  const source = readFileSync(chunk, 'utf8');
+  const ref = /\/\/# sourceMappingURL=(\S+)\s*$/.exec(source);
   if (!ref || !existsSync(join(dirname(chunk), ref[1]))) return null;
-  return flatten(JSON.parse(readFileSync(join(dirname(chunk), ref[1]), 'utf8')));
+  return { source, hash: textHash(source), sourceMap: flatten(JSON.parse(readFileSync(join(dirname(chunk), ref[1]), 'utf8'))) };
+}
+export const sourceMapOf = (url, out = OUT) => chunkOf(url, out)?.sourceMap ?? null;
+
+// A stored entry with its chunk's text and source map again. Offsets mean something only in the
+// text they were measured on, so another text is refused.
+export function restore(entry, chunk) {
+  if (entry.sourceHash !== chunk.hash) throw new Error(`e2e coverage: ${new URL(entry.url).pathname.split('/').pop()} in the export is not the chunk the browser ran; rebuild and run the suite again`);
+  const { sourceHash: _hash, ...e } = entry;
+  return { ...e, source: chunk.source, sourceMap: chunk.sourceMap };
 }
 
 // [project]/components/x.tsx -> <site>/components/x.tsx; anything else is not ours.
@@ -117,12 +137,18 @@ export function unitMissing(unit, file) {
 
 // Browser line coverage of every first-party source the chunks carry: { file: { line: count } }.
 export async function browserLines(raw = RAW, out = OUT, site = SITE) {
-  const maps = new Map();
+  const chunks = new Map();
+  const ours = (c) => c && c.sourceMap.sources.some((p) => sourcePath(p, site));
+  const chunk = (url) => {
+    if (!chunks.has(url)) chunks.set(url, chunkOf(url, out));
+    return chunks.get(url);
+  };
   const entries = (existsSync(raw) ? readdirSync(raw) : [])
     .flatMap((name) => JSON.parse(readFileSync(join(raw, name), 'utf8')))
-    .map((e) => ({ ...e, sourceMap: maps.get(e.url) ?? maps.set(e.url, sourceMapOf(e.url, out)).get(e.url) }))
     // only chunks that carry a source of ours (the framework's chunks are most of the bytes)
-    .filter((e) => e.sourceMap && e.sourceMap.sources.some((p) => sourcePath(p, site)));
+    // and whose text the browser gave: the mapping never counted an entry without one
+    .filter((e) => e.sourceHash && ours(chunk(e.url)))
+    .map((e) => restore(e, chunk(e.url)));
   if (!entries.length) return {};
   const dir = join(site, 'coverage/e2e/mcr');
   rmSync(dir, { recursive: true, force: true });

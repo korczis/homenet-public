@@ -23,11 +23,6 @@
     {
       "id": "0005",
       "status": "accepted",
-      "title": "The build cache: MinIO on the nas, sccache and ccache on every node"
-    },
-    {
-      "id": "0005",
-      "status": "accepted",
       "title": "LLM inference mesh over the home fleet"
     },
     {
@@ -36,14 +31,24 @@
       "title": "Edge access, SSH keys, and overlay interconnect (no HE.net 6in4)"
     },
     {
-      "id": "0006",
-      "status": "accepted",
-      "title": "Package, HTTP and container caches on the build cache's MinIO"
-    },
-    {
       "id": "0007",
       "status": "accepted;",
       "title": "Fleet access and secrets \u2014 SSH keys, Keychain, Vault"
+    },
+    {
+      "id": "0008",
+      "status": "accepted",
+      "title": "Data services live on core: object store, search and databases"
+    },
+    {
+      "id": "0009",
+      "status": "accepted",
+      "title": "The build cache: MinIO on the nas, sccache and ccache on every node"
+    },
+    {
+      "id": "0010",
+      "status": "accepted",
+      "title": "Package, HTTP and container caches on the build cache's MinIO"
     }
   ],
   "consensus": [

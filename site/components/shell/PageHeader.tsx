@@ -1,5 +1,5 @@
 // The Flowbite Pro page header: breadcrumb (homenet › catalogue › entity), the title with the
-// entity's kind, and the lead (on an entity page, with its glossary terms linked). Every page
+// entity's kind (a link to its catalogue), and the lead (on an entity page, with its glossary terms linked). Every page
 // starts with it.
 import { pageHref } from '../../src/lib/links.mjs';
 import { ButtonLink } from '../ui/Button';
@@ -9,6 +9,8 @@ import { Rich, type Inline } from '../sections/Rich';
 export interface Crumb { title: string; href?: string }
 
 export function PageHeader({ title, lead, leadTerms, crumbs, kindLabel }: { title: string; lead: string; leadTerms?: Inline; crumbs: Crumb[]; kindLabel?: string }) {
+  // The kind's label leads to its catalogue, the crumb above the entity, when there is one.
+  const kindHref = crumbs.length > 1 ? crumbs[0].href : undefined;
   return (
     <div className="block items-center justify-between border-b border-gray-200 bg-white p-4 sm:flex lg:mt-1.5 dark:border-gray-700 dark:bg-gray-800">
       <div className="mb-1 w-full">
@@ -32,7 +34,9 @@ export function PageHeader({ title, lead, leadTerms, crumbs, kindLabel }: { titl
           </ol>
         </nav>
         <h1 className="text-xl font-semibold text-gray-900 sm:text-2xl dark:text-white">
-          {kindLabel ? <span className="me-2 text-base font-medium text-gray-500 dark:text-gray-400" data-kind-label>{kindLabel}</span> : null}
+          {kindLabel && kindHref
+            ? <a href={kindHref} className="me-2 text-base font-medium text-gray-500 underline decoration-dotted underline-offset-4 hover:text-primary-600 dark:text-gray-400 dark:hover:text-white" data-kind-label>{kindLabel}</a>
+            : kindLabel ? <span className="me-2 text-base font-medium text-gray-500 dark:text-gray-400" data-kind-label>{kindLabel}</span> : null}
           {title}
         </h1>
         <p className="mt-2 text-base text-gray-500 dark:text-gray-400" data-lead>{leadTerms === undefined ? lead : <Rich value={leadTerms} />}</p>

@@ -267,7 +267,7 @@ export function Overview({ site }: { site: Site }) {
         <Stat value={s.hosts} label="machines" href={pageHref('network')} note={`${roles(data)}; ${s.tailnet} of them reachable from anywhere over the tailnet.`} />
         <Stat value={s.resolvers} label="DNS resolvers" href={pageHref('dns')} note={`One name per machine, answered in ${plural(s.views, 'view')}: the LAN address at home, the tailnet address away.`} />
         <Stat value={s.probes} label="probes" href={pageHref('observability')} note={`${plural(s.agents, 'machine')} send their own metrics; ${s.paging} of them may wake someone up.`} />
-        <Stat value={s.adrs} label="decisions" href={pageHref('decisions')} note={`Each reviewed in ${plural(s.rounds, 'round')} by independent models and peers; ${s.resolutions} findings acted on.`} />
+        <Stat value={s.adrs} label="decisions" href={pageHref('decisions')} note={`${plural(s.rounds, 'consensus round')} held with independent models and peers; ${s.resolutions} findings acted on.`} />
       </Grid>
       <div className="grid grid-cols-1 gap-4 xl:grid-cols-3">
         <div className="min-w-0 xl:col-span-2">

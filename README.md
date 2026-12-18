@@ -8,7 +8,7 @@ audience: anyone curious how a small network can be run with the discipline of a
 
 # homenet
 
-**A home network kept as code.** 11 machines, 16 links, 2 DNS resolvers, 4 metrics agents, 9 architecture decisions and 42 binding resolutions, all described once and everything else derived.
+**A home network kept as code.** 11 machines, 16 links, 2 DNS resolvers, 4 metrics agents, 10 architecture decisions and 42 binding resolutions, all described once and everything else derived.
 
 **Live site: [korczis.github.io/homenet-public/](https://korczis.github.io/homenet-public/)**: interactive topology, a DNS simulator, charts, decisions and the ecosystem.
 
@@ -207,7 +207,7 @@ flowchart LR
   R2 -- APPROVE --> IMP["implement<br/>under Majordomus"]
 ```
 
-### Architecture decisions (9)
+### Architecture decisions (10)
 
 | ADR | Title | Status |
 | --- | --- | --- |
@@ -215,11 +215,12 @@ flowchart LR
 | 0002 | Monitoring, reporting and alerting on core | accepted |
 | 0003 | Replacing the Huawei ONT, staged | accepted |
 | 0004 | Consul, Vault and Nomad on core, from Nix | accepted |
-| 0005 | The build cache: MinIO on the nas, sccache and ccache on every node | accepted |
 | 0005 | LLM inference mesh over the home fleet | accepted |
 | 0006 | Edge access, SSH keys, and overlay interconnect (no HE.net 6in4) | accepted; |
-| 0006 | Package, HTTP and container caches on the build cache's MinIO | accepted |
 | 0007 | Fleet access and secrets — SSH keys, Keychain, Vault | accepted; |
+| 0008 | Data services live on core: object store, search and databases | accepted |
+| 0009 | The build cache: MinIO on the nas, sccache and ccache on every node | accepted |
+| 0010 | Package, HTTP and container caches on the build cache's MinIO | accepted |
 
 ### Consensus round 2026-12-13
 
@@ -410,7 +411,7 @@ flowchart TB
 
 ## Every thing has its own page
 
-The site derives one page per entity of the data (659 in all) and links it from every place that names it; each kind has a searchable, sortable catalogue, and a global search (`/`) reaches any of them.
+The site derives one page per entity of the data (662 in all) and links it from every place that names it; each kind has a searchable, sortable catalogue, and a global search (`/`) reaches any of them.
 
 ![Pages per kind](docs/figures/catalogue.svg)
 

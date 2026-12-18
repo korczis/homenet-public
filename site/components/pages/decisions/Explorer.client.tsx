@@ -56,7 +56,7 @@ export function Explorer({ adrs, rounds, statuses }: { adrs: Adr[]; rounds: Roun
         <ul className="sr-only">{rounds.map((r) => <li key={r.n}>Round {r.n} ({r.date}): {BUCKETS.map((b) => `${r.tally[b]} ${b}`).join(', ')}</li>)}</ul>
       </Frame>
       <div className="grid grid-cols-1 gap-4 xl:grid-cols-2">
-        <Card title="Every decision" subtitle="Open a record to read it here; its own page has the same, linked.">
+        <Card title="Every decision" subtitle="A title leads to the record's own page; the arrow beside it opens the record here.">
           <div className="mb-4 flex justify-end">
             <Select id="adr-status" label="Status" value={state.status} options={[['', 'all'], ...statuses]} onChange={(v) => update({ status: v })} />
           </div>
@@ -64,9 +64,9 @@ export function Explorer({ adrs, rounds, statuses }: { adrs: Adr[]; rounds: Roun
             {adrs.map((a) => (
               <div key={a.id} hidden={Boolean(state.status) && a.status !== state.status} data-status={a.status}>
                 <AccordionItem id={`adr-${a.id}`} open={state.adr === a.id} onToggle={() => update({ adr: state.adr === a.id ? '' : a.id })}
-                  head={<>ADR {a.id}: <span className="text-gray-900 dark:text-white">{a.title}</span></>}>
+                  link={{ href: a.href, entity: `adr:${a.id}`, label: `ADR ${a.id}` }} head={`ADR ${a.id}: ${a.title}`}>
                   <p className="mb-2 text-sm text-gray-500 dark:text-gray-400">Status: <Badge tone={a.status === 'accepted' ? 'green' : 'yellow'}>{a.status}</Badge></p>
-                  <p className="mb-2 text-sm text-gray-500 dark:text-gray-400">Reviewed in {rounds.length ? rounds.map((r, i) => <span key={r.n}>{i ? ', ' : ''}<A href={`?round=${r.n}`} onClick={(e) => { e.preventDefault(); update({ round: r.n }); document.getElementById(`round-${r.n}`)!.scrollIntoView({ block: 'start' }); }}>round {r.n}</A></span>) : 'no round yet'}.</p>
+                  <p className="mb-2 text-sm text-gray-500 dark:text-gray-400">Rounds held: {rounds.length ? rounds.map((r, i) => <span key={r.n}>{i ? ', ' : ''}<A href={`?round=${r.n}`} onClick={(e) => { e.preventDefault(); update({ round: r.n }); document.getElementById(`round-${r.n}`)!.scrollIntoView({ block: 'start' }); }}>round {r.n}</A></span>) : 'none yet'}. The data does not record which of them reviewed this decision.</p>
                   <A href={a.href} data-entity={`adr:${a.id}`}>The record&apos;s page</A>
                 </AccordionItem>
               </div>

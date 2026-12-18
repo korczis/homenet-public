@@ -212,7 +212,9 @@ describe('components', () => {
     expect(html(h(Note, { tone: 'yellow' }, 'n'))).toContain('bg-yellow-50');
     expect(html(h(Note, null, 'n'))).toContain('bg-primary-50');
     expect(html(h(Icon, { name: 'dns' }))).toContain('h-6 w-6');
-    expect(html(h(PageHeader, { title: 'T', lead: 'L', crumbs: [{ title: 'K', href: 'k.html' }, { title: 'T' }], kindLabel: 'Kind' }))).toContain('data-kind-label');
+    expect(html(h(PageHeader, { title: 'T', lead: 'L', crumbs: [{ title: 'K', href: 'k.html' }, { title: 'T' }], kindLabel: 'Kind' }))).toMatch(/<a href="k.html"[^>]*data-kind-label="true">Kind<\/a>/);
+    // Without a catalogue above the entity, the kind's label stays plain text.
+    expect(html(h(PageHeader, { title: 'T', lead: 'L', crumbs: [{ title: 'T' }], kindLabel: 'Kind' }))).toMatch(/<span[^>]*data-kind-label="true">Kind<\/span>/);
     expect(html(h(Pager, { prev: null, next: null }))).toBe('');
     expect(html(h(Pager, { prev: { file: 'a.html', title: 'A' }, next: null }))).toContain('data-pager="prev"');
     expect(html(h(Body, null, 'b'))).toContain('px-4');
@@ -256,6 +258,12 @@ describe('graph and chart options', () => {
     expect(ego.tooltip.formatter({ dataType: 'edge', data: { source: 'c', target: 'n', value: 'wire' } })).toBe('c ↔ n: wire');
     expect(ego.tooltip.formatter({ data: { name: 'c' } })).toBe('c: open its page');
     expect(charts.egoOption({ nodes: [{ id: 'c', href: 'c.html', center: true, kind: 'host' }], edges: [] }, theme).series[0].data[0].x).toBe(0);
+    // A crowded ring shows no edge names and hides a name that would overlap; a small one shows all.
+    const ringOf = (n) => charts.egoOption({
+      nodes: [{ id: 'c', href: 'c.html', center: true, kind: 'host' }, ...Array.from({ length: n }, (_, i) => ({ id: `n${i}`, href: `n${i}.html`, center: false, kind: 'host' }))],
+      edges: Array.from({ length: n }, (_, i) => ({ source: 'c', target: `n${i}`, kind: 'wire', cost: 1 })),
+    }, theme).series[0];
+    expect([ringOf(16), ringOf(17)].map((x) => [x.edgeLabel.show, x.links[0].label.show, x.labelLayout])).toEqual([[true, true, undefined], [false, false, { hideOverlap: true }]]);
     // Two centres (a link's ends) sit side by side, never on one spot, inside a wider ring.
     const pair = charts.egoOption({
       nodes: [{ id: 'a', href: 'a.html', center: true, kind: 'host' }, { id: 'b', href: 'b.html', center: true, kind: 'host' }, { id: 'n', href: 'n.html', center: false, kind: 'host' }],

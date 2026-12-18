@@ -36,7 +36,8 @@ test.describe('decisions', () => {
     await page.locator('#adr-status').selectOption(status);
     await expect(page.locator('#adr-list > div:not([hidden])')).toHaveCount(data.adrs.filter((a) => a.status === status).length);
     expect(query(page).get('status')).toBe(status);
-    // an ADR links to the round that reviewed it, which opens inline
+    // an ADR links to the rounds held, and one opens inline; its heading leads to its page
+    await expect(page.locator(`#adr-${first.id} h4 a`)).toHaveAttribute('href', new RegExp(`adr-${first.id}\\.html$`));
     await page.locator(`#adr-${first.id} button`).click();
     await page.locator(`#adr-${first.id}-body`).getByRole('link', { name: 'round 1' }).click();
     await expect(page.locator('#round-1-body')).toBeVisible();

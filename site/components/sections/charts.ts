@@ -16,16 +16,21 @@ type Tip = { dataType?: string; data: { source?: string; target?: string; value?
 
 // The neighbourhood of one node, or of several (a link's two ends): the centres side by side in
 // the middle, their neighbours on a ring wide enough to hold them.
+// A crowded ring (more than CROWD neighbours) drops the names on its edges and any name that would
+// overlap another; hovering a node shows both, and the static list carries every neighbour.
+// A small ring sets no labelLayout at all: its mere presence moves the rotated edge names away.
+const CROWD = 16;
 export function egoOption(props: EgoProps, t: Theme) {
   const ring = props.nodes.filter((n) => !n.center);
   const centres = props.nodes.filter((n) => n.center);
   const radius = 100 + 60 * Math.max(centres.length - 1, 0);
+  const crowded = ring.length > CROWD;
   const nodes = props.nodes.map((n) => {
     const a = (2 * Math.PI * ring.indexOf(n)) / Math.max(ring.length, 1) - Math.PI / 2;
     const cx = (centres.indexOf(n) - (centres.length - 1) / 2) * 90;
     return {
       id: n.id, name: n.id, href: n.href, x: n.center ? cx : Math.cos(a) * radius, y: n.center ? 0 : Math.sin(a) * radius,
-      symbolSize: n.center ? 52 : 34, symbol: n.kind === 'node' ? 'diamond' : 'circle',
+      symbolSize: n.center ? 52 : crowded ? 16 : 34, symbol: n.kind === 'node' ? 'diamond' : 'circle',
       itemStyle: { color: n.center ? t.palette[0] : t.palette[2], borderColor: t.surface, borderWidth: 2 },
       label: { show: true, color: t.ink, position: n.center ? 'inside' : 'bottom', fontWeight: n.center ? 'bold' : 'normal' },
     };
@@ -33,11 +38,11 @@ export function egoOption(props: EgoProps, t: Theme) {
   const links = props.edges.map((e) => ({
     source: e.source, target: e.target, value: e.kind,
     lineStyle: { color: t.muted, width: Math.max(1, 4 - Math.log2(e.cost)), type: e.kind === 'tailnet' || e.kind === 'wifi' ? 'dashed' : 'solid', opacity: 0.8 },
-    label: { show: true, formatter: e.kind, color: t.muted, fontSize: 11 },
+    label: { show: !crowded, formatter: e.kind, color: t.muted, fontSize: 11 },
   }));
   return {
     tooltip: { formatter: (p: Tip) => (p.dataType === 'edge' ? `${p.data.source} ↔ ${p.data.target}: ${p.data.value}` : `${p.data.name}: open its page`) },
-    series: [{ type: 'graph', layout: 'none', roam: 'move', data: nodes, links, edgeLabel: { show: true }, emphasis: { focus: 'adjacency' }, cursor: 'pointer' }],
+    series: [{ type: 'graph', layout: 'none', roam: 'move', data: nodes, links, edgeLabel: { show: !crowded }, emphasis: { focus: 'adjacency', label: { show: true }, edgeLabel: { show: true } }, ...(crowded ? { labelLayout: { hideOverlap: true } } : {}), cursor: 'pointer' }],
   };
 }
 

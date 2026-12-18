@@ -12,6 +12,7 @@ import * as m from '../../src/lib/model.mjs';
 import { hostDetail } from '../../src/lib/api.mjs';
 import { headProblems } from '../../scripts/build.mjs';
 import { readDocs } from '../../src/lib/docs-source.mjs';
+import { MIN_DETAIL, pageDetail } from '../../src/lib/ia.mjs';
 
 vi.mock('next/navigation', () => ({ usePathname: () => '/homenet-public/host-core.html' }));
 
@@ -660,5 +661,159 @@ describe('facets on the pages of the other kinds', () => {
     expect(machines.every((row) => row[1].entity.startsWith('facet:os/') && row[2].entity.startsWith('facet:attachment/'))).toBe(true);
     const rules = section(specs, 'Alert rules that can fire for them').rows;
     expect(rules.every((row) => row[1].entity.startsWith('facet:severity/'))).toBe(true);
+  });
+});
+
+describe('detailed pages for decisions, alert rules, probes, recipes, repositories, tools and watchdogs', () => {
+  const KINDS = ['adr', 'alert', 'probe', 'recipe', 'repo', 'tool', 'watchdog'];
+  const page = (kind, id, d = data, i = index) => r.COMPOSE[kind](i.get(r.key(kind, id)), d, i, eco);
+  const cells = (spec) => spec.rows.map((row) => row.map(r.plain));
+  const egoOf = (specs) => specs.find((s) => s.component === 'ego');
+
+  it('gives every page of the seven kinds more data-derived sections than the stub gate asks', () => {
+    for (const e of index.values()) {
+      if (!KINDS.includes(e.kind)) continue;
+      expect(pageDetail(e, data, index, eco), e.file).toBeGreaterThan(MIN_DETAIL);
+    }
+  });
+
+  it('an alert rule names the services it fires for, the inverse of every service page', () => {
+    for (const rule of m.alertRules(data).rules) {
+      const onPage = section(page('alert', rule.alert), 'Services it fires for').rows.map((row) => row[0].entity);
+      const fromServices = [...index.values()].filter((x) => x.kind === 'service'
+        && r.serviceRelations(data, index, x.service).rules.some((y) => y.id === rule.alert)).map((x) => r.key('service', x.id));
+      expect(onPage, rule.alert).toEqual(fromServices);
+    }
+  });
+
+  it('a probe rule covers every blackbox probe, any other rule none, and both link group and severity', () => {
+    const probe = page('alert', 'ProbeFailed');
+    expect(section(probe, 'Blackbox probes it covers').items.map(r.plain)).toEqual(data.monitoring.blackbox.map((p) => p.name));
+    const stack = page('alert', 'ConsulNoLeader');
+    expect(section(stack, 'Blackbox probes it covers').items).toEqual([]);
+    const ego = egoOf(stack);
+    expect(ego.edges.map((x) => x.kind)).toEqual(expect.arrayContaining(['alert group', 'severity']));
+    const same = cells(section(stack, 'Rules of the same severity in other groups'));
+    expect(same.length).toBe(m.alertRules(data).rules.filter((x) => x.severity === 'page' && x.group !== 'hashistack').length);
+  });
+
+  it('a decision lists every decision in order, the rounds held and the terms that point here', () => {
+    const specs = page('adr', '0006');
+    expect(r.plain(section(specs, 'Facts').rows.find(([k]) => k === 'Status')[1])).toBe('accepted');
+    const all = section(specs, 'Every decision, in order').rows;
+    expect(all.length).toBe(data.adrs.length);
+    expect(all.find((row) => r.plain(row[0]) === '0006')[0]).toEqual({ b: '0006' });
+    expect(all.find((row) => r.plain(row[0]) === '0001')[0].entity).toBe('adr:0001');
+    expect(section(specs, 'Consensus rounds held').items.length).toBe(data.consensus.length);
+    // The data links no round to a decision, so no page says one reviewed it.
+    for (const a of data.adrs) expect(JSON.stringify(page('adr', a.id))).not.toMatch(/reviewed/i);
+    const cited = data.glossary.filter((t) => t.see.includes('adr:0001')).map((t) => t.term);
+    expect(section(page('adr', '0001'), 'Glossary terms that point here').items.map(r.plain)).toEqual(cited);
+    expect(egoOf(page('adr', '0001')).edges.map((x) => x.kind)).toEqual(expect.arrayContaining(['next to', 'cited by']));
+  });
+
+  it('a round names the tools it raised, the inverse of every tool page, and claims no review of a decision', () => {
+    const raisedIn = (t) => section(page('tool', t.tool), 'Facts').rows.find(([k]) => k === 'Raised in')[1].entity;
+    for (const [i] of data.consensus.entries()) {
+      const id = String(i + 1);
+      const specs = page('round', id);
+      expect(section(specs, 'Tools it raised').items.map(r.plain), id).toEqual(data.positioning.market.filter((t) => raisedIn(t) === `round:${id}`).map((t) => t.tool));
+      expect(section(specs, 'Every decision of the project').items.length).toBe(data.adrs.length);
+      expect(specs.some((s) => /reviewed/i.test(s.title || '')), id).toBe(false);
+    }
+  });
+
+  it('a tool names the round that raised it, who raised it and every category; without that round it says so', () => {
+    const t = data.positioning.market[0];
+    const specs = page('tool', t.tool);
+    const round = data.consensus.findIndex((c) => c.date === data.positioning.date) + 1;
+    expect(section(specs, 'Facts').rows.find(([k]) => k === 'Raised in')[1].entity).toBe(`round:${round}`);
+    expect(cells(section(specs, 'Who raised it')).map((row) => row[0])).toEqual(t.voices);
+    expect(section(specs, 'Who raised it').rows[0][1]).toContainEqual({ b: t.tool });
+    const categories = section(specs, 'Every category, compared');
+    expect(categories.rows.length).toBe(new Set(data.positioning.market.map((x) => x.category)).size);
+    expect(cells(categories).find((row) => row[0] === t.category)[2]).toBe('its category');
+    const moved = { ...data, positioning: { ...data.positioning, date: '1999-01-01' } };
+    const mi = r.entities(moved, eco, docs);
+    const alone = page('tool', t.tool, moved, mi);
+    expect(section(alone, 'Facts').rows.find(([k]) => k === 'Raised in')[1]).toBe('—');
+    expect(egoOf(alone).edges.some((x) => x.kind === 'raised in')).toBe(false);
+  });
+
+  it('keeps every neighbour in the graph when two kinds share a title', () => {
+    const ego = egoOf(page('probe', 'grafana'));
+    expect(ego.nodes.find((n) => n.id === 'grafana (service)').href).toBe(index.get('service:grafana').file);
+    for (const e of index.values()) {
+      const g = KINDS.includes(e.kind) && egoOf(r.COMPOSE[e.kind](e, data, index, eco));
+      if (!g) continue;
+      const ids = g.nodes.map((n) => n.id);
+      expect(new Set(ids).size, e.file).toBe(ids.length);
+      expect(g.edges.length, e.file).toBe(ids.length - 1);
+    }
+  });
+
+  it('a probe names what it reaches, the services it checks and the probes beside it', () => {
+    for (const p of data.monitoring.blackbox) {
+      const onPage = section(page('probe', p.name), 'Services it checks').items.map((x) => x.entity);
+      const fromServices = [...index.values()].filter((x) => x.kind === 'service'
+        && r.serviceRelations(data, index, x.service).probes.some((y) => y.id === p.name)).map((x) => r.key('service', x.id));
+      expect(onPage, p.name).toEqual(fromServices);
+    }
+    const local = page('probe', 'meilisearch');
+    const beside = section(local, 'Other probes of the same kind of place');
+    expect(cells(beside).map((row) => row[0])).toEqual(data.monitoring.blackbox.filter((p) => !p.host && p.local && p.name !== 'meilisearch').map((p) => p.name));
+    expect(beside.rows.length).toBeGreaterThan(0);
+    expect(local.some((s) => s.component === 'bars')).toBe(false);
+    const nas = page('probe', 'nas-dsm');
+    expect(cells(section(nas, 'Other probes that reach nas')).map((row) => row[0])).toEqual(data.monitoring.blackbox.filter((p) => p.host === 'nas' && p.name !== 'nas-dsm').map((p) => p.name));
+    expect(nas.find((s) => s.component === 'bars').items.map((x) => x.name)).toEqual(['nas']);
+    // The core runs the probes and is the vantage: no bars to itself.
+    expect(page('probe', 'core-ssh-lan').some((s) => s.component === 'bars')).toBe(false);
+  });
+
+  it('a recipe names the documents that tell you to run it and every group, its own linked too', () => {
+    const scan = page('recipe', 'leak-scan');
+    const docsOn = section(scan, 'Documents that tell you to run it').rows;
+    expect(docsOn.length).toBeGreaterThan(0);
+    for (const row of docsOn) expect(index.get(row[0].entity).text).toMatch(/just\s+leak-scan(?![\w-])/);
+    const groups = section(scan, 'Every recipe group');
+    expect(groups.rows.every((row) => row[0].entity.startsWith('facet:recipe-group/'))).toBe(true);
+    expect(cells(groups).filter((row) => row[2] === 'its group').map((row) => row[0])).toEqual([data.recipes.find((x) => x.name === 'leak-scan').group]);
+    const lone = page('recipe', 'default');
+    expect(section(lone, 'Documents that tell you to run it').rows).toEqual([]);
+    expect(egoOf(lone).edges.map((x) => x.kind)).toEqual(['group']);
+  });
+
+  it('a repository names its facets, the repositories beside it and every page that mentions it', () => {
+    const specs = page('repo', 'homenet');
+    const mentions = section(specs, 'Mentioned in').rows;
+    expect(mentions.length).toBeGreaterThan(0);
+    expect(mentions.every((row) => !row[0].entity.startsWith('facet:') && row[0].entity !== 'repo:homenet')).toBe(true);
+    const lang = section(specs, 'Other repositories in JavaScript').items.map(r.plain);
+    expect(lang).toEqual(eco.repos.filter((x) => x.language === 'JavaScript' && x.name !== 'homenet').map((x) => x.name));
+    const shared = page('repo', 'algoglyph');
+    for (const row of section(shared, 'Repositories that share a topic').rows) {
+      expect(index.get(row[0].entity).repo.topics.some((t) => eco.repos.find((x) => x.name === 'algoglyph').topics.includes(t))).toBe(true);
+    }
+    const bare = eco.repos.find((x) => !x.language);
+    const none = page('repo', bare.name);
+    expect(section(none, 'Other repositories in its language').items).toEqual([]);
+    expect(section(none, `Other repositories on ${bare.host}`).items.length).toBe(eco.repos.filter((x) => x.host === bare.host).length - 1);
+    expect(egoOf(none).edges.map((x) => x.kind)).toContain('forge');
+  });
+
+  it('a watchdog names the pipeline rules it proves, the stack it stands behind and the other watchdogs', () => {
+    const specs = page('watchdog', 'pi');
+    expect(cells(section(specs, 'Alert rules of the pipeline it checks')).map((row) => row[0])).toEqual(m.alertRules(data).rules.filter((x) => x.group === 'pipeline').map((x) => x.alert));
+    expect(section(specs, 'The monitoring stack it stands behind').items.map(r.plain)).toEqual(data.observability.services.map((x) => x.name));
+    expect(section(specs, 'The other watchdogs it checks').items.map(r.plain)).toEqual(data.observability.watchdogs.filter((x) => x !== 'pi').map((x) => `on ${x}`));
+    expect(specs.find((s) => s.component === 'bars').items.map((x) => x.name)).toEqual(['pi']);
+  });
+
+  it('finds the pages that mention a name, never the entity itself and never a facet', () => {
+    const e = index.get(r.key('repo', 'homenet'));
+    const found = r.mentionedIn(index, e, ['homenet']);
+    expect(found.some((x) => x.kind === 'facet' || (x.kind === 'repo' && x.id === 'homenet'))).toBe(false);
+    expect(r.mentionedIn(index, e, ['no-such-word-anywhere'])).toEqual([]);
   });
 });

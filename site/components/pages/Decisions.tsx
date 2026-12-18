@@ -23,7 +23,7 @@ export function Decisions({ site }: { site: Site }) {
   return (
     <>
       <Card title="How decisions are made">
-        <P>Nothing changes on the network without a written decision. Each decision (an ADR, architecture decision record) is reviewed by independent language models and by the other sessions that run services on the same machines. Their verdicts become numbered resolutions that bind the implementation.</P>
+        <P>Nothing changes on the network without a written decision. Each decision (an ADR, architecture decision record) is approved by a consensus round or ordered by the owner. In a round, independent language models and the other sessions that run services on the same machines review the proposal, and their verdicts become numbered resolutions that bind the implementation.</P>
         <P>The chart counts the verdicts of every round. A bar, or the verdict select, keeps the voices that gave that verdict; open a decision or a round to read it here. The address keeps what is open and filtered, so a view is a link.</P>
       </Card>
       <Card title="The review loop"><Mermaid source={reviewLoop()} label="Diagram of the review loop" /></Card>

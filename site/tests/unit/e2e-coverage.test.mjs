@@ -2,10 +2,11 @@
 // sources are a client component and a shared module, V8 coverage of it, the unit suite's
 // coverage, exemptions with and without a reason, and a client component no test loaded.
 import { describe, expect, it } from 'vitest';
-import { existsSync, mkdirSync, mkdtempSync, writeFileSync } from 'node:fs';
+import { existsSync, mkdirSync, mkdtempSync, readFileSync, writeFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { tmpdir } from 'node:os';
 import { encode } from '@jridgewell/sourcemap-codec';
+import { CoverageReport } from 'monocart-coverage-reports';
 import * as g from '../../scripts/e2e-coverage.mjs';
 
 const CHUNK = 'function a(){return 1}\nfunction b(){return 2}\na();\nfunction c(){return 3}\nc();\n';
@@ -30,7 +31,7 @@ function fakeSite({ reason = 'a reason', unit = true } = {}) {
   const raw = join(site, 'coverage/e2e/raw');
   mkdirSync(raw, { recursive: true });
   const at = (s) => CHUNK.indexOf(s);
-  const entry = (file) => ({
+  const entry = (file) => g.slim({
     url: `http://localhost:4173/homenet-public/_next/static/chunks/${file}`, source: `${CHUNK}//# sourceMappingURL=k.js.map\n`,
     functions: [
       { functionName: '', isBlockCoverage: true, ranges: [{ startOffset: 0, endOffset: CHUNK.length, count: 1 }] },
@@ -77,6 +78,50 @@ describe('e2e coverage', () => {
     const { site } = fakeSite();
     expect(g.exemptions(join(site, 'components/x.client.tsx'))).toEqual([{ file: join(site, 'components/x.client.tsx'), line: 3, reason: 'a reason', lines: [4] }]);
     expect(g.exemptions(join(site, 'components/never.client.tsx'))[0]).toMatchObject({ line: 2, reason: 'kept', lines: [3] });
+  });
+
+  it('stores an entry without its text, and restores the same entry from the export', async () => {
+    const { site, raw, out } = fakeSite();
+    const text = readFileSync(join(out, '_next/static/chunks/k.js'), 'utf8');
+    const stored = JSON.parse(readFileSync(join(raw, '2.json'), 'utf8'))[0];
+    const full = { url: stored.url, functions: stored.functions, source: text };
+    expect(g.slim(full)).toEqual(stored);
+    expect('source' in stored).toBe(false);
+    const chunk = g.chunkOf(stored.url, out);
+    // What the gate hands to the mapping is, field for field, the entry with its text stored.
+    expect(g.restore(stored, chunk)).toEqual({ ...full, sourceMap: chunk.sourceMap });
+    const direct = async (entry) => {
+      const mcr = new CoverageReport({ name: 't', outputDir: join(site, 'direct'), reports: [['none']], logging: 'error', sourceFilter: (p) => Boolean(g.sourcePath(p, site)) });
+      await mcr.add([entry]);
+      return Object.fromEntries((await mcr.generate()).files.map((f) => [g.sourcePath(f.sourcePath, site), f.data.lines]));
+    };
+    writeFileSync(join(raw, '1.json'), '[]');
+    const kept = await direct({ ...full, sourceMap: chunk.sourceMap });
+    const restored = await g.browserLines(raw, out, site);
+    expect(Object.keys(restored).length).toBeGreaterThan(0);
+    expect(restored).toEqual(kept);
+    // The function that did not run still reports its line.
+    expect(restored[join(site, 'components/x.client.tsx')][2]).toBe(0);
+  });
+
+  it('counts nothing from an entry the browser gave no text for, as before', async () => {
+    const { site, raw, out } = fakeSite();
+    const { sourceHash, ...bare } = JSON.parse(readFileSync(join(raw, '2.json'), 'utf8'))[0];
+    expect(sourceHash).toMatch(/^[0-9a-f]{16}$/);
+    expect(g.slim(bare)).toEqual(bare);
+    const before = await g.browserLines(raw, out, site);
+    writeFileSync(join(raw, '3.json'), JSON.stringify([bare]));
+    expect(await g.browserLines(raw, out, site)).toEqual(before);
+    writeFileSync(join(raw, '1.json'), '[]');
+    writeFileSync(join(raw, '2.json'), '[]');
+    expect(await g.browserLines(raw, out, site)).toEqual({});
+  });
+
+  it('refuses a chunk whose text is not the one the browser ran, by name', async () => {
+    const { site, raw, out } = fakeSite();
+    const at = join(out, '_next/static/chunks/k.js');
+    writeFileSync(at, ` ${readFileSync(at, 'utf8')}`);
+    await expect(g.browserLines(raw, out, site)).rejects.toThrow(/k\.js in the export is not the chunk the browser ran/);
   });
 
   it('gates client components on the browser, shared sources on browser plus unit', async () => {

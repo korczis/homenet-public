@@ -3,13 +3,6 @@
   "entries": [
     "api.html\tseverity",
     "decisions.html\tADR",
-    "decisions.html\tADR 0001: Names, internal DNS and routing",
-    "decisions.html\tADR 0002: Monitoring, reporting and alerting on core",
-    "decisions.html\tADR 0003: Replacing the Huawei ONT, staged",
-    "decisions.html\tADR 0004: Consul, Vault and Nomad on core, from Nix",
-    "decisions.html\tADR 0005: LLM inference mesh over the home fleet",
-    "decisions.html\tADR 0006: Edge access, SSH keys, and overlay interconnect (no HE.net 6in4)",
-    "decisions.html\tADR 0007: Fleet access and secrets — SSH keys, Keychain, Vault",
     "docs-publishing.html\tsite/",
     "ecosystem.html\tMajordomus",
     "ecosystem.html\tOpenTTD",
@@ -116,8 +109,6 @@
     "services.html\tedge-ai",
     "term-alert-rule.html\tWatchdog",
     "term-watchdog.html\tWatchdog",
-    "watchdog-edge-ai.html\tWatchdog",
-    "watchdog-pi.html\tWatchdog",
     "watchdogs.html\tWatchdog"
   ]
 }

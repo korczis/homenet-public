@@ -311,14 +311,21 @@ export const unresolvedSee = (data, index) => (data.glossary || []).flatMap((t) 
 // Who points at an entity from a glossary term's `see`.
 const citedBy = (data, index, ref) => (data.glossary || []).filter((t) => t.see.includes(ref)).map((t) => index.get(key('term', t.id)));
 
-// The neighbourhood of any entity as an ego graph: the centre and the entities it relates to.
+// The neighbourhood of any entity as an ego graph: the centre and the entities it relates to. A
+// node is named by its title; when two kinds share one (a service and the probe that checks it)
+// the later one carries its kind too, so neither hides the other.
 function relEgo(e, related, title = 'Relations') {
   const seen = new Map(related.filter((x) => x.key !== key(e.kind, e.id)).map((x) => [x.key, x]));
+  const used = new Set([e.title]);
+  const around = [...seen.values()].map((x) => {
+    const id = used.has(x.e.title) ? `${x.e.title} (${KIND[x.e.kind].label.toLowerCase()})` : x.e.title;
+    used.add(id);
+    return { ...x, id };
+  });
   return {
     component: 'ego', title, label: `Graph of ${e.title} and the ${plural(seen.size, 'entity', 'entities')} it relates to`,
-    nodes: [{ id: e.title, href: e.file, center: true, kind: e.kind }, ...[...seen.values()].map((x) => ({ id: x.e.title, href: x.e.file, center: false, kind: x.e.kind }))]
-      .filter((n, i, a) => a.findIndex((m) => m.id === n.id) === i),
-    edges: [...seen.values()].filter((x) => x.e.title !== e.title).map((x) => ({ source: e.title, target: x.e.title, kind: x.rel, cost: 1 })),
+    nodes: [{ id: e.title, href: e.file, center: true, kind: e.kind }, ...around.map((x) => ({ id: x.id, href: x.e.file, center: false, kind: x.e.kind }))],
+    edges: around.map((x) => ({ source: e.title, target: x.id, kind: x.rel, cost: 1 })),
   };
 }
 const rel = (e, r) => ({ key: key(e.kind, e.id), e, rel: r });
@@ -597,6 +604,39 @@ function nfsSections(data, index, h) {
   return out;
 }
 
+// The inverse of serviceRelations: every service whose derived relations hold the entity `ref`
+// (`probes` or `rules`), so a probe or an alert rule names the services it checks or fires for.
+export function servicesWith(data, index, field, ref) {
+  return [...index.values()].filter((x) => x.kind === 'service'
+    && serviceRelations(data, index, x.service)[field].some((y) => key(y.kind, y.id) === ref));
+}
+
+// Every entity other than `e` whose text names one of `words` as a whole word (documents
+// included, facets left out: their text is their members' names), in index order. The inverse
+// "mentioned in" no page lists by hand.
+export function mentionedIn(index, e, words) {
+  const re = new RegExp(`(?<![\\w-])(?:${words.map(escape).join('|')})(?![\\w-])`);
+  return [...index.values()].filter((x) => x.kind !== 'facet' && !(x.kind === e.kind && x.id === e.id) && re.test(said(x)));
+}
+
+// The glossary terms an entity's text uses and the terms whose `see` cites it, each once.
+const termsOf = (data, index, e) => [...new Set([
+  ...termsIn(data, e).map((t) => index.get(key('term', t.id))),
+  ...citedBy(data, index, key(e.kind, e.id)),
+])];
+
+// The table of pages that mention an entity, with their kind.
+const mentionTable = (mentions, subtitle) => ({
+  component: 'table', title: 'Mentioned in', subtitle, sort: true, headers: ['Page', 'Kind'],
+  rows: mentions.map((x) => [entityLink(x), { link: KIND[x.kind].index, text: KIND[x.kind].label }]), empty: 'No other page mentions it yet.',
+});
+
+// The consensus round an entity of the positioning came from (its folder's date), or null.
+const roundOf = (data, index) => {
+  const at = (data.consensus || []).findIndex((c) => c.date === positioning(data).date);
+  return at < 0 ? null : index.get(key('round', String(at + 1)));
+};
+
 export const COMPOSE = {
   host(e, data, index) {
     const h = e.host;
@@ -763,51 +803,142 @@ export const COMPOSE = {
   },
   alert(e, data, index) {
     const r = e.rule;
+    const all = alertRules(data).rules;
     const hosts = data.hosts.filter((h) => watches(r, h.name));
-    const group = alertRules(data).rules.filter((x) => x.group === r.group && x.alert !== r.alert);
+    const group = all.filter((x) => x.group === r.group && x.alert !== r.alert);
+    const services = servicesWith(data, index, 'rules', key('alert', r.alert));
+    // The probe rules are evaluated over every blackbox probe (the inverse of a probe page's rules).
+    const probes = r.group === 'probes' ? ((data.monitoring || {}).blackbox || []).map((p) => index.get(key('probe', p.name))) : [];
+    const terms = termsOf(data, index, e);
+    const sameSeverity = all.filter((x) => x.severity === r.severity && x.group !== r.group);
+    const facets = [index.get(key('facet', facetId('alert-group', r.group))), index.get(key('facet', facetId('severity', r.severity)))].filter(Boolean);
     return [
+      { component: 'stats', items: [
+        { value: hosts.length, label: hosts.length === 1 ? 'machine it watches' : 'machines it watches' },
+        { value: services.length, label: services.length === 1 ? 'service it fires for' : 'services it fires for' },
+        { value: probes.length, label: 'blackbox probes it covers' },
+        { value: group.length + 1, label: `rules in ${r.group}` },
+      ] },
       { component: 'facts', title: 'Facts', rows: [['Group', facetLink(index, 'alert-group', r.group)], ['Severity', sev(r.severity, index)], ['Who hears', SEVERITY_TEXT[r.severity] || 'no notification'], ['Summary', r.text]] },
+      relEgo(e, [...facets.map((x) => rel(x, x.facet.label.toLowerCase())), ...hosts.map((h) => rel(index.get(key('host', h.name)), 'watches')), ...services.map((x) => rel(x, 'fires for')), ...probes.map((x) => rel(x, 'covers')), ...terms.map((x) => rel(x, 'uses'))], 'How it connects'),
       { component: 'badges', title: 'Machines it watches', items: hosts.map((h) => L(index, 'host', h.name)), empty: 'Not a per-machine rule: it watches the stack itself.' },
+      { component: 'table', title: 'Services it fires for', subtitle: 'Derived: the services whose text it names, the per-service probe rules, and the pipeline rules for the monitoring stack.', headers: ['Service', 'Runs on'],
+        rows: services.map((x) => [entityLink(x), x.service.hosts.length ? join(x.service.hosts.map((h) => L(index, 'host', h)), ', ') : 'the monitoring stack']), empty: 'It fires for no one service.' },
+      { component: 'badges', title: 'Blackbox probes it covers', items: probes.map(entityLink), empty: 'Not a probe rule: it covers no blackbox probe.' },
       { component: 'table', title: `Other rules in ${r.group}`, headers: ['Rule', 'Severity', 'Summary'], rows: group.map((x) => [L(index, 'alert', x.alert), sev(x.severity, index), x.text]), empty: 'The only rule of its group.' },
+      { component: 'table', title: `Rules of the same severity in other groups`, sort: true, headers: ['Rule', 'Group', 'Summary'], rows: sameSeverity.map((x) => [L(index, 'alert', x.alert), facetLink(index, 'alert-group', x.group), x.text]), empty: `No other group has a ${r.severity} rule.` },
+      { component: 'badges', title: 'Glossary terms it uses', items: terms.map(entityLink), empty: 'It uses no glossary term.' },
+      { component: 'actions', title: 'See it in context', items: [{ text: 'The monitoring pipeline', href: pageHref('observability') }, { text: 'Every alert rule', href: KIND.alert.index }] },
     ];
   },
   adr(e, data, index) {
+    const a = e.adr;
+    const all = data.adrs || [];
+    const at = all.findIndex((x) => x.id === a.id);
+    // The data does not say which round reviewed which decision, so the page never claims it.
+    const rounds = (data.consensus || []).map((_c, i) => index.get(key('round', String(i + 1))));
+    const cited = citedBy(data, index, key('adr', a.id));
+    const terms = termsIn(data, e).map((t) => index.get(key('term', t.id)));
+    const near = [all[at - 1], all[at + 1]].filter(Boolean).map((x) => index.get(key('adr', x.id)));
     return [
-      { component: 'facts', title: 'Facts', rows: [['Number', e.adr.id], ['Title', e.adr.title], ['Status', e.adr.status]] },
-      { component: 'badges', title: 'Reviewed in', items: (data.consensus || []).map((_c, i) => L(index, 'round', String(i + 1), `round ${i + 1}`)), empty: 'No round yet.' },
+      { component: 'stats', items: [
+        { value: near.length, label: near.length === 1 ? 'decision next to it' : 'decisions next to it' },
+        { value: cited.length, label: cited.length === 1 ? 'glossary term points here' : 'glossary terms point here' },
+        { value: terms.length, label: 'glossary terms its title uses' },
+        { value: `${at + 1} of ${all.length}`, label: 'in the order of the decisions' },
+      ] },
+      { component: 'facts', title: 'Facts', rows: [['Number', a.id], ['Title', a.title], ['Status', a.status.replace(/;$/, '')]] },
+      relEgo(e, [...near.map((x) => rel(x, 'next to')), ...terms.map((x) => rel(x, 'uses')), ...cited.map((x) => rel(x, 'cited by'))], 'How it connects'),
+      { component: 'badges', title: 'Consensus rounds held', items: rounds.map((x, i) => L(index, 'round', x.id, `round ${i + 1}`)), empty: 'No round yet.' },
+      { component: 'badges', title: 'Glossary terms that point here', items: cited.map(entityLink), empty: 'No glossary term points here.' },
+      { component: 'badges', title: 'Glossary terms its title uses', items: terms.map(entityLink), empty: 'Its title uses no glossary term.' },
+      { component: 'table', title: 'Every decision, in order', headers: ['Number', 'Decision', 'Status'],
+        rows: all.map((x) => [x.id === a.id ? { b: x.id } : L(index, 'adr', x.id, x.id), x.id === a.id ? { b: x.title } : L(index, 'adr', x.id, x.title), x.status.replace(/;$/, '')]), empty: 'None.' },
+      { component: 'actions', title: 'See it in context', items: [{ text: 'Decisions and the rounds behind them', href: pageHref('decisions') }, { text: 'Every decision record', href: KIND.adr.index }] },
     ];
   },
   round(e, data, index) {
     const pos = positioning(data);
     // The resolutions belong to the round whose folder the positioning came from (its date),
     // never to the round whose number happens to equal the review round inside that folder.
-    const res = pos.date !== null && pos.date === e.round.date ? pos.resolutions : [];
+    const here = pos.date !== null && pos.date === e.round.date;
+    const res = here ? pos.resolutions : [];
+    // The inverse of a tool page's "Raised in".
+    const tools = here ? pos.market.map((m) => index.get(key('tool', m.tool))) : [];
     return [
+      { component: 'stats', items: [
+        { value: e.round.resolutions, label: 'resolutions' },
+        { value: e.round.voices.length, label: e.round.voices.length === 1 ? 'voice' : 'voices' },
+        { value: tools.length, label: 'tools it raised' },
+      ] },
       { component: 'facts', title: 'Facts', rows: [['Date', e.round.date], ['Resolutions', String(e.round.resolutions)], ['Voices', String(e.round.voices.length)]] },
       { component: 'table', title: 'Voices', headers: ['Voice', 'Verdicts'], rows: e.round.voices.map((v) => [v.kind, v.verdicts]), empty: 'None.' },
       { component: 'table', title: 'What was agreed and done', headers: ['#', 'Point', 'Status', 'Resolution'], rows: res.map((r) => [r.id, r.point, r.status, r.resolution]), empty: 'No resolutions published for this round.' },
-      { component: 'badges', title: 'Decisions reviewed', items: (data.adrs || []).map((a) => L(index, 'adr', a.id, `ADR ${a.id}`)), empty: 'None.' },
+      { component: 'badges', title: 'Tools it raised', items: tools.map(entityLink), empty: 'No compared tool is recorded for this round.' },
+      // Every decision, not the reviewed ones: the data does not say which round reviewed which.
+      { component: 'badges', title: 'Every decision of the project', items: (data.adrs || []).map((a) => L(index, 'adr', a.id, `ADR ${a.id}`)), empty: 'None.' },
     ];
   },
   tool(e, data, index) {
     const t = e.tool;
-    const peers = positioning(data).market.filter((m) => m.category === t.category && m.tool !== t.tool);
+    const pos = positioning(data);
+    const peers = pos.market.filter((m) => m.category === t.category && m.tool !== t.tool);
+    const round = roundOf(data, index);
+    const category = index.get(key('facet', facetId('tool-category', t.category)));
+    const advantages = pos.advantages.filter((a) => a.voices.some((v) => t.voices.includes(v)));
+    const terms = termsOf(data, index, e);
     return [
-      { component: 'facts', title: 'Facts', rows: [['Category', facetLink(index, 'tool-category', t.category)], ['What it does better than homenet', t.better], ['Raised by', t.voices.join(', ')]] },
+      { component: 'stats', items: [
+        { value: peers.length + 1, label: `tools in ${t.category}` },
+        { value: t.voices.length, label: t.voices.length === 1 ? 'voice raised it' : 'voices raised it' },
+        { value: pos.market.length, label: 'tools compared in all' },
+        { value: advantages.length, label: 'advantages of homenet the same voices named' },
+      ] },
+      { component: 'facts', title: 'Facts', rows: [
+        ['Category', facetLink(index, 'tool-category', t.category)], ['What it does better than homenet', t.better], ['Raised by', t.voices.join(', ')],
+        ['Raised in', round ? entityLink(round) : '—'],
+      ] },
+      relEgo(e, [...(category ? [rel(category, 'category')] : []), ...peers.map((m) => rel(index.get(key('tool', m.tool)), 'same category')), ...(round ? [rel(round, 'raised in')] : []), ...terms.map((x) => rel(x, 'uses'))], 'How it connects'),
       { component: 'badges', title: `Other tools in ${t.category}`, items: peers.map((m) => L(index, 'tool', m.tool)), empty: 'The only tool of its category.' },
+      { component: 'table', title: 'Who raised it', subtitle: 'Each voice of the review round that named it, with every tool that voice named.', headers: ['Voice', 'Tools it named'],
+        rows: t.voices.map((v) => [v, join(pos.market.filter((m) => m.voices.includes(v)).map((m) => (m.tool === t.tool ? { b: m.tool } : L(index, 'tool', m.tool))), ', ')]), empty: 'No voice is recorded.' },
+      { component: 'table', title: 'What homenet does better, as the same voices see it', headers: ['Advantage', 'What it means'], rows: advantages.map((a) => [{ b: a.title }, a.text]), empty: 'Those voices named no advantage of homenet.' },
+      { component: 'table', title: 'Every category, compared', sort: true, headers: ['Category', 'How many', 'This one'], rows: pos.categories.map(({ key: c, value: n }) => [facetLink(index, 'tool-category', c), String(n), c === t.category ? 'its category' : '']), empty: 'None.' },
+      { component: 'badges', title: 'Glossary terms it uses', items: terms.map(entityLink), empty: 'It uses no glossary term.' },
+      { component: 'actions', title: 'See it in context', items: [{ text: 'How homenet compares', href: pageHref('compare') }, { text: 'Every tool compared', href: KIND.tool.index }] },
     ];
   },
   probe(e, data, index) {
     const p = e.probe;
+    const all = (data.monitoring || {}).blackbox || [];
     const rules = alertRules(data).rules.filter((r) => r.group === 'probes');
+    const services = servicesWith(data, index, 'probes', key('probe', p.name));
+    const runner = index.get(key('host', data.dns.resolvers[0]));
+    const target = p.host ? index.get(key('host', p.host)) : null;
+    // The probes that reach the same place: the same machine, or the same kind of place off the inventory.
+    const siblings = all.filter((x) => x.name !== p.name && (p.host ? x.host === p.host : !x.host && x.local === p.local));
+    const kindOf = index.get(key('facet', facetId('probe-kind', p.kind)));
+    const terms = termsOf(data, index, e);
     return [
+      { component: 'stats', items: [
+        { value: rules.length, label: 'alert rules over it' },
+        { value: services.length, label: services.length === 1 ? 'service it checks' : 'services it checks' },
+        { value: siblings.length, label: 'other probes reach the same place' },
+        { value: all.filter((x) => x.kind === p.kind).length, label: `${p.kind} probes in all` },
+      ] },
       { component: 'facts', title: 'Facts', rows: [
         ['Kind', facetLink(index, 'probe-kind', p.kind)], ['What it expects', p.check],
-        ['Reaches', p.host ? L(index, 'host', p.host) : probeTarget(p)],
+        ['Reaches', target ? entityLink(target) : probeTarget(p)],
         ['May page', yes(p.pages)], ['Grace before it alerts', p.grace || 'none'],
-        ['Runs from', ['the blackbox exporter on ', L(index, 'host', data.dns.resolvers[0])]],
+        ['Runs from', ['the blackbox exporter on ', entityLink(runner)]],
       ] },
+      relEgo(e, [rel(runner, 'runs from'), ...(target ? [rel(target, 'reaches')] : []), ...(kindOf ? [rel(kindOf, 'kind')] : []), ...services.map((x) => rel(x, 'checks')), ...rules.map((r) => rel(index.get(key('alert', r.alert)), 'alerts')), ...terms.map((x) => rel(x, 'uses'))], 'How it connects'),
+      { component: 'badges', title: 'Services it checks', items: services.map(entityLink), empty: 'It checks no service of the inventory.' },
       { component: 'table', title: 'Alert rules over the probes', headers: ['Rule', 'Severity', 'Summary'], rows: rules.map((r) => [L(index, 'alert', r.alert), sev(r.severity, index), r.text]), empty: 'No rule names the probes.' },
+      { component: 'table', title: target ? `Other probes that reach ${p.host}` : 'Other probes of the same kind of place', sort: true, headers: ['Probe', 'Kind', 'Expects', 'May page'],
+        rows: siblings.map((x) => [L(index, 'probe', x.name), facetLink(index, 'probe-kind', x.kind), x.check, yes(x.pages)]), empty: 'No other probe reaches it.' },
+      ...(target ? rttBars(data, index, [p.host], p.host) : []),
+      { component: 'badges', title: 'Glossary terms it uses', items: terms.map(entityLink), empty: 'It uses no glossary term.' },
       { component: 'actions', title: 'See it in context', items: [
         { text: 'The monitoring pipeline', href: pageHref('observability') },
         { text: 'Every probe', href: KIND.probe.index },
@@ -816,13 +947,31 @@ export const COMPOSE = {
   },
   watchdog(e, data, index) {
     const w = e.watchdog;
-    const others = ((data.observability || {}).watchdogs || []).filter((h) => h !== w.host);
+    const obs = data.observability || {};
+    const others = (obs.watchdogs || []).filter((h) => h !== w.host);
+    // What it stands behind: the alert pipeline's own rules and the monitoring stack's services.
+    const pipeline = alertRules(data).rules.filter((r) => r.group === 'pipeline');
+    const stack = (obs.services || []).map((s) => index.get(key('service', s.name))).filter(Boolean);
+    const host = index.get(key('host', w.host));
+    const watched = index.get(key('host', w.watches));
+    const terms = termsOf(data, index, e);
     return [
+      { component: 'stats', items: [
+        { value: others.length + 1, label: 'watchdogs in all' },
+        { value: pipeline.length, label: 'alert rules of the pipeline it checks' },
+        { value: stack.length, label: 'services of the stack it stands behind' },
+        { value: alertsFor(data, w.host).length, label: `alert rules can fire for ${w.host}` },
+      ] },
       { component: 'facts', title: 'Facts', rows: [
-        ['Runs on', L(index, 'host', w.host)], ['Runtime', w.runtime || '—'], ['Watches', L(index, 'host', w.watches)],
+        ['Runs on', entityLink(host)], ['Runtime', w.runtime || '—'], ['Watches', entityLink(watched)],
         ['Pages', 'by itself, straight to the phone, after five silent minutes or three failed checks in a row'],
       ] },
+      relEgo(e, [rel(host, 'runs on'), rel(watched, 'watches'), ...others.map((h) => rel(index.get(key('watchdog', h)), 'checks')), ...pipeline.map((r) => rel(index.get(key('alert', r.alert)), 'proves')), ...stack.map((x) => rel(x, 'stands behind')), ...terms.map((x) => rel(x, 'uses'))], 'How it connects'),
       { component: 'badges', title: 'The other watchdogs it checks', items: others.map((h) => L(index, 'watchdog', h, `on ${h}`)), empty: 'The only watchdog.' },
+      { component: 'table', title: 'Alert rules of the pipeline it checks', subtitle: 'Derived: the rules of the pipeline group, which the watchdog hears from or misses.', headers: ['Rule', 'Severity', 'Summary'], rows: pipeline.map((r) => [L(index, 'alert', r.alert), sev(r.severity, index), r.text]), empty: 'The pipeline has no rule.' },
+      { component: 'badges', title: 'The monitoring stack it stands behind', items: stack.map(entityLink), empty: 'No monitoring stack is declared.' },
+      ...rttBars(data, index, [w.host], w.host),
+      { component: 'badges', title: 'Glossary terms it uses', items: terms.map(entityLink), empty: 'It uses no glossary term.' },
       { component: 'actions', title: 'See it in context', items: [
         { text: 'Break the pipeline in the simulator', href: pageHref('observability') },
         { text: 'Every watchdog', href: KIND.watchdog.index },
@@ -894,14 +1043,22 @@ export const COMPOSE = {
     const rules = (data.rules || []).filter((x) => recipesIn(data, `${x.statement} ${x.description}`).includes(rc.name)).map((x) => index.get(key('rule', x.id)));
     const terms = [...new Set([...termsIn(data, e).map((t) => index.get(key('term', t.id))), ...citedBy(data, index, key('recipe', rc.name))])];
     const group = all.filter((x) => x.group === rc.group && x.name !== rc.name).map((x) => R(x.name));
+    // The documents (and pages) that tell a reader to run it.
+    const runs = [...index.values()].filter((x) => x.kind === 'doc' && recipesIn(data, x.text).includes(rc.name));
     return [
+      { component: 'stats', items: [
+        { value: rc.deps.length + rc.calls.length, label: 'recipes it runs' },
+        { value: neededBy.length + calledBy.length, label: 'recipes run it' },
+        { value: rules.length, label: rules.length === 1 ? 'rule names it' : 'rules name it' },
+        { value: runs.length, label: runs.length === 1 ? 'document tells you to run it' : 'documents tell you to run it' },
+      ] },
       { component: 'facts', title: 'The recipe', rows: [
         ['Run it', { code: ['just', rc.name, ...rc.params.map((p) => `<${p.replace(/^[+*$]+/, '')}>`)].join(' ') }],
         ['What it does', rc.doc || '—'], ['Group', facetLink(index, 'recipe-group', rc.group)],
         ['Parameters', rc.params.length ? rc.params.join(', ') : 'none'],
         ['Runs first', rc.deps.length ? join(rc.deps.map((d) => entityLink(R(d))), ', ') : 'nothing'],
       ] },
-      relEgo(e, [...rc.deps.map((d) => rel(R(d), 'needs')), ...rc.calls.map((c) => rel(R(c), 'calls')), ...neededBy.map((x) => rel(x, 'needed by')), ...calledBy.map((x) => rel(x, 'called by')), ...rules.map((x) => rel(x, 'named by'))]),
+      relEgo(e, [...[index.get(key('facet', facetId('recipe-group', rc.group)))].filter(Boolean).map((x) => rel(x, 'group')), ...rc.deps.map((d) => rel(R(d), 'needs')), ...rc.calls.map((c) => rel(R(c), 'calls')), ...neededBy.map((x) => rel(x, 'needed by')), ...calledBy.map((x) => rel(x, 'called by')), ...rules.map((x) => rel(x, 'named by'))]),
       { component: 'table', title: 'How it connects', headers: ['Recipe', 'Relation'], rows: [
         ...rc.deps.map((d) => [entityLink(R(d)), 'runs first (a dependency)']), ...rc.calls.map((c) => [entityLink(R(c)), 'its body calls it']),
         ...neededBy.map((x) => [entityLink(x), 'needs this one first']), ...calledBy.map((x) => [entityLink(x), 'calls this one']),
@@ -909,6 +1066,9 @@ export const COMPOSE = {
       { component: 'badges', title: 'Rules that name it', items: rules.map(entityLink), empty: 'No rule names it.' },
       { component: 'badges', title: 'Terms', items: terms.map(entityLink), empty: 'No glossary term.' },
       { component: 'badges', title: `Other recipes in ${rc.group}`, items: group.map(entityLink), empty: 'The only recipe of its group.' },
+      { component: 'table', title: 'Documents that tell you to run it', subtitle: `Derived: every published document whose text says just ${rc.name}.`, sort: true, headers: ['Document', 'File'], rows: runs.map((x) => [entityLink(x), { code: x.doc.path }]), empty: 'No document names it yet.' },
+      { component: 'table', title: 'Every recipe group', sort: true, headers: ['Group', 'How many', 'This one'],
+        rows: [...new Set(all.map((x) => x.group))].sort().map((g) => [facetLink(index, 'recipe-group', g), String(all.filter((x) => x.group === g).length), g === rc.group ? 'its group' : '']), empty: 'None.' },
       { component: 'actions', title: 'See it in context', items: [{ text: 'Every recipe, as a graph', href: KIND.recipe.index }, { text: 'How the tools fit', href: pageHref('tooling') }] },
     ];
   },
@@ -946,13 +1106,39 @@ export const COMPOSE = {
       { component: 'actions', title: 'See it in context', items: [{ text: `Every one of the ${k.plural.toLowerCase()}`, href: k.index }, { text: 'Every facet', href: KIND.facet.index }] },
     ];
   },
-  repo(e, _data, index, eco) {
+  repo(e, data, index, eco) {
     const r = e.repo;
-    const rel = (eco.relations || []).filter((x) => x.from === r.name || x.to === r.name);
+    const repos = eco.repos || [];
+    const rels = (eco.relations || []).filter((x) => x.from === r.name || x.to === r.name);
+    const topics = r.topics || [];
+    const R = (n) => index.get(key('repo', n));
+    const peers = (f) => repos.filter((x) => x.name !== r.name && f(x)).map((x) => R(x.name));
+    const sharing = peers((x) => (x.topics || []).some((t) => topics.includes(t)));
+    const sameForge = peers((x) => x.host === r.host);
+    const sameLanguage = r.language ? peers((x) => x.language === r.language) : [];
+    const mentions = mentionedIn(index, e, [r.name]).filter((x) => x.kind !== 'repo');
+    const facets = [['forge', r.host], ['language', r.language], ...topics.map((t) => ['topic', t])]
+      .map(([f, v]) => index.get(key('facet', facetId(f, v)))).filter(Boolean);
+    const other = (x) => (x.from === r.name ? x.to : x.from);
+    const terms = termsOf(data, index, e);
     return [
+      { component: 'stats', items: [
+        { value: rels.length, label: rels.length === 1 ? 'reviewed relation' : 'reviewed relations' },
+        { value: topics.length, label: topics.length === 1 ? 'topic' : 'topics' },
+        { value: sharing.length, label: 'repositories share a topic' },
+        { value: mentions.length, label: mentions.length === 1 ? 'page mentions it' : 'pages mention it' },
+      ] },
       { component: 'facts', title: 'Facts', rows: [['Host', facetLink(index, 'forge', r.host)], ['Language', facetLink(index, 'language', r.language)], ['Supervised by Majordomus', yes(r.supervised)], ['Source', { link: r.url, text: r.url.replace('https://', '') }], ['Site', r.pages ? { link: r.pages, text: r.pages.replace('https://', '') } : '—']] },
-      { component: 'badges', title: 'Topics', items: (r.topics || []).map((t) => facetLink(index, 'topic', t)), empty: 'No topics.' },
-      { component: 'table', title: 'Relations', headers: ['From', 'Relation', 'To', 'Why'], rows: rel.map((x) => [L(index, 'repo', x.from), x.kind, L(index, 'repo', x.to), x.why || '']), empty: 'No reviewed relation.' },
+      relEgo(e, [...facets.map((x) => rel(x, x.facet.label.toLowerCase())), ...rels.filter((x) => R(other(x))).map((x) => rel(R(other(x)), x.kind)), ...mentions.filter((x) => x.kind === 'doc').map((x) => rel(x, 'mentioned in')), ...terms.map((x) => rel(x, 'term'))], 'How it connects'),
+      { component: 'badges', title: 'Topics', items: topics.map((t) => facetLink(index, 'topic', t)), empty: 'No topics.' },
+      { component: 'table', title: 'Relations', headers: ['From', 'Relation', 'To', 'Why'], rows: rels.map((x) => [L(index, 'repo', x.from), x.kind, L(index, 'repo', x.to), x.why || '']), empty: 'No reviewed relation.' },
+      { component: 'table', title: 'Repositories that share a topic', sort: true, headers: ['Repository', 'Shared topics', 'Language'],
+        rows: sharing.map((x) => [entityLink(x), join((x.repo.topics || []).filter((t) => topics.includes(t)).map((t) => facetLink(index, 'topic', t)), ', '), facetLink(index, 'language', x.repo.language)]), empty: 'No other repository shares a topic.' },
+      { component: 'badges', title: `Other repositories on ${r.host}`, items: sameForge.map(entityLink), empty: `The only repository on ${r.host}.` },
+      { component: 'badges', title: r.language ? `Other repositories in ${r.language}` : 'Other repositories in its language', items: sameLanguage.map(entityLink), empty: r.language ? `The only repository in ${r.language}.` : 'Its forge reports no language.' },
+      mentionTable(mentions, `Derived: every page whose text names ${r.name}.`),
+      { component: 'badges', title: 'Glossary terms', items: terms.map(entityLink), empty: 'No glossary term names it.' },
+      { component: 'actions', title: 'See it in context', items: [{ text: 'The ecosystem', href: pageHref('ecosystem') }, { text: 'Every repository', href: KIND.repo.index }] },
     ];
   },
 };
