@@ -128,7 +128,11 @@ test.describe('overview', () => {
     await open(page, '');
     await drawn(page, 'preview');
     await expect.poll(async () => (await graph(page))?.nodes.length).toBe(s.nodes);
-    expect(await graph(page)).toMatchObject({ library: 'cytoscape', layout: 'tree', variant: 'wide', edges: data.links.length });
+    // a 1280 px box shows the wide tree when it is shallow enough to read there; one level more (a
+    // switch behind a switch) takes the middle arrangement. At 1440 px the wide one is held by
+    // graph-gestures.spec.mjs and graph-labels.spec.mjs.
+    expect(await graph(page)).toMatchObject({ library: 'cytoscape', layout: 'tree', edges: data.links.length });
+    expect((await graph(page)).variant).toMatch(/^(wide|mid)$/);
     await expect(page.locator('#preview [data-graph-node]')).toHaveCount(s.nodes);
     const name = data.hosts[0].name;
     const card = page.locator(`#preview [data-graph-node="${name}"]`);

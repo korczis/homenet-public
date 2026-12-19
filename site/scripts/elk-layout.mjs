@@ -75,7 +75,7 @@ async function place(elk, part, edges, options, [w, h]) {
 // Between two layers of cards the longest label of a link has room.
 const OPTIONS = {
   wide: { 'elk.algorithm': 'layered', 'elk.direction': 'RIGHT', 'elk.spacing.nodeNode': '16', 'elk.layered.spacing.nodeNodeBetweenLayers': '60', 'elk.edgeRouting': 'ORTHOGONAL', 'elk.layered.mergeEdges': 'true' },
-  rings: { 'elk.algorithm': 'radial', 'elk.spacing.nodeNode': '12' },
+  rings: { 'elk.algorithm': 'radial', 'elk.spacing.nodeNode': '12', 'elk.radial.compactor': 'RADIAL_COMPACTION' },
   force: { 'elk.algorithm': 'stress', 'elk.stress.desiredEdgeLength': '110', 'elk.spacing.nodeNode': '24', 'elk.padding': '[top=0,left=0,bottom=0,right=0]' },
 };
 
