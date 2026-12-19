@@ -340,7 +340,7 @@ From consensus round 3: two independent language-model reviews of the public exp
 
 ## Ecosystem
 
-homenet is one of 463 public, active repositories of its owner (206 on GitHub, 416 on GitLab); 18 are supervised by Majordomus. The relations below are derived from each repository's own `.ai/manifest.yaml` plus a small hand-reviewed file, `public/relations.json`.
+homenet is one of 463 public, active repositories of its owner (205 on GitHub, 416 on GitLab); 18 are supervised by Majordomus. The relations below are derived from each repository's own `.ai/manifest.yaml` plus a small hand-reviewed file, `public/relations.json`.
 
 ![homenet among related repositories](docs/figures/ecosystem.svg)
 
@@ -351,15 +351,14 @@ homenet is one of 463 public, active repositories of its owner (206 on GitHub, 4
 | [astronomists](https://github.com/korczis/astronomists) | korczis.github.io links to it | Python | [site](https://korczis.github.io/astronomists/) |
 | [catharsis-as-a-service](https://github.com/korczis/catharsis-as-a-service) | supervised by prismatic-majordomus; korczis.github.io links to it | HTML | [site](https://korczis.github.io/catharsis-as-a-service/) |
 | [crisis-map](https://github.com/korczis/crisis-map) | korczis.github.io links to it | Elixir | [site](https://korczis.github.io/crisis-map/) |
-| [csv2psql](https://github.com/korczis/csv2psql) | korczis.github.io links to it | Ruby | [site](https://korczis.github.io/csv2psql/) |
+| [csv2psql](https://github.com/korczis/csv2psql) | korczis.github.io links to it | JavaScript | [site](https://korczis.github.io/csv2psql/) |
 | [data-atlas](https://github.com/korczis/data-atlas) | supervised by prismatic-majordomus; links to prismatic-majordomus; korczis.github.io links to it | Python | [site](https://korczis.github.io/data-atlas/) |
-| [gists-search](https://github.com/korczis/gists-search) | korczis.github.io links to it | Python | [site](https://korczis.github.io/gists-search/) |
 | [happ](https://github.com/korczis/happ) | korczis.github.io links to it | C++ | - |
 | [kompendium-epistemicke-anihilace](https://github.com/korczis/kompendium-epistemicke-anihilace) | supervised by prismatic-majordomus; korczis.github.io, prismatic-flipperzero links to it | Elixir | [site](https://korczis.github.io/kompendium-epistemicke-anihilace/) |
 | [korczis](https://github.com/korczis/korczis) | derived from korczis.github.io | JavaScript | - |
-| [korczis.github.io](https://github.com/korczis/korczis.github.io) | supervised by prismatic-majordomus; links to prismatic-majordomus; links to prismatic-site; links to catharsis-as-a-service; links to sig; links to openttd-prismatic-bridge; links to crisis-map; links to data-atlas; links to vomaste.cz; links to algoglyph; links to astronomists; links to waveglass; links to osint-case-ratcliffe-moscow-2026; links to kompendium-epistemicke-anihilace; links to majordomus-reel; links to csv2psql; links to gists-search; links to happ; links to homenet; links to maze-rs; links to oscilla; links to past; links to prism; links to prismatic-boxer; links to prismatic-flipperzero; links to sonic-playground; links to the-psycho; links to tinder-nomics; links to u-tygra; links to znojemska-trzni-ochrana; links to unable.cz; links to the-shit; korczis derived from it; prismatic-majordomus links to it | JavaScript | [site](https://korczis.github.io/) |
+| [korczis.github.io](https://github.com/korczis/korczis.github.io) | supervised by prismatic-majordomus; links to prismatic-majordomus; links to prismatic-site; links to catharsis-as-a-service; links to sig; links to openttd-prismatic-bridge; links to crisis-map; links to data-atlas; links to vomaste.cz; links to algoglyph; links to astronomists; links to waveglass; links to osint-case-ratcliffe-moscow-2026; links to kompendium-epistemicke-anihilace; links to majordomus-reel; links to csv2psql; links to happ; links to homenet; links to maze-rs; links to oscilla; links to past; links to prism; links to prismatic-boxer; links to prismatic-flipperzero; links to sonic-playground; links to the-psycho; links to tinder-nomics; links to u-tygra; links to znojemska-trzni-ochrana; links to unable.cz; links to the-shit; korczis derived from it; prismatic-majordomus links to it | JavaScript | [site](https://korczis.github.io/) |
 | [majordomus-reel](https://github.com/korczis/majordomus-reel) | presents prismatic-majordomus; supervised by prismatic-majordomus; links to prismatic-majordomus; korczis.github.io, prismatic-majordomus links to it | JavaScript | [site](https://korczis.github.io/majordomus-reel/) |
-| [maze-rs](https://github.com/korczis/maze-rs) | korczis.github.io links to it; algoglyph uses it | Rust | [site](https://korczis.github.io/maze-rs/) |
+| [maze-rs](https://github.com/korczis/maze-rs) | korczis.github.io links to it; algoglyph uses it | JavaScript | [site](https://korczis.github.io/maze-rs/) |
 | [meilisearch](https://gitlab.com/korczis/meilisearch) | supervised by prismatic-majordomus; the-psycho uses it | - | - |
 | [openttd-prismatic-bridge](https://gitlab.com/korczis/openttd-prismatic-bridge) | korczis.github.io links to it | - | - |
 | [oscilla](https://github.com/korczis/oscilla) | supervised by prismatic-majordomus; links to prismatic-majordomus; links to it: 4 repositories | JavaScript | [site](https://korczis.github.io/oscilla/) |
@@ -411,7 +410,7 @@ flowchart TB
 
 ## Every thing has its own page
 
-The site derives one page per entity of the data (664 in all) and links it from every place that names it; each kind has a searchable, sortable catalogue, and a global search (`/`) reaches any of them.
+The site derives one page per entity of the data (662 in all) and links it from every place that names it; each kind has a searchable, sortable catalogue, and a global search (`/`) reaches any of them.
 
 ![Pages per kind](docs/figures/catalogue.svg)
 
