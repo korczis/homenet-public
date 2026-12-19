@@ -493,7 +493,8 @@ describe('detailed pages for links, link kinds, roles and open ports, all derive
     const facts = section(specs, 'Facts').rows;
     expect(r.plain(facts.find(([k]) => k === 'Roles of its ends')[1])).toBe('switch-ap ↔ server');
     const lost = section(specs, 'Without this link').rows.map((row) => row.map(r.plain));
-    expect(lost.find((row) => row[0] === 'core')).toEqual(['core', 'cost 3 → cost 6', 'unchanged']);
+    // core has a second cable to the core switch, so losing this one costs it one step, not three
+    expect(lost.find((row) => row[0] === 'core')).toEqual(['core', 'cost 3 → cost 4', 'unchanged']);
     expect(links(specs)).toContain('"entity":"role:server"');
     const bars = specs.find((s) => s.component === 'bars');
     expect(bars.title).toMatch(new RegExp(`measured from ${data.measured.vantage} on ${data.measured.measured_at}$`));

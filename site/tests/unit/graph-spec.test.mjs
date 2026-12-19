@@ -4,7 +4,7 @@
 import { describe, expect, it } from 'vitest';
 import { readFileSync } from 'node:fs';
 import { MessageChannel } from 'node:worker_threads';
-import { clipped, egoSpec, graphSpec, pipelineSpec, relationSpec, CROWD, ROLE_LOOK, KIND_LOOK, OVERLAY_KIND } from '../../src/lib/graph-spec.mjs';
+import { cheapestTree, clipped, egoSpec, graphSpec, pipelineSpec, relationSpec, CROWD, ROLE_LOOK, KIND_LOOK, OVERLAY_KIND } from '../../src/lib/graph-spec.mjs';
 import { drawn, labelSpots, labelWidth, MIDDLE, through } from '../../src/lib/graph-preset.mjs';
 import { MARGIN, NAME_PX, NARROW, READ } from '../../src/lib/graph-view.mjs';
 import { entities, relationGraph, RELATION_KINDS } from '../../src/lib/routes.mjs';
@@ -326,5 +326,19 @@ describe('the layouts ELK gives a spec', () => {
     expect(moved.layouts).toEqual(once);
     expect(moved.nodes[0].href).toBe(`${spec.nodes[0].id}.html`);
     expect(JSON.parse(readFileSync(new URL('../../package.json', import.meta.url), 'utf8')).dependencies.elkjs).toBeTruthy();
+  });
+});
+
+describe('a network with a second way in', () => {
+  const link = (from, to, cost, kind = 'wire') => ({ from, to, cost, kind });
+  const links = [link('net', 'gw', 1), link('gw', 'sw', 1), link('gw', 'core', 1), link('sw', 'core', 1),
+    link('sw', 'pi', 1), link('gw', 'pi', 5, 'wifi'), link('tailnet', 'pi', 2, 'tailnet'), link('tailnet', 'lap', 2, 'tailnet')];
+  it('lays out the cheapest way in to every node; the backups and the tunnels of cabled machines are drawn over it', () => {
+    expect([...cheapestTree(links.filter((l) => l.kind !== 'tailnet'), 'net')].map((l) => `${l.from}-${l.to}`).sort()).toEqual(['gw-core', 'gw-sw', 'net-gw', 'sw-pi']);
+    const hosts = ['gw', 'sw', 'core', 'pi', 'lap'].map((name) => ({ name, role: 'server' }));
+    const spec = graphSpec({ hosts, links }, { href: () => undefined, root: 'net' });
+    expect(spec.edges.filter((e) => e.overlay).map((e) => e.id).sort()).toEqual(['gw--pi', 'sw--core', 'tailnet--pi']);
+    // a graph whose root no link reaches has no tree to keep to: every cable shapes it
+    expect(graphSpec({ hosts, links }, { href: () => undefined, root: 'nowhere' }).edges.filter((e) => e.overlay).map((e) => e.id)).toEqual(['tailnet--pi']);
   });
 });

@@ -89,7 +89,6 @@
     "network.html\tServices",
     "network.html\tresolver",
     "network.html\ttailnet",
-    "network.html\twifi",
     "node-internet.html\tLinks",
     "node-tailnet.html\tLinks",
     "observability.html\tAlertmanager",

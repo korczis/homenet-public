@@ -824,7 +824,7 @@
     {
       "agent": true,
       "arch": "aarch64",
-      "attachment": "wifi",
+      "attachment": "port",
       "dns_resolver": true,
       "name": "pi",
       "nfs_clients": [],
@@ -842,7 +842,7 @@
     {
       "agent": false,
       "arch": "",
-      "attachment": "lan",
+      "attachment": "port",
       "dns_resolver": false,
       "name": "switch-ap",
       "nfs_clients": [],
@@ -862,39 +862,21 @@
     },
     {
       "cost": 1,
-      "from": "switch-ap",
-      "kind": "wire",
-      "to": "core-switch"
-    },
-    {
-      "cost": 1,
       "from": "isp-gateway",
       "kind": "wire",
       "to": "switch-ap"
     },
     {
       "cost": 1,
-      "from": "isp-gateway",
-      "kind": "wire",
-      "to": "desktop"
-    },
-    {
-      "cost": 2,
-      "from": "tailnet",
-      "kind": "tailnet",
-      "to": "desktop"
-    },
-    {
-      "cost": 10,
       "from": "switch-ap",
-      "kind": "slow-wire",
-      "to": "edge-ai"
+      "kind": "wire",
+      "to": "core"
     },
     {
-      "cost": 2,
-      "from": "tailnet",
-      "kind": "tailnet",
-      "to": "edge-ai"
+      "cost": 1,
+      "from": "switch-ap",
+      "kind": "wire",
+      "to": "core-switch"
     },
     {
       "cost": 1,
@@ -909,28 +891,64 @@
       "to": "ci-runner"
     },
     {
+      "cost": 10,
+      "from": "switch-ap",
+      "kind": "slow-wire",
+      "to": "edge-ai"
+    },
+    {
+      "cost": 1,
+      "from": "core-switch",
+      "kind": "wire",
+      "to": "core"
+    },
+    {
+      "cost": 1,
+      "from": "core-switch",
+      "kind": "wire",
+      "to": "nas"
+    },
+    {
+      "cost": 1,
+      "from": "core-switch",
+      "kind": "wire",
+      "to": "pi"
+    },
+    {
+      "cost": 5,
+      "from": "switch-ap",
+      "kind": "wifi",
+      "to": "pi"
+    },
+    {
+      "cost": 1,
+      "from": "isp-gateway",
+      "kind": "wire",
+      "to": "desktop"
+    },
+    {
+      "cost": 2,
+      "from": "tailnet",
+      "kind": "tailnet",
+      "to": "desktop"
+    },
+    {
+      "cost": 2,
+      "from": "tailnet",
+      "kind": "tailnet",
+      "to": "edge-ai"
+    },
+    {
       "cost": 2,
       "from": "tailnet",
       "kind": "tailnet",
       "to": "ci-runner"
     },
     {
-      "cost": 1,
-      "from": "switch-ap",
-      "kind": "wire",
-      "to": "core"
-    },
-    {
       "cost": 2,
       "from": "tailnet",
       "kind": "tailnet",
       "to": "core"
-    },
-    {
-      "cost": 5,
-      "from": "isp-gateway",
-      "kind": "wifi",
-      "to": "pi"
     },
     {
       "cost": 2,
@@ -959,7 +977,7 @@
           "loss": 0.0,
           "rtt_ms": {
             "avg": 0.3,
-            "max": 0.3,
+            "max": 0.4,
             "min": 0.2
           }
         },
@@ -989,26 +1007,30 @@
         "system": {
           "cores": 8,
           "disk_gb": 453.3,
-          "disk_used_pct": 78,
+          "disk_used_pct": 76,
           "kernel": "Linux 7.0.0-44-generic",
-          "load1": 63.58,
+          "load1": 9.43,
           "machine": "x86_64",
           "mem_gb": 15.6,
           "os": "Linux Mint 22.3",
-          "uptime_days": 4.1
+          "uptime_days": 6.0
         },
         "tailnet": {
           "hops": [
             {
+              "name": "hop-1",
+              "rtt_ms": null
+            },
+            {
               "name": "ci-runner",
-              "rtt_ms": 225.8
+              "rtt_ms": 1.2
             }
           ],
           "loss": 0.0,
           "rtt_ms": {
-            "avg": 0.7,
-            "max": 0.8,
-            "min": 0.6
+            "avg": 1.4,
+            "max": 2.7,
+            "min": 0.7
           }
         },
         "up": true
@@ -1024,7 +1046,7 @@
           "loss": 0.0,
           "rtt_ms": {
             "avg": 0.0,
-            "max": 0.0,
+            "max": 0.1,
             "min": 0.0
           }
         },
@@ -1079,13 +1101,13 @@
         "system": {
           "cores": 4,
           "disk_gb": 1816.5,
-          "disk_used_pct": 71,
+          "disk_used_pct": 77,
           "kernel": null,
-          "load1": 14.38,
+          "load1": 30.58,
           "machine": "x86_64",
           "mem_gb": 46.9,
           "os": "Ubuntu 24.04.5 LTS",
-          "uptime_days": 0.2
+          "uptime_days": 2.1
         },
         "tailnet": {
           "hops": [
@@ -1097,7 +1119,7 @@
           "loss": 0.0,
           "rtt_ms": {
             "avg": 0.0,
-            "max": 0.0,
+            "max": 0.1,
             "min": 0.0
           }
         },
@@ -1108,13 +1130,13 @@
           "hops": [
             {
               "name": "core-switch",
-              "rtt_ms": 0.5
+              "rtt_ms": 0.2
             }
           ],
           "loss": 0.0,
           "rtt_ms": {
             "avg": 0.2,
-            "max": 0.5,
+            "max": 0.2,
             "min": 0.2
           }
         },
@@ -1123,16 +1145,6 @@
           {
             "name": "ssh",
             "port": 22,
-            "proto": "tcp"
-          },
-          {
-            "name": "cisco-sccp",
-            "port": 2000,
-            "proto": "tcp"
-          },
-          {
-            "name": "http-proxy",
-            "port": 8080,
             "proto": "tcp"
           }
         ],
@@ -1143,6 +1155,10 @@
       {
         "lan": {
           "hops": [
+            {
+              "name": "hop-1",
+              "rtt_ms": null
+            },
             {
               "name": "desktop",
               "rtt_ms": 0.3
@@ -1191,30 +1207,26 @@
         "system": {
           "cores": 4,
           "disk_gb": 233.5,
-          "disk_used_pct": 85,
+          "disk_used_pct": 86,
           "kernel": "Darwin 22.6.0",
-          "load1": 4.03,
+          "load1": 3.03,
           "machine": "x86_64",
           "mem_gb": 32.0,
           "os": "macOS 13.7.8",
-          "uptime_days": 19.5
+          "uptime_days": 21.4
         },
         "tailnet": {
           "hops": [
             {
-              "name": "hop-1",
-              "rtt_ms": null
-            },
-            {
               "name": "desktop",
-              "rtt_ms": 1.0
+              "rtt_ms": 1.9
             }
           ],
           "loss": 0.0,
           "rtt_ms": {
-            "avg": 2.0,
-            "max": 5.6,
-            "min": 0.6
+            "avg": 1.0,
+            "max": 2.5,
+            "min": 0.5
           }
         },
         "up": true
@@ -1224,13 +1236,13 @@
           "hops": [
             {
               "name": "edge-ai",
-              "rtt_ms": 1.0
+              "rtt_ms": 0.3
             }
           ],
           "loss": 0.0,
           "rtt_ms": {
-            "avg": 0.7,
-            "max": 1.2,
+            "avg": 0.4,
+            "max": 0.7,
             "min": 0.3
           }
         },
@@ -1272,24 +1284,28 @@
           "disk_gb": 906.4,
           "disk_used_pct": 11,
           "kernel": "Linux 4.9.253-tegra",
-          "load1": 1.07,
+          "load1": 1.23,
           "machine": "aarch64",
           "mem_gb": 7.7,
           "os": "Ubuntu 18.04.6 LTS",
-          "uptime_days": 4.0
+          "uptime_days": 5.9
         },
         "tailnet": {
           "hops": [
             {
+              "name": "hop-1",
+              "rtt_ms": null
+            },
+            {
               "name": "edge-ai",
-              "rtt_ms": 12.3
+              "rtt_ms": 5.2
             }
           ],
           "loss": 0.0,
           "rtt_ms": {
-            "avg": 3.1,
-            "max": 8.1,
-            "min": 1.1
+            "avg": 2.6,
+            "max": 4.8,
+            "min": 1.0
           }
         },
         "up": true
@@ -1299,14 +1315,14 @@
           "hops": [
             {
               "name": "isp-gateway",
-              "rtt_ms": 0.6
+              "rtt_ms": 0.7
             }
           ],
           "loss": 0.0,
           "rtt_ms": {
             "avg": 0.6,
             "max": 0.6,
-            "min": 0.6
+            "min": 0.5
           }
         },
         "name": "isp-gateway",
@@ -1353,11 +1369,6 @@
             "proto": "tcp"
           },
           {
-            "name": "kerberos-sec",
-            "port": 88,
-            "proto": "tcp"
-          },
-          {
             "name": "upnp",
             "port": 5000,
             "proto": "tcp"
@@ -1376,26 +1387,26 @@
         "system": {
           "cores": 18,
           "disk_gb": 926.3,
-          "disk_used_pct": 93,
+          "disk_used_pct": 98,
           "kernel": "Darwin 25.5.0",
-          "load1": 14.46,
+          "load1": 7.26,
           "machine": "arm64",
           "mem_gb": 64.0,
           "os": "macOS 26.5.1",
-          "uptime_days": 0.9
+          "uptime_days": 2.8
         },
         "tailnet": {
           "hops": [
             {
               "name": "laptop-2",
-              "rtt_ms": 5.5
+              "rtt_ms": 8.6
             }
           ],
           "loss": 0.0,
           "rtt_ms": {
-            "avg": 4.1,
-            "max": 5.5,
-            "min": 3.4
+            "avg": 5.1,
+            "max": 5.8,
+            "min": 4.6
           }
         },
         "up": true
@@ -1471,11 +1482,6 @@
             "name": "commplex-link",
             "port": 5001,
             "proto": "tcp"
-          },
-          {
-            "name": "wsdapi",
-            "port": 5357,
-            "proto": "tcp"
           }
         ],
         "system": {
@@ -1483,74 +1489,30 @@
           "disk_gb": 2.3,
           "disk_used_pct": 50,
           "kernel": "Linux 3.10.108",
-          "load1": 0.31,
+          "load1": 0.18,
           "machine": "armv7l",
           "mem_gb": 1.0,
           "os": null,
-          "uptime_days": 4.1
+          "uptime_days": 6.0
         },
         "tailnet": null,
         "up": true
       },
       {
         "lan": {
-          "hops": [
-            {
-              "name": "pi",
-              "rtt_ms": 9.7
-            }
-          ],
-          "loss": 0.0,
-          "rtt_ms": {
-            "avg": 14.5,
-            "max": 20.8,
-            "min": 8.9
-          }
+          "hops": [],
+          "loss": 1.0,
+          "rtt_ms": null
         },
         "name": "pi",
-        "services": [
-          {
-            "name": "ssh",
-            "port": 22,
-            "proto": "tcp"
-          },
-          {
-            "name": "domain",
-            "port": 53,
-            "proto": "tcp"
-          },
-          {
-            "name": "rpcbind",
-            "port": 111,
-            "proto": "tcp"
-          }
-        ],
-        "system": {
-          "cores": 4,
-          "disk_gb": 28.7,
-          "disk_used_pct": 96,
-          "kernel": "Linux 6.18.65+rpt-rpi-v8",
-          "load1": 3.43,
-          "machine": "aarch64",
-          "mem_gb": 1.8,
-          "os": "Debian GNU/Linux 13 (trixie)",
-          "uptime_days": 0.0
-        },
+        "services": [],
+        "system": null,
         "tailnet": {
-          "hops": [
-            {
-              "name": "pi",
-              "rtt_ms": 12.4
-            }
-          ],
-          "loss": 0.0,
-          "rtt_ms": {
-            "avg": 18.7,
-            "max": 25.4,
-            "min": 14.5
-          }
+          "hops": [],
+          "loss": 1.0,
+          "rtt_ms": null
         },
-        "up": true
+        "up": false
       },
       {
         "lan": {
@@ -1563,7 +1525,7 @@
           "loss": 0.0,
           "rtt_ms": {
             "avg": 0.3,
-            "max": 0.4,
+            "max": 0.3,
             "min": 0.3
           }
         },
@@ -1589,7 +1551,7 @@
       "hops": [
         {
           "name": "isp-gateway",
-          "rtt_ms": 0.6
+          "rtt_ms": 0.5
         },
         {
           "name": "isp-1",
@@ -1597,11 +1559,11 @@
         },
         {
           "name": "isp-2",
-          "rtt_ms": 2.2
+          "rtt_ms": 2.3
         },
         {
           "name": "isp-3",
-          "rtt_ms": 3.2
+          "rtt_ms": 2.4
         },
         {
           "name": "isp-4",
@@ -1609,15 +1571,15 @@
         },
         {
           "name": "isp-5",
-          "rtt_ms": 5.8
+          "rtt_ms": 5.0
         },
         {
           "name": "isp-6",
-          "rtt_ms": 5.8
+          "rtt_ms": 5.0
         },
         {
           "name": "isp-7",
-          "rtt_ms": 5.9
+          "rtt_ms": null
         },
         {
           "name": "isp-8",
@@ -1637,27 +1599,23 @@
         },
         {
           "name": "isp-12",
-          "rtt_ms": 16.7
+          "rtt_ms": null
         },
         {
           "name": "isp-13",
-          "rtt_ms": 17.5
-        },
-        {
-          "name": "isp-14",
-          "rtt_ms": 13.9
-        },
-        {
-          "name": "isp-15",
           "rtt_ms": 13.8
         },
         {
+          "name": "isp-14",
+          "rtt_ms": 13.5
+        },
+        {
           "name": "internet",
-          "rtt_ms": 13.7
+          "rtt_ms": 13.5
         }
       ]
     },
-    "measured_at": "2026-12-17",
+    "measured_at": "2026-12-19",
     "tools": {
       "fping": "5",
       "nmap": "7",
@@ -2200,12 +2158,11 @@
     "algoglyph": "0.1.0",
     "paths": [
       {
-        "cost": "2",
+        "cost": "1",
         "from": "core-switch",
-        "hops": 2,
+        "hops": 1,
         "path": [
           "core-switch",
-          "switch-ap",
           "core"
         ],
         "to": "core"
@@ -2277,12 +2234,12 @@
         "to": "core"
       },
       {
-        "cost": "4",
+        "cost": "2",
         "from": "pi",
         "hops": 2,
         "path": [
           "pi",
-          "tailnet",
+          "core-switch",
           "core"
         ],
         "to": "core"
@@ -2386,11 +2343,13 @@
         "to": "isp-gateway"
       },
       {
-        "cost": "5",
+        "cost": "3",
         "from": "pi",
-        "hops": 1,
+        "hops": 3,
         "path": [
           "pi",
+          "core-switch",
+          "switch-ap",
           "isp-gateway"
         ],
         "to": "isp-gateway"
@@ -2420,12 +2379,11 @@
         "to": "isp-gateway"
       },
       {
-        "cost": "2",
+        "cost": "1",
         "from": "core-switch",
-        "hops": 2,
+        "hops": 1,
         "path": [
           "core-switch",
-          "switch-ap",
           "nas"
         ],
         "to": "nas"
@@ -2499,14 +2457,12 @@
         "to": "nas"
       },
       {
-        "cost": "6",
+        "cost": "2",
         "from": "pi",
-        "hops": 4,
+        "hops": 2,
         "path": [
           "pi",
-          "tailnet",
-          "ci-runner",
-          "switch-ap",
+          "core-switch",
           "nas"
         ],
         "to": "nas"
@@ -3471,6 +3427,22 @@
       "doc": "install the Monday and Thursday measurement refresh as a launchd agent on this Mac",
       "group": "measure",
       "name": "measure-timer",
+      "params": []
+    },
+    {
+      "calls": [],
+      "deps": [],
+      "doc": "every machine reaches every other by SSH key and knows its host key (scripts/ssh_mesh.py)",
+      "group": "deploy",
+      "name": "ssh-mesh",
+      "params": []
+    },
+    {
+      "calls": [],
+      "deps": [],
+      "doc": "the SSH trust matrix, read-only: exit 1 if a reachable pair fails",
+      "group": "observability",
+      "name": "ssh-mesh-check",
       "params": []
     }
   ],

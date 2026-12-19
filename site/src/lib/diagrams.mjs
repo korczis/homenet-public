@@ -28,7 +28,7 @@ export function dnsSequence(data) {
   const [primary, secondary] = data.dns.resolvers;
   const tail = data.hosts.find((h) => h.attachment === 'tailnet') || data.hosts.find((h) => h.tailnet);
   const lan = data.hosts.find((h) => h.attachment !== 'tailnet' && h.role === 'workstation')
-    || data.hosts.find((h) => h.attachment === 'lan');
+    || data.hosts.find((h) => h.attachment !== 'tailnet');   // any host on the LAN, by cable or Wi-Fi
   const target = data.hosts.find((h) => h.name === primary);
   const fqdn = `${target.name}.${data.dns.zone}`;
   return [

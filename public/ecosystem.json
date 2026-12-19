@@ -4,22 +4,22 @@
   "center": "homenet",
   "scan": {
     "at": "2026-12-14",
-    "public": 32,
+    "public": 33,
     "private": 19
   },
   "totals": {
     "public_active": 463,
-    "github": 205,
+    "github": 206,
     "gitlab": 416,
     "supervised": 18,
     "languages": [
       {
         "language": "JavaScript",
-        "repos": 42
+        "repos": 41
       },
       {
         "language": "Ruby",
-        "repos": 24
+        "repos": 25
       },
       {
         "language": "Shell",
@@ -42,6 +42,10 @@
         "repos": 7
       },
       {
+        "language": "Python",
+        "repos": 4
+      },
+      {
         "language": "C#",
         "repos": 3
       },
@@ -51,10 +55,6 @@
       },
       {
         "language": "HTML",
-        "repos": 3
-      },
-      {
-        "language": "Python",
         "repos": 3
       },
       {
@@ -147,7 +147,7 @@
       "host": "github",
       "url": "https://github.com/korczis/csv2psql",
       "description": "Tool for transforming CSV into SQL statements for insert or update into DB",
-      "language": "JavaScript",
+      "language": "Ruby",
       "topics": [],
       "pages": "https://korczis.github.io/csv2psql/",
       "mirrors": [
@@ -178,6 +178,19 @@
       "public": true,
       "local": true,
       "supervised": true
+    },
+    {
+      "name": "gists-search",
+      "host": "github",
+      "url": "https://github.com/korczis/gists-search",
+      "description": "Catalogue, enrichment and search for a mirror of korczis's GitHub gists",
+      "language": "Python",
+      "topics": [],
+      "pages": "https://korczis.github.io/gists-search/",
+      "mirrors": [],
+      "public": true,
+      "local": true,
+      "supervised": false
     },
     {
       "name": "happ",
@@ -297,7 +310,7 @@
       "host": "github",
       "url": "https://github.com/korczis/maze-rs",
       "description": "Maze for Programmers (Rust)",
-      "language": "JavaScript",
+      "language": "Rust",
       "topics": [],
       "pages": "https://korczis.github.io/maze-rs/",
       "mirrors": [
@@ -494,12 +507,15 @@
       "name": "sig",
       "host": "github",
       "url": "https://github.com/korczis/sig",
-      "description": "SIG: a receptionist that answers from the projects' own records, every fact with its file (Rust, wasm32 in the browser, Rhai intents, MCP, static JSON API)",
+      "description": "SIG: OSINT platform for Czech public registries (Elixir/Phoenix LiveView, blackboard multi-agent system) and the Rust SIG agent (wasm32, Rhai)",
       "language": "Rust",
       "topics": [
-        "knowledge-base",
-        "majordomus",
-        "mcp",
+        "blackboard",
+        "czech",
+        "elixir",
+        "multi-agent",
+        "osint",
+        "phoenix-liveview",
         "rhai",
         "rust",
         "webassembly"
@@ -820,6 +836,13 @@
       "to": "csv2psql",
       "kind": "links to",
       "why": "named in content/work/csv2psql.cs.md",
+      "derived": true
+    },
+    {
+      "from": "korczis.github.io",
+      "to": "gists-search",
+      "kind": "links to",
+      "why": "named in content/work/gists-search.cs.md",
       "derived": true
     },
     {

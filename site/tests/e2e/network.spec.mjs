@@ -90,7 +90,7 @@ test.describe('network', () => {
   test('clicking a machine opens its panel; neighbours and the background navigate', async ({ page }) => {
     await go(page, 'network.html');
     await expect(page.locator('#node-empty')).toContainText('No node chosen');
-    // the machines only the tailnet joins stand under the tree, a green dot marks every
+    // the machines only the tailnet joins stand apart from the tree, a green dot marks every
     // tailnet machine, and no link is labelled until a machine is chosen
     const tailnetOnly = data.hosts.filter((h) => data.links.every((l) => (l.from !== h.name && l.to !== h.name) || l.kind === 'tailnet')).map((h) => h.name);
     const look = () => page.evaluate((away) => {
@@ -99,7 +99,9 @@ test.describe('network', () => {
       return {
         labelled: g.labelled(),
         ringed: document.querySelectorAll('#topology [data-graph-node][data-badges~="tailnet"]').length,
-        underTree: Math.max(...tree.map((n) => g.box(n).y + g.box(n).height)) <= Math.min(...away.map((n) => g.box(n).y)),
+        // under the tree, or beside it: the packer takes the lower drawing
+        apart: Math.max(...tree.map((n) => g.box(n).y + g.box(n).height)) <= Math.min(...away.map((n) => g.box(n).y))
+          || Math.max(...tree.map((n) => g.box(n).x + g.box(n).width)) <= Math.min(...away.map((n) => g.box(n).x)),
         coreEdges: g.edges().filter((e) => e.split('--').includes('core')).sort(),
       };
     }, tailnetOnly);
@@ -107,7 +109,7 @@ test.describe('network', () => {
     expect(before.labelled).toEqual([]);
     expect(before.ringed).toBe(s.tailnet);
     expect(tailnetOnly.length).toBeGreaterThan(0);
-    expect(before.underTree).toBe(true);
+    expect(before.apart).toBe(true);
     await clickNode(page, 'topology', 'core');
     await expect(page.locator('[data-panel-title]')).toHaveText('core');
     expect(query(page).get('node')).toBe('core');
@@ -170,25 +172,28 @@ test.describe('what if', () => {
   const sw = data.hosts.find((h) => h.role === 'switch-ap').name;
 
   test('stopping a machine names who loses the internet and DNS, and survives a reload', async ({ page }) => {
-    const noNet = losers('internet', [sw]);
-    const noDns = losers(data.dns.resolvers, [sw]);
+    // the machine whose stop takes the internet from the most others: a backup link may spare
+    // the ones behind a switch, so it is derived, never named
+    const hub = data.hosts.map((h) => h.name).reduce((a, b) => (losers('internet', [b]).length > losers('internet', [a]).length ? b : a));
+    const noNet = losers('internet', [hub]);
+    const noDns = losers(data.dns.resolvers, [hub]);
     expect(noNet.length).toBeGreaterThan(0);
     await go(page, 'network.html');
     await expect(page.locator('#whatif')).toContainText('Nothing is taken away');
     await expect(page.locator('#whatif-reset')).toBeDisabled();
-    await page.locator('#whatif-stop').selectOption(sw);
+    await page.locator('#whatif-stop').selectOption(hub);
     await expect(page.locator('[data-whatif-count="internet"]')).toHaveText(String(noNet.length));
     await expect(page.locator('[data-whatif-count="dns"]')).toHaveText(String(noDns.length));
     for (const n of noNet) await expect(page.locator(`#whatif-table [data-machine="${n}"]`)).toHaveAttribute('data-status', /no-internet/);
     for (const n of noDns) await expect(page.locator(`#whatif-table [data-machine="${n}"]`)).toHaveAttribute('data-status', /no-dns/);
-    await expect(page.locator(`#whatif-table [data-machine="${sw}"]`)).toHaveAttribute('data-status', 'stopped');
-    await expect.poll(() => classed(page, 'stopped')).toEqual([sw]);
+    await expect(page.locator(`#whatif-table [data-machine="${hub}"]`)).toHaveAttribute('data-status', 'stopped');
+    await expect.poll(() => classed(page, 'stopped')).toEqual([hub]);
     await expect.poll(() => classed(page, 'lost')).toEqual([...new Set([...noNet, ...noDns])].sort());
-    expect(query(page).get('stop')).toBe(sw);
+    expect(query(page).get('stop')).toBe(hub);
     await reload(page);
     await settle(page);
     await expect(page.locator('[data-whatif-count="internet"]')).toHaveText(String(noNet.length));
-    await page.locator(`[data-restore="stop:${sw}"]`).click();
+    await page.locator(`[data-restore="stop:${hub}"]`).click();
     await expect(page.locator('#whatif')).toContainText('Nothing is taken away');
     expect(query(page).has('stop')).toBe(false);
     await expect.poll(() => classed(page, 'lost')).toEqual([]);

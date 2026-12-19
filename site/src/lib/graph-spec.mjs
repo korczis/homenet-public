@@ -45,6 +45,26 @@ export const OVERLAY_KIND = 'tailnet';
 
 const lookOf = (role) => ROLE_LOOK[role] || ROLE_LOOK.server;
 
+// The links of the cheapest way from `root` to every node it reaches (Dijkstra by link cost, the
+// first listed link on a tie), so a network with a backup link still lays out as a tree.
+export function cheapestTree(links, root) {
+  const best = new Map([[root, 0]]);
+  const via = new Map();
+  const open = new Set([root]);
+  while (open.size) {
+    const here = [...open].reduce((a, b) => (best.get(b) < best.get(a) ? b : a));
+    open.delete(here);
+    for (const l of links) {
+      const there = l.from === here ? l.to : l.to === here ? l.from : null;
+      const cost = best.get(here) + l.cost;
+      if (there !== null && !(best.get(there) <= cost)) {
+        best.set(there, cost); via.set(there, l); open.add(there);
+      }
+    }
+  }
+  return new Set(via.values());
+}
+
 // The network as a GraphSpec: every machine and virtual node, every link. `href(name)` is the
 // address a node opens (the caller's one link function); `root` is where a tree starts.
 export function graphSpec(data, { href, root = 'internet' }) {
@@ -60,10 +80,14 @@ export function graphSpec(data, { href, root = 'internet' }) {
       badges: n.tailnet ? ['tailnet'] : [],
     };
   });
+  const tree = cheapestTree(data.links.filter((l) => l.kind !== OVERLAY_KIND), root);
   const es = data.links.map((l) => ({
     id: `${l.from}--${l.to}`, source: l.from, target: l.to, kind: l.kind, cost: l.cost, label: l.kind,
-    // an overlay link of a machine that has a cable: its cable shapes the layout, not the tunnel
-    overlay: l.kind === OVERLAY_KIND && [l.from, l.to].every((n) => physical.has(n) || n === OVERLAY_KIND),
+    // an overlay link of a machine that has a cable: its cable shapes the layout, not the tunnel;
+    // and a second way in (a backup Wi-Fi, a second cable): the cheapest way in shapes it
+    overlay: l.kind === OVERLAY_KIND
+      ? [l.from, l.to].every((n) => physical.has(n) || n === OVERLAY_KIND)
+      : tree.size > 0 && !tree.has(l),
   }));
   const used = [...new Set(ns.map((n) => n.group))];
   const groups = used.map((g) => (g === 'virtual'

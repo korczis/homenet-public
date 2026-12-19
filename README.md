@@ -8,7 +8,7 @@ audience: anyone curious how a small network can be run with the discipline of a
 
 # homenet
 
-**A home network kept as code.** 11 machines, 16 links, 2 DNS resolvers, 4 metrics agents, 10 architecture decisions and 42 binding resolutions, all described once and everything else derived.
+**A home network kept as code.** 11 machines, 19 links, 2 DNS resolvers, 4 metrics agents, 10 architecture decisions and 42 binding resolutions, all described once and everything else derived.
 
 **Live site: [korczis.github.io/homenet-public/](https://korczis.github.io/homenet-public/)**: interactive topology, a DNS simulator, charts, decisions and the ecosystem.
 
@@ -45,36 +45,39 @@ A household has a handful of computers: a couple of always-on servers, a storage
 
 ## The network
 
-**Machines by role:** server 4, workstation 3, gateway 1, nas 1, switch 1, switch-ap 1. **Links by kind:** tailnet 7 (Tailscale (WireGuard) tunnel, cost 2), wire 7 (gigabit cable, cost 1), slow-wire 1 (100 Mb cable, cost 10), wifi 1 (Wi-Fi, cost 5).
+**Machines by role:** server 4, workstation 3, gateway 1, nas 1, switch 1, switch-ap 1. **Links by kind:** wire 10 (gigabit cable, cost 1), tailnet 7 (Tailscale (WireGuard) tunnel, cost 2), slow-wire 1 (100 Mb cable, cost 10), wifi 1 (Wi-Fi, cost 5).
 
 ```mermaid
 flowchart LR
   internet(("internet"))
   isp_gateway["isp-gateway"]
   switch_ap["switch-ap"]
+  core["core"]
   core_switch["core-switch"]
-  desktop["desktop"]
-  tailnet(("tailnet"))
-  edge_ai["edge-ai"]
   nas["nas"]
   ci_runner["ci-runner"]
-  core["core"]
+  edge_ai["edge-ai"]
   pi["pi"]
+  desktop["desktop"]
+  tailnet(("tailnet"))
   laptop_1["laptop-1"]
   laptop_2["laptop-2"]
   internet ---|wire| isp_gateway
-  switch_ap ---|wire| core_switch
   isp_gateway ---|wire| switch_ap
-  isp_gateway ---|wire| desktop
-  tailnet -.-|tailnet| desktop
-  switch_ap ---|slow-wire| edge_ai
-  tailnet -.-|tailnet| edge_ai
+  switch_ap ---|wire| core
+  switch_ap ---|wire| core_switch
   switch_ap ---|wire| nas
   switch_ap ---|wire| ci_runner
+  switch_ap ---|slow-wire| edge_ai
+  core_switch ---|wire| core
+  core_switch ---|wire| nas
+  core_switch ---|wire| pi
+  switch_ap -.-|wifi| pi
+  isp_gateway ---|wire| desktop
+  tailnet -.-|tailnet| desktop
+  tailnet -.-|tailnet| edge_ai
   tailnet -.-|tailnet| ci_runner
-  switch_ap ---|wire| core
   tailnet -.-|tailnet| core
-  isp_gateway -.-|wifi| pi
   tailnet -.-|tailnet| pi
   tailnet -.-|tailnet| laptop_1
   tailnet -.-|tailnet| laptop_2
@@ -88,19 +91,19 @@ flowchart LR
 | --- | --- | --- | --- |
 | ci-runner | ci-runner → switch-ap → core (2) | ci-runner → switch-ap → isp-gateway (2) | ci-runner → switch-ap → nas (2) |
 | core | - | core → switch-ap → isp-gateway (2) | core → switch-ap → nas (2) |
-| core-switch | core-switch → switch-ap → core (2) | core-switch → switch-ap → isp-gateway (2) | core-switch → switch-ap → nas (2) |
+| core-switch | core-switch → core (1) | core-switch → switch-ap → isp-gateway (2) | core-switch → nas (1) |
 | desktop | desktop → isp-gateway → switch-ap → core (3) | desktop → isp-gateway (1) | desktop → isp-gateway → switch-ap → nas (3) |
 | edge-ai | edge-ai → tailnet → core (4) | edge-ai → tailnet → desktop → isp-gateway (5) | edge-ai → tailnet → ci-runner → switch-ap → nas (6) |
 | isp-gateway | isp-gateway → switch-ap → core (2) | - | isp-gateway → switch-ap → nas (2) |
 | laptop-1 | laptop-1 → tailnet → core (4) | laptop-1 → tailnet → desktop → isp-gateway (5) | laptop-1 → tailnet → ci-runner → switch-ap → nas (6) |
 | laptop-2 | laptop-2 → tailnet → core (4) | laptop-2 → tailnet → desktop → isp-gateway (5) | laptop-2 → tailnet → ci-runner → switch-ap → nas (6) |
 | nas | nas → switch-ap → core (2) | nas → switch-ap → isp-gateway (2) | - |
-| pi | pi → tailnet → core (4) | pi → isp-gateway (5) | pi → tailnet → ci-runner → switch-ap → nas (6) |
+| pi | pi → core-switch → core (2) | pi → core-switch → switch-ap → isp-gateway (3) | pi → core-switch → nas (2) |
 | switch-ap | switch-ap → core (1) | switch-ap → isp-gateway (1) | switch-ap → nas (1) |
 
 ## Measured, not remembered
 
-On 2026-12-17 core measured the network with fping, traceroute and nmap (fping 5, nmap 7, traceroute 2) and read each fleet machine's kernel, OS and load over SSH: 10 of 11 machines answered, 53 TCP ports were open, and the way out is 17 hops long. Silent that day: **laptop-1**. [Every number, by machine](https://korczis.github.io/homenet-public/measured.html).
+On 2026-12-19 core measured the network with fping, traceroute and nmap (fping 5, nmap 7, traceroute 2) and read each fleet machine's kernel, OS and load over SSH: 9 of 11 machines answered, 46 TCP ports were open, and the way out is 16 hops long. Silent that day: **laptop-1**, **pi**. [Every number, by machine](https://korczis.github.io/homenet-public/measured.html).
 
 ![Round trip per machine](docs/figures/measured.svg)
 
@@ -279,7 +282,7 @@ flowchart TB
   M -. enforces .-> GEN
 ```
 
-Example, computed from `links[]` with the same Dijkstra: from **laptop-2** to **nas** the cheapest route is **laptop-2 → tailnet → ci-runner → switch-ap → nas** (cost 6, 13 expansions); single points of failure on it: **tailnet, switch-ap**. [Change the endpoints](https://korczis.github.io/homenet-public/tooling.html).
+Example, computed from `links[]` with the same Dijkstra: from **laptop-2** to **nas** the cheapest route is **laptop-2 → tailnet → core → core-switch → nas** (cost 6, 13 expansions); single points of failure on it: **tailnet**. [Change the endpoints](https://korczis.github.io/homenet-public/tooling.html).
 
 ## How it compares
 
@@ -340,7 +343,7 @@ From consensus round 3: two independent language-model reviews of the public exp
 
 ## Ecosystem
 
-homenet is one of 463 public, active repositories of its owner (205 on GitHub, 416 on GitLab); 18 are supervised by Majordomus. The relations below are derived from each repository's own `.ai/manifest.yaml` plus a small hand-reviewed file, `public/relations.json`.
+homenet is one of 463 public, active repositories of its owner (206 on GitHub, 416 on GitLab); 18 are supervised by Majordomus. The relations below are derived from each repository's own `.ai/manifest.yaml` plus a small hand-reviewed file, `public/relations.json`.
 
 ![homenet among related repositories](docs/figures/ecosystem.svg)
 
@@ -351,14 +354,15 @@ homenet is one of 463 public, active repositories of its owner (205 on GitHub, 4
 | [astronomists](https://github.com/korczis/astronomists) | korczis.github.io links to it | Python | [site](https://korczis.github.io/astronomists/) |
 | [catharsis-as-a-service](https://github.com/korczis/catharsis-as-a-service) | supervised by prismatic-majordomus; korczis.github.io links to it | HTML | [site](https://korczis.github.io/catharsis-as-a-service/) |
 | [crisis-map](https://github.com/korczis/crisis-map) | korczis.github.io links to it | Elixir | [site](https://korczis.github.io/crisis-map/) |
-| [csv2psql](https://github.com/korczis/csv2psql) | korczis.github.io links to it | JavaScript | [site](https://korczis.github.io/csv2psql/) |
+| [csv2psql](https://github.com/korczis/csv2psql) | korczis.github.io links to it | Ruby | [site](https://korczis.github.io/csv2psql/) |
 | [data-atlas](https://github.com/korczis/data-atlas) | supervised by prismatic-majordomus; links to prismatic-majordomus; korczis.github.io links to it | Python | [site](https://korczis.github.io/data-atlas/) |
+| [gists-search](https://github.com/korczis/gists-search) | korczis.github.io links to it | Python | [site](https://korczis.github.io/gists-search/) |
 | [happ](https://github.com/korczis/happ) | korczis.github.io links to it | C++ | - |
 | [kompendium-epistemicke-anihilace](https://github.com/korczis/kompendium-epistemicke-anihilace) | supervised by prismatic-majordomus; korczis.github.io, prismatic-flipperzero links to it | Elixir | [site](https://korczis.github.io/kompendium-epistemicke-anihilace/) |
 | [korczis](https://github.com/korczis/korczis) | derived from korczis.github.io | JavaScript | - |
-| [korczis.github.io](https://github.com/korczis/korczis.github.io) | supervised by prismatic-majordomus; links to prismatic-majordomus; links to prismatic-site; links to catharsis-as-a-service; links to sig; links to openttd-prismatic-bridge; links to crisis-map; links to data-atlas; links to vomaste.cz; links to algoglyph; links to astronomists; links to waveglass; links to osint-case-ratcliffe-moscow-2026; links to kompendium-epistemicke-anihilace; links to majordomus-reel; links to csv2psql; links to happ; links to homenet; links to maze-rs; links to oscilla; links to past; links to prism; links to prismatic-boxer; links to prismatic-flipperzero; links to sonic-playground; links to the-psycho; links to tinder-nomics; links to u-tygra; links to znojemska-trzni-ochrana; links to unable.cz; links to the-shit; korczis derived from it; prismatic-majordomus links to it | JavaScript | [site](https://korczis.github.io/) |
+| [korczis.github.io](https://github.com/korczis/korczis.github.io) | supervised by prismatic-majordomus; links to prismatic-majordomus; links to prismatic-site; links to catharsis-as-a-service; links to sig; links to openttd-prismatic-bridge; links to crisis-map; links to data-atlas; links to vomaste.cz; links to algoglyph; links to astronomists; links to waveglass; links to osint-case-ratcliffe-moscow-2026; links to kompendium-epistemicke-anihilace; links to majordomus-reel; links to csv2psql; links to gists-search; links to happ; links to homenet; links to maze-rs; links to oscilla; links to past; links to prism; links to prismatic-boxer; links to prismatic-flipperzero; links to sonic-playground; links to the-psycho; links to tinder-nomics; links to u-tygra; links to znojemska-trzni-ochrana; links to unable.cz; links to the-shit; korczis derived from it; prismatic-majordomus links to it | JavaScript | [site](https://korczis.github.io/) |
 | [majordomus-reel](https://github.com/korczis/majordomus-reel) | presents prismatic-majordomus; supervised by prismatic-majordomus; links to prismatic-majordomus; korczis.github.io, prismatic-majordomus links to it | JavaScript | [site](https://korczis.github.io/majordomus-reel/) |
-| [maze-rs](https://github.com/korczis/maze-rs) | korczis.github.io links to it; algoglyph uses it | JavaScript | [site](https://korczis.github.io/maze-rs/) |
+| [maze-rs](https://github.com/korczis/maze-rs) | korczis.github.io links to it; algoglyph uses it | Rust | [site](https://korczis.github.io/maze-rs/) |
 | [meilisearch](https://gitlab.com/korczis/meilisearch) | supervised by prismatic-majordomus; the-psycho uses it | - | - |
 | [openttd-prismatic-bridge](https://gitlab.com/korczis/openttd-prismatic-bridge) | korczis.github.io links to it | - | - |
 | [oscilla](https://github.com/korczis/oscilla) | supervised by prismatic-majordomus; links to prismatic-majordomus; links to it: 4 repositories | JavaScript | [site](https://korczis.github.io/oscilla/) |
@@ -410,7 +414,7 @@ flowchart TB
 
 ## Every thing has its own page
 
-The site derives one page per entity of the data (662 in all) and links it from every place that names it; each kind has a searchable, sortable catalogue, and a global search (`/`) reaches any of them.
+The site derives one page per entity of the data (666 in all) and links it from every place that names it; each kind has a searchable, sortable catalogue, and a global search (`/`) reaches any of them.
 
 ![Pages per kind](docs/figures/catalogue.svg)
 
