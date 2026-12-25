@@ -46,6 +46,10 @@ test.describe('ecosystem', () => {
     await expect(card).not.toHaveClass(/ring-4/, { timeout: 4000 });
     await expect(page.locator('#chart-languages canvas')).toHaveCount(1);
     await expect(page.locator('[id^="repo-"]')).toHaveCount(eco.repos.length);
+    // Every card's name is the way to the repository's own page: a plain name was a baseline entry
+    // that the daily refresh made stale, and the gate then stopped the deploy (2026-12-20).
+    const heads = await page.locator('[id^="repo-"] > h3').evaluateAll((all) => all.map((h) => [h.textContent, h.querySelector('a')?.dataset.entity, h.querySelector('a')?.textContent]));
+    expect(heads).toEqual(eco.repos.map((r) => [r.name, `repo:${r.name}`, r.name]));
     await maximizeAndEscape(page, 'eco-graph');
     await maximizeAndEscape(page, 'chart-languages');
     await toggleTheme(page);

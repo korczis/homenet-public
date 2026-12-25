@@ -46,7 +46,10 @@ describe('README', () => {
   it('omits the route example when there is no away host', () => {
     const home = { ...data, hosts: data.hosts.map((h) => ({ ...h, attachment: h.attachment === 'tailnet' ? 'lan' : h.attachment })) };
     expect(r.renderReadme(home, eco, [])).not.toContain('cheapest route');
-    const noChoke = { ...data, links: [...data.links, { from: 'tailnet', to: 'nas', kind: 'tailnet', cost: 9 }, { from: 'laptop-2', to: 'isp-gateway', kind: 'wifi', cost: 9 }] };
+    // Every pair of nodes is linked, whatever machines the data holds, so nothing is a single way.
+    const names = [...new Set(data.links.flatMap((l) => [l.from, l.to]))];
+    const mesh = names.flatMap((from, i) => names.slice(i + 1).map((to) => ({ from, to, kind: 'wifi', cost: 9 })));
+    const noChoke = { ...data, links: [...data.links, ...mesh] };
     expect(r.renderReadme(noChoke, eco, [])).not.toContain('single points of failure on it');
   });
 });

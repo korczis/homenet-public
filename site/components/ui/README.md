@@ -26,7 +26,7 @@ stat notes are 16 px on a phone. `tests/e2e/phone.spec.mjs` measures it at 390 p
 | [`Accordion.client.tsx`](Accordion.client.tsx) | The Flowbite Pro accordion item, the one place its class lists live: a heading button that opens and closes its body (aria-expanded, aria-controls), the body in the static markup and hidden while closed. |
 | [`Button.tsx`](Button.tsx) | The Flowbite Pro button, the one place its class lists live: a variant (primary, alternative, icon, danger) and a size. |
 | [`ButtonGroup.client.tsx`](ButtonGroup.client.tsx) | The Flowbite Pro button group: one choice of several, the chosen one in the primary tone and pressed (aria-pressed). |
-| [`Card.tsx`](Card.tsx) | The Flowbite Pro card: a white (dark: gray-800) surface with the Pro padding scale, an optional title (text-xl bold) and subtitle. |
+| [`Card.tsx`](Card.tsx) | The Flowbite Pro card: a white (dark: gray-800) surface with the Pro padding scale, an optional title (text-xl bold; a link when it has an href) and subtitle. |
 | [`Icon.tsx`](Icon.tsx) | The site's icons: Heroicons (solid, 20 px) paths, as the Flowbite Pro admin dashboard uses them. |
 | [`Link.tsx`](Link.tsx) | The one text link of the site, in the Flowbite Pro link style: an entity page (data-entity="kind:id"), a page, an anchor or a URL. |
 | [`Stat.tsx`](Stat.tsx) | The Flowbite Pro KPI card: a large tabular number, its label, an optional note; a link when it leads to the page that explains the number. |

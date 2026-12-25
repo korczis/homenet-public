@@ -446,6 +446,24 @@ describe('glossary terms on entity pages', () => {
     ]);
   });
 
+  it('links a title and a fact label that name a collection to its catalogue, and nothing else', async () => {
+    const specs = [
+      { component: 'table', title: 'Links', headers: [], rows: [], empty: 'No links.' },
+      { component: 'badges', title: 'Services', items: ['x'], empty: '' },
+      { component: 'facts', title: 'Facts', rows: [['Watchdog', 'no'], ['DNS name', 'x']] },
+      { component: 'table', title: 'Roles', headers: ['A'], rows: [['a']], empty: '' },
+    ];
+    const linked = r.linkHeadings(specs);
+    expect(linked.map((s) => s.titleHref)).toEqual(['links.html', 'services.html', undefined, 'roles.html']);
+    expect(linked[2].rows).toEqual([['Watchdog', 'no', 'watchdogs.html'], ['DNS name', 'x']]);
+    const { Sections } = await import('../../components/sections/Sections.tsx');
+    const html = renderToStaticMarkup(h(Sections, { specs: linked }));
+    for (const [file, text] of [['links.html', 'Links'], ['services.html', 'Services'], ['watchdogs.html', 'Watchdog'], ['roles.html', 'Roles']]) {
+      expect(html).toMatch(new RegExp(`<a href="${file}"[^>]*>${text}</a>`));
+    }
+    expect(html).toContain('>DNS name</dt>');
+  });
+
   it('renders a term link with its definition and a dotted underline, in a fact and in the lead', async () => {
     const { Rich } = await import('../../components/sections/Rich.tsx');
     const { PageHeader } = await import('../../components/shell/PageHeader.tsx');

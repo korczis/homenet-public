@@ -60,7 +60,7 @@ export function Ecosystem({ site }: { site: Site }) {
       <Languages items={eco.totals.languages} />
       <Grid cols="md:grid-cols-2 xl:grid-cols-3">
         {repos.map((r) => (
-          <Card key={r.name} title={r.name} id={cardId(r.name)} className="transition-shadow">
+          <Card key={r.name} title={<A href={file(r.name)} entity={`repo:${r.name}`}>{r.name}</A>} id={cardId(r.name)} className="transition-shadow">
             <p className="mb-3 text-sm text-gray-500 dark:text-gray-400">{r.description || 'No description.'}</p>
             <div className="mb-3">
               {r.language ? <Badge tone="primary">{r.language}</Badge> : null}

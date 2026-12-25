@@ -1,13 +1,14 @@
 // The Flowbite Pro card: a white (dark: gray-800) surface with the Pro padding scale, an
-// optional title (text-xl bold) and subtitle. Every section of every page sits in one.
+// optional title (text-xl bold; a link when it has an href) and subtitle. Every section of every page sits in one.
 import type { ReactNode } from 'react';
+import { A } from './Link';
 
-export function Card({ title, subtitle, id, className = '', children }: {
-  title?: ReactNode; subtitle?: ReactNode; id?: string; className?: string; children: ReactNode;
+export function Card({ title, href, subtitle, id, className = '', children }: {
+  title?: ReactNode; href?: string; subtitle?: ReactNode; id?: string; className?: string; children: ReactNode;
 }) {
   return (
     <div id={id} className={`rounded-lg bg-white p-4 shadow-sm sm:p-6 xl:p-8 dark:bg-gray-800 ${className}`}>
-      {title ? <h3 className="mb-2 text-xl font-bold leading-none text-gray-900 dark:text-white">{title}</h3> : null}
+      {title ? <h3 className="mb-2 text-xl font-bold leading-none text-gray-900 dark:text-white">{href ? <A href={href}>{title}</A> : title}</h3> : null}
       {title && subtitle ? <p className="mb-4 text-base font-normal text-gray-500 dark:text-gray-400">{subtitle}</p> : null}
       {children}
     </div>

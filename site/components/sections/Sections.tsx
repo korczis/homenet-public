@@ -10,6 +10,7 @@ import { DataTable, type TableSpec } from './DataTable.client';
 import { Hops } from './Hops.client';
 import { Rich, type Inline } from './Rich';
 import { ButtonLink } from '../ui/Button';
+import { A } from '../ui/Link';
 import { Ego, Relations } from './Relations';
 
 /* eslint-disable @typescript-eslint/no-explicit-any */
@@ -17,13 +18,13 @@ export type Spec = { component: string; title?: string; [key: string]: any };
 
 const Empty = ({ text }: { text: string }) => <p className="text-sm text-gray-500 dark:text-gray-400" data-empty>{text}</p>;
 
-export function Facts({ title, rows }: { title: string; rows: [string, Inline][] }) {
+export function Facts({ title, rows }: { title: string; rows: [string, Inline, string?][] }) {
   return (
     <Card title={title}>
       <dl className="divide-y divide-gray-200 dark:divide-gray-700">
-        {rows.map(([k, v]) => (
+        {rows.map(([k, v, href]) => (
           <div key={k} className="py-3 sm:grid sm:grid-cols-3 sm:gap-4">
-            <dt className="text-sm font-medium text-gray-500 dark:text-gray-400">{k}</dt>
+            <dt className="text-sm font-medium text-gray-500 dark:text-gray-400">{href ? <A href={href}>{k}</A> : k}</dt>
             <dd className="mt-1 text-sm text-gray-900 sm:col-span-2 sm:mt-0 dark:text-white" data-fact={k}><Rich value={v} /></dd>
           </div>
         ))}
@@ -38,9 +39,9 @@ export function Stats({ items }: { items: { value: ReactNode; label: string; hre
   return said.length ? <Grid cols="sm:grid-cols-2 xl:grid-cols-4">{said.map((s) => <Stat key={s.label} value={s.value} label={s.label} href={s.href} />)}</Grid> : null;
 }
 
-export function Badges({ title, items, empty }: { title: string; items: Inline[]; empty: string }) {
+export function Badges({ title, titleHref, items, empty }: { title: string; titleHref?: string; items: Inline[]; empty: string }) {
   return (
-    <Card title={title}>
+    <Card title={title} href={titleHref}>
       {items.length ? (
         <div className="flex flex-wrap gap-2">
           {items.map((it, i) => <span key={i} className="inline-flex items-center rounded-md bg-gray-100 px-2.5 py-1 text-sm text-gray-900 dark:bg-gray-700 dark:text-white"><Rich value={it} /></span>)}
@@ -63,14 +64,14 @@ export function Actions({ title, items }: { title: string; items: { text: string
 }
 
 export function Table({ spec }: { spec: TableSpec }) {
-  if (!spec.rows.length) return <Card title={spec.title} subtitle={spec.subtitle}><Empty text={spec.empty} /></Card>;
+  if (!spec.rows.length) return <Card title={spec.title} href={spec.titleHref} subtitle={spec.subtitle}><Empty text={spec.empty} /></Card>;
   return <DataTable spec={spec} />;
 }
 
 const RENDER: Record<string, (s: Spec) => ReactNode> = {
   facts: (s) => <Facts title={s.title!} rows={s.rows} />,
   stats: (s) => <Stats items={s.items} />,
-  badges: (s) => <Badges title={s.title!} items={s.items} empty={s.empty} />,
+  badges: (s) => <Badges title={s.title!} titleHref={s.titleHref} items={s.items} empty={s.empty} />,
   actions: (s) => <Actions title={s.title!} items={s.items} />,
   table: (s) => <Table spec={s as unknown as TableSpec} />,
   ego: (s) => <Ego title={s.title!} label={s.label} nodes={s.nodes} edges={s.edges} />,

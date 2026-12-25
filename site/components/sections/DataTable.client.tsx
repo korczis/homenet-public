@@ -11,7 +11,7 @@ import { Table, Td, Tr } from '../ui/Table';
 import { Rich, type Inline } from './Rich';
 
 export interface TableSpec {
-  id?: string; title?: string; subtitle?: string; headers: string[]; rows: Inline[][];
+  id?: string; title?: string; titleHref?: string; subtitle?: string; headers: string[]; rows: Inline[][];
   empty: string; search?: boolean; sort?: boolean; rowAttrs?: Record<string, string>[];
 }
 
@@ -33,7 +33,7 @@ export function DataTable({ spec, keep, controls }: { spec: TableSpec; keep?: (i
   const hit = (i: number) => (!keep || keep(i)) && texts[i].join(' ').toLowerCase().includes(q);
   const shown = order.filter(hit).length;
   return (
-    <Card title={spec.title} subtitle={spec.subtitle}>
+    <Card title={spec.title} href={spec.titleHref} subtitle={spec.subtitle}>
       {controls ? <div className="mb-4 flex flex-wrap items-center justify-end gap-3">{controls}</div> : null}
       {spec.search ? (
         <div className="mb-4 flex flex-wrap items-center justify-between gap-3">

@@ -286,6 +286,17 @@ export function linkFacts(specs, glossary, self) {
     : s));
 }
 
+// A section's title or a fact's label that names a collection ("Links", "Watchdog") leads to its
+// catalogue. A plain one was one baseline entry per page, so every new machine stopped the deploy.
+const CATALOGUE = new Map(KINDS.flatMap((k) => [[k.plural, k.index], [k.label, k.index]]));
+export function linkHeadings(specs) {
+  return specs.map((s) => ({
+    ...s,
+    ...(CATALOGUE.has(s.title) && { titleHref: CATALOGUE.get(s.title) }),
+    ...(s.component === 'facts' && { rows: s.rows.map(([k, v]) => (CATALOGUE.has(k) ? [k, v, CATALOGUE.get(k)] : [k, v])) }),
+  }));
+}
+
 // The terms an entity's text uses, in glossary order (never the entity itself).
 export function termsIn(data, e) {
   return (data.glossary || []).filter((t) => !(e.kind === 'term' && e.id === t.id) && termPattern(t).test(said(e)));

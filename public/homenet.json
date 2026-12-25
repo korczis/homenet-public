@@ -806,6 +806,19 @@
     },
     {
       "agent": false,
+      "arch": "x86_64",
+      "attachment": "tailnet",
+      "dns_resolver": false,
+      "name": "laptop-3",
+      "nfs_clients": [],
+      "os": "macOS",
+      "pages": false,
+      "role": "workstation",
+      "services": [],
+      "tailnet": true
+    },
+    {
+      "agent": false,
       "arch": "",
       "attachment": "port",
       "dns_resolver": false,
@@ -943,6 +956,12 @@
       "from": "tailnet",
       "kind": "tailnet",
       "to": "ci-runner"
+    },
+    {
+      "cost": 2,
+      "from": "tailnet",
+      "kind": "tailnet",
+      "to": "laptop-3"
     },
     {
       "cost": 2,
@@ -2234,6 +2253,17 @@
         "to": "core"
       },
       {
+        "cost": "4",
+        "from": "laptop-3",
+        "hops": 2,
+        "path": [
+          "laptop-3",
+          "tailnet",
+          "core"
+        ],
+        "to": "core"
+      },
+      {
         "cost": "2",
         "from": "pi",
         "hops": 2,
@@ -2327,6 +2357,18 @@
         "path": [
           "ci-runner",
           "switch-ap",
+          "isp-gateway"
+        ],
+        "to": "isp-gateway"
+      },
+      {
+        "cost": "5",
+        "from": "laptop-3",
+        "hops": 3,
+        "path": [
+          "laptop-3",
+          "tailnet",
+          "desktop",
           "isp-gateway"
         ],
         "to": "isp-gateway"
@@ -2439,6 +2481,19 @@
         "from": "ci-runner",
         "hops": 2,
         "path": [
+          "ci-runner",
+          "switch-ap",
+          "nas"
+        ],
+        "to": "nas"
+      },
+      {
+        "cost": "6",
+        "from": "laptop-3",
+        "hops": 4,
+        "path": [
+          "laptop-3",
+          "tailnet",
           "ci-runner",
           "switch-ap",
           "nas"
