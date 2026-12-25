@@ -343,7 +343,7 @@ From consensus round 3: two independent language-model reviews of the public exp
 
 ## Ecosystem
 
-homenet is one of 463 public, active repositories of its owner (205 on GitHub, 416 on GitLab); 18 are supervised by Majordomus. The relations below are derived from each repository's own `.ai/manifest.yaml` plus a small hand-reviewed file, `public/relations.json`.
+homenet is one of 464 public, active repositories of its owner (206 on GitHub, 416 on GitLab); 18 are supervised by Majordomus. The relations below are derived from each repository's own `.ai/manifest.yaml` plus a small hand-reviewed file, `public/relations.json`.
 
 ![homenet among related repositories](docs/figures/ecosystem.svg)
 
