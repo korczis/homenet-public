@@ -1,7 +1,7 @@
 // The geometry of a drawn graph (src/lib/graph-view.mjs): the fit, an edge's middle, the edge a
 // click means, and bend points as Cytoscape segments.
 import { describe, expect, it } from 'vitest';
-import { distanceTo, faded, fitted, hitEdge, midOf, NARROW, ownOf, REACH, readableFrom, segments, variantOf } from '../../src/lib/graph-view.mjs';
+import { distanceTo, faded, fitted, hitEdge, MARGIN, midOf, NARROW, ownHeight, ownOf, REACH, readableFrom, segments, variantOf } from '../../src/lib/graph-view.mjs';
 
 const LIMITS = { least: 0.2, most: 1.25 };
 const NONE = { left: 0, right: 0, top: 0, bottom: 0 };
@@ -35,6 +35,27 @@ describe('the arrangement a box shows', () => {
     // a box too low for it, unless the box grows with its drawing
     expect([at(1104, 400), at(1104, 400, true)]).toEqual(['mid', 'wide']);
     expect(variantOf({ wide }, NARROW, 100)).toBe('wide');
+  });
+
+  it('makes a box as tall as the drawing its width shows, and as much lower as the drawing is smaller', () => {
+    const wide = { width: 1204, height: 640, shape: 'card' };
+    const mid = { width: 477, height: 426, shape: 'phone' };
+    // the CSS as a browser counts it, in a container of `w` px
+    const px = (css, w) => {
+      const js = css.replace(/100cqw/g, String(w)).replace(/px/g, '').replace(/calc\(/g, '(');
+      return Function('clamp', 'min', `return ${js}`)((lo, x, hi) => Math.max(lo, Math.min(x, hi)), Math.min);
+    };
+    const from = readableFrom(wide);
+    const box = (w) => px(ownHeight({ wide, mid }), w);
+    expect(box(from - 1)).toBe(426 + 36);
+    expect(box(2000)).toBe(640 + 36);
+    for (const w of [from, from + 40, 1276]) {
+      const room = box(w) - MARGIN.wide.top - MARGIN.wide.bottom;
+      const { zoom } = fitted({ all: { x: 0, y: 0, w: wide.width, h: wide.height } }, { width: w, height: box(w) }, MARGIN.wide, { least: 0, most: 1 });
+      expect(zoom).toBeCloseTo(Math.min(1, (w - 72) / wide.width), 3);
+      expect(room - wide.height * zoom).toBeLessThan(6);
+    }
+    expect(px(ownHeight({ wide: mid }), 600)).toBe(426 + 36);
   });
 });
 

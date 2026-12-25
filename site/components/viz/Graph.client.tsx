@@ -12,7 +12,7 @@
 // itself. The nodes and links stay readable as a list for a screen reader.
 import { useEffect, useMemo, useRef, useState, type ComponentType, type CSSProperties, type ReactNode } from 'react';
 import { around, folded } from '../../src/lib/graph-preset.mjs';
-import { readableFrom } from '../../src/lib/graph-view.mjs';
+import { ownHeight } from '../../src/lib/graph-view.mjs';
 import { Button, ButtonLink } from '../ui/Button';
 import { Select } from './Controls';
 import { Frame } from './Frame.client';
@@ -102,11 +102,6 @@ const PHONE_BOX = '@max-[42.5rem]:h-auto @max-[42.5rem]:max-h-none @max-[42.5rem
 // one), so nothing on the page moves when the graph is drawn.
 const OWN = 'h-auto';
 const OWN_ROWS = 'h-(--graph-own) min-h-36 flex-none [.viz-max_&]:h-auto [.viz-max_&]:flex-1';
-const ROOM = 36;
-const ownHeight = ({ wide, mid }: { wide: Arrangement; mid?: Arrangement }) => {
-  const [w, m] = [wide, mid ?? wide].map((a) => `${Math.ceil(a.height) + ROOM}px`);
-  return `max(${w}, min(${m}, (${readableFrom(wide)}px - 100cqw) * 9999))`;
-};
 
 // How far from the viewport a graph starts to load, so it is drawn by the time it is seen.
 const NEAR = '400px 0px';

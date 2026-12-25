@@ -136,7 +136,7 @@ export function Lab({ spec, label, files, linkFiles, hosts, links, resolvers, ki
   const host = hosts.find((h) => h.name === view.node);
   return (
     <>
-      <Graph id="topology" title="Topology" label={label} height="h-[26rem] sm:h-[34rem]" controls={controls}
+      <Graph id="topology" title="Topology" label={label} own controls={controls}
         spec={spec} layout={ARRANGEMENT[view.layout]} marks={marks} on={on} />
       <p id="tool-hint" className="-mt-2 text-sm text-gray-500 dark:text-gray-400">{HINT[view.tool]} Ctrl + wheel zooms; the maximize button fills the screen and Escape restores it.</p>
       <div className={`grid grid-cols-1 gap-4 ${routes.length ? 'lg:grid-cols-2' : ''}`}>

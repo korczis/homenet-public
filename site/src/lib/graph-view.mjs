@@ -89,6 +89,18 @@ export const MARGIN = {
 export const NAME_PX = { card: 14, compact: 14, phone: 13 };
 // the narrowest box in which a wide arrangement's names are readable
 export const readableFrom = ({ width, shape }) => Math.ceil((width * READ) / NAME_PX[shape]) + MARGIN.wide.left + MARGIN.wide.right;
+// The height of a box as tall as its drawing, for CSS to decide in a container of any width: the wide
+// arrangement's from the width its names are readable at, the middle one's below it. A drawing wider
+// than its box is shown smaller, and its box is as much lower.
+const ROOM = 36;
+/** @type {(at: { wide: any, mid?: any }) => string} */
+export function ownHeight({ wide, mid }) {
+  const sides = MARGIN.wide.left + MARGIN.wide.right;
+  const tall = (a) => `min(${Math.ceil(a.height)}px, (100cqw - ${sides}px) * ${(a.height / a.width).toFixed(4)}) + ${ROOM}px`;
+  if (!mid) return `calc(${tall(wide)})`;
+  const from = readableFrom(wide) - 0.5;
+  return `calc(clamp(0px, (100cqw - ${from}px) * 9999, ${tall(wide)}) + clamp(0px, (${from}px - 100cqw) * 9999, ${tall(mid)}))`;
+}
 /** @type {(at: { wide: any, mid?: any }, width: number, height: number, rows?: boolean) => 'wide' | 'mid' | 'narrow'} */
 export function variantOf({ wide, mid }, width, height, rows = false) {
   if (width < NARROW) return 'narrow';
