@@ -156,11 +156,22 @@ test.describe('the walk', () => {
 
 test.describe('the exported head', () => {
   test('every entity page, as served, carries its canonical address, OpenGraph and JSON-LD', async ({ request }) => {
+    // Fetch in bounded-parallel batches: against production (the Verify production job) there are
+    // hundreds of pages, and one request at a time overran the 45 s test timeout and tore the
+    // request context down mid-flight. A small pool keeps every page within the budget without
+    // flooding the server.
+    const files = [...index.values()].map((e) => e.file);
     const problems = [];
-    for (const e of index.values()) {
-      const res = await request.get(e.file);
-      expect(res.ok(), e.file).toBe(true);
-      problems.push(...headProblems(await res.text(), e.file));
+    const POOL = 20;
+    for (let i = 0; i < files.length; i += POOL) {
+      const batch = await Promise.all(files.slice(i, i + POOL).map(async (file) => {
+        const res = await request.get(file);
+        return { file, ok: res.ok(), text: res.ok() ? await res.text() : '' };
+      }));
+      for (const r of batch) {
+        expect(r.ok, r.file).toBe(true);
+        problems.push(...headProblems(r.text, r.file));
+      }
     }
     expect(problems).toEqual([]);
   });
