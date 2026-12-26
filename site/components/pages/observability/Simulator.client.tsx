@@ -12,6 +12,7 @@ import { reducedMotion } from '../../viz/layer.client';
 import { getState, setState } from '../../viz/url-state.client';
 import { HOLDS, TIMING, clock, timeline, type Kind, type Pipeline } from './timeline';
 import { Button } from '../../ui/Button';
+import { Bi } from '../../ui/Bi';
 
 const DEFAULTS = { break: '', part: '', hold: String(TIMING.hold), at: '' };
 type State = typeof DEFAULTS;
@@ -113,7 +114,9 @@ export function Simulator({ p, spec, options }: { p: Pipeline; spec: GraphSpec; 
               <p className="mb-1">Goes silent: {tl.silent.filter((id) => !tl.down.includes(id)).map((id) => p.nodes.find((n) => n.id === id)!.label).join(', ') || 'nothing else'}.</p>
               <p>Who finds out: <b>{tl.notifiedBy}</b>{tl.pagedAt === null ? '' : `, ${clock(tl.pagedAt)} after the break`}.</p>
             </>
-          ) : 'Nothing is broken: every number flows in, and an alert would reach the phone through the alert pipeline. Pick a part to break, or click one to read what it does.'}
+          ) : <Bi muted={false}
+            cs="Nic není rozbité: každé číslo přitéká a alert by se dostal na telefon přes alertovací pipeline. Vyber část k rozbití, nebo na ni klikni a přečti si, co dělá."
+            en="Nothing is broken: every number flows in, and an alert would reach the phone through the alert pipeline. Pick a part to break, or click one to read what it does." />}
         </div>
         <div id="pipeline-panel" hidden={!part} aria-live="polite" className="rounded-lg bg-white p-4 shadow-sm sm:p-6 dark:bg-gray-800">
           {part ? (
@@ -152,7 +155,7 @@ export function Simulator({ p, spec, options }: { p: Pipeline; spec: GraphSpec; 
                 ))}
               </ol>
             </>
-          ) : <p className="text-sm text-gray-500 dark:text-gray-400">Break a part to see, second by second, what goes silent and when who gets paged.</p>}
+          ) : <p className="text-sm text-gray-500 dark:text-gray-400"><Bi cs="Rozbij část a sleduj vteřinu po vteřině, co ztichne a kdy koho vzbudí." en="Break a part to see, second by second, what goes silent and when who gets paged." /></p>}
         </div>
       </div>
     </div>

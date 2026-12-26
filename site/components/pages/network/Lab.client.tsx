@@ -8,6 +8,7 @@
 import { useEffect, useMemo, useState, type ReactNode } from 'react';
 import { shortestPath } from '../../../src/lib/model.mjs';
 import { ButtonGroup } from '../../ui/ButtonGroup.client';
+import { Bi } from '../../ui/Bi';
 import { Checkbox, Select } from '../../viz/Controls';
 import { Graph, type GraphSpec, type Marks } from '../../viz/Graph.client';
 import { getState, setState } from '../../viz/url-state.client';
@@ -29,6 +30,11 @@ const HINT: Record<string, string> = {
   inspect: 'Click a node to open its panel; click the background to close it.',
   stop: 'Click a node to stop it, and again to start it.',
   cut: 'Click a link to cut it, and again to restore it.',
+};
+const HINT_CS: Record<string, string> = {
+  inspect: 'Klikni na uzel a otevři jeho panel; klikni do pozadí a zavři ho.',
+  stop: 'Klikni na uzel a zastav ho, a znovu a spusť ho.',
+  cut: 'Klikni na spoj a přeruš ho, a znovu a obnov ho.',
 };
 const uniq = (xs: string[]) => [...new Set(xs)].sort();
 
@@ -138,7 +144,10 @@ export function Lab({ spec, label, files, linkFiles, hosts, links, resolvers, ki
     <>
       <Graph id="topology" title="Topology" label={label} own controls={controls}
         spec={spec} layout={ARRANGEMENT[view.layout]} marks={marks} on={on} />
-      <p id="tool-hint" className="-mt-2 text-sm text-gray-500 dark:text-gray-400">{HINT[view.tool]} Ctrl + wheel zooms; the maximize button fills the screen and Escape restores it.</p>
+      <p id="tool-hint" className="-mt-2 text-sm text-gray-500 dark:text-gray-400"><Bi
+        cs={<>{HINT_CS[view.tool]} Ctrl + kolečko přibližuje; tlačítko maximalizace vyplní obrazovku a Escape ji obnoví.</>}
+        en={<>{HINT[view.tool]} Ctrl + wheel zooms; the maximize button fills the screen and Escape restores it.</>}
+      /></p>
       <div className={`grid grid-cols-1 gap-4 ${routes.length ? 'lg:grid-cols-2' : ''}`}>
         <NodePanel name={view.node} host={host} links={links} files={files} stopped={view.stop} cut={view.cut}
           onNode={(id) => update({ node: id, from: '' })}

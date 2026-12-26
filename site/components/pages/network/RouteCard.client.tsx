@@ -6,6 +6,7 @@ import { plural } from '../../../src/lib/model.mjs';
 import { Select } from '../../viz/Controls';
 import { Card } from '../../ui/Card';
 import { Note } from '../../ui/Tone';
+import { Bi } from '../../ui/Bi';
 
 export type AlgoRoute = { from: string; to: string; path: string[]; cost: number; hops: number };
 export type RouteResult = {
@@ -14,8 +15,8 @@ export type RouteResult = {
 };
 
 function Result({ r, version, algoglyph }: { r: RouteResult; version: string | null; algoglyph: string }) {
-  if (!r.from) return <div data-route-state="none"><Note>No path chosen. Pick a machine above; a click on the graph inspects a node instead.</Note></div>;
-  if (!r.algo) return <div data-route-state="missing"><Note tone="yellow">algoglyph computed no path from {r.from} to {r.to}.</Note></div>;
+  if (!r.from) return <div data-route-state="none"><Note><Bi muted={false} cs="Žádná cesta nevybrána. Vyber stroj výše; klik na graf místo toho prozkoumá uzel." en="No path chosen. Pick a machine above; a click on the graph inspects a node instead." /></Note></div>;
+  if (!r.algo) return <div data-route-state="missing"><Note tone="yellow"><Bi muted={false} cs={<>algoglyph nenašel žádnou cestu z {r.from} do {r.to}.</>} en={<>algoglyph computed no path from {r.from} to {r.to}.</>} /></Note></div>;
   const { algo } = r;
   return (
     <div data-route-state="shown" data-route-path={algo.path.join(' ')}>

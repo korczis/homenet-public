@@ -1,26 +1,4 @@
 {
   "description": "The pages whose main content is still one language only, as file names, that the bilingual gate still tolerates. Only shrinks: rewrite with node scripts/bilingual-gate.mjs --write-baseline, never by hand.",
-  "entries": [
-    "compare.html",
-    "decisions.html",
-    "docs.html",
-    "ecosystem.html",
-    "index.html",
-    "network.html",
-    "observability.html",
-    "repo-algoglyph.html",
-    "repo-homenet.html",
-    "repo-kompendium-epistemicke-anihilace.html",
-    "repo-korczis-github-io.html",
-    "repo-korczis.html",
-    "repo-majordomus-reel.html",
-    "repo-oscilla.html",
-    "repo-prismatic-majordomus.html",
-    "repo-prismatic-site.html",
-    "repo-sig.html",
-    "repo-waveglass.html",
-    "round-1.html",
-    "rule-project-hashistack-proven-end-to-end.html",
-    "tooling.html"
-  ]
+  "entries": []
 }

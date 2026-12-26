@@ -117,7 +117,7 @@ test.describe('an unknown address at any depth', () => {
     const res = await page.goto('a/b/c');
     expect(res.status()).toBe(404);
     await ready(page);
-    await expect(page.locator('h1')).toHaveText('Not found');
+    await expect(page.locator('h1')).toHaveText('Nenalezeno / Not found');
     expect(await page.evaluate(() => document.baseURI)).toBe(baseURL);
     expect(new URL(baseURL).pathname).toBe(`${BASE_PATH}/`);
     // the shell is styled (its CSS and chunks loaded) and its links point under the base

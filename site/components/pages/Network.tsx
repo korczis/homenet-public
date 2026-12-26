@@ -65,14 +65,18 @@ export function Network({ site }: { site: Site }) {
         routes={g.routes} version={g.version} algoglyph={ALGOGLYPH_URL} intro={intro}
       />
       <Sections specs={[{
-        component: 'table', id: 'single-points', title: 'What a single loss cuts off',
-        subtitle: 'Each node stopped alone and each link cut alone, computed with the same Dijkstra over the link costs. Listed are the losses that leave a running machine without the internet or without a DNS resolver; "try it" opens the scenario in the what-if lab above.',
+        component: 'table', id: 'single-points', title: 'Co odřízne jediná ztráta / What a single loss cuts off',
+        subtitle: {
+          cs: 'Každý uzel zastavený zvlášť a každý spoj přerušený zvlášť, spočítané týmž algoritmem Dijkstra nad náklady spojů. Vypsány jsou ztráty, které nechají běžící stroj bez internetu nebo bez DNS resolveru; „vyzkoušej" otevře scénář v laboratoři co-kdyby výše.',
+          en: 'Each node stopped alone and each link cut alone, computed with the same Dijkstra over the link costs. Listed are the losses that leave a running machine without the internet or without a DNS resolver; "try it" opens the scenario in the what-if lab above.',
+        },
         headers: ['Lose', 'Machines without the internet', 'Machines without DNS', 'Scenario'], rows: lossRows,
         empty: 'No single machine or link cuts anyone off: every machine has a second way to the internet and to a resolver.',
       }]} />
       <Card title="How to read it">
         <ul className="space-y-1 text-gray-500 dark:text-gray-400">
-          {kinds.map((k) => <li key={k.kind}><Rich value={linkTo(index, 'kind', k.kind)} />: {k.text}, routing cost {k.cost}, {plural(k.links, 'link')}</li>)}
+          {/* The link-kind name and its description are topology data; set each line aside. */}
+          {kinds.map((k) => <li key={k.kind}><span data-lang-aside><Rich value={linkTo(index, 'kind', k.kind)} />: {k.text}, routing cost {k.cost}, {plural(k.links, 'link')}</span></li>)}
           <li><Bi
             cs={<>Zelená tečka značí stroj na tailnetu. Strom běží od internetu doprava; tailnet a stroje, které se domů dostanou jen přes něj, stojí pod ním. Prstence dávají internet doprostřed; fyzikální rozvržení nechává spoje táhnout a stroje se odpuzovat.</>}
             en={<>A green dot marks a machine on the tailnet. The tree runs from the internet to the right; the tailnet and the machines that reach home only through it stand under it. The rings put the internet in the middle; the physics layout lets the links pull and the machines push apart.</>}

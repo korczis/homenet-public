@@ -5,6 +5,7 @@ import { Fragment } from 'react';
 import { Select } from '../../viz/Controls';
 import { Card, P } from '../../ui/Card';
 import { Stat } from '../../ui/Stat';
+import { Bi, BiInline, bit } from '../../ui/Bi';
 import { Badge, Note } from '../../ui/Tone';
 import { linkId, type Impact, type Link, type Removed, type Route, type Row } from '../../sections/what-if';
 import { A } from '../../ui/Link';
@@ -41,31 +42,39 @@ export function WhatIf({ impact, removed, names, links, files, linkFiles, onStop
   const active = removed.cut.length + removed.stop.length > 0;
   const label = (id: string) => id.replace('--', ' ↔ ');
   return (
-    <Card id="whatif" title="What if: stop a node, cut a link"
-      subtitle="Take something away and see who loses the internet or DNS, and the new shortest paths. Everything is computed here in the browser from the data, with the same link costs and Dijkstra as the paths above.">
+    <Card id="whatif" title="Co kdyby: zastav uzel, přeruš spoj / What if: stop a node, cut a link"
+      subtitle={<Bi
+        cs="Něco odeber a uvidíš, kdo ztratí internet nebo DNS, a nové nejkratší cesty. Vše se počítá zde v prohlížeči z dat, týmiž náklady spojů a algoritmem Dijkstra jako cesty výše."
+        en="Take something away and see who loses the internet or DNS, and the new shortest paths. Everything is computed here in the browser from the data, with the same link costs and Dijkstra as the paths above." />}>
       <div className="mb-4 flex flex-wrap items-center gap-3">
         <Select id="whatif-stop" label="Stop" value="" onChange={onStop}
           options={[['', 'choose a node'], ...names.filter((n) => !removed.stop.includes(n))]} />
         <Select id="whatif-cut" label="Cut" value="" onChange={onCut}
           options={[['', 'choose a link'], ...links.map(linkId).filter((id) => !removed.cut.includes(id)).map((id): [string, string] => [id, label(id)])]} />
-        <Button id="whatif-reset" disabled={!active} onClick={onReset}>Restore everything</Button>
+        <Button id="whatif-reset" disabled={!active} onClick={onReset}><BiInline cs="Obnov vše" en="Restore everything" /></Button>
       </div>
       {active ? (
         <>
           <div className="mb-4 flex flex-wrap gap-2" aria-label="Taken away">
-            {removed.stop.map((n) => <Button key={n} variant="danger" size="xs" data-restore={`stop:${n}`} onClick={() => onStop(n)} title="Start it again">stopped {n} ×</Button>)}
-            {removed.cut.map((id) => <Button key={id} variant="danger" size="xs" data-restore={`cut:${id}`} onClick={() => onCut(id)} title="Restore the link">cut {label(id)} ×</Button>)}
+            {removed.stop.map((n) => <Button key={n} variant="danger" size="xs" data-restore={`stop:${n}`} onClick={() => onStop(n)} title="Start it again"><BiInline cs="zastaveno" en="stopped" /> {n} ×</Button>)}
+            {removed.cut.map((id) => <Button key={id} variant="danger" size="xs" data-restore={`cut:${id}`} onClick={() => onCut(id)} title="Restore the link"><BiInline cs="přerušeno" en="cut" /> {label(id)} ×</Button>)}
           </div>
           <div className="mb-4 grid grid-cols-1 gap-4 sm:grid-cols-3">
-            <Stat value={<span data-whatif-count="internet">{impact.lostInternet.length}</span>} label="lose the internet" note={impact.lostInternet.join(', ') || 'nobody'} />
-            <Stat value={<span data-whatif-count="dns">{impact.lostDns.length}</span>} label="lose DNS" note={impact.lostDns.join(', ') || 'nobody'} />
-            <Stat value={<span data-whatif-count="rerouted">{impact.rerouted.length}</span>} label="take a new path" note={impact.rerouted.join(', ') || 'nobody'} />
+            <Stat value={<span data-whatif-count="internet">{impact.lostInternet.length}</span>} label={bit('ztratí internet', 'lose the internet')} note={<span data-lang-aside>{impact.lostInternet.join(', ') || 'nobody'}</span>} />
+            <Stat value={<span data-whatif-count="dns">{impact.lostDns.length}</span>} label={bit('ztratí DNS', 'lose DNS')} note={<span data-lang-aside>{impact.lostDns.join(', ') || 'nobody'}</span>} />
+            <Stat value={<span data-whatif-count="rerouted">{impact.rerouted.length}</span>} label={bit('vezme novou cestu', 'take a new path')} note={<span data-lang-aside>{impact.rerouted.join(', ') || 'nobody'}</span>} />
           </div>
         </>
       ) : (
-        <div className="mb-4"><Note>Nothing is taken away. Choose a node to stop or a link to cut above, use <b>Stop a node</b> or <b>Cut a link</b> in the graph&apos;s toolbar and click, or open a scenario from <A href="#single-points">what a single loss cuts off</A>. The table shows every machine&apos;s path as it is now.</Note></div>
+        <div className="mb-4"><Note><Bi muted={false}
+          cs={<>Nic není odebráno. Vyber uzel k zastavení nebo spoj k přerušení výše, použij <b>Stop a node</b> nebo <b>Cut a link</b> v nástrojové liště grafu a klikni, nebo otevři scénář z <A href="#single-points">toho, co odřízne jediná ztráta</A>. Tabulka ukazuje cestu každého stroje tak, jak je teď.</>}
+          en={<>Nothing is taken away. Choose a node to stop or a link to cut above, use <b>Stop a node</b> or <b>Cut a link</b> in the graph&apos;s toolbar and click, or open a scenario from <A href="#single-points">what a single loss cuts off</A>. The table shows every machine&apos;s path as it is now.</>}
+        /></Note></div>
       )}
-      <P>Each machine&apos;s cheapest way to the internet and to the nearest running DNS resolver{active ? ', after the what-if, with the path before it when it changed' : ''}.</P>
+      <P><Bi
+        cs={<>Nejlevnější cesta každého stroje k internetu a k nejbližšímu běžícímu DNS resolveru{active ? ', po scénáři co-kdyby, s cestou před ním, pokud se změnila' : ''}.</>}
+        en={<>Each machine&apos;s cheapest way to the internet and to the nearest running DNS resolver{active ? ', after the what-if, with the path before it when it changed' : ''}.</>}
+      /></P>
       <Table id="whatif-table" head={['Machine', 'To the internet', 'To DNS', 'Status']}>
             {impact.rows.map((r) => (
               <Tr key={r.name} data-machine={r.name} data-status={status(r)}>
@@ -83,7 +92,15 @@ export function WhatIf({ impact, removed, names, links, files, linkFiles, onStop
             ))}
       </Table>
       <p className="mt-4 text-sm text-gray-500 dark:text-gray-400">
-        A machine on the tailnet only is judged by its way home: the tailnet meets the home network at its subnet routers. Each cut link has its own page: {removed.cut.length ? removed.cut.map((id, i) => <Fragment key={id}>{i ? ', ' : ''}<A href={linkFiles[id]}>{label(id)}</A></Fragment>) : 'none is cut'}.
+        <Bi
+          cs={<>Stroj jen na tailnetu je posuzován podle své cesty domů: tailnet se potkává s domácí sítí na svých subnet routerech. Každý přerušený spoj má vlastní stránku: </>}
+          en={<>A machine on the tailnet only is judged by its way home: the tailnet meets the home network at its subnet routers. Each cut link has its own page: </>}
+        />
+        {/* The cut-link anchors are data (one navigable link per cut link): render them once, set
+            aside, never one copy per language, or each link would appear twice on the page. */}
+        {removed.cut.length
+          ? <span data-lang-aside>{removed.cut.map((id, i) => <Fragment key={id}>{i ? ', ' : ''}<A href={linkFiles[id]}>{label(id)}</A></Fragment>)}.</span>
+          : <Bi cs="žádný spoj není přerušen." en="none is cut." />}
       </p>
     </Card>
   );

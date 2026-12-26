@@ -315,13 +315,18 @@ describe('glossary terms, rules and recipes: their own pages and every relation 
     expect(section(compose('rule', base.id), 'What it builds on, and what builds on it').rows.some((row) => row[1] === 'needed by')).toBe(true);
     const from = (src) => section(compose('rule', data.rules.find((x) => x.source === src).id), 'The rule').rows[2][1];
     expect([from('project'), from('fleet'), from('majordomus')].map(r.plain)).toEqual(['this repository', "the owner's fleet pack", "Majordomus's own rules"]);
-    expect(from('fleet').entity).toBe('facet:rule-source/fleet');
-    expect(section(compose('rule', 'project.measured-not-remembered'), 'Recipes it names').items.map(r.plain)).toContain('just verify');
+    // Class, From and Status are rule data set aside ({ aside }) so the page is judged on its
+    // bilingual chrome; the facet link and its tone live under .aside.
+    expect(from('fleet').aside.entity).toBe('facet:rule-source/fleet');
+    const named = section(compose('rule', 'project.measured-not-remembered'), 'Recipes it names');
+    expect(named.items.map(r.plain)).toContain('just verify');
+    // The recipe links are data, set aside so the page is judged on its bilingual chrome.
+    expect(named.items.every((x) => 'aside' in x)).toBe(true);
     const bare = { ...data, rules: [{ id: 'x.y', title: '', description: '', statement: '', class: 'advisory', status: 'active', source: 'project', tags: [], depends_on: [] }] };
     const bi = r.entities(bare, eco);
     const bs = r.COMPOSE.rule(bi.get('rule:x.y'), bare, bi, eco);
     expect(bi.get('rule:x.y').title).toBe('x.y');
-    expect(section(bs, 'The rule').rows[1][1].tone).toBe('gray');
+    expect(section(bs, 'The rule').rows[1][1].aside.tone).toBe('gray');
     expect(text(bs)).toContain('It stands alone');
     expect(text(bs)).toContain('It names no recipe.');
   });
@@ -745,7 +750,10 @@ describe('detailed pages for decisions, alert rules, probes, recipes, repositori
     for (const [i] of data.consensus.entries()) {
       const id = String(i + 1);
       const specs = page('round', id);
-      expect(section(specs, 'Tools it raised').items.map(r.plain), id).toEqual(data.positioning.market.filter((t) => raisedIn(t) === `round:${id}`).map((t) => t.tool));
+      const raised = section(specs, 'Tools it raised');
+      expect(raised.items.map(r.plain), id).toEqual(data.positioning.market.filter((t) => raisedIn(t) === `round:${id}`).map((t) => t.tool));
+      // The tool links are data, set aside so the page is judged on its bilingual chrome.
+      expect(raised.items.every((x) => 'aside' in x), id).toBe(true);
       expect(section(specs, 'Every decision of the project').items.length).toBe(data.adrs.length);
       expect(specs.some((s) => /reviewed/i.test(s.title || '')), id).toBe(false);
     }
@@ -817,8 +825,13 @@ describe('detailed pages for decisions, alert rules, probes, recipes, repositori
     const mentions = section(specs, 'Mentioned in').rows;
     expect(mentions.length).toBeGreaterThan(0);
     expect(mentions.every((row) => !row[0].entity.startsWith('facet:') && row[0].entity !== 'repo:homenet')).toBe(true);
-    const lang = section(specs, 'Other repositories in JavaScript').items.map(r.plain);
+    const langSec = section(specs, 'Other repositories in JavaScript');
+    const lang = langSec.items.map(r.plain);
     expect(lang).toEqual(eco.repos.filter((x) => x.language === 'JavaScript' && x.name !== 'homenet').map((x) => x.name));
+    // Facets and the repositories beside it are data, set aside so the page is judged on its chrome.
+    expect(langSec.items.every((x) => 'aside' in x)).toBe(true);
+    const repoFacts = section(specs, 'Facts').rows;
+    for (const f of ['Host', 'Language', 'Source', 'Site']) expect(repoFacts.find(([k]) => en(k) === f)[1], f).toHaveProperty('aside');
     const shared = page('repo', 'algoglyph');
     for (const row of section(shared, 'Repositories that share a topic').rows) {
       expect(index.get(row[0].entity).repo.topics.some((t) => eco.repos.find((x) => x.name === 'algoglyph').topics.includes(t))).toBe(true);

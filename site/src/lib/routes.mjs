@@ -472,6 +472,9 @@ export function plain(node) {
   if (node === null || node === undefined) return '';
   if (Array.isArray(node)) return node.map(plain).join('');
   if (typeof node !== 'object') return String(node);
+  // A set-aside value ({ aside }) renders its inner node (components/sections/Rich.tsx), so its
+  // reader-visible text is that node's: mirror it here, or sorting and width would read 'undefined'.
+  if ('aside' in node) return plain(node.aside);
   return String(node.text ?? node.code ?? node.b ?? node.badge);
 }
 
@@ -940,9 +943,9 @@ export const COMPOSE = {
       { component: 'facts', title: bit('Fakta', 'Facts'), rows: [[bl('Datum', 'Date'), e.round.date], [bl('Rozhodnutí', 'Resolutions'), String(e.round.resolutions)], [bl('Hlasy', 'Voices'), String(e.round.voices.length)]] },
       { component: 'table', title: bit('Hlasy', 'Voices'), headers: ['Voice', 'Verdicts'], rows: e.round.voices.map((v) => [v.kind, v.verdicts]), empty: bl('Žádné.', 'None.') },
       { component: 'table', title: bit('Co bylo dohodnuto a uděláno', 'What was agreed and done'), headers: ['#', 'Point', 'Status', 'Resolution'], rows: res.map((r) => [r.id, r.point, r.status, r.resolution]), empty: bl('Pro toto kolo nebyla publikována žádná rozhodnutí.', 'No resolutions published for this round.') },
-      { component: 'badges', title: bit('Nástroje, které vyzdvihlo', 'Tools it raised'), items: tools.map(entityLink), empty: bl('Pro toto kolo není zaznamenán žádný srovnávaný nástroj.', 'No compared tool is recorded for this round.') },
+      { component: 'badges', title: bit('Nástroje, které vyzdvihlo', 'Tools it raised'), items: tools.map((x) => ({ aside: entityLink(x) })), empty: bl('Pro toto kolo není zaznamenán žádný srovnávaný nástroj.', 'No compared tool is recorded for this round.') },
       // Every decision, not the reviewed ones: the data does not say which round reviewed which.
-      { component: 'badges', title: bit('Každé rozhodnutí projektu', 'Every decision of the project'), items: (data.adrs || []).map((a) => L(index, 'adr', a.id, `ADR ${a.id}`)), empty: bl('Žádné.', 'None.') },
+      { component: 'badges', title: bit('Každé rozhodnutí projektu', 'Every decision of the project'), items: (data.adrs || []).map((a) => ({ aside: L(index, 'adr', a.id, `ADR ${a.id}`) })), empty: bl('Žádné.', 'None.') },
     ];
   },
   tool(e, data, index) {
@@ -1087,16 +1090,18 @@ export const COMPOSE = {
     const recipes = recipesIn(data, `${ru.statement} ${ru.description}`).map((n) => index.get(key('recipe', n)));
     const cited = citedBy(data, index, key('rule', ru.id));
     return [
+      // The class, source and status are rule data (English labels and codes); set them aside with
+      // the verbatim statement and rationale, so the page is judged on its bilingual chrome.
       { component: 'facts', title: bit('Pravidlo', 'The rule'), rows: [
-        ['Id', { code: ru.id }], [bl('Třída', 'Class'), ruleClass(index, ru.class)],
-        [bl('Odkud', 'From'), facetLink(index, 'rule-source', ru.source, ru.source === 'project' ? 'this repository' : ru.source === 'fleet' ? "the owner's fleet pack" : "Majordomus's own rules")],
-        [bl('Stav', 'Status'), ru.status], [bl('Co vyžaduje', 'What it requires'), { aside: ru.statement || '—' }], [bl('Proč', 'Why'), { aside: ru.description || '—' }],
+        ['Id', { code: ru.id }], [bl('Třída', 'Class'), { aside: ruleClass(index, ru.class) }],
+        [bl('Odkud', 'From'), { aside: facetLink(index, 'rule-source', ru.source, ru.source === 'project' ? 'this repository' : ru.source === 'fleet' ? "the owner's fleet pack" : "Majordomus's own rules") }],
+        [bl('Stav', 'Status'), { aside: ru.status }], [bl('Co vyžaduje', 'What it requires'), { aside: ru.statement || '—' }], [bl('Proč', 'Why'), { aside: ru.description || '—' }],
       ] },
       relEgo(e, [...on.map((x) => rel(x, 'builds on')), ...by.map((x) => rel(x, 'needed by')), ...recipes.map((x) => rel(x, 'runs')), ...terms.map((x) => rel(x, 'uses'))], bit('Vztahy', 'Relations')),
       { component: 'table', title: bit('Na čem staví a co staví na něm', 'What it builds on, and what builds on it'), headers: ['Rule', 'Relation', 'Class'], rows: [...on.map((x) => [entityLink(x), 'builds on', ruleClass(index, x.rule.class)]), ...by.map((x) => [entityLink(x), 'needed by', ruleClass(index, x.rule.class)])], empty: bl('Stojí samostatně: nestaví na žádném pravidle a žádné nestaví na něm.', 'It stands alone: no rule it builds on, none that builds on it.') },
-      { component: 'badges', title: bit('Recepty, které jmenuje', 'Recipes it names'), items: recipes.map(entityLink), empty: bl('Nejmenuje žádný recept.', 'It names no recipe.') },
-      { component: 'badges', title: bit('Termíny, které používá', 'Terms it uses'), items: [...new Set([...terms, ...cited])].map(entityLink), empty: bl('Žádný termín slovníku.', 'No glossary term.') },
-      { component: 'badges', title: bit('Štítky', 'Tags'), items: ru.tags.map((t) => facetLink(index, 'rule-tag', t)), empty: bl('Bez štítků.', 'No tags.') },
+      { component: 'badges', title: bit('Recepty, které jmenuje', 'Recipes it names'), items: recipes.map((x) => ({ aside: entityLink(x) })), empty: bl('Nejmenuje žádný recept.', 'It names no recipe.') },
+      { component: 'badges', title: bit('Termíny, které používá', 'Terms it uses'), items: [...new Set([...terms, ...cited])].map((x) => ({ aside: entityLink(x) })), empty: bl('Žádný termín slovníku.', 'No glossary term.') },
+      { component: 'badges', title: bit('Štítky', 'Tags'), items: ru.tags.map((t) => ({ aside: facetLink(index, 'rule-tag', t) })), empty: bl('Bez štítků.', 'No tags.') },
       { component: 'actions', title: bit('V kontextu', 'See it in context'), items: [{ text: bl('Každé pravidlo jako graf', 'Every rule, as a graph'), href: KIND.rule.index }, { text: bl('Jak nástroje zapadají', 'How the tools fit'), href: pageHref('tooling') }] },
     ];
   },
@@ -1196,16 +1201,18 @@ export const COMPOSE = {
         { value: sharing.length, label: 'repositories share a topic' },
         { value: mentions.length, label: mentions.length === 1 ? 'page mentions it' : 'pages mention it' },
       ] },
-      { component: 'facts', title: bit('Fakta', 'Facts'), rows: [[bl('Hostitel', 'Host'), facetLink(index, 'forge', r.host)], [bl('Jazyk', 'Language'), facetLink(index, 'language', r.language)], [bl('Pod dohledem Majordoma', 'Supervised by Majordomus'), yn(r.supervised)], [bl('Zdroj', 'Source'), { link: r.url, text: r.url.replace('https://', '') }], [bl('Web', 'Site'), r.pages ? { link: r.pages, text: r.pages.replace('https://', '') } : '—']] },
+      // The host, language and URLs are repository data (names and addresses), English on purpose;
+      // set the values aside so the page is judged on its bilingual chrome, like the facet pages.
+      { component: 'facts', title: bit('Fakta', 'Facts'), rows: [[bl('Hostitel', 'Host'), { aside: facetLink(index, 'forge', r.host) }], [bl('Jazyk', 'Language'), { aside: facetLink(index, 'language', r.language) }], [bl('Pod dohledem Majordoma', 'Supervised by Majordomus'), yn(r.supervised)], [bl('Zdroj', 'Source'), { aside: { link: r.url, text: r.url.replace('https://', '') } }], [bl('Web', 'Site'), r.pages ? { aside: { link: r.pages, text: r.pages.replace('https://', '') } } : '—']] },
       relEgo(e, [...facets.map((x) => rel(x, x.facet.label.toLowerCase())), ...rels.filter((x) => R(other(x))).map((x) => rel(R(other(x)), x.kind)), ...mentions.filter((x) => x.kind === 'doc').map((x) => rel(x, 'mentioned in')), ...terms.map((x) => rel(x, 'term'))], bit('Jak se připojuje', 'How it connects')),
-      { component: 'badges', title: bit('Témata', 'Topics'), items: topics.map((t) => facetLink(index, 'topic', t)), empty: bl('Žádná témata.', 'No topics.') },
+      { component: 'badges', title: bit('Témata', 'Topics'), items: topics.map((t) => ({ aside: facetLink(index, 'topic', t) })), empty: bl('Žádná témata.', 'No topics.') },
       { component: 'table', title: bit('Vztahy', 'Relations'), headers: ['From', 'Relation', 'To', 'Why'], rows: rels.map((x) => [L(index, 'repo', x.from), x.kind, L(index, 'repo', x.to), x.why || '']), empty: bl('Žádný posouzený vztah.', 'No reviewed relation.') },
       { component: 'table', title: bit('Repozitáře sdílející téma', 'Repositories that share a topic'), sort: true, headers: ['Repository', 'Shared topics', 'Language'],
         rows: sharing.map((x) => [entityLink(x), join((x.repo.topics || []).filter((t) => topics.includes(t)).map((t) => facetLink(index, 'topic', t)), ', '), facetLink(index, 'language', x.repo.language)]), empty: bl('Žádný jiný repozitář nesdílí téma.', 'No other repository shares a topic.') },
-      { component: 'badges', title: bit(`Další repozitáře na ${r.host}`, `Other repositories on ${r.host}`), items: sameForge.map(entityLink), empty: bl(`Jediný repozitář na ${r.host}.`, `The only repository on ${r.host}.`) },
-      { component: 'badges', title: r.language ? bit(`Další repozitáře v ${r.language}`, `Other repositories in ${r.language}`) : bit('Další repozitáře v jeho jazyce', 'Other repositories in its language'), items: sameLanguage.map(entityLink), empty: r.language ? bl(`Jediný repozitář v ${r.language}.`, `The only repository in ${r.language}.`) : bl('Jeho forge neuvádí žádný jazyk.', 'Its forge reports no language.') },
+      { component: 'badges', title: bit(`Další repozitáře na ${r.host}`, `Other repositories on ${r.host}`), items: sameForge.map((x) => ({ aside: entityLink(x) })), empty: bl(`Jediný repozitář na ${r.host}.`, `The only repository on ${r.host}.`) },
+      { component: 'badges', title: r.language ? bit(`Další repozitáře v ${r.language}`, `Other repositories in ${r.language}`) : bit('Další repozitáře v jeho jazyce', 'Other repositories in its language'), items: sameLanguage.map((x) => ({ aside: entityLink(x) })), empty: r.language ? bl(`Jediný repozitář v ${r.language}.`, `The only repository in ${r.language}.`) : bl('Jeho forge neuvádí žádný jazyk.', 'Its forge reports no language.') },
       mentionTable(mentions, bl(`Odvozeno: každá stránka, jejíž text jmenuje ${r.name}.`, `Derived: every page whose text names ${r.name}.`)),
-      { component: 'badges', title: bit('Termíny slovníku', 'Glossary terms'), items: terms.map(entityLink), empty: bl('Žádný termín slovníku jej nejmenuje.', 'No glossary term names it.') },
+      { component: 'badges', title: bit('Termíny slovníku', 'Glossary terms'), items: terms.map((x) => ({ aside: entityLink(x) })), empty: bl('Žádný termín slovníku jej nejmenuje.', 'No glossary term names it.') },
       { component: 'actions', title: bit('V kontextu', 'See it in context'), items: [{ text: bl('Ekosystém', 'The ecosystem'), href: pageHref('ecosystem') }, { text: bl('Každý repozitář', 'Every repository'), href: KIND.repo.index }] },
     ];
   },

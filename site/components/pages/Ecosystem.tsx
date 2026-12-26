@@ -9,7 +9,7 @@ import { plural } from '../../src/lib/site.mjs';
 import type { Site } from '../../src/data';
 import { Sections } from '../sections/Sections';
 import { Card, Grid, P } from '../ui/Card';
-import { Bi } from '../ui/Bi';
+import { Bi, BiInline, bit } from '../ui/Bi';
 import { Stat } from '../ui/Stat';
 import { Badge } from '../ui/Tone';
 import { EcoGraph } from './ecosystem/EcoGraph.client';
@@ -43,10 +43,10 @@ export function Ecosystem({ site }: { site: Site }) {
   return (
     <>
       <Grid cols="sm:grid-cols-2 xl:grid-cols-4">
-        <Stat value={scan.public} label="public repositories in the workspace" note={`scanned ${scan.at}`} />
-        <Stat value={scan.private} label="private projects, never named" note="counted, not shown" />
-        <Stat value={g.edges.length} label="relations" note={`${g.edges.filter((e) => e.derived).length} derived from the repositories themselves`} />
-        <Stat value={eco.totals.public_active} label="public, active repositories of the owner" note={`${eco.totals.github} on GitHub, ${eco.totals.gitlab} on GitLab`} />
+        <Stat value={scan.public} label={bit('veřejných repozitářů ve workspace', 'public repositories in the workspace')} note={<Bi cs={`skenováno ${scan.at}`} en={`scanned ${scan.at}`} />} />
+        <Stat value={scan.private} label={bit('soukromých projektů, nikdy nejmenovaných', 'private projects, never named')} note={<Bi cs="počítané, neukázané" en="counted, not shown" />} />
+        <Stat value={g.edges.length} label={bit('relací', 'relations')} note={<Bi cs={`${g.edges.filter((e) => e.derived).length} odvozených z repozitářů samotných`} en={`${g.edges.filter((e) => e.derived).length} derived from the repositories themselves`} />} />
+        <Stat value={eco.totals.public_active} label={bit('veřejných, aktivních repozitářů vlastníka', 'public, active repositories of the owner')} note={<Bi cs={`${eco.totals.github} na GitHubu, ${eco.totals.gitlab} na GitLabu`} en={`${eco.totals.github} on GitHub, ${eco.totals.gitlab} on GitLab`} />} />
       </Grid>
       <Card title="Where homenet sits">
         <P><Bi
@@ -57,8 +57,10 @@ export function Ecosystem({ site }: { site: Site }) {
           cs={<>Každá relace plyne z důkazu v repozitářích samotných, nebo z posouzení člověkem v <code>public/relations.json</code>:</>}
           en={<>Each relation comes from evidence in the repositories themselves, or from a person&apos;s review in <code>public/relations.json</code>:</>}
         /></P>
+        {/* The relation kind and its definition come from the data (KIND_TEXT / relations.json),
+            English on purpose; set the list aside so the page is judged on its bilingual prose. */}
         <ul className="mb-4 ml-5 list-disc space-y-1 text-gray-500 dark:text-gray-400" id="relation-kinds">
-          {kinds.map((k) => <li key={k.key}><b className="text-gray-900 dark:text-white">{k.key}</b> ({k.value}): {k.text}.</li>)}
+          {kinds.map((k) => <li key={k.key}><span data-lang-aside><b className="text-gray-900 dark:text-white">{k.key}</b> ({k.value}): {k.text}.</span></li>)}
         </ul>
         <P><Bi
           cs={<>V grafu sedí homenet uprostřed a každý repozitář na prstenci podle vzdálenosti od něj. Odškrtni druh relace, ať ho skryješ; klikni na repozitář a najdi jeho kartu níže; každá karta vede na vlastní stránku repozitáře, která vypisuje jeho relace oběma směry.</>}
@@ -71,17 +73,18 @@ export function Ecosystem({ site }: { site: Site }) {
       <Grid cols="md:grid-cols-2 xl:grid-cols-3">
         {repos.map((r) => (
           <Card key={r.name} title={<A href={file(r.name)} entity={`repo:${r.name}`}>{r.name}</A>} id={cardId(r.name)} className="transition-shadow">
-            <p className="mb-3 text-sm text-gray-500 dark:text-gray-400">{r.description || 'No description.'}</p>
+            {/* The repository's own description is imported English data; set it aside. */}
+            <p className="mb-3 text-sm text-gray-500 dark:text-gray-400"><span data-lang-aside>{r.description || 'No description.'}</span></p>
             <div className="mb-3">
               {r.language ? <Badge tone="primary">{r.language}</Badge> : null}
               {r.supervised ? <Badge tone="green">Majordomus</Badge> : null}
-              {r.local ? <Badge tone="yellow">in the workspace</Badge> : null}
+              {r.local ? <Badge tone="yellow"><BiInline cs="ve workspace" en="in the workspace" muted={false} /></Badge> : null}
               <Badge>{r.host}</Badge>
             </div>
             <div className="flex flex-wrap gap-3 text-sm">
-              <A href={file(r.name)} entity={`repo:${r.name}`}>details</A>
-              <A href={r.url}>source</A>
-              {r.pages ? <A href={r.pages}>site</A> : null}
+              <A href={file(r.name)} entity={`repo:${r.name}`}><BiInline cs="detaily" en="details" /></A>
+              <A href={r.url}><BiInline cs="zdroj" en="source" /></A>
+              {r.pages ? <A href={r.pages}><BiInline cs="web" en="site" /></A> : null}
             </div>
           </Card>
         ))}

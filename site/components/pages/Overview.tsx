@@ -15,7 +15,7 @@ import { INSTALL, PAGES, plural, roles } from '../../src/lib/site.mjs';
 import type { Site } from '../../src/data';
 import { Rich, type Inline } from '../sections/Rich';
 import { Card, Grid, P } from '../ui/Card';
-import { Bi } from '../ui/Bi';
+import { Bi, BiInline } from '../ui/Bi';
 import { Icon, type IconName } from '../ui/Icon';
 import { Stat } from '../ui/Stat';
 import { Copy } from '../sections/Copy.client';
@@ -183,7 +183,7 @@ function Vocabulary({ site }: { site: Site }) {
               <h3 className="text-xl font-bold text-gray-900 dark:text-white">{k.plural}</h3>
               <span className="text-3xl font-extrabold tabular-nums text-primary-700 dark:text-primary-400" data-vocabulary-count>{nav.kinds.find((x) => x.kind === k.kind)!.count}</span>
             </div>
-            <p className="mb-4 text-pretty text-gray-500 dark:text-gray-400">{k.lead}</p>
+            <p className="mb-4 text-pretty text-gray-500 dark:text-gray-400"><Bi cs={k.leadCs} en={k.lead} /></p>
             <ul className="mb-6 space-y-1">
               {top.map((t) => (
                 <li key={t.id}>
@@ -195,7 +195,7 @@ function Vocabulary({ site }: { site: Site }) {
               ))}
             </ul>
             <ButtonLink href={k.index} variant="alternative" size="md" className="mt-auto" data-vocabulary-open={k.kind}>
-              Every {k.label.toLowerCase()} and its graph <Icon name="arrowRight" className="ms-2 h-4 w-4" />
+              <BiInline cs={`${k.pluralCs} a jejich graf`} en={`Every ${k.label.toLowerCase()} and its graph`} /> <Icon name="arrowRight" className="ms-2 h-4 w-4" />
             </ButtonLink>
           </article>
         ))}
@@ -213,12 +213,12 @@ function Latest({ site }: { site: Site }) {
   const up = m.hosts.filter((h) => h.up).length;
   const ports = m.hosts.reduce((n, h) => n + h.services.length, 0);
   return (
-    <Card title="Latest measurement" id="latest-measurement" subtitle="Measured, not remembered: what the core saw, with its date and its tools.">
+    <Card title="Poslední měření / Latest measurement" id="latest-measurement" subtitle={<Bi cs="Měřeno, ne zapamatováno: co jádro vidělo, s datem a nástroji." en="Measured, not remembered: what the core saw, with its date and its tools." />}>
       <dl className="mb-4 grid grid-cols-2 gap-4 sm:grid-cols-4">
-        <div><dt className={DT}>Measured on</dt><dd className={DD}><time dateTime={m.measured_at} data-measured-at>{m.measured_at}</time></dd></div>
-        <div><dt className={DT}>From</dt><dd className={DD} data-vantage><Rich value={linkTo(site.index, 'host', m.vantage)} /></dd></div>
-        <div><dt className={DT}>Answered</dt><dd className={DD} data-up>{up} of {m.hosts.length}</dd></div>
-        <div><dt className={DT}>Open ports seen</dt><dd className={DD} data-ports>{ports}</dd></div>
+        <div><dt className={DT}><BiInline cs="Měřeno dne" en="Measured on" /></dt><dd className={DD}><time dateTime={m.measured_at} data-measured-at>{m.measured_at}</time></dd></div>
+        <div><dt className={DT}><BiInline cs="Odkud" en="From" /></dt><dd className={DD} data-vantage><Rich value={linkTo(site.index, 'host', m.vantage)} /></dd></div>
+        <div><dt className={DT}><BiInline cs="Odpovědělo" en="Answered" /></dt><dd className={DD} data-up>{up} of {m.hosts.length}</dd></div>
+        <div><dt className={DT}><BiInline cs="Otevřených portů" en="Open ports seen" /></dt><dd className={DD} data-ports>{ports}</dd></div>
       </dl>
       <p className="mb-4 text-sm text-gray-500 dark:text-gray-400" data-source>
         <Bi
@@ -226,9 +226,18 @@ function Latest({ site }: { site: Site }) {
           en={<>Source: {Object.entries(m.tools).map(([t, v]) => `${t} ${v}`).join(', ')}, run by <code>just measure</code> on the private side; only public names leave it.</>}
         />
       </p>
-      <A href={pageHref('measured')}>Every measurement</A>
+      <A href={pageHref('measured')}><BiInline cs="Každé měření" en="Every measurement" /></A>
     </Card>
   );
+}
+
+// A "cs / en" string (a page title or lead from site.mjs) rendered as two tagged language spans, so
+// the bilingual gate reads it as Czech and English even when a half is under six letters (DNS, Síť).
+// A string with no separator is a proper noun (DNS, API & MCP): set aside, English on purpose.
+function BiSlash({ text }: { text: string }) {
+  const i = text.indexOf(' / ');
+  if (i < 0) return <span data-lang-aside>{text}</span>;
+  return <><span lang="cs">{text.slice(0, i)}</span>{' / '}<span lang="en" className="text-gray-500 dark:text-gray-400">{text.slice(i + 3)}</span></>;
 }
 
 export function Overview({ site }: { site: Site }) {
@@ -254,32 +263,32 @@ export function Overview({ site }: { site: Site }) {
             />
           </p>
           <div className="mb-8 flex flex-col gap-3 sm:flex-row sm:justify-center">
-            <ButtonLink href={pageHref('install')} size="lg" data-cta="install"><Icon name="install" className="me-2 h-5 w-5" />Install on a machine</ButtonLink>
-            <ButtonLink href="#demos" variant="alternative" size="lg" data-cta="demos">Try the simulators <Icon name="arrowRight" className="ms-2 h-5 w-5" /></ButtonLink>
+            <ButtonLink href={pageHref('install')} size="lg" data-cta="install"><Icon name="install" className="me-2 h-5 w-5" /><BiInline cs="Nainstaluj na stroj" en="Install on a machine" muted={false} /></ButtonLink>
+            <ButtonLink href="#demos" variant="alternative" size="lg" data-cta="demos"><BiInline cs="Vyzkoušej simulátory" en="Try the simulators" /> <Icon name="arrowRight" className="ms-2 h-5 w-5" /></ButtonLink>
           </div>
           <div className="mx-auto max-w-2xl text-start" id="hero-install">
             <p className="mb-2 text-sm font-medium text-gray-900 dark:text-white"><Bi cs={<>Připoj stroj jedním řádkem. Každý krok nejprve zkontroluje, takže je bezpečné ho spustit znovu.</>} en={<>Join a machine with one line. Every step checks first, so it is safe to run again.</>} /></p>
             <Copy command={INSTALL} />
           </div>
           <div className="mt-8 flex flex-wrap justify-center gap-x-6 gap-y-2 text-sm">
-            <A href={pageHref('network')} data-cta="network">Explore the network</A>
-            <A href={pageHref('query')} data-cta="query">Ask it in SQL</A>
-            <A href={pageHref('agents')} data-cta="agents">For AI agents</A>
-            <A href={pageHref('features')} data-cta="features">Every feature, proven</A>
+            <A href={pageHref('network')} data-cta="network"><BiInline cs="Prozkoumej síť" en="Explore the network" /></A>
+            <A href={pageHref('query')} data-cta="query"><BiInline cs="Zeptej se v SQL" en="Ask it in SQL" /></A>
+            <A href={pageHref('agents')} data-cta="agents"><BiInline cs="Pro AI agenty" en="For AI agents" /></A>
+            <A href={pageHref('features')} data-cta="features"><BiInline cs="Každá funkce, prokázaná" en="Every feature, proven" /></A>
           </div>
         </div>
       </section>
       <Demos site={site} />
       <Vocabulary site={site} />
       <Grid cols="sm:grid-cols-2 xl:grid-cols-4">
-        <Stat value={s.hosts} label="machines" href={pageHref('network')} note={`${roles(data)}; ${s.tailnet} of them reachable from anywhere over the tailnet.`} />
-        <Stat value={s.resolvers} label="DNS resolvers" href={pageHref('dns')} note={`One name per machine, answered in ${plural(s.views, 'view')}: the LAN address at home, the tailnet address away.`} />
-        <Stat value={s.probes} label="probes" href={pageHref('observability')} note={`${plural(s.agents, 'machine')} send their own metrics; ${s.paging} of them may wake someone up.`} />
-        <Stat value={s.adrs} label="decisions" href={pageHref('decisions')} note={`${plural(s.rounds, 'consensus round')} held with independent models and peers; ${s.resolutions} findings acted on.`} />
+        <Stat value={s.hosts} label={<BiInline cs="strojů" en="machines" />} href={pageHref('network')} note={<Bi cs={<><span data-lang-aside>{roles(data)}</span>; {s.tailnet} z nich dosažitelných odkudkoli přes tailnet.</>} en={<><span data-lang-aside>{roles(data)}</span>; {s.tailnet} of them reachable from anywhere over the tailnet.</>} />} />
+        <Stat value={s.resolvers} label={<BiInline cs="DNS resolverů" en="DNS resolvers" />} href={pageHref('dns')} note={<Bi cs={`Jedno jméno na stroj, zodpovězené v ${plural(s.views, 'view')}: doma LAN adresa, venku tailnet adresa.`} en={`One name per machine, answered in ${plural(s.views, 'view')}: the LAN address at home, the tailnet address away.`} />} />
+        <Stat value={s.probes} label={<BiInline cs="sond" en="probes" />} href={pageHref('observability')} note={<Bi cs={`${plural(s.agents, 'machine')} posílá vlastní metriky; ${s.paging} z nich může někoho vzbudit.`} en={`${plural(s.agents, 'machine')} send their own metrics; ${s.paging} of them may wake someone up.`} />} />
+        <Stat value={s.adrs} label={<BiInline cs="rozhodnutí" en="decisions" />} href={pageHref('decisions')} note={<Bi cs={`${plural(s.rounds, 'consensus round')} s nezávislými modely a peery; ${s.resolutions} nálezů vyřešeno.`} en={`${plural(s.rounds, 'consensus round')} held with independent models and peers; ${s.resolutions} findings acted on.`} />} />
       </Grid>
       <Preview spec={spec} label={`Network graph of ${s.nodes} nodes and ${s.links} links`} />
       <Latest site={site} />
-      <Card title="What you can do here" subtitle="Every page of the site, each computed from the same public data." id="tasks">
+      <Card title="Co tu můžeš dělat / What you can do here" subtitle={<Bi cs="Každá stránka webu, každá spočítaná z týchž veřejných dat." en="Every page of the site, each computed from the same public data." />} id="tasks">
         <div className="grid grid-cols-1 gap-2 sm:grid-cols-2 xl:grid-cols-3">
           {tasks.map((p) => (
             <a key={p.id} href={pageHref(p.id)} data-task={p.id} className="group flex gap-4 rounded-lg p-3 hover:bg-gray-50 dark:hover:bg-gray-700">
@@ -287,8 +296,8 @@ export function Overview({ site }: { site: Site }) {
                 <Icon name={p.id as IconName} className="h-5 w-5 text-primary-600 dark:text-primary-300" />
               </span>
               <span>
-                <span className="mb-1 block text-lg font-bold text-gray-900 group-hover:text-primary-700 dark:text-white dark:group-hover:text-primary-400">{p.title}</span>
-                <span className="block text-gray-500 dark:text-gray-400">{p.lead}</span>
+                <span className="mb-1 block text-lg font-bold text-gray-900 group-hover:text-primary-700 dark:text-white dark:group-hover:text-primary-400"><BiSlash text={p.title} /></span>
+                <span className="block text-gray-500 dark:text-gray-400"><BiSlash text={p.lead} /></span>
               </span>
             </a>
           ))}
@@ -303,16 +312,17 @@ export function Overview({ site }: { site: Site }) {
           {KINDS.map((k) => (
             <a key={k.kind} href={k.index} data-catalogue-link={k.kind} className="block rounded-lg border border-gray-200 p-3 hover:bg-gray-100 dark:border-gray-700 dark:hover:bg-gray-700">
               <span className="block text-2xl font-bold tabular-nums text-gray-900 dark:text-white">{nav.kinds.find((x) => x.kind === k.kind)!.count}</span>
-              <span className="text-sm text-gray-500 dark:text-gray-400">{k.plural}</span>
+              <span className="text-sm text-gray-500 dark:text-gray-400"><BiInline cs={k.pluralCs} en={k.plural} /></span>
             </a>
           ))}
         </div>
       </Card>
       {pos.statement ? (
-        <Card title="What it is, and what it is not" id="positioning-statement">
-          <P>{pos.statement}</P>
+        <Card title="Co to je a co to není / What it is, and what it is not" id="positioning-statement">
+          {/* The positioning statement is generated review data (English on purpose); set it aside. */}
+          <P><span data-lang-aside>{pos.statement}</span></P>
           <a href={pageHref('compare')} className="inline-flex items-center rounded-lg p-2 text-sm font-medium text-primary-700 hover:bg-gray-100 dark:text-primary-300 dark:hover:bg-gray-700">
-            How it compares <Icon name="chevron" className="ms-1 h-4 w-4" />
+            <BiInline cs="Jak obstojí" en="How it compares" /> <Icon name="chevron" className="ms-1 h-4 w-4" />
           </a>
         </Card>
       ) : null}

@@ -2,7 +2,7 @@
 // leads to the page that explains the number.
 import type { ReactNode } from 'react';
 
-export function Stat({ value, label, href, note }: { value: ReactNode; label: string; href?: string; note?: ReactNode }) {
+export function Stat({ value, label, href, note }: { value: ReactNode; label: ReactNode; href?: string; note?: ReactNode }) {
   const inner = (
     <>
       <span className="text-2xl font-bold leading-none tabular-nums text-gray-900 sm:text-3xl dark:text-white" data-stat>{value}</span>

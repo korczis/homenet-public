@@ -12,6 +12,7 @@ import { Graph, type GraphSpec, type Marks } from '../../viz/Graph.client';
 import { getState, setState } from '../../viz/url-state.client';
 import { Note } from '../../ui/Tone';
 import { Button } from '../../ui/Button';
+import { Bi } from '../../ui/Bi';
 
 type Link = { from: string; to: string; kind: string; cost: number };
 type Best = { path: string[]; cost: number; expansions: number; hops: Link[] } | null;
@@ -79,23 +80,37 @@ export function RouteFinder({ spec, names, links, kinds, from: from0, to: to0 }:
     <>
       <Graph id="route" title="Route finder (Dijkstra, as algoglyph runs it)" label="Graph with the cheapest route between two nodes highlighted"
         own controls={controls} spec={spec} layouts={LAYOUTS} marks={marks} on={on} />
-      <p id="route-hint" className="-mt-2 text-sm text-gray-500 dark:text-gray-400">
-        Click a node on the graph to make it the route&apos;s <b data-pick={pick}>{pick === 'from' ? 'start' : 'end'}</b>; the next click sets the {pick === 'from' ? 'end' : 'start'}. A Ctrl or middle click opens the node&apos;s page; Ctrl + wheel zooms.
+      {/* data-pick (which slot the next graph click fills) is page state read by the e2e suite: it
+          lives once on the hint element, never one copy per language, or [data-pick] would match two. */}
+      <p id="route-hint" data-pick={pick} className="-mt-2 text-sm text-gray-500 dark:text-gray-400">
+        <Bi
+          cs={<>Klikni na uzel v grafu, ať se stane <b>{pick === 'from' ? 'začátkem' : 'koncem'}</b> cesty; další klik nastaví {pick === 'from' ? 'konec' : 'začátek'}. Ctrl nebo prostřední klik otevře stránku uzlu; Ctrl + kolečko přibližuje.</>}
+          en={<>Click a node on the graph to make it the route&apos;s <b>{pick === 'from' ? 'start' : 'end'}</b>; the next click sets the {pick === 'from' ? 'end' : 'start'}. A Ctrl or middle click opens the node&apos;s page; Ctrl + wheel zooms.</>}
+        />
       </p>
       <div id="route-result" aria-live="polite">
         {best ? (
           <div data-route={best.path.join('>')} data-cost={best.cost}>
             <Note tone={choke.length ? 'yellow' : 'primary'}>
-              <p className="mb-2">From <b>{s.from}</b> to <b>{s.to}</b>: <b>{best.path.join(' → ')}</b>, cost {best.cost}, {best.expansions} expansions.</p>
+              <p className="mb-2"><Bi muted={false}
+                cs={<>Z <b>{s.from}</b> do <b>{s.to}</b>: <b>{best.path.join(' → ')}</b>, cena {best.cost}, {best.expansions} expanzí.</>}
+                en={<>From <b>{s.from}</b> to <b>{s.to}</b>: <b>{best.path.join(' → ')}</b>, cost {best.cost}, {best.expansions} expansions.</>}
+              /></p>
               <ol className="ml-5 list-decimal">
                 {best.hops.map((h, i) => <li key={i}>{h.from} → {h.to} <span className="text-gray-500 dark:text-gray-400">({h.kind}, {h.cost})</span></li>)}
               </ol>
-              {choke.length ? <p className="mt-2" data-choke={choke.join(',')}>Single points of failure on the way: <b>{choke.join(', ')}</b>. Lose one and there is no route at all.</p> : null}
+              {choke.length ? <p className="mt-2" data-choke={choke.join(',')}><Bi muted={false}
+                cs={<>Jediné body selhání na cestě: <b>{choke.join(', ')}</b>. Ztrať jeden a není žádná cesta.</>}
+                en={<>Single points of failure on the way: <b>{choke.join(', ')}</b>. Lose one and there is no route at all.</>}
+              /></p> : null}
             </Note>
           </div>
         ) : (
           <div data-route="none">
-            <Note tone="yellow">From <b>{s.from}</b> to <b>{s.to}</b>: no route. Allowed link kinds: {s.via.length ? s.via.join(', ') : 'no link kinds'}.</Note>
+            <Note tone="yellow"><Bi muted={false}
+              cs={<>Z <b>{s.from}</b> do <b>{s.to}</b>: žádná cesta. Povolené druhy spojů: {s.via.length ? s.via.join(', ') : 'žádné druhy spojů'}.</>}
+              en={<>From <b>{s.from}</b> to <b>{s.to}</b>: no route. Allowed link kinds: {s.via.length ? s.via.join(', ') : 'no link kinds'}.</>}
+            /></Note>
           </div>
         )}
       </div>

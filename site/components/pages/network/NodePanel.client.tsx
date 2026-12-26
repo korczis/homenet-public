@@ -4,6 +4,7 @@
 import { KIND_TEXT } from '../../../src/lib/model.mjs';
 import { Card } from '../../ui/Card';
 import { Note } from '../../ui/Tone';
+import { Bi } from '../../ui/Bi';
 import { linkId, type Link } from '../../sections/what-if';
 import { A } from '../../ui/Link';
 import { Button, ButtonLink } from '../../ui/Button';
@@ -20,8 +21,11 @@ export function NodePanel({ name, host, links, files, stopped, cut, onNode, onSt
 }) {
   if (!name) {
     return (
-      <Card id="node-empty" title="Node panel">
-        <Note>No node chosen. Click a machine on the graph, or a <b>graph</b> link in the table below, to see its facts, services and links here.</Note>
+      <Card id="node-empty" title="Panel uzlu / Node panel">
+        <Note><Bi muted={false}
+          cs={<>Žádný uzel nevybrán. Klikni na stroj v grafu, nebo na odkaz <b>graph</b> v tabulce níže, a uvidíš zde jeho fakta, služby a spoje.</>}
+          en={<>No node chosen. Click a machine on the graph, or a <b>graph</b> link in the table below, to see its facts, services and links here.</>}
+        /></Note>
       </Card>
     );
   }

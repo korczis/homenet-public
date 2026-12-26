@@ -35,8 +35,10 @@ export function Decisions({ site }: { site: Site }) {
       </Card>
       <Card title="The review loop"><Mermaid source={reviewLoop()} label="Diagram of the review loop" /></Card>
       <Explorer adrs={adrs} rounds={rounds} statuses={statuses} />
-      <Card title="Decisions and rounds, as Markdown" subtitle="The summary the README carries, rendered from the same data.">
-        <div id="decisions-md" className="prose-homenet" data-markdown dangerouslySetInnerHTML={{ __html: marked.parse(unlink(decisionsMarkdown(data) as string), { async: false }) }} />
+      <Card title="Decisions and rounds, as Markdown" subtitle={<Bi cs="Souhrn, který nese README, vykreslený z týchž dat." en="The summary the README carries, rendered from the same data." />}>
+        {/* The rendered Markdown is the repository's own decision records, verbatim English data; set it
+            aside so the bilingual gate judges the page on its chrome, like a repository README. */}
+        <div id="decisions-md" className="prose-homenet" data-lang-aside data-markdown dangerouslySetInnerHTML={{ __html: marked.parse(unlink(decisionsMarkdown(data) as string), { async: false }) }} />
       </Card>
     </>
   );
