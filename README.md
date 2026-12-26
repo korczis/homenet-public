@@ -16,6 +16,7 @@ audience: anyone curious how a small network can be run with the discipline of a
 | --- | --- |
 | [Overview](https://korczis.github.io/homenet-public/) | What homenet is and how it is kept. |
 | [Network](https://korczis.github.io/homenet-public/network.html) | Every machine and every link, as a graph you can filter. |
+| [Topologie / Topology](https://korczis.github.io/homenet-public/topology.html) | Síť podle hop stupně — jak daleko od okraje sítě každý stroj leží, s trasami od algoglyphu. / The network by hop grade — how far from the edge each machine sits, with routes from algoglyph. |
 | [Measured](https://korczis.github.io/homenet-public/measured.html) | What the core sees with nmap, traceroute and fping: reachability, hops, open ports and each machine's system. |
 | [DNS](https://korczis.github.io/homenet-public/dns.html) | One name per machine, answered differently at home and away. |
 | [Observability](https://korczis.github.io/homenet-public/observability.html) | What is measured, where it goes, and who gets woken up. |

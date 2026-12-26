@@ -930,10 +930,6 @@
             {
               "text": "site/components/sections/DataTable.client.tsx",
               "href": "https://github.com/korczis/homenet-public/blob/main/site/components/sections/DataTable.client.tsx"
-            },
-            {
-              "text": "site/components/sections/Ego.client.tsx",
-              "href": "https://github.com/korczis/homenet-public/blob/main/site/components/sections/Ego.client.tsx"
             }
           ],
           "looked": "every named view is a client component the page imports"

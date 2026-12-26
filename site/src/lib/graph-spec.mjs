@@ -15,7 +15,7 @@
 // What a view marks (a lit route, a stopped machine, a faded neighbourhood) is not part of it
 // either: the view passes marks to the graph component, by node and edge id.
 // Positions are not part of it: src/lib/graph-layout.mjs adds them at build time.
-import { KIND_TEXT, PALETTE, degree, nodes } from './model.mjs';
+import { KIND_TEXT, PALETTE, degree, hopRanks, nodes } from './model.mjs';
 import { roleNoun } from './site.mjs';
 
 // The look of a machine's role: its palette slot (the layer's validated palette) and its icon
@@ -97,6 +97,26 @@ export function graphSpec(data, { href, root = 'internet' }) {
     id: k, label: KIND_TEXT[k] || k, ...(KIND_LOOK[k] || { slot: 0, line: 'solid' }),
   }));
   return { nodes: ns, edges: es, groups, kinds, layout: { kind: 'tree', root } };
+}
+
+// The same network as graphSpec(), but graded by hop: every node's group is its hop distance from
+// the root (model.mjs hopRanks), so the colour and the legend read as tiers from the edge of the
+// network inward — the "grades by hop" view — instead of by machine role. The layout stays the
+// cheapest-tree from the root, and the link kinds keep their own look. A node the root cannot
+// reach (none, normally) is drawn apart.
+export function hopGraphSpec(data, { href, root = 'internet' }) {
+  const rank = hopRanks(data, root);
+  const base = graphSpec(data, { href, root });
+  const far = Math.max(0, ...rank.values());
+  const label = (r) => (r === 0 ? 'the edge (internet)' : r === far ? `${r} hops (deepest)` : `${r} hop${r === 1 ? '' : 's'}`);
+  const ns = base.nodes.map((n) => {
+    const r = rank.get(n.id);
+    return { ...n, group: r === undefined ? 'unreached' : `hop-${r}`, sub: r === undefined ? n.sub : label(r) };
+  });
+  const tiers = [...new Set(rank.values())].sort((a, b) => a - b);
+  const groups = tiers.map((r) => ({ id: `hop-${r}`, label: label(r), slot: r % PALETTE.light.length, icon: 'network' }));
+  if (ns.some((n) => n.group === 'unreached')) groups.push({ id: 'unreached', label: 'not reached from the edge', slot: null, icon: 'link' });
+  return { nodes: ns, edges: base.edges, groups, kinds: base.kinds, key: 'groups', layout: { kind: 'tree', root } };
 }
 
 // The look of a part of the monitoring pipeline, by its group.

@@ -47,4 +47,5 @@ fails). A page links to another through `src/lib/links.mjs`, never by a literal 
 | [`Query.tsx`](Query.tsx) | Query (query.html): SQL over the public data, in the browser, with no server of ours. |
 | [`resolve.tsx`](resolve.tsx) | Every route of the site, resolved from its slug: the page's metadata (title, lead, breadcrumb, kind, pager, schema.org description) and its body. |
 | [`Tooling.tsx`](Tooling.tsx) | Tooling (tooling.html): Majordomus, algoglyph and the review loop; the route finder, which runs Dijkstra between two nodes over the allowed link kinds, draws the route on the graph and marks the single points of failure on the way. |
+| [`Topology.tsx`](Topology.tsx) | Topology (topology.html): the network graded by hop — how far from the edge (the internet) each machine sits, drawn as a tiered graph, listed tier by tier, and backed by the shortest paths algoglyph computes over the link costs. |
 <!-- gen:contents:end -->

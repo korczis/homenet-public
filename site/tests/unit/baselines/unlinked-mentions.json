@@ -38,6 +38,7 @@
     "services.html\tedge-ai",
     "term-alert-rule.html\tWatchdog",
     "term-watchdog.html\tWatchdog",
+    "topology.html\ttailnet",
     "watchdogs.html\tWatchdog"
   ]
 }

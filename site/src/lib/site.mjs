@@ -18,6 +18,7 @@ export const INSTALL = `curl -fsSL ${siteUrl('install.sh')} | sh`;
 export const PAGES = [
   { id: 'overview', group: 'Explore', header: false, file: 'index.html', title: 'Overview', lead: 'What homenet is and how it is kept.' },
   { id: 'network', group: 'Explore', file: 'network.html', title: 'Network', lead: 'Every machine and every link, as a graph you can filter.' },
+  { id: 'topology', group: 'Explore', file: 'topology.html', title: 'Topologie / Topology', lead: 'Síť podle hop stupně — jak daleko od okraje sítě každý stroj leží, s trasami od algoglyphu. / The network by hop grade — how far from the edge each machine sits, with routes from algoglyph.' },
   { id: 'measured', group: 'Explore', file: 'measured.html', title: 'Measured', lead: 'What the core sees with nmap, traceroute and fping: reachability, hops, open ports and each machine\'s system.' },
   { id: 'dns', group: 'Explore', file: 'dns.html', title: 'DNS', lead: 'One name per machine, answered differently at home and away.' },
   { id: 'observability', group: 'Explore', file: 'observability.html', title: 'Observability', lead: 'What is measured, where it goes, and who gets woken up.' },

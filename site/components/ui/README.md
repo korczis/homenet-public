@@ -24,6 +24,7 @@ stat notes are 16 px on a phone. `tests/e2e/phone.spec.mjs` measures it at 390 p
 | Entry | What it is |
 |---|---|
 | [`Accordion.client.tsx`](Accordion.client.tsx) | The Flowbite Pro accordion item, the one place its class lists live: a heading button that opens and closes its body (aria-expanded, aria-controls), the body in the static markup and hidden while closed. |
+| [`Bi.tsx`](Bi.tsx) | Bilingual reader text. |
 | [`Button.tsx`](Button.tsx) | The Flowbite Pro button, the one place its class lists live: a variant (primary, alternative, icon, danger) and a size. |
 | [`ButtonGroup.client.tsx`](ButtonGroup.client.tsx) | The Flowbite Pro button group: one choice of several, the chosen one in the primary tone and pressed (aria-pressed). |
 | [`Card.tsx`](Card.tsx) | The Flowbite Pro card: a white (dark: gray-800) surface with the Pro padding scale, an optional title (text-xl bold; a link when it has an href) and subtitle. |

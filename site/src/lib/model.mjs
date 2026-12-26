@@ -477,6 +477,29 @@ export function measuredOf(data, name) {
   return ((data.measured && data.measured.hosts) || []).find((h) => h.name === name) || null;
 }
 
+// The hop grade of every node: the number of links on the shortest unweighted way from `root`
+// (a breadth-first sweep of links[], taken both ways; ties by name, so it is deterministic). The
+// root is grade 0; a node the root cannot reach is left out. This is the topology's "grade by
+// hop" — how far from the edge of the network a machine sits, regardless of link cost.
+export function hopRanks(data, root = 'internet') {
+  const adj = new Map();
+  for (const l of data.links) {
+    for (const [a, b] of [[l.from, l.to], [l.to, l.from]]) {
+      if (!adj.has(a)) adj.set(a, new Set());
+      adj.get(a).add(b);
+    }
+  }
+  const rank = new Map([[root, 0]]);
+  const queue = [root];
+  while (queue.length) {
+    const cur = queue.shift();
+    for (const n of [...(adj.get(cur) || [])].sort()) {
+      if (!rank.has(n)) { rank.set(n, rank.get(cur) + 1); queue.push(n); }
+    }
+  }
+  return rank;
+}
+
 export const ALGOGLYPH_URL = 'https://korczis.github.io/algoglyph/';
 
 // The shortest paths the private side computed with algoglyph (schema homenet.paths/v1, public

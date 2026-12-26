@@ -33,6 +33,7 @@ Network access is never used: fetches are injected.
 | [`graph-view.test.mjs`](graph-view.test.mjs) | The geometry of a drawn graph (src/lib/graph-view.mjs): the fit, an edge's middle, the edge a click means, and bend points as Cytoscape segments. |
 | [`h5bp.test.mjs`](h5bp.test.mjs) | The HTML5 Boilerplate files (src/lib/h5bp.mjs and the app routes that serve them): the web app manifest, the icons, humans.txt and security.txt, all derived from the data and the routes. |
 | [`helpers.mjs`](helpers.mjs) | A minimal public-repository tree in a temporary directory, built from this checkout's public data and folder READMEs, for tests that must not depend on the private-side export. |
+| [`hop.test.mjs`](hop.test.mjs) | The hop grade of every node (model.mjs hopRanks) and the hop-graded topology (graph-spec.mjs hopGraphSpec): the "grades by hop" view the Topology page is built on. |
 | [`ia.test.mjs`](ia.test.mjs) | The information-architecture gates (src/lib/ia.mjs, scripts/ia-gate.mjs): no new stub page and no new unlinked badge, label or heading, each held against a baseline that only shrinks (tests/unit/baselines/). |
 | [`install.test.mjs`](install.test.mjs) |  |
 | [`leak-gate.test.mjs`](leak-gate.test.mjs) | Address-shaped fixtures are assembled at run time, so this file passes the gate it tests. |

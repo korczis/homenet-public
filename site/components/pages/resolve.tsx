@@ -27,9 +27,10 @@ import { Observability } from './Observability';
 import { Overview } from './Overview';
 import { Query } from './Query';
 import { Tooling } from './Tooling';
+import { Topology } from './Topology';
 
 export const STORY: Record<string, (p: { site: Site }) => ReactNode> = {
-  overview: Overview, network: Network, measured: Measured, dns: Dns, observability: Observability,
+  overview: Overview, network: Network, topology: Topology, measured: Measured, dns: Dns, observability: Observability,
   decisions: Decisions, tooling: Tooling, compare: Compare, ecosystem: Ecosystem, docs: Docs, install: Install, api: Api,
   query: Query, agents: Agents, features: Features,
 };
