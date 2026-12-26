@@ -29,26 +29,26 @@ export const slug = (s) => String(s).toLowerCase().replace(/\+/g, ' plus ').repl
 // `schema` is the schema.org type of an entity's page (its JSON-LD); `prefix` names its pages
 // when it is not the kind (`docs-<slug>.html`).
 export const KINDS = [
-  { kind: 'host', schema: 'Thing', label: 'Machine', plural: 'Machines', index: 'machines.html', icon: 'network', lead: 'Every machine of the network, each with its own page.' },
-  { kind: 'link', schema: 'Thing', label: 'Link', plural: 'Links', index: 'links.html', icon: 'network', lead: 'Every cable, Wi-Fi association and tailnet tunnel between two nodes.' },
-  { kind: 'service', schema: 'Thing', label: 'Service', plural: 'Services', index: 'services.html', icon: 'tooling', lead: 'What runs on the machines and in the monitoring stack.' },
-  { kind: 'alert', schema: 'Thing', label: 'Alert rule', plural: 'Alert rules', index: 'alerts.html', icon: 'observability', lead: 'Every rule Prometheus evaluates, with who hears about it.' },
-  { kind: 'probe', schema: 'Thing', label: 'Probe', plural: 'Blackbox probes', index: 'probes.html', icon: 'observability', lead: 'Every check the blackbox exporter runs from outside a service (HTTP, TCP and DNS): what it reaches, what it expects and whether it pages.' },
-  { kind: 'watchdog', schema: 'Thing', label: 'Watchdog', plural: 'Watchdogs', index: 'watchdogs.html', icon: 'observability', lead: 'The independent checks off the core that page by themselves when it, or its alert pipeline, goes silent.' },
-  { kind: 'adr', schema: 'CreativeWork', label: 'Decision', plural: 'Decision records', index: 'adrs.html', icon: 'decisions', lead: 'The architecture decisions, one page each.' },
-  { kind: 'round', schema: 'Event', label: 'Consensus round', plural: 'Consensus rounds', index: 'rounds.html', icon: 'decisions', lead: 'The review rounds and the voices in each.' },
-  { kind: 'tool', schema: 'SoftwareApplication', label: 'Tool', plural: 'Tools compared', index: 'tools.html', icon: 'compare', lead: 'The tools that solve parts of the same problem, and what each does better.' },
-  { kind: 'repo', schema: 'SoftwareSourceCode', label: 'Repository', plural: 'Repositories', index: 'repos.html', icon: 'ecosystem', lead: 'The owner\'s related public projects.' },
-  { kind: 'role', schema: 'Thing', label: 'Role', plural: 'Roles', index: 'roles.html', icon: 'overview', lead: 'What each kind of machine is for.' },
-  { kind: 'kind', schema: 'Thing', label: 'Link kind', plural: 'Link kinds', index: 'link-kinds.html', icon: 'network', lead: 'How two nodes can be joined, and what each kind costs a route.' },
-  { kind: 'port', schema: 'Thing', label: 'Open port', plural: 'Open ports', index: 'ports.html', icon: 'tooling', lead: 'Every TCP port nmap found open from the core, with the machines that answer on it.' },
-  { kind: 'node', schema: 'Thing', label: 'Virtual node', plural: 'Virtual nodes', index: 'virtual-nodes.html', icon: 'network', lead: 'The networks machines meet in: the internet and the tailnet.' },
-  { kind: 'dns-view', schema: 'Thing', label: 'DNS view', plural: 'DNS views', index: 'dns-views.html', icon: 'dns', lead: 'The answers of split-horizon DNS: which machines ask in each view, and what each name is answered with there.' },
-  { kind: 'term', schema: 'DefinedTerm', label: 'Term', plural: 'Glossary', index: 'glossary.html', icon: 'docs', lead: 'Every word homenet uses, defined in a sentence, with the pages that explain it and every page that mentions it.' },
-  { kind: 'rule', schema: 'CreativeWork', label: 'Rule', plural: 'Rules and principles', index: 'rules.html', icon: 'decisions', lead: 'The rules every worker on the repository follows (this repository\'s, the owner\'s fleet pack and Majordomus\'s own): what each requires, and what it builds on.' },
-  { kind: 'recipe', schema: 'SoftwareSourceCode', label: 'Recipe', plural: 'Recipes', index: 'recipes.html', icon: 'tooling', lead: 'Every just recipe: the one way a person, CI and an agent run a step, with what it needs and what it calls.' },
-  { kind: 'facet', schema: 'Thing', label: 'Facet', plural: 'Facets', index: 'facets.html', icon: 'overview', lead: 'Every value that groups entities (a recipe group, a rule tag, a severity, an operating system, a language): each with its members, how they relate, what else they share and the words they use.' },
-  { kind: 'doc', prefix: 'docs', schema: 'TechArticle', label: 'Document', plural: 'Documents', index: 'documents.html', icon: 'docs', lead: 'Every Markdown document the public repository publishes, rendered as a page.' },
+  { kind: 'host', schema: 'Thing', label: 'Machine', plural: 'Machines', index: 'machines.html', icon: 'network', lead: 'Every machine of the network, each with its own page.', leadCs: 'Každý stroj sítě, každý s vlastní stránkou.' },
+  { kind: 'link', schema: 'Thing', label: 'Link', plural: 'Links', index: 'links.html', icon: 'network', lead: 'Every cable, Wi-Fi association and tailnet tunnel between two nodes.', leadCs: 'Každý kabel, Wi-Fi spojení a tailnet tunel mezi dvěma uzly.' },
+  { kind: 'service', schema: 'Thing', label: 'Service', plural: 'Services', index: 'services.html', icon: 'tooling', lead: 'What runs on the machines and in the monitoring stack.', leadCs: 'Co běží na strojích a v monitorovacím stacku.' },
+  { kind: 'alert', schema: 'Thing', label: 'Alert rule', plural: 'Alert rules', index: 'alerts.html', icon: 'observability', lead: 'Every rule Prometheus evaluates, with who hears about it.', leadCs: 'Každé pravidlo, které Prometheus vyhodnocuje, a kdo se o něm dozví.' },
+  { kind: 'probe', schema: 'Thing', label: 'Probe', plural: 'Blackbox probes', index: 'probes.html', icon: 'observability', lead: 'Every check the blackbox exporter runs from outside a service (HTTP, TCP and DNS): what it reaches, what it expects and whether it pages.', leadCs: 'Každá kontrola, kterou blackbox exporter spouští zvenčí služby (HTTP, TCP a DNS): co dosáhne, co očekává a zda upozorní.' },
+  { kind: 'watchdog', schema: 'Thing', label: 'Watchdog', plural: 'Watchdogs', index: 'watchdogs.html', icon: 'observability', lead: 'The independent checks off the core that page by themselves when it, or its alert pipeline, goes silent.', leadCs: 'Nezávislé kontroly mimo jádro, které samy upozorní, když ono nebo jeho alertovací pipeline zmlkne.' },
+  { kind: 'adr', schema: 'CreativeWork', label: 'Decision', plural: 'Decision records', index: 'adrs.html', icon: 'decisions', lead: 'The architecture decisions, one page each.', leadCs: 'Architektonická rozhodnutí, každé na vlastní stránce.' },
+  { kind: 'round', schema: 'Event', label: 'Consensus round', plural: 'Consensus rounds', index: 'rounds.html', icon: 'decisions', lead: 'The review rounds and the voices in each.', leadCs: 'Kola revizí a hlasy v každém.' },
+  { kind: 'tool', schema: 'SoftwareApplication', label: 'Tool', plural: 'Tools compared', index: 'tools.html', icon: 'compare', lead: 'The tools that solve parts of the same problem, and what each does better.', leadCs: 'Nástroje, které řeší části téhož problému, a v čem je každý lepší.' },
+  { kind: 'repo', schema: 'SoftwareSourceCode', label: 'Repository', plural: 'Repositories', index: 'repos.html', icon: 'ecosystem', lead: 'The owner\'s related public projects.', leadCs: 'Související veřejné projekty vlastníka.' },
+  { kind: 'role', schema: 'Thing', label: 'Role', plural: 'Roles', index: 'roles.html', icon: 'overview', lead: 'What each kind of machine is for.', leadCs: 'K čemu je každý druh stroje.' },
+  { kind: 'kind', schema: 'Thing', label: 'Link kind', plural: 'Link kinds', index: 'link-kinds.html', icon: 'network', lead: 'How two nodes can be joined, and what each kind costs a route.', leadCs: 'Jak lze spojit dva uzly a co každý druh stojí cestu.' },
+  { kind: 'port', schema: 'Thing', label: 'Open port', plural: 'Open ports', index: 'ports.html', icon: 'tooling', lead: 'Every TCP port nmap found open from the core, with the machines that answer on it.', leadCs: 'Každý TCP port, který nmap našel otevřený z jádra, se stroji, které na něm odpovídají.' },
+  { kind: 'node', schema: 'Thing', label: 'Virtual node', plural: 'Virtual nodes', index: 'virtual-nodes.html', icon: 'network', lead: 'The networks machines meet in: the internet and the tailnet.', leadCs: 'Sítě, ve kterých se stroje potkávají: internet a tailnet.' },
+  { kind: 'dns-view', schema: 'Thing', label: 'DNS view', plural: 'DNS views', index: 'dns-views.html', icon: 'dns', lead: 'The answers of split-horizon DNS: which machines ask in each view, and what each name is answered with there.', leadCs: 'Odpovědi split-horizon DNS: které stroje se ptají v každém pohledu a čím je tam každé jméno zodpovězeno.' },
+  { kind: 'term', schema: 'DefinedTerm', label: 'Term', plural: 'Glossary', index: 'glossary.html', icon: 'docs', lead: 'Every word homenet uses, defined in a sentence, with the pages that explain it and every page that mentions it.', leadCs: 'Každé slovo, které homenet používá, definované větou, se stránkami, které jej vysvětlují, a každou stránkou, která jej zmiňuje.' },
+  { kind: 'rule', schema: 'CreativeWork', label: 'Rule', plural: 'Rules and principles', index: 'rules.html', icon: 'decisions', lead: 'The rules every worker on the repository follows (this repository\'s, the owner\'s fleet pack and Majordomus\'s own): what each requires, and what it builds on.', leadCs: 'Pravidla, která dodržuje každý pracovník repozitáře (tohoto repozitáře, vlastníkova fleet packu a samotného Majordoma): co každé vyžaduje a na čem staví.' },
+  { kind: 'recipe', schema: 'SoftwareSourceCode', label: 'Recipe', plural: 'Recipes', index: 'recipes.html', icon: 'tooling', lead: 'Every just recipe: the one way a person, CI and an agent run a step, with what it needs and what it calls.', leadCs: 'Každý recept just: jediný způsob, jak člověk, CI a agent spustí krok, s tím, co potřebuje a co volá.' },
+  { kind: 'facet', schema: 'Thing', label: 'Facet', plural: 'Facets', index: 'facets.html', icon: 'overview', lead: 'Every value that groups entities (a recipe group, a rule tag, a severity, an operating system, a language): each with its members, how they relate, what else they share and the words they use.', leadCs: 'Každá hodnota, která seskupuje entity (skupina receptů, štítek pravidla, závažnost, operační systém, jazyk): každá se svými členy, jak spolu souvisí, co dalšího sdílejí a slova, která používají.' },
+  { kind: 'doc', prefix: 'docs', schema: 'TechArticle', label: 'Document', plural: 'Documents', index: 'documents.html', icon: 'docs', lead: 'Every Markdown document the public repository publishes, rendered as a page.', leadCs: 'Každý Markdown dokument, který veřejný repozitář publikuje, vykreslený jako stránka.' },
 ];
 export const KIND = Object.fromEntries(KINDS.map((k) => [k.kind, k]));
 
@@ -111,6 +111,30 @@ const VIEW_TEXT = {
   tailnet: 'What a machine away from home is told over Tailscale: the tailnet address of every machine that has one, and the LAN address of the rest, reached through a subnet router.',
 };
 
+// Czech of the derived-lead vocabulary. The English strings above stay the SEO description;
+// these author the Czech lead shown above it (bilingual doctrine, owner order 2026-12-26).
+export const ROLE_TEXT_CS = {
+  gateway: 'skříňka poskytovatele obrácená k internetu',
+  'switch-ap': 'switch a Wi-Fi přístupový bod',
+  server: 'stále zapnutý linuxový stroj',
+  nas: 'síťové úložiště',
+  workstation: 'počítač, u kterého někdo sedí',
+};
+const KIND_TEXT_CS = {
+  wire: 'gigabitový kabel',
+  'slow-wire': '100Mb kabel',
+  wifi: 'Wi-Fi',
+  tailnet: 'tunel Tailscale (WireGuard)',
+};
+const PROBE_TEXT_CS = { http: 'HTTP sonda', tcp: 'TCP sonda', dns: 'DNS sonda' };
+const probeTargetCs = (p) => (p.host ? p.host : p.local ? 'služba na vlastním stroji monitoringu' : 'služba mimo tuto síť');
+const VIEW_TEXT_CS = {
+  lan: 'Co se dozví stroj doma: LAN adresu každého stroje v domácí síti a tailnet adresu toho, který žije jen na tailnetu.',
+  tailnet: 'Co se dozví stroj mimo domov přes Tailscale: tailnet adresu každého stroje, který ji má, a LAN adresu zbytku, dosaženou přes subnet router.',
+};
+// Czech plural: n==1 -> one, 2..4 -> few, else -> many (e.g. pluralCs(2,'stroj','stroje','strojů')).
+export const pluralCs = (n, one, few, many) => `${n} ${n === 1 ? one : n >= 2 && n <= 4 ? few : many}`;
+
 // Every entity, keyed by kind:id, with title, lead, parent crumb, facts, and its relations.
 // `docs` are the public repository's documents (the rendered ones, or their index).
 export function entities(data, eco, docs = []) {
@@ -127,26 +151,28 @@ export function entities(data, eco, docs = []) {
     add('host', h.name, {
       title: h.name,
       lead: `${ROLE_TEXT[h.role] || h.role}, ${h.os}${h.arch ? ` on ${h.arch}` : ''}, attached by ${h.attachment}.`,
+      leadCs: `${ROLE_TEXT_CS[h.role] || h.role}, ${h.os}${h.arch ? ` na ${h.arch}` : ''}, připojeno přes ${h.attachment}.`,
       text: [h.role, h.os, h.arch, h.attachment, ...(h.services || [])].join(' '),
       host: h,
     });
   }
   for (const n of nodes(data).filter((x) => vertexKind(data, x.name) === 'node')) {
-    add('node', n.name, { title: n.name, lead: n.name === 'tailnet' ? 'The encrypted Tailscale overlay: machines reach each other through it from anywhere.' : 'Everything beyond the ISP gateway.', text: 'virtual node' });
+    add('node', n.name, { title: n.name, lead: n.name === 'tailnet' ? 'The encrypted Tailscale overlay: machines reach each other through it from anywhere.' : 'Everything beyond the ISP gateway.', leadCs: n.name === 'tailnet' ? 'Šifrovaná překryvná síť Tailscale: stroje se přes ni dosáhnou odkudkoli.' : 'Vše za bránou poskytovatele.', text: 'virtual node' });
   }
   for (const l of data.links) {
-    add('link', linkId(l), { title: `${l.from} ↔ ${l.to}`, lead: `${KIND_TEXT[l.kind] || l.kind}, routing cost ${l.cost}.`, text: `${l.from} ${l.to} ${l.kind}`, link: l });
+    add('link', linkId(l), { title: `${l.from} ↔ ${l.to}`, lead: `${KIND_TEXT[l.kind] || l.kind}, routing cost ${l.cost}.`, leadCs: `${KIND_TEXT_CS[l.kind] || l.kind}, cena cesty ${l.cost}.`, text: `${l.from} ${l.to} ${l.kind}`, link: l });
   }
   for (const k of linkKinds(data)) {
-    add('kind', k.kind, { title: k.kind, lead: `${k.text}; routing cost ${k.cost}; ${plural(k.links, 'link')}.`, text: k.text, linkKind: k });
+    add('kind', k.kind, { title: k.kind, lead: `${k.text}; routing cost ${k.cost}; ${plural(k.links, 'link')}.`, leadCs: `${KIND_TEXT_CS[k.kind] || k.kind}; cena cesty ${k.cost}; ${pluralCs(k.links, 'odkaz', 'odkazy', 'odkazů')}.`, text: k.text, linkKind: k });
   }
   for (const role of [...new Set(data.hosts.map((h) => h.role))].sort()) {
-    add('role', role, { title: role, lead: `${ROLE_TEXT[role] || role}.`, text: ROLE_TEXT[role] || role, role });
+    add('role', role, { title: role, lead: `${ROLE_TEXT[role] || role}.`, leadCs: `${ROLE_TEXT_CS[role] || role}.`, text: ROLE_TEXT[role] || role, role });
   }
   for (const [name, s] of [...services].sort(([a], [b]) => a.localeCompare(b))) {
     add('service', name, {
       title: name,
       lead: s.stack ? `Part of the monitoring stack (image ${s.stack.image}, ${s.stack.version}).` : `Runs on ${s.hosts.join(', ')}.`,
+      leadCs: s.stack ? `Součást monitorovacího stacku (image ${s.stack.image}, ${s.stack.version}).` : `Běží na ${s.hosts.join(', ')}.`,
       text: `${name} ${s.stack ? s.stack.image : ''}`,
       service: { name, ...s },
     });
@@ -158,6 +184,7 @@ export function entities(data, eco, docs = []) {
     add('probe', p.name, {
       title: p.name,
       lead: `${PROBE_TEXT[p.kind] || `A ${p.kind} probe`} that expects ${p.check}, against ${probeTarget(p)}.`,
+      leadCs: `${PROBE_TEXT_CS[p.kind] || `${p.kind} sonda`}, která očekává ${p.check}, proti ${probeTargetCs(p)}.`,
       text: `${p.kind} ${p.check} ${p.host || ''}`,
       probe: p,
     });
@@ -168,6 +195,7 @@ export function entities(data, eco, docs = []) {
     add('watchdog', w.host, {
       title: `Watchdog on ${w.host}`,
       lead: `An independent check on ${w.host}${w.runtime ? ` (${w.runtime})` : ''}: it pages by itself when ${core} or its alert pipeline goes silent.`,
+      leadCs: `Nezávislá kontrola na ${w.host}${w.runtime ? ` (${w.runtime})` : ''}: sama upozorní, když ${core} nebo jeho alertovací pipeline zmlkne.`,
       text: `watchdog ${w.host} ${w.runtime} ${core}`,
       watchdog: { host: w.host, runtime: w.runtime, watches: core },
     });
@@ -177,6 +205,7 @@ export function entities(data, eco, docs = []) {
     add('dns-view', v, {
       title: `The ${v} view`,
       lead: VIEW_TEXT[v] || `The ${v} view of ${data.dns.zone}.`,
+      leadCs: VIEW_TEXT_CS[v] || `Pohled ${v} na ${data.dns.zone}.`,
       text: `dns view ${v} ${data.dns.zone} ${clients.join(' ')}`,
       view: { name: v, zone: data.dns.zone, resolvers: data.dns.resolvers, clients },
     });
@@ -194,7 +223,7 @@ export function entities(data, eco, docs = []) {
   }
   (data.consensus || []).forEach((c, i) => {
     const n = String(i + 1);
-    add('round', n, { title: `Round ${n} (${c.date})`, lead: `${c.resolutions} resolutions, ${c.voices.length} voices.`, text: c.voices.map((v) => v.kind).join(' '), round: c });
+    add('round', n, { title: `Round ${n} (${c.date})`, lead: `${c.resolutions} resolutions, ${c.voices.length} voices.`, leadCs: `${pluralCs(c.resolutions, 'rozhodnutí', 'rozhodnutí', 'rozhodnutí')}, ${pluralCs(c.voices.length, 'hlas', 'hlasy', 'hlasů')}.`, text: c.voices.map((v) => v.kind).join(' '), round: c });
   });
   for (const m of pos.market) {
     add('tool', m.tool, { title: m.tool, lead: m.better, text: `${m.category} ${m.better}`, tool: m });
@@ -204,7 +233,7 @@ export function entities(data, eco, docs = []) {
   for (const m of measured.hosts) for (const sv of m.services) (ports.get(sv.port) || ports.set(sv.port, { port: sv.port, proto: sv.proto, names: new Set(), hosts: [] }).get(sv.port)).hosts.push(m.name) && ports.get(sv.port).names.add(sv.name);
   for (const pt of [...ports.values()].sort((a, b) => a.port - b.port)) {
     const names = [...pt.names].join(', ');
-    add('port', String(pt.port), { title: `${pt.port}/${pt.proto} ${names}`, lead: `Open on ${plural(pt.hosts.length, 'machine')}, as nmap names it: ${names}.`, text: `${names} ${pt.hosts.join(' ')}`, port: { ...pt, names } });
+    add('port', String(pt.port), { title: `${pt.port}/${pt.proto} ${names}`, lead: `Open on ${plural(pt.hosts.length, 'machine')}, as nmap names it: ${names}.`, leadCs: `Otevřený na ${pluralCs(pt.hosts.length, 'stroji', 'strojích', 'strojích')}, jak jej nmap pojmenuje: ${names}.`, text: `${names} ${pt.hosts.join(' ')}`, port: { ...pt, names } });
   }
   for (const r of (eco && eco.repos) || []) {
     add('repo', r.name, { title: r.name, lead: r.description || 'No description.', text: `${r.language || ''} ${(r.topics || []).join(' ')}`, repo: r });
@@ -468,7 +497,7 @@ const vertex = (data, index, name) => L(index, vertexKind(data, name), name);
 
 // The neighbourhood of one vertex, or of several at once (a link's two ends): each centre, its
 // neighbours and every link between a centre and a neighbour, each link once.
-function ego(data, index, center, title = 'Neighbourhood') {
+function ego(data, index, center, title = bit('Okolí', 'Neighbourhood')) {
   const centers = [].concat(center);
   const edges = new Map();
   for (const c of centers) for (const n of neighbours(data, c)) {
@@ -545,13 +574,13 @@ export function change(before, after) {
 function linksTable(data, index, name) {
   return {
     component: 'table',
-    title: 'Links',
+    title: bit('Spoje', 'Links'),
     headers: ['Neighbour', 'Kind', 'Cost', 'Link'],
     rows: data.links.filter((l) => l.from === name || l.to === name).map((l) => {
       const other = l.from === name ? l.to : l.from;
       return [vertex(data, index, other), L(index, 'kind', l.kind), String(l.cost), L(index, 'link', linkId(l), 'details')];
     }),
-    empty: 'No links.',
+    empty: bl('Žádné spoje.', 'No links.'),
   };
 }
 
@@ -560,11 +589,20 @@ function routesFrom(data, index, name) {
   const rows = g.routes.filter((r) => r.path.includes(name)).map((r) => [
     vertex(data, index, r.from), vertex(data, index, r.to), join(r.path.map((v) => (v === name ? { b: v } : vertex(data, index, v))), ' → '), String(r.cost),
   ]);
-  return { component: 'table', title: 'Shortest paths through it', subtitle: `Computed by algoglyph${g.version ? ` ${g.version}` : ''} over the link costs.`, headers: ['From', 'To', 'Path', 'Cost'], rows, empty: 'No computed path passes here.' };
+  return { component: 'table', title: bit('Nejkratší cesty skrz něj', 'Shortest paths through it'), subtitle: bl(`Spočteno algoglyphem${g.version ? ` ${g.version}` : ''} nad cenami spojů.`, `Computed by algoglyph${g.version ? ` ${g.version}` : ''} over the link costs.`), headers: ['From', 'To', 'Path', 'Cost'], rows, empty: bl('Žádná spočtená cesta tudy nevede.', 'No computed path passes here.') };
 }
 
 const yes = (b) => (b ? 'yes' : 'no');
 const ms = (v) => (v === null || v === undefined ? '—' : `${v} ms`);
+// A bilingual prose value {cs,en} for the section renderer (components/sections/Sections.tsx `L`):
+// a Czech block with the English stacked under it. Use it for every prose label, subtitle, empty
+// state and action text so the body is Czech and English, not only the lead. `yn` is bilingual
+// yes/no. Proper nouns, codes, numbers and entity links stay language-neutral and need no bl().
+const bl = (cs, en) => ({ cs, en });
+// A plain "Czech / English" string for a heading or a label that must be a string (the gate sets a
+// balanced "cs / en" bit string aside). Mirrors components/ui/Bi.tsx `bit`.
+const bit = (cs, en) => `${cs} / ${en}`;
+const yn = (b) => bl(b ? 'ano' : 'ne', b ? 'yes' : 'no');
 
 // What the core measured about one machine: reachability, the hop path, open ports, its system.
 function measuredSections(data, index, name) {
@@ -574,25 +612,25 @@ function measuredSections(data, index, name) {
   const path = (p) => (p ? `${p.loss === 1 ? 'no answer' : `${ms(p.rtt_ms && p.rtt_ms.avg)} average (${ms(p.rtt_ms && p.rtt_ms.min)} to ${ms(p.rtt_ms && p.rtt_ms.max)})`}, ${Math.round(p.loss * 100)} % loss, ${plural(p.hops.length, 'hop')}` : 'no address of this kind');
   const sys = m.system;
   const out = [
-    { component: 'facts', title: `Measured from ${v.vantage} on ${v.measured_at}`, rows: [
-      ['State', { up: m.up, text: m.up ? 'answers' : 'does not answer' }],
-      ['Over the LAN', path(m.lan)], ['Over the tailnet', path(m.tailnet)],
-      ['Open TCP ports', String(m.services.length)],
-      ['Tools', Object.entries(v.tools).map(([t, ver]) => `${t} ${ver}`).join(', ')],
+    { component: 'facts', title: bit(`Měřeno z ${v.vantage} dne ${v.measured_at}`, `Measured from ${v.vantage} on ${v.measured_at}`), rows: [
+      [bl('Stav', 'State'), { up: m.up, text: m.up ? 'answers' : 'does not answer' }],
+      [bl('Přes LAN', 'Over the LAN'), path(m.lan)], [bl('Přes tailnet', 'Over the tailnet'), path(m.tailnet)],
+      [bl('Otevřené TCP porty', 'Open TCP ports'), String(m.services.length)],
+      [bl('Nástroje', 'Tools'), Object.entries(v.tools).map(([t, ver]) => `${t} ${ver}`).join(', ')],
     ] },
   ];
   const hops = [['lan', m.lan], ['tailnet', m.tailnet]].filter(([, p]) => p && p.hops.length);
   if (hops.length) {
-    out.push({ component: 'hops', id: 'hops', title: 'Hops from the core', label: `Round-trip time per hop from ${v.vantage} to ${name}`, series: hops.map(([k, p]) => ({ name: k, hops: [{ name: v.vantage, rtt_ms: 0 }, ...p.hops].map((h) => ({ ...h, href: (index.get(key(vertexKind(data, h.name), h.name)) || {}).file || null })) })) });
+    out.push({ component: 'hops', id: 'hops', title: bit('Skoky od jádra', 'Hops from the core'), label: `Round-trip time per hop from ${v.vantage} to ${name}`, series: hops.map(([k, p]) => ({ name: k, hops: [{ name: v.vantage, rtt_ms: 0 }, ...p.hops].map((h) => ({ ...h, href: (index.get(key(vertexKind(data, h.name), h.name)) || {}).file || null })) })) });
   }
-  out.push({ component: 'table', title: 'Open ports (nmap, TCP connect)', sort: true, headers: ['Port', 'Service', 'Protocol'], rows: m.services.map((s) => [L(index, 'port', String(s.port)), s.name, s.proto]), empty: m.up ? 'No open port among the 200 most common.' : 'Not scanned: the machine did not answer.' });
+  out.push({ component: 'table', title: bit('Otevřené porty (nmap, TCP connect)', 'Open ports (nmap, TCP connect)'), sort: true, headers: ['Port', 'Service', 'Protocol'], rows: m.services.map((s) => [L(index, 'port', String(s.port)), s.name, s.proto]), empty: m.up ? bl('Žádný otevřený port mezi 200 nejběžnějšími.', 'No open port among the 200 most common.') : bl('Neskenováno: stroj neodpověděl.', 'Not scanned: the machine did not answer.') });
   if (sys) {
     out.push({ component: 'stats', items: [
       { value: sys.cores ?? '—', label: 'CPU cores' }, { value: sys.mem_gb ?? '—', label: 'GB memory' },
       { value: sys.disk_used_pct === null || sys.disk_used_pct === undefined ? '—' : `${sys.disk_used_pct} %`, label: `of ${sys.disk_gb ?? '?'} GB disk used` },
       { value: sys.load1 ?? '—', label: `load, up ${sys.uptime_days ?? '?'} days` },
     ] });
-    out.push({ component: 'facts', title: 'System (uname, os-release)', rows: [['Kernel', sys.kernel || 'withheld: it carries a private name'], ['Machine', sys.machine || '—'], ['Operating system', sys.os || '—']] });
+    out.push({ component: 'facts', title: bit('Systém (uname, os-release)', 'System (uname, os-release)'), rows: [[bl('Jádro', 'Kernel'), sys.kernel || bl('zadrženo: nese soukromé jméno', 'withheld: it carries a private name')], [bl('Stroj', 'Machine'), sys.machine || '—'], [bl('Operační systém', 'Operating system'), sys.os || '—']] });
   }
   return out;
 }
@@ -609,9 +647,9 @@ const ruleClass = (index, c) => {
 // derived from the same list). A machine in neither role shows neither block.
 function nfsSections(data, index, h) {
   const out = [];
-  if ((h.nfs_clients || []).length) out.push({ component: 'badges', title: 'NFS clients the export admits', items: h.nfs_clients.map((c) => L(index, 'host', c)) });
+  if ((h.nfs_clients || []).length) out.push({ component: 'badges', title: bit('Klienti NFS, které export přijímá', 'NFS clients the export admits'), items: h.nfs_clients.map((c) => L(index, 'host', c)) });
   const servers = data.hosts.filter((s) => (s.nfs_clients || []).includes(h.name));
-  if (servers.length) out.push({ component: 'badges', title: 'Mounts over NFS from', items: servers.map((s) => L(index, 'host', s.name)) });
+  if (servers.length) out.push({ component: 'badges', title: bit('Připojuje přes NFS z', 'Mounts over NFS from'), items: servers.map((s) => L(index, 'host', s.name)) });
   return out;
 }
 
@@ -660,32 +698,32 @@ export const COMPOSE = {
         { value: rules.length, label: 'alert rules can fire' },
         { value: toCore ? toCore.cost : '—', label: toCore ? `route cost to ${toCore.to}` : 'no computed route' },
       ] },
-      { component: 'facts', title: 'Facts', rows: [
-        ['Role', L(index, 'role', h.role)], ['Operating system', facetLink(index, 'os', h.os)], ['Architecture', facetLink(index, 'arch', h.arch)],
-        ['Attached by', facetLink(index, 'attachment', h.attachment)], ['On the tailnet', yes(h.tailnet)], ['DNS name', { code: `${h.name}.${data.dns.zone}` }],
-        ['Asks in the DNS view', L(index, 'dns-view', h.attachment === 'tailnet' ? 'tailnet' : 'lan')],
-        ['DNS resolver', yes(h.dns_resolver)], ['Metrics agent', yes(h.agent)], ['May page', yes(h.pages)],
-        ['Watchdog', ((data.observability || {}).watchdogs || []).includes(h.name) ? L(index, 'watchdog', h.name, 'yes') : 'no'],
+      { component: 'facts', title: bit('Fakta', 'Facts'), rows: [
+        [bl('Role', 'Role'), L(index, 'role', h.role)], [bl('Operační systém', 'Operating system'), facetLink(index, 'os', h.os)], [bl('Architektura', 'Architecture'), facetLink(index, 'arch', h.arch)],
+        [bl('Připojeno přes', 'Attached by'), facetLink(index, 'attachment', h.attachment)], [bl('Na tailnetu', 'On the tailnet'), yn(h.tailnet)], [bl('DNS jméno', 'DNS name'), { code: `${h.name}.${data.dns.zone}` }],
+        [bl('Ptá se v DNS pohledu', 'Asks in the DNS view'), L(index, 'dns-view', h.attachment === 'tailnet' ? 'tailnet' : 'lan')],
+        [bl('DNS resolver', 'DNS resolver'), yn(h.dns_resolver)], [bl('Agent metrik', 'Metrics agent'), yn(h.agent)], [bl('Smí pážovat', 'May page'), yn(h.pages)],
+        [bl('Hlídač', 'Watchdog'), ((data.observability || {}).watchdogs || []).includes(h.name) ? L(index, 'watchdog', h.name, 'yes') : yn(false)],
       ] },
       ego(data, index, h.name),
       linksTable(data, index, h.name),
-      { component: 'badges', title: 'Services', items: (h.services || []).map((s) => L(index, 'service', s)), empty: 'No declared services.' },
+      { component: 'badges', title: bit('Služby', 'Services'), items: (h.services || []).map((s) => L(index, 'service', s)), empty: bl('Žádné deklarované služby.', 'No declared services.') },
       ...nfsSections(data, index, h),
-      { component: 'badges', title: 'Blackbox probes that reach it', items: ((data.monitoring || {}).blackbox || []).filter((p) => p.host === h.name).map((p) => L(index, 'probe', p.name)), empty: 'No blackbox probe reaches it.' },
+      { component: 'badges', title: bit('Blackbox sondy, které na něj dosáhnou', 'Blackbox probes that reach it'), items: ((data.monitoring || {}).blackbox || []).filter((p) => p.host === h.name).map((p) => L(index, 'probe', p.name)), empty: bl('Žádná blackbox sonda na něj nedosáhne.', 'No blackbox probe reaches it.') },
       routesFrom(data, index, h.name),
-      { component: 'table', title: 'Alert rules that can fire here', subtitle: h.pages ? 'A page-severity rule wakes the owner for this machine.' : 'This machine never pages: its rules notify without urgency.', headers: ['Rule', 'Group', 'Severity', 'Summary'], rows: rules.map((r) => [L(index, 'alert', r.alert), facetLink(index, 'alert-group', r.group), sev(r.severity, index), r.text]), empty: 'No rule watches this machine.' },
+      { component: 'table', title: bit('Alertová pravidla, která tu mohou spustit', 'Alert rules that can fire here'), subtitle: h.pages ? bl('Pravidlo se severitou page vzbudí majitele kvůli tomuto stroji.', 'A page-severity rule wakes the owner for this machine.') : bl('Tento stroj nikdy nepážuje: jeho pravidla upozorňují bez urgence.', 'This machine never pages: its rules notify without urgency.'), headers: ['Rule', 'Group', 'Severity', 'Summary'], rows: rules.map((r) => [L(index, 'alert', r.alert), facetLink(index, 'alert-group', r.group), sev(r.severity, index), r.text]), empty: bl('Žádné pravidlo tento stroj nehlídá.', 'No rule watches this machine.') },
       ...measuredSections(data, index, h.name),
-      { component: 'actions', title: 'See it in context', items: [
-        { text: 'What the core measured', href: pageHref('measured') },
-        { text: 'The network graph', href: pageHref('network', { node: h.name }) },
-        { text: 'The DNS simulator', href: pageHref('dns', { target: h.name }) },
-        { text: 'Every machine', href: KIND.host.index },
+      { component: 'actions', title: bit('V souvislostech', 'See it in context'), items: [
+        { text: bl('Co jádro naměřilo', 'What the core measured'), href: pageHref('measured') },
+        { text: bl('Síťový graf', 'The network graph'), href: pageHref('network', { node: h.name }) },
+        { text: bl('DNS simulátor', 'The DNS simulator'), href: pageHref('dns', { target: h.name }) },
+        { text: bl('Všechny stroje', 'Every machine'), href: KIND.host.index },
       ] },
     ];
   },
   node(e, data, index) {
     const inet = e.id === 'internet' && data.measured ? data.measured.internet : null;
-    const hops = inet ? [{ component: 'hops', id: 'hops', title: `The way out, traced from ${data.measured.vantage}`, label: 'Round-trip time per hop from the core to the internet', series: [{ name: 'internet', hops: [{ name: data.measured.vantage, rtt_ms: 0 }, ...inet.hops].map((h) => ({ ...h, href: (index.get(key(vertexKind(data, h.name), h.name)) || {}).file || null })) }] }] : [];
+    const hops = inet ? [{ component: 'hops', id: 'hops', title: bit(`Cesta ven, trasovaná z ${data.measured.vantage}`, `The way out, traced from ${data.measured.vantage}`), label: 'Round-trip time per hop from the core to the internet', series: [{ name: 'internet', hops: [{ name: data.measured.vantage, rtt_ms: 0 }, ...inet.hops].map((h) => ({ ...h, href: (index.get(key(vertexKind(data, h.name), h.name)) || {}).file || null })) }] }] : [];
     return [ego(data, index, e.id), ...hops, linksTable(data, index, e.id), routesFrom(data, index, e.id)];
   },
   port(e, data, index) {
@@ -704,22 +742,22 @@ export const COMPOSE = {
         { value: probes.length, label: 'blackbox probes touch it' },
         { value: rules.length, label: 'alert rules name it' },
       ] },
-      { component: 'facts', title: `Measured from ${v.vantage} on ${v.measured_at}`, rows: [
-        ['Port', `${pt.port}/${pt.proto}`], ['Service, as nmap names it', pt.names], ['Open on', plural(pt.hosts.length, 'machine')],
-        ['Source', `${Object.entries(v.tools).map(([t, ver]) => `${t} ${ver}`).join(', ')}; a TCP connect scan of the 200 most common ports, run by just measure`],
+      { component: 'facts', title: bit(`Měřeno z ${v.vantage} dne ${v.measured_at}`, `Measured from ${v.vantage} on ${v.measured_at}`), rows: [
+        [bl('Port', 'Port'), `${pt.port}/${pt.proto}`], [bl('Služba, jak ji nmap pojmenuje', 'Service, as nmap names it'), pt.names], [bl('Otevřený na', 'Open on'), plural(pt.hosts.length, 'machine')],
+        [bl('Zdroj', 'Source'), bl(`${Object.entries(v.tools).map(([t, ver]) => `${t} ${ver}`).join(', ')}; TCP connect sken 200 nejběžnějších portů, spuštěný přes just measure`, `${Object.entries(v.tools).map(([t, ver]) => `${t} ${ver}`).join(', ')}; a TCP connect scan of the 200 most common ports, run by just measure`)],
       ] },
-      relEgo(e, [...hostE.map((x) => rel(x, 'open on')), ...services.map((x) => rel(x, 'service')), ...probes.map((p) => rel(index.get(key('probe', p.name)), 'probed by')), ...rules.map((r) => rel(index.get(key('alert', r.alert)), 'alerts'))], 'How it connects'),
-      { component: 'table', title: 'Machines that answer on it', sort: true, headers: ['Machine', 'Role', 'Service there', 'Open ports there'],
+      relEgo(e, [...hostE.map((x) => rel(x, 'open on')), ...services.map((x) => rel(x, 'service')), ...probes.map((p) => rel(index.get(key('probe', p.name)), 'probed by')), ...rules.map((r) => rel(index.get(key('alert', r.alert)), 'alerts'))], bit('Jak se připojuje', 'How it connects')),
+      { component: 'table', title: bit('Stroje, které na něm odpovídají', 'Machines that answer on it'), sort: true, headers: ['Machine', 'Role', 'Service there', 'Open ports there'],
         rows: pt.hosts.map((h) => {
           const m = measuredOf(data, h);
           const here = m.services.filter((x) => x.port === pt.port).map((x) => L(index, 'service', x.name));
           return [L(index, 'host', h), L(index, 'role', data.hosts.find((x) => x.name === h).role), join(here, ', '), join(m.services.filter((x) => x.port !== pt.port).map((x) => L(index, 'port', String(x.port))), ', ')];
-        }), empty: 'None.' },
+        }), empty: bl('Žádné.', 'None.') },
       ...rttBars(data, index, pt.hosts, `the machines that answer on ${pt.port}`),
-      { component: 'table', title: 'Blackbox probes and alert rules that touch it', subtitle: `Derived: a probe or a rule whose name or text names ${pt.names} or the port number.`, headers: ['Check', 'Kind', 'What it says'],
+      { component: 'table', title: bit('Blackbox sondy a alertová pravidla, která se ho týkají', 'Blackbox probes and alert rules that touch it'), subtitle: bl(`Odvozeno: sonda nebo pravidlo, jehož jméno nebo text jmenuje ${pt.names} nebo číslo portu.`, `Derived: a probe or a rule whose name or text names ${pt.names} or the port number.`), headers: ['Check', 'Kind', 'What it says'],
         rows: [...probes.map((p) => [L(index, 'probe', p.name), 'probe', p.check]), ...rules.map((r) => [L(index, 'alert', r.alert), sev(r.severity, index), r.text])],
-        empty: 'No probe or rule names it.' },
-      { component: 'actions', title: 'See it in context', items: [{ text: 'What the core measured', href: pageHref('measured') }, { text: 'Every open port', href: KIND.port.index }] },
+        empty: bl('Žádná sonda ani pravidlo ho nejmenuje.', 'No probe or rule names it.') },
+      { component: 'actions', title: bit('V souvislostech', 'See it in context'), items: [{ text: bl('Co jádro naměřilo', 'What the core measured'), href: pageHref('measured') }, { text: bl('Všechny otevřené porty', 'Every open port'), href: KIND.port.index }] },
     ];
   },
   link(e, data, index) {
@@ -736,15 +774,15 @@ export const COMPOSE = {
         { value: lost.length, label: lost.length === 1 ? 'machine reroutes or is cut off without it' : 'machines reroute or are cut off without it' },
         { value: same.length + 1, label: `${l.kind} links in all` },
       ] },
-      { component: 'facts', title: 'Facts', rows: [['From', vertex(data, index, l.from)], ['To', vertex(data, index, l.to)], ['Kind', L(index, 'kind', l.kind)], ['Routing cost', String(l.cost)], ['What it is', KIND_TEXT[l.kind] || l.kind], ['Roles of its ends', join(ends.map(roleOf), ' ↔ ')]] },
-      ego(data, index, ends, 'Around its two ends'),
-      { component: 'table', title: 'Shortest paths over this link', subtitle: `Computed by algoglyph over the link costs.`, headers: ['From', 'To', 'Path', 'Cost'], rows: uses.map((r) => [vertex(data, index, r.from), vertex(data, index, r.to), join(r.path.map((v) => vertex(data, index, v)), ' → '), String(r.cost)]), empty: 'No computed shortest path uses it.' },
-      { component: 'table', title: 'Without this link', subtitle: 'Derived: every machine\'s way out and its way to the nearest other DNS resolver, recomputed without it (Dijkstra over the link costs).', headers: ['Machine', 'Way out', 'Way to a resolver'],
+      { component: 'facts', title: bit('Fakta', 'Facts'), rows: [[bl('Z', 'From'), vertex(data, index, l.from)], [bl('Do', 'To'), vertex(data, index, l.to)], [bl('Druh', 'Kind'), L(index, 'kind', l.kind)], [bl('Cena cesty', 'Routing cost'), String(l.cost)], [bl('Co to je', 'What it is'), bl(KIND_TEXT_CS[l.kind] || l.kind, KIND_TEXT[l.kind] || l.kind)], [bl('Role jeho konců', 'Roles of its ends'), join(ends.map(roleOf), ' ↔ ')]] },
+      ego(data, index, ends, bit('Kolem jeho dvou konců', 'Around its two ends')),
+      { component: 'table', title: bit('Nejkratší cesty přes tento spoj', 'Shortest paths over this link'), subtitle: bl('Spočteno algoglyphem nad cenami spojů.', 'Computed by algoglyph over the link costs.'), headers: ['From', 'To', 'Path', 'Cost'], rows: uses.map((r) => [vertex(data, index, r.from), vertex(data, index, r.to), join(r.path.map((v) => vertex(data, index, v)), ' → '), String(r.cost)]), empty: bl('Žádnou spočtenou nejkratší cestu nevyužívá.', 'No computed shortest path uses it.') },
+      { component: 'table', title: bit('Bez tohoto spoje', 'Without this link'), subtitle: bl('Odvozeno: cesta ven každého stroje a jeho cesta k nejbližšímu jinému DNS resolveru, přepočtené bez něj (Dijkstra nad cenami spojů).', 'Derived: every machine\'s way out and its way to the nearest other DNS resolver, recomputed without it (Dijkstra over the link costs).'), headers: ['Machine', 'Way out', 'Way to a resolver'],
         rows: lost.map((x) => [L(index, 'host', x.name), change(x.before.out, x.after.out), change(x.before.dns, x.after.dns)]),
-        empty: 'Nothing changes: every machine keeps its way out and its way to a resolver.' },
+        empty: bl('Nic se nemění: každý stroj si drží cestu ven i cestu k resolveru.', 'Nothing changes: every machine keeps its way out and its way to a resolver.') },
       ...rttBars(data, index, ends.filter((n) => data.hosts.some((h) => h.name === n)), `its ends`),
-      { component: 'badges', title: `Other ${l.kind} links`, items: same.map((x) => L(index, 'link', linkId(x), `${x.from} ↔ ${x.to}`)), empty: `The only ${l.kind} link.` },
-      { component: 'actions', title: 'See it in context', items: [{ text: 'The network graph', href: pageHref('network', { node: l.from }) }, { text: 'Every link', href: KIND.link.index }] },
+      { component: 'badges', title: bit(`Ostatní spoje druhu ${l.kind}`, `Other ${l.kind} links`), items: same.map((x) => L(index, 'link', linkId(x), `${x.from} ↔ ${x.to}`)), empty: bl(`Jediný spoj druhu ${l.kind}.`, `The only ${l.kind} link.`) },
+      { component: 'actions', title: bit('V souvislostech', 'See it in context'), items: [{ text: bl('Síťový graf', 'The network graph'), href: pageHref('network', { node: l.from }) }, { text: bl('Všechny spoje', 'Every link'), href: KIND.link.index }] },
     ];
   },
   kind(e, data, index) {
@@ -758,12 +796,12 @@ export const COMPOSE = {
         { value: e.linkKind.cost, label: 'routing cost', href: termHref(data, index, 'routing cost') },
         { value: crossing.size, label: 'shortest paths use it' },
       ] },
-      { component: 'facts', title: 'Facts', rows: [['What it is', e.linkKind.text], ['Routing cost', String(e.linkKind.cost)], ['Links', String(links.length)]] },
-      subgraph(data, index, links, { id: 'joins', title: `What the ${e.id} links join`, label: `Graph of every ${e.id} link and the nodes it joins; click a node to open its page` }),
-      { component: 'table', title: `Every ${e.id} link`, sort: true, headers: ['From', 'To', 'Cost', 'Shortest paths over it', 'Link'], rows: links.map((l) => [vertex(data, index, l.from), vertex(data, index, l.to), String(l.cost), String(pathsOver(data, l).length), L(index, 'link', linkId(l), 'details')]), empty: 'None.' },
+      { component: 'facts', title: bit('Fakta', 'Facts'), rows: [[bl('Co to je', 'What it is'), bl(KIND_TEXT_CS[e.id] || e.linkKind.text, e.linkKind.text)], [bl('Cena cesty', 'Routing cost'), String(e.linkKind.cost)], [bl('Spoje', 'Links'), String(links.length)]] },
+      subgraph(data, index, links, { id: 'joins', title: bit(`Co spoje druhu ${e.id} spojují`, `What the ${e.id} links join`), label: `Graph of every ${e.id} link and the nodes it joins; click a node to open its page` }),
+      { component: 'table', title: bit(`Každý spoj druhu ${e.id}`, `Every ${e.id} link`), sort: true, headers: ['From', 'To', 'Cost', 'Shortest paths over it', 'Link'], rows: links.map((l) => [vertex(data, index, l.from), vertex(data, index, l.to), String(l.cost), String(pathsOver(data, l).length), L(index, 'link', linkId(l), 'details')]), empty: bl('Žádné.', 'None.') },
       ...rttBars(data, index, joined.filter((n) => data.hosts.some((h) => h.name === n)), `the machines ${e.id} links join`),
-      { component: 'table', title: 'Every link kind, compared', sort: true, headers: ['Kind', 'What it is', 'Routing cost', 'Links'], rows: linkKinds(data).map((k) => [k.kind === e.id ? { b: k.kind } : L(index, 'kind', k.kind), k.text, String(k.cost), String(k.links)]), empty: 'None.' },
-      { component: 'actions', title: 'See it in context', items: [{ text: 'The network graph', href: pageHref('network') }, { text: 'Every link kind', href: KIND.kind.index }] },
+      { component: 'table', title: bit('Všechny druhy spojů, srovnané', 'Every link kind, compared'), sort: true, headers: ['Kind', 'What it is', 'Routing cost', 'Links'], rows: linkKinds(data).map((k) => [k.kind === e.id ? { b: k.kind } : L(index, 'kind', k.kind), k.text, String(k.cost), String(k.links)]), empty: bl('Žádné.', 'None.') },
+      { component: 'actions', title: bit('V souvislostech', 'See it in context'), items: [{ text: bl('Síťový graf', 'The network graph'), href: pageHref('network') }, { text: bl('Všechny druhy spojů', 'Every link kind'), href: KIND.kind.index }] },
     ];
   },
   role(e, data, index) {
@@ -780,14 +818,14 @@ export const COMPOSE = {
         { value: links.length, label: 'links they have' },
         { value: rules.length, label: 'alert rules can fire for them' },
       ] },
-      { component: 'facts', title: 'Facts', rows: [['What it is for', ROLE_TEXT[e.id] || e.id], ['Machines', String(hosts.length)], ['May page', yes(data.monitoring.page_roles.includes(e.id))]] },
-      { component: 'table', title: 'Machines in this role', sort: true, headers: ['Machine', 'OS', 'Attached by', 'Tailnet', 'Services it runs', 'Its links'], rows: hosts.map((h) => [L(index, 'host', h.name), facetLink(index, 'os', h.os), facetLink(index, 'attachment', h.attachment), yes(h.tailnet), String((h.services || []).length), String(neighbours(data, h.name).length)]), empty: 'None.' },
-      subgraph(data, index, links, { id: 'role-links', title: `Where the ${plural(hosts.length, e.id)} sit`, label: `Graph of the machines in the ${e.id} role, their neighbours and the links between them; click a node to open its page` }),
-      { component: 'badges', title: 'Services they run', items: services.map((x) => L(index, 'service', x)), empty: 'No declared services.' },
-      { component: 'table', title: 'Their links, by kind', headers: ['Kind', 'How many'], rows: byKind.map(([k, n]) => [L(index, 'kind', k), String(n)]), empty: 'No links.' },
+      { component: 'facts', title: bit('Fakta', 'Facts'), rows: [[bl('K čemu je', 'What it is for'), bl(ROLE_TEXT_CS[e.id] || e.id, ROLE_TEXT[e.id] || e.id)], [bl('Stroje', 'Machines'), String(hosts.length)], [bl('Smí pážovat', 'May page'), yn(data.monitoring.page_roles.includes(e.id))]] },
+      { component: 'table', title: bit('Stroje v této roli', 'Machines in this role'), sort: true, headers: ['Machine', 'OS', 'Attached by', 'Tailnet', 'Services it runs', 'Its links'], rows: hosts.map((h) => [L(index, 'host', h.name), facetLink(index, 'os', h.os), facetLink(index, 'attachment', h.attachment), yes(h.tailnet), String((h.services || []).length), String(neighbours(data, h.name).length)]), empty: bl('Žádné.', 'None.') },
+      subgraph(data, index, links, { id: 'role-links', title: bit(`Kde ${plural(hosts.length, e.id)} sedí`, `Where the ${plural(hosts.length, e.id)} sit`), label: `Graph of the machines in the ${e.id} role, their neighbours and the links between them; click a node to open its page` }),
+      { component: 'badges', title: bit('Služby, které provozují', 'Services they run'), items: services.map((x) => L(index, 'service', x)), empty: bl('Žádné deklarované služby.', 'No declared services.') },
+      { component: 'table', title: bit('Jejich spoje, podle druhu', 'Their links, by kind'), headers: ['Kind', 'How many'], rows: byKind.map(([k, n]) => [L(index, 'kind', k), String(n)]), empty: bl('Žádné spoje.', 'No links.') },
       ...rttBars(data, index, names, `the machines in this role`),
-      { component: 'table', title: 'Alert rules that can fire for them', headers: ['Rule', 'Severity', 'Machines'], rows: rules.map((r) => [L(index, 'alert', r.alert), sev(r.severity, index), join(names.filter((n) => alertsFor(data, n).some((x) => x.alert === r.alert)).map((n) => L(index, 'host', n)), ', ')]), empty: 'No rule watches them.' },
-      { component: 'actions', title: 'See it in context', items: [{ text: 'The network graph', href: pageHref('network') }, { text: 'Every role', href: KIND.role.index }] },
+      { component: 'table', title: bit('Alertová pravidla, která pro ně mohou spustit', 'Alert rules that can fire for them'), headers: ['Rule', 'Severity', 'Machines'], rows: rules.map((r) => [L(index, 'alert', r.alert), sev(r.severity, index), join(names.filter((n) => alertsFor(data, n).some((x) => x.alert === r.alert)).map((n) => L(index, 'host', n)), ', ')]), empty: bl('Žádné pravidlo je nehlídá.', 'No rule watches them.') },
+      { component: 'actions', title: bit('V souvislostech', 'See it in context'), items: [{ text: bl('Síťový graf', 'The network graph'), href: pageHref('network') }, { text: bl('Všechny role', 'Every role'), href: KIND.role.index }] },
     ];
   },
   service(e, data, index) {
@@ -803,13 +841,13 @@ export const COMPOSE = {
         { value: rel.rules.length, label: 'alert rules can fire for it' },
         { value: rel.terms.length, label: 'glossary terms' },
       ] },
-      { component: 'facts', title: 'Facts', rows: [['Runs on', s.hosts.length ? join(s.hosts.map((h) => L(index, 'host', h)), ', ') : ['the monitoring stack on ', L(index, 'host', data.dns.resolvers[0])]], ['Image', s.stack ? s.stack.image : '—'], ['Version', s.stack ? s.stack.version : '—'], ['Part of', s.stack ? 'the monitoring stack' : 'a machine, declared in the inventory']] },
-      relEgo(e, [...rel.hosts.map((x) => rel_(x, 'runs on')), ...rel.probes.map((x) => rel_(x, 'probed by')), ...rel.rules.map((x) => rel_(x, 'alerts')), ...rel.terms.map((x) => rel_(x, 'term'))], 'How it connects'),
+      { component: 'facts', title: bit('Fakta', 'Facts'), rows: [[bl('Běží na', 'Runs on'), s.hosts.length ? join(s.hosts.map((h) => L(index, 'host', h)), ', ') : [bl('monitorovací stack na ', 'the monitoring stack on '), L(index, 'host', data.dns.resolvers[0])]], [bl('Image', 'Image'), s.stack ? s.stack.image : '—'], [bl('Verze', 'Version'), s.stack ? s.stack.version : '—'], [bl('Součást', 'Part of'), s.stack ? bl('monitorovacího stacku', 'the monitoring stack') : bl('stroje, deklarováno v inventáři', 'a machine, declared in the inventory')]] },
+      relEgo(e, [...rel.hosts.map((x) => rel_(x, 'runs on')), ...rel.probes.map((x) => rel_(x, 'probed by')), ...rel.rules.map((x) => rel_(x, 'alerts')), ...rel.terms.map((x) => rel_(x, 'term'))], bit('Jak se připojuje', 'How it connects')),
       ...(measured.length ? [{ component: 'bars', id: 'rtt', title: `Round-trip time to the machines that run it, from ${v.vantage}`, label: `Bars of average round-trip time to each machine running ${s.name}, over the LAN and the tailnet`, unit: ' ms', series: ['LAN', 'tailnet'], items: measured.map(([h, m]) => ({ name: h.id, href: h.file, values: [avg(m.lan), avg(m.tailnet)] })) }] : []),
-      { component: 'table', title: 'Blackbox probes that reach it', headers: ['Probe', 'Kind', 'Expects', 'May page'], rows: rel.probes.map((x) => [entityLink(x), x.probe.kind, x.probe.check, yes(x.probe.pages)]), empty: 'No blackbox probe names it.' },
-      { component: 'table', title: 'Alert rules that can fire for it', subtitle: 'Derived: a rule whose text names the service, the per-service probe rules for a service declared on a machine, and the pipeline rules for the monitoring stack.', headers: ['Rule', 'Group', 'Severity', 'Summary'], rows: rel.rules.map((x) => [entityLink(x), facetLink(index, 'alert-group', x.rule.group), sev(x.rule.severity, index), x.rule.text]), empty: 'No rule watches it.' },
-      { component: 'badges', title: 'Glossary terms', items: rel.terms.map(entityLink), empty: 'No glossary term names it.' },
-      { component: 'actions', title: 'See it in context', items: [{ text: 'The monitoring pipeline', href: pageHref('observability') }, { text: 'Every service', href: KIND.service.index }] },
+      { component: 'table', title: bit('Blackbox sondy, které na ni dosáhnou', 'Blackbox probes that reach it'), headers: ['Probe', 'Kind', 'Expects', 'May page'], rows: rel.probes.map((x) => [entityLink(x), x.probe.kind, x.probe.check, yes(x.probe.pages)]), empty: bl('Žádná blackbox sonda ji nejmenuje.', 'No blackbox probe names it.') },
+      { component: 'table', title: bit('Alertová pravidla, která pro ni mohou spustit', 'Alert rules that can fire for it'), subtitle: bl('Odvozeno: pravidlo, jehož text jmenuje službu, pravidla sond pro službu deklarovanou na stroji a pravidla pipeline monitorovacího stacku.', 'Derived: a rule whose text names the service, the per-service probe rules for a service declared on a machine, and the pipeline rules for the monitoring stack.'), headers: ['Rule', 'Group', 'Severity', 'Summary'], rows: rel.rules.map((x) => [entityLink(x), facetLink(index, 'alert-group', x.rule.group), sev(x.rule.severity, index), x.rule.text]), empty: bl('Žádné pravidlo ji nehlídá.', 'No rule watches it.') },
+      { component: 'badges', title: bit('Slovníkové pojmy', 'Glossary terms'), items: rel.terms.map(entityLink), empty: bl('Žádný slovníkový pojem ji nejmenuje.', 'No glossary term names it.') },
+      { component: 'actions', title: bit('V souvislostech', 'See it in context'), items: [{ text: bl('Monitorovací pipeline', 'The monitoring pipeline'), href: pageHref('observability') }, { text: bl('Všechny služby', 'Every service'), href: KIND.service.index }] },
     ];
   },
   alert(e, data, index) {
@@ -882,12 +920,12 @@ export const COMPOSE = {
         { value: e.round.voices.length, label: e.round.voices.length === 1 ? 'voice' : 'voices' },
         { value: tools.length, label: 'tools it raised' },
       ] },
-      { component: 'facts', title: 'Facts', rows: [['Date', e.round.date], ['Resolutions', String(e.round.resolutions)], ['Voices', String(e.round.voices.length)]] },
-      { component: 'table', title: 'Voices', headers: ['Voice', 'Verdicts'], rows: e.round.voices.map((v) => [v.kind, v.verdicts]), empty: 'None.' },
-      { component: 'table', title: 'What was agreed and done', headers: ['#', 'Point', 'Status', 'Resolution'], rows: res.map((r) => [r.id, r.point, r.status, r.resolution]), empty: 'No resolutions published for this round.' },
-      { component: 'badges', title: 'Tools it raised', items: tools.map(entityLink), empty: 'No compared tool is recorded for this round.' },
+      { component: 'facts', title: bit('Fakta', 'Facts'), rows: [[bl('Datum', 'Date'), e.round.date], [bl('Rozhodnutí', 'Resolutions'), String(e.round.resolutions)], [bl('Hlasy', 'Voices'), String(e.round.voices.length)]] },
+      { component: 'table', title: bit('Hlasy', 'Voices'), headers: ['Voice', 'Verdicts'], rows: e.round.voices.map((v) => [v.kind, v.verdicts]), empty: bl('Žádné.', 'None.') },
+      { component: 'table', title: bit('Co bylo dohodnuto a uděláno', 'What was agreed and done'), headers: ['#', 'Point', 'Status', 'Resolution'], rows: res.map((r) => [r.id, r.point, r.status, r.resolution]), empty: bl('Pro toto kolo nebyla publikována žádná rozhodnutí.', 'No resolutions published for this round.') },
+      { component: 'badges', title: bit('Nástroje, které vyzdvihlo', 'Tools it raised'), items: tools.map(entityLink), empty: bl('Pro toto kolo není zaznamenán žádný srovnávaný nástroj.', 'No compared tool is recorded for this round.') },
       // Every decision, not the reviewed ones: the data does not say which round reviewed which.
-      { component: 'badges', title: 'Every decision of the project', items: (data.adrs || []).map((a) => L(index, 'adr', a.id, `ADR ${a.id}`)), empty: 'None.' },
+      { component: 'badges', title: bit('Každé rozhodnutí projektu', 'Every decision of the project'), items: (data.adrs || []).map((a) => L(index, 'adr', a.id, `ADR ${a.id}`)), empty: bl('Žádné.', 'None.') },
     ];
   },
   tool(e, data, index) {
@@ -937,22 +975,22 @@ export const COMPOSE = {
         { value: siblings.length, label: 'other probes reach the same place' },
         { value: all.filter((x) => x.kind === p.kind).length, label: `${p.kind} probes in all` },
       ] },
-      { component: 'facts', title: 'Facts', rows: [
-        ['Kind', facetLink(index, 'probe-kind', p.kind)], ['What it expects', p.check],
-        ['Reaches', target ? entityLink(target) : probeTarget(p)],
-        ['May page', yes(p.pages)], ['Grace before it alerts', p.grace || 'none'],
-        ['Runs from', ['the blackbox exporter on ', entityLink(runner)]],
+      { component: 'facts', title: bit('Fakta', 'Facts'), rows: [
+        [bl('Druh', 'Kind'), facetLink(index, 'probe-kind', p.kind)], [bl('Co očekává', 'What it expects'), p.check],
+        [bl('Dosáhne na', 'Reaches'), target ? entityLink(target) : bl(probeTargetCs(p), probeTarget(p))],
+        [bl('Smí pážovat', 'May page'), yn(p.pages)], [bl('Odklad než alertuje', 'Grace before it alerts'), p.grace || bl('žádný', 'none')],
+        [bl('Běží z', 'Runs from'), [bl('blackbox exporteru na ', 'the blackbox exporter on '), entityLink(runner)]],
       ] },
-      relEgo(e, [rel(runner, 'runs from'), ...(target ? [rel(target, 'reaches')] : []), ...(kindOf ? [rel(kindOf, 'kind')] : []), ...services.map((x) => rel(x, 'checks')), ...rules.map((r) => rel(index.get(key('alert', r.alert)), 'alerts')), ...terms.map((x) => rel(x, 'uses'))], 'How it connects'),
-      { component: 'badges', title: 'Services it checks', items: services.map(entityLink), empty: 'It checks no service of the inventory.' },
-      { component: 'table', title: 'Alert rules over the probes', headers: ['Rule', 'Severity', 'Summary'], rows: rules.map((r) => [L(index, 'alert', r.alert), sev(r.severity, index), r.text]), empty: 'No rule names the probes.' },
-      { component: 'table', title: target ? `Other probes that reach ${p.host}` : 'Other probes of the same kind of place', sort: true, headers: ['Probe', 'Kind', 'Expects', 'May page'],
-        rows: siblings.map((x) => [L(index, 'probe', x.name), facetLink(index, 'probe-kind', x.kind), x.check, yes(x.pages)]), empty: 'No other probe reaches it.' },
+      relEgo(e, [rel(runner, 'runs from'), ...(target ? [rel(target, 'reaches')] : []), ...(kindOf ? [rel(kindOf, 'kind')] : []), ...services.map((x) => rel(x, 'checks')), ...rules.map((r) => rel(index.get(key('alert', r.alert)), 'alerts')), ...terms.map((x) => rel(x, 'uses'))], bit('Jak se připojuje', 'How it connects')),
+      { component: 'badges', title: bit('Služby, které kontroluje', 'Services it checks'), items: services.map(entityLink), empty: bl('Nekontroluje žádnou službu z inventáře.', 'It checks no service of the inventory.') },
+      { component: 'table', title: bit('Alertová pravidla nad sondami', 'Alert rules over the probes'), headers: ['Rule', 'Severity', 'Summary'], rows: rules.map((r) => [L(index, 'alert', r.alert), sev(r.severity, index), r.text]), empty: bl('Žádné pravidlo sondy nejmenuje.', 'No rule names the probes.') },
+      { component: 'table', title: target ? bit(`Další sondy, které dosáhnou na ${p.host}`, `Other probes that reach ${p.host}`) : bit('Další sondy na stejný druh místa', 'Other probes of the same kind of place'), sort: true, headers: ['Probe', 'Kind', 'Expects', 'May page'],
+        rows: siblings.map((x) => [L(index, 'probe', x.name), facetLink(index, 'probe-kind', x.kind), x.check, yes(x.pages)]), empty: bl('Žádná jiná sonda na ni nedosáhne.', 'No other probe reaches it.') },
       ...(target ? rttBars(data, index, [p.host], p.host) : []),
-      { component: 'badges', title: 'Glossary terms it uses', items: terms.map(entityLink), empty: 'It uses no glossary term.' },
-      { component: 'actions', title: 'See it in context', items: [
-        { text: 'The monitoring pipeline', href: pageHref('observability') },
-        { text: 'Every probe', href: KIND.probe.index },
+      { component: 'badges', title: bit('Slovníkové pojmy, které používá', 'Glossary terms it uses'), items: terms.map(entityLink), empty: bl('Nepoužívá žádný slovníkový pojem.', 'It uses no glossary term.') },
+      { component: 'actions', title: bit('V souvislostech', 'See it in context'), items: [
+        { text: bl('Monitorovací pipeline', 'The monitoring pipeline'), href: pageHref('observability') },
+        { text: bl('Všechny sondy', 'Every probe'), href: KIND.probe.index },
       ] },
     ];
   },
@@ -973,19 +1011,19 @@ export const COMPOSE = {
         { value: stack.length, label: 'services of the stack it stands behind' },
         { value: alertsFor(data, w.host).length, label: `alert rules can fire for ${w.host}` },
       ] },
-      { component: 'facts', title: 'Facts', rows: [
-        ['Runs on', entityLink(host)], ['Runtime', w.runtime || '—'], ['Watches', entityLink(watched)],
-        ['Pages', 'by itself, straight to the phone, after five silent minutes or three failed checks in a row'],
+      { component: 'facts', title: bit('Fakta', 'Facts'), rows: [
+        [bl('Běží na', 'Runs on'), entityLink(host)], [bl('Běhové prostředí', 'Runtime'), w.runtime || '—'], [bl('Hlídá', 'Watches'), entityLink(watched)],
+        [bl('Pážuje', 'Pages'), bl('sám, rovnou na telefon, po pěti tichých minutách nebo třech selhaných kontrolách v řadě', 'by itself, straight to the phone, after five silent minutes or three failed checks in a row')],
       ] },
-      relEgo(e, [rel(host, 'runs on'), rel(watched, 'watches'), ...others.map((h) => rel(index.get(key('watchdog', h)), 'checks')), ...pipeline.map((r) => rel(index.get(key('alert', r.alert)), 'proves')), ...stack.map((x) => rel(x, 'stands behind')), ...terms.map((x) => rel(x, 'uses'))], 'How it connects'),
-      { component: 'badges', title: 'The other watchdogs it checks', items: others.map((h) => L(index, 'watchdog', h, `on ${h}`)), empty: 'The only watchdog.' },
-      { component: 'table', title: 'Alert rules of the pipeline it checks', subtitle: 'Derived: the rules of the pipeline group, which the watchdog hears from or misses.', headers: ['Rule', 'Severity', 'Summary'], rows: pipeline.map((r) => [L(index, 'alert', r.alert), sev(r.severity, index), r.text]), empty: 'The pipeline has no rule.' },
-      { component: 'badges', title: 'The monitoring stack it stands behind', items: stack.map(entityLink), empty: 'No monitoring stack is declared.' },
+      relEgo(e, [rel(host, 'runs on'), rel(watched, 'watches'), ...others.map((h) => rel(index.get(key('watchdog', h)), 'checks')), ...pipeline.map((r) => rel(index.get(key('alert', r.alert)), 'proves')), ...stack.map((x) => rel(x, 'stands behind')), ...terms.map((x) => rel(x, 'uses'))], bit('Jak se připojuje', 'How it connects')),
+      { component: 'badges', title: bit('Ostatní hlídače, které kontroluje', 'The other watchdogs it checks'), items: others.map((h) => L(index, 'watchdog', h, `on ${h}`)), empty: bl('Jediný hlídač.', 'The only watchdog.') },
+      { component: 'table', title: bit('Alertová pravidla pipeline, která kontroluje', 'Alert rules of the pipeline it checks'), subtitle: bl('Odvozeno: pravidla skupiny pipeline, od kterých hlídač slyší nebo je zmešká.', 'Derived: the rules of the pipeline group, which the watchdog hears from or misses.'), headers: ['Rule', 'Severity', 'Summary'], rows: pipeline.map((r) => [L(index, 'alert', r.alert), sev(r.severity, index), r.text]), empty: bl('Pipeline nemá žádné pravidlo.', 'The pipeline has no rule.') },
+      { component: 'badges', title: bit('Monitorovací stack, za kterým stojí', 'The monitoring stack it stands behind'), items: stack.map(entityLink), empty: bl('Žádný monitorovací stack není deklarován.', 'No monitoring stack is declared.') },
       ...rttBars(data, index, [w.host], w.host),
-      { component: 'badges', title: 'Glossary terms it uses', items: terms.map(entityLink), empty: 'It uses no glossary term.' },
-      { component: 'actions', title: 'See it in context', items: [
-        { text: 'Break the pipeline in the simulator', href: pageHref('observability') },
-        { text: 'Every watchdog', href: KIND.watchdog.index },
+      { component: 'badges', title: bit('Slovníkové pojmy, které používá', 'Glossary terms it uses'), items: terms.map(entityLink), empty: bl('Nepoužívá žádný slovníkový pojem.', 'It uses no glossary term.') },
+      { component: 'actions', title: bit('V souvislostech', 'See it in context'), items: [
+        { text: bl('Rozbij pipeline v simulátoru', 'Break the pipeline in the simulator'), href: pageHref('observability') },
+        { text: bl('Všechny hlídače', 'Every watchdog'), href: KIND.watchdog.index },
       ] },
     ];
   },
@@ -994,19 +1032,19 @@ export const COMPOSE = {
     const asker = v.clients[0];
     const rows = asker ? data.hosts.map((t) => {
       const a = dnsAnswer(data, { client: asker, target: t.name });
-      return [L(index, 'host', t.name), { code: a.fqdn }, a.answer, a.via ? ['through ', L(index, 'host', a.via)] : '—'];
+      return [L(index, 'host', t.name), { code: a.fqdn }, a.answer, a.via ? [bl('přes ', 'through '), L(index, 'host', a.via)] : '—'];
     }) : [];
     return [
-      { component: 'facts', title: 'Facts', rows: [
-        ['Zone', { code: v.zone }], ['Answered by', join(v.resolvers.map((r) => L(index, 'host', r)), ', ')],
-        ['Machines that ask in it', String(v.clients.length)],
-        ['Other views', join((data.dns.views || []).filter((x) => x !== v.name).map((x) => L(index, 'dns-view', x)), ', ')],
+      { component: 'facts', title: bit('Fakta', 'Facts'), rows: [
+        [bl('Zóna', 'Zone'), { code: v.zone }], [bl('Odpovídá', 'Answered by'), join(v.resolvers.map((r) => L(index, 'host', r)), ', ')],
+        [bl('Stroje, které se v něm ptají', 'Machines that ask in it'), String(v.clients.length)],
+        [bl('Ostatní pohledy', 'Other views'), join((data.dns.views || []).filter((x) => x !== v.name).map((x) => L(index, 'dns-view', x)), ', ')],
       ] },
-      { component: 'badges', title: 'Machines that ask in this view', items: v.clients.map((h) => L(index, 'host', h)), empty: 'No machine asks in this view.' },
-      { component: 'table', title: asker ? `What each name is answered with, asked by ${asker}` : 'What each name is answered with', sort: true, headers: ['Machine', 'Name', 'Answer', 'Reached'], rows, empty: 'No machine asks in this view.' },
-      { component: 'actions', title: 'See it in context', items: [
-        { text: 'Ask it in the DNS simulator', href: pageHref('dns', { client: asker }) },
-        { text: 'Every DNS view', href: KIND['dns-view'].index },
+      { component: 'badges', title: bit('Stroje, které se ptají v tomto pohledu', 'Machines that ask in this view'), items: v.clients.map((h) => L(index, 'host', h)), empty: bl('V tomto pohledu se neptá žádný stroj.', 'No machine asks in this view.') },
+      { component: 'table', title: asker ? bit(`Čím je každé jméno zodpovězeno, ptá se ${asker}`, `What each name is answered with, asked by ${asker}`) : bit('Čím je každé jméno zodpovězeno', 'What each name is answered with'), sort: true, headers: ['Machine', 'Name', 'Answer', 'Reached'], rows, empty: bl('V tomto pohledu se neptá žádný stroj.', 'No machine asks in this view.') },
+      { component: 'actions', title: bit('V souvislostech', 'See it in context'), items: [
+        { text: bl('Zeptej se v DNS simulátoru', 'Ask it in the DNS simulator'), href: pageHref('dns', { client: asker }) },
+        { text: bl('Všechny DNS pohledy', 'Every DNS view'), href: KIND['dns-view'].index },
       ] },
     ];
   },

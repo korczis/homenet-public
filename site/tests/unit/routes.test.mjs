@@ -21,7 +21,12 @@ const data = read('homenet.json');
 const eco = read('ecosystem.json');
 const docs = readDocs(new URL('../../..', import.meta.url).pathname);
 const index = r.entities(data, eco, docs);
-const section = (specs, title) => specs.find((s) => s.title === title);
+// Section titles and prose are bilingual (src/lib/routes.mjs): a title is a `bit` "cs / en" string
+// and a label, value, empty or action text may be a `bl` { cs, en }. These helpers read the English
+// side, so a test asserts meaning once, in English, without the Czech half it does not check.
+const titleEn = (t) => { const s = String(t ?? ''); const i = s.indexOf(' / '); return i >= 0 ? s.slice(i + 3) : s; };
+const en = (x) => (x && typeof x === 'object' && 'en' in x ? x.en : x);
+const section = (specs, title) => specs.find((s) => titleEn(s.title) === title);
 
 describe('one source for what a machine is watched by and what was measured', () => {
   it('gives the host page and the API entity the same alert rules and measurement, for every machine', () => {
@@ -31,10 +36,10 @@ describe('one source for what a machine is watched by and what was measured', ()
       const onPage = section(specs, 'Alert rules that can fire here').rows.map((row) => r.plain(row[0]));
       expect(onPage, h.name).toEqual(api.alerts.map((a) => a.alert));
       expect(onPage, h.name).toEqual(m.alertsFor(data, h.name).map((a) => a.alert));
-      const measured = specs.find((s) => /^Measured from /.test(s.title || ''));
+      const measured = specs.find((s) => /^Measured from /.test(titleEn(s.title)));
       expect(Boolean(measured), h.name).toBe(api.measured !== null);
       if (api.measured) {
-        expect(measured.rows.find(([k]) => k === 'Open TCP ports')[1], h.name).toBe(String(api.measured.services.length));
+        expect(measured.rows.find(([k]) => en(k) === 'Open TCP ports')[1], h.name).toBe(String(api.measured.services.length));
       }
     }
   });
@@ -178,7 +183,7 @@ describe('probes, watchdogs, DNS views and documents', () => {
     const odd = { ...data, monitoring: { ...data.monitoring, blackbox: [{ name: 'far', kind: 'icmp', host: null, local: false, pages: false, grace: '', check: 'an echo' }] } };
     const oi = r.entities(odd, eco);
     expect(oi.get('probe:far').lead).toBe('A icmp probe that expects an echo, against a service beyond this network.');
-    expect(compose(oi, odd, 'probe', 'far')).toContain('"May page","no"');
+    expect(compose(oi, odd, 'probe', 'far')).toContain('{"cs":"ne","en":"no"}');
     expect(r.counts(r.entities({ ...data, monitoring: { ...data.monitoring, blackbox: undefined } }, eco)).probe).toBe(0);
   });
 
@@ -394,7 +399,7 @@ describe('a service page: what runs it, what probes it, what can page for it, al
     expect(section(specs, 'Blackbox probes that reach it').rows.length).toBeGreaterThan(0);
     const single = r.COMPOSE.service(svc('grafana'), data, index, eco);
     expect(single.find((s) => s.component === 'stats').items[0].label).toBe('machine runs it');
-    expect(section(single, 'Facts').rows[3][1]).toBe('the monitoring stack');
+    expect(en(section(single, 'Facts').rows[3][1])).toBe('the monitoring stack');
   });
 
   it('holds without a measurement, probes, rules or glossary', () => {
@@ -505,11 +510,11 @@ describe('detailed pages for links, link kinds, roles and open ports, all derive
     const l = data.links.find((x) => x.from === 'switch-ap' && x.to === 'core');
     const specs = r.COMPOSE.link(index.get(r.key('link', m.linkId(l))), data, index, eco);
     const ego = specs.find((s) => s.component === 'ego');
-    expect(ego.title).toBe('Around its two ends');
+    expect(titleEn(ego.title)).toBe('Around its two ends');
     expect(ego.nodes.filter((n) => n.center).map((n) => n.id).sort()).toEqual(['core', 'switch-ap']);
     expect(new Set(ego.edges.map((x) => [x.source, x.target].sort().join('--'))).size).toBe(ego.edges.length);
     const facts = section(specs, 'Facts').rows;
-    expect(r.plain(facts.find(([k]) => k === 'Roles of its ends')[1])).toBe('switch-ap ↔ server');
+    expect(r.plain(facts.find(([k]) => en(k) === 'Roles of its ends')[1])).toBe('switch-ap ↔ server');
     const lost = section(specs, 'Without this link').rows.map((row) => row.map(r.plain));
     // core has a second cable to the core switch, so losing this one costs it one step, not three
     expect(lost.find((row) => row[0] === 'core')).toEqual(['core', 'cost 3 → cost 4', 'unchanged']);
@@ -521,7 +526,7 @@ describe('detailed pages for links, link kinds, roles and open ports, all derive
   it('a link to a virtual node names the node, and a link no path crosses changes nothing', () => {
     const l = data.links.find((x) => x.from === 'internet');
     const specs = r.COMPOSE.link(index.get(r.key('link', m.linkId(l))), data, index, eco);
-    expect(r.plain(section(specs, 'Facts').rows.find(([k]) => k === 'Roles of its ends')[1])).toMatch(/^virtual node ↔ /);
+    expect(r.plain(section(specs, 'Facts').rows.find(([k]) => en(k) === 'Roles of its ends')[1])).toMatch(/^virtual node ↔ /);
     const side = { ...data, links: [...data.links, { from: 'nas', to: 'desktop', kind: 'wire', cost: 50 }] };
     const si = r.entities(side, eco, docs);
     const quiet = r.COMPOSE.link(si.get(r.key('link', 'nas--desktop')), side, si, eco);
@@ -578,9 +583,9 @@ describe('detailed pages for links, link kinds, roles and open ports, all derive
 
   it('an open port names who answers, what measured it, and the probes and rules that touch it', () => {
     const ssh = r.COMPOSE.port(index.get(r.key('port', '22')), data, index, eco);
-    const facts = ssh.find((s) => /^Measured from /.test(s.title || ''));
-    expect(facts.title).toBe(`Measured from ${data.measured.vantage} on ${data.measured.measured_at}`);
-    expect(r.plain(facts.rows.find(([k]) => k === 'Source')[1])).toMatch(/nmap/);
+    const facts = ssh.find((s) => /^Measured from /.test(titleEn(s.title)));
+    expect(titleEn(facts.title)).toBe(`Measured from ${data.measured.vantage} on ${data.measured.measured_at}`);
+    expect(r.plain(en(facts.rows.find(([k]) => en(k) === 'Source')[1]))).toMatch(/nmap/);
     expect(section(ssh, 'Blackbox probes and alert rules that touch it').rows.map((row) => r.plain(row[0]))).toEqual(['core-ssh-lan', 'core-ssh-tailnet']);
     const machines = section(ssh, 'Machines that answer on it').rows;
     expect(machines.every((row) => row[0].entity && row[1].entity && row[1].entity.startsWith('role:'))).toBe(true);
@@ -667,7 +672,7 @@ describe('facets: every value that groups entities has its own page, linked wher
     expect(r.facetLink(index, 'language', '')).toBe('—');
     expect(r.facetLink(index, 'language', 'no such language')).toBe('no such language');
     const host = r.COMPOSE.host(index.get(r.key('host', data.hosts[0].name)), data, index, eco);
-    expect(section(host, 'Facts').rows.find(([k]) => k === 'Operating system')[1].entity).toBe(`facet:os/${data.hosts[0].os}`);
+    expect(section(host, 'Facts').rows.find(([k]) => en(k) === 'Operating system')[1].entity).toBe(`facet:os/${data.hosts[0].os}`);
     const facetsTable = r.catalogue(index, 'facet');
     expect(facetsTable.rows).toHaveLength(facets.length);
   });

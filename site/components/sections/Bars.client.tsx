@@ -13,11 +13,13 @@ export function Bars({ id, title, label, height = 'h-96', items, series, unit }:
   return (
     <Frame id={id} title={title} label={label} height={height} boxRef={box}
       boxProps={{ 'data-component': 'bars', 'data-props': JSON.stringify(props) }}>
-      <ul className="sr-only">
-        {items.map((it) => (
-          <li key={it.name}><a href={it.href}>{it.name}</a>: {series.map((s, i) => `${s} ${it.values[i] === null ? 'none' : it.values[i]}`).join(', ')}</li>
-        ))}
-      </ul>
+      <figure className="contents">
+        <ul className="sr-only">
+          {items.map((it) => (
+            <li key={it.name}><a href={it.href}>{it.name}</a>: {series.map((s, i) => `${s} ${it.values[i] === null ? 'none' : it.values[i]}`).join(', ')}</li>
+          ))}
+        </ul>
+      </figure>
     </Frame>
   );
 }

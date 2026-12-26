@@ -12,20 +12,29 @@ import { Rich, type Inline } from './Rich';
 import { ButtonLink } from '../ui/Button';
 import { A } from '../ui/Link';
 import { Ego, Relations } from './Relations';
+import { Bi, type Bilingual } from '../ui/Bi';
 
 /* eslint-disable @typescript-eslint/no-explicit-any */
 export type Spec = { component: string; title?: string; [key: string]: any };
 
-const Empty = ({ text }: { text: string }) => <p className="text-sm text-gray-500 dark:text-gray-400" data-empty>{text}</p>;
+// A prose value that may be plain (a string or Rich inline) or bilingual {cs,en}. `L` renders it:
+// a bilingual value becomes a Czech span with the English stacked under it (the Bi convention), a
+// plain value renders unchanged. `key` turns a value into a stable string for React keys / data-*.
+type Lingual = Inline | Bilingual;
+const isBil = (x: any): x is Bilingual => !!x && typeof x === 'object' && !Array.isArray(x) && 'cs' in x && 'en' in x;
+const L = (x: Lingual): ReactNode => (isBil(x) ? <Bi cs={x.cs} en={x.en} /> : <Rich value={x as Inline} />);
+const keyOf = (x: Lingual): string => (isBil(x) ? String(x.en) : typeof x === 'string' ? x : JSON.stringify(x));
 
-export function Facts({ title, rows }: { title: string; rows: [string, Inline, string?][] }) {
+const Empty = ({ text }: { text: Lingual }) => <p className="text-sm text-gray-500 dark:text-gray-400" data-empty>{L(text)}</p>;
+
+export function Facts({ title, rows }: { title: ReactNode; rows: [Lingual, Inline, string?][] }) {
   return (
     <Card title={title}>
       <dl className="divide-y divide-gray-200 dark:divide-gray-700">
         {rows.map(([k, v, href]) => (
-          <div key={k} className="py-3 sm:grid sm:grid-cols-3 sm:gap-4">
-            <dt className="text-sm font-medium text-gray-500 dark:text-gray-400">{href ? <A href={href}>{k}</A> : k}</dt>
-            <dd className="mt-1 text-sm text-gray-900 sm:col-span-2 sm:mt-0 dark:text-white" data-fact={k}><Rich value={v} /></dd>
+          <div key={keyOf(k)} className="py-3 sm:grid sm:grid-cols-3 sm:gap-4">
+            <dt className="text-sm font-medium text-gray-500 dark:text-gray-400">{href ? <A href={href}>{L(k)}</A> : L(k)}</dt>
+            <dd className="mt-1 text-sm text-gray-900 sm:col-span-2 sm:mt-0 dark:text-white" data-fact={keyOf(k)}><Rich value={v} /></dd>
           </div>
         ))}
       </dl>
@@ -39,24 +48,24 @@ export function Stats({ items }: { items: { value: ReactNode; label: string; hre
   return said.length ? <Grid cols="sm:grid-cols-2 xl:grid-cols-4">{said.map((s) => <Stat key={s.label} value={s.value} label={s.label} href={s.href} />)}</Grid> : null;
 }
 
-export function Badges({ title, titleHref, items, empty }: { title: string; titleHref?: string; items: Inline[]; empty: string }) {
+export function Badges({ title, titleHref, items, empty }: { title: ReactNode; titleHref?: string; items: Lingual[]; empty: Lingual }) {
   return (
     <Card title={title} href={titleHref}>
       {items.length ? (
         <div className="flex flex-wrap gap-2">
-          {items.map((it, i) => <span key={i} className="inline-flex items-center rounded-md bg-gray-100 px-2.5 py-1 text-sm text-gray-900 dark:bg-gray-700 dark:text-white"><Rich value={it} /></span>)}
+          {items.map((it, i) => <div key={i} className="inline-flex items-center rounded-md bg-gray-100 px-2.5 py-1 text-sm text-gray-900 dark:bg-gray-700 dark:text-white">{L(it)}</div>)}
         </div>
       ) : <Empty text={empty} />}
     </Card>
   );
 }
 
-export function Actions({ title, items }: { title: string; items: { text: string; href: string }[] }) {
+export function Actions({ title, items }: { title: ReactNode; items: { text: Lingual; href: string }[] }) {
   return (
     <Card title={title}>
       <div className="flex flex-wrap gap-3">
         {items.map((a) => (
-          <ButtonLink key={a.href} href={a.href} data-action variant="alternative">{a.text}</ButtonLink>
+          <ButtonLink key={a.href} href={a.href} data-action variant="alternative">{L(a.text)}</ButtonLink>
         ))}
       </div>
     </Card>
@@ -64,7 +73,7 @@ export function Actions({ title, items }: { title: string; items: { text: string
 }
 
 export function Table({ spec }: { spec: TableSpec }) {
-  if (!spec.rows.length) return <Card title={spec.title} href={spec.titleHref} subtitle={spec.subtitle}><Empty text={spec.empty} /></Card>;
+  if (!spec.rows.length) return <Card title={spec.title} href={spec.titleHref} subtitle={spec.subtitle === undefined ? undefined : L(spec.subtitle as Lingual)}><Empty text={spec.empty} /></Card>;
   return <DataTable spec={spec} />;
 }
 

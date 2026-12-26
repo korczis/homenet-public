@@ -95,6 +95,15 @@ describe('unlinked mentions', () => {
     expect(kind('x.html\tLinks')).toBe('collection');
     expect(kind('x.html\tcore')).toBe('host');
   });
+
+  it('does not read a bilingual half (a lang span) as a label of its own', () => {
+    // components/ui/Bi.tsx renders a label as a Czech span beside an English one. The English half
+    // may be an entity name ("core"); the scan must read the whole dt, not the span, so it is not
+    // a false unlinked mention. A plain span naming an entity is still caught.
+    const bi = '<dt><span lang="cs">Jádro</span><span lang="en">core</span></dt>';
+    expect(ia.unlinkedMentions(bi, 'ports.html', names)).toEqual([]);
+    expect(ia.unlinkedMentions('<dt><span>core</span></dt>', 'ports.html', names)).toEqual(['ports.html\tcore']);
+  });
 });
 
 describe('the gate script', () => {

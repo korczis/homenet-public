@@ -18,7 +18,9 @@ test.describe('detailed network pages', () => {
   for (const p of PAGES) {
     test(`a ${p.kind} page shows its derived sections, its chart or graph, and leads on`, async ({ page }) => {
       await open(page, file(p.kind, p.id));
-      for (const h of p.headings) await expect(page.getByRole('heading', { name: h, exact: true })).toBeVisible();
+      // A section heading is bilingual (a `bit` "cs / en" string, src/lib/routes.mjs): match the
+      // English half, whether the whole heading is English or ends with "/ English".
+      for (const h of p.headings) await expect(page.getByRole('heading', { name: new RegExp(`(^|/ )${h.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')}$`) })).toBeVisible();
       if (p.graph) await drawn(page, p.graph);
       else await expect.poll(() => page.evaluate((id) => Boolean(window.__charts?.[id]), p.chart)).toBe(true);
       if (p.chart === 'rtt') await expect(page.getByRole('heading', { name: new RegExp(`measured from ${data.measured.vantage} on ${data.measured.measured_at}$`) })).toBeVisible();

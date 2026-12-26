@@ -13,6 +13,8 @@ export interface PageMeta {
   file: string; title: string; lead: string; crumbs: Crumb[]; kindLabel?: string;
   // The lead as inline content with its glossary terms linked; `lead` stays the plain description.
   leadTerms?: Inline;
+  // The Czech lead, shown above the English one; `lead` (English) stays the SEO description.
+  leadCs?: string;
   pager?: { prev: PagerLink | null; next: PagerLink | null }; jsonld: object; header?: boolean;
 }
 
@@ -23,7 +25,7 @@ export function Page({ meta, children }: { meta: PageMeta; children: ReactNode }
     <>
       <script type="application/ld+json" dangerouslySetInnerHTML={ld(meta.jsonld)} />
       {trail ? <script type="application/ld+json" data-breadcrumbs dangerouslySetInnerHTML={ld(trail)} /> : null}
-      {header ? <PageHeader title={meta.title} lead={meta.lead} leadTerms={meta.leadTerms} crumbs={meta.crumbs} kindLabel={meta.kindLabel} /> : null}
+      {header ? <PageHeader title={meta.title} lead={meta.lead} leadCs={meta.leadCs} leadTerms={meta.leadTerms} crumbs={meta.crumbs} kindLabel={meta.kindLabel} /> : null}
       <Body>
         {children}
         {meta.pager ? <Pager prev={meta.pager.prev} next={meta.pager.next} /> : null}

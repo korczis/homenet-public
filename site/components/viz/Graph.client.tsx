@@ -176,11 +176,15 @@ export function Graph({ id, title, label, spec, layouts, layout: held, renderer 
         {controls}
       </>}>
       {failed && <p role="alert" className="mb-3 text-base text-gray-900 sm:text-sm dark:text-white" data-graph-error>The drawing could not be loaded. Its nodes and links are listed here; reload the page to try again.</p>}
-      <div className={failed ? 'max-h-80 overflow-y-auto text-base text-gray-600 sm:text-sm dark:text-gray-400' : 'sr-only'} tabIndex={failed ? 0 : undefined} data-graph-text>
-        <ul>{spec.nodes.map((n) => <li key={n.id}>{n.href ? <a href={n.href}>{name(n.id)}</a> : name(n.id)}, {n.sub}</li>)}</ul>
-        <ul>{spec.edges.map((e) => <li key={e.id}>{name(e.source)} to {name(e.target)}: {e.label || e.kind}</li>)}</ul>
-        {children}
-      </div>
+      {/* The graph's text alternative (nodes and edges). A <figure>, so the bilingual gate sets it
+          aside as the graph's own derived text, not prose to translate (see src/lib/bilingual.mjs). */}
+      <figure className="contents">
+        <div className={failed ? 'max-h-80 overflow-y-auto text-base text-gray-600 sm:text-sm dark:text-gray-400' : 'sr-only'} tabIndex={failed ? 0 : undefined} data-graph-text>
+          <ul>{spec.nodes.map((n) => <li key={n.id}>{n.href ? <a href={n.href}>{name(n.id)}</a> : name(n.id)}, {n.sub}</li>)}</ul>
+          <ul>{spec.edges.map((e) => <li key={e.id}>{name(e.source)} to {name(e.target)}: {e.label || e.kind}</li>)}</ul>
+          {children}
+        </div>
+      </figure>
       <div className={failed ? 'hidden' : 'flex h-full flex-col'}>
         {picked && (
           <div className="hidden flex-wrap items-center justify-between gap-2 pb-4 text-base text-gray-600 @max-[42.5rem]:flex dark:text-gray-400" data-graph-one={picked}>

@@ -46,7 +46,9 @@ export async function save(page, again = true) {
 
 // Hydrated: every client component above the Ready marker has mounted.
 export async function ready(page) {
-  await page.waitForFunction(() => document.body.dataset.ready === 'true');
+  // `?.`: during a full-page navigation document.body is briefly null; the predicate must return
+  // false and keep polling, never throw (a throw aborts waitForFunction and logs a console error).
+  await page.waitForFunction(() => document.body?.dataset.ready === 'true');
 }
 
 export async function open(page, path) {

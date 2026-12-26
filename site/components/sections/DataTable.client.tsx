@@ -9,11 +9,14 @@ import { Card } from '../ui/Card';
 import { Icon } from '../ui/Icon';
 import { Table, Td, Tr } from '../ui/Table';
 import { Rich, type Inline } from './Rich';
+import { Bi, type Bilingual } from '../ui/Bi';
 
 export interface TableSpec {
-  id?: string; title?: string; titleHref?: string; subtitle?: string; headers: string[]; rows: Inline[][];
+  id?: string; title?: string; titleHref?: string; subtitle?: string | Bilingual; headers: string[]; rows: Inline[][];
   empty: string; search?: boolean; sort?: boolean; rowAttrs?: Record<string, string>[];
 }
+
+const isBil = (x: unknown): x is Bilingual => !!x && typeof x === 'object' && 'cs' in x && 'en' in x;
 
 export const tableId = (spec: TableSpec) => spec.id || `t-${String(spec.title).toLowerCase().replace(/[^a-z0-9]+/g, '-')}`;
 
@@ -33,7 +36,7 @@ export function DataTable({ spec, keep, controls }: { spec: TableSpec; keep?: (i
   const hit = (i: number) => (!keep || keep(i)) && texts[i].join(' ').toLowerCase().includes(q);
   const shown = order.filter(hit).length;
   return (
-    <Card title={spec.title} href={spec.titleHref} subtitle={spec.subtitle}>
+    <Card title={spec.title} href={spec.titleHref} subtitle={isBil(spec.subtitle) ? <Bi cs={spec.subtitle.cs} en={spec.subtitle.en} /> : spec.subtitle}>
       {controls ? <div className="mb-4 flex flex-wrap items-center justify-end gap-3">{controls}</div> : null}
       {spec.search ? (
         <div className="mb-4 flex flex-wrap items-center justify-between gap-3">

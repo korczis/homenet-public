@@ -112,6 +112,12 @@ export const target = (href) => (href || '').replace(/[?#].*$/, '').split('/').p
 // The elements a reader reads as a label or a heading.
 const LABEL = new Set(['h2', 'h3', 'dt', 'th', 'td', 'span']);
 
+// A `lang` span is one half of a bilingual block (components/ui/Bi.tsx): the Czech or the English
+// of a label whose two languages sit side by side. It is not a label on its own — its parent (the
+// dt, th, badge or heading) is read as the whole label — so the mention scan skips it, or it would
+// read "Watchdog" (the English half of "Hlídač / Watchdog") as an unlinked mention of its own.
+const isLangSpan = (el) => el.tag === 'span' && 'lang' in el.attrs;
+
 // Every badge, label and heading of a page that names an entity or a collection (its whole
 // text) and is not a link, as sorted `page\ttext` keys. It is a link when it sits inside an
 // anchor, or holds one that carries its whole text; an anchor to another page (the brand to the
@@ -128,7 +134,7 @@ export function unlinkedMentions(html, page, names) {
     && ((isLink(c) && visibleText(c) === text) || holdsLink(c, text)));
   const visit = (el) => {
     if (typeof el === 'string' || hidden(el)) return;
-    if (LABEL.has(el.tag)) {
+    if (LABEL.has(el.tag) && !isLangSpan(el)) {
       const text = visibleText(el);
       const n = names.get(text);
       if (n && !n.files.has(page) && !inLink(el) && !holdsLink(el, text)) found.add(`${page}\t${text}`);
