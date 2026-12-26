@@ -88,6 +88,18 @@ describe('scan and pageState', () => {
     expect(s.other).toBeLessThan(b.RUN_MAX); // the bit line and skipped subtrees added no untagged prose
   });
 
+  it('sets aside a verbatim document marked data-lang-aside', () => {
+    const body = `the governance rule reads in english on purpose and is quoted here as it stands, `
+      + `a long verbatim block that would otherwise be an untranslated run of prose on the page`;
+    // Without the marker this English body is a long untagged run and the page fails;
+    // inside data-lang-aside it is set aside, so the bilingual chrome alone decides.
+    const naked = b.pageState(main(`<dd>${body}</dd>` + bi()));
+    expect(naked.complete).toBe(false);
+    const aside = b.pageState(main(`<dd><span data-lang-aside>${body}</span></dd>` + bi()));
+    expect(aside.complete).toBe(true);
+    expect(aside.other).toBeLessThan(b.RUN_MAX);
+  });
+
   it('reads the whole document when there is no <main>', () => {
     expect(b.mainContent('<body><p>x</p></body>')).toBe('<body><p>x</p></body>');
     expect(b.mainContent(BILINGUAL)).toBe(bi());

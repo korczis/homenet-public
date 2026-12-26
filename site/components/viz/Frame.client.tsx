@@ -47,8 +47,8 @@ export function Frame({ id, title, label, height = 'h-[28rem]', controls, boxRef
         <h3 className="text-xl font-bold leading-none text-gray-900 dark:text-white">{title}</h3>
         <div className="flex flex-wrap items-center gap-2">
           {controls}
-          <Button ref={button} variant="icon" size="icon" data-maximize={id} aria-pressed={max} aria-label={`Maximize ${title}`}
-            title="Maximize (Escape restores)" onClick={() => maximize(!max)}>
+          <Button ref={button} variant="icon" size="icon" data-maximize={id} aria-pressed={max} aria-label={`Zvětšit ${title} / Maximize ${title}`}
+            title="Zvětšit (Escape obnoví) / Maximize (Escape restores)" onClick={() => maximize(!max)}>
             <Icon name="expand" className="h-5 w-5" />
           </Button>
         </div>

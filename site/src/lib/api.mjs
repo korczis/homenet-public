@@ -43,7 +43,7 @@ export function schemas() {
   const num = nullable({ type: 'number' });
   const system = nullable(obj({ kernel: nullable(str), machine: nullable(str), os: nullable(str), cores: num, mem_gb: num, disk_gb: num, disk_used_pct: num, load1: num, uptime_days: num }));
   const route = obj({ from: str, to: str, cost: { type: 'number' }, hops: int, path: arr(str) });
-  const rule = obj({ alert: str, group: str, severity: str, summary: str, text: str });
+  const rule = obj({ alert: str, group: str, severity: str, summary: str, summary_cs: nullable(str), text: str });
   return {
     Health: obj({
       status: { type: 'string', enum: ['ok'] },

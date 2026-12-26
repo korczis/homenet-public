@@ -14,6 +14,7 @@ import { useEffect, useMemo, useRef, useState, type ComponentType, type CSSPrope
 import { around, folded } from '../../src/lib/graph-preset.mjs';
 import { ownHeight } from '../../src/lib/graph-view.mjs';
 import { Button, ButtonLink } from '../ui/Button';
+import { Bi, BiInline, bit } from '../ui/Bi';
 import { Select } from './Controls';
 import { Frame } from './Frame.client';
 import { onThemeChange, theme, track } from './layer.client';
@@ -88,7 +89,7 @@ export function Legend({ spec }: { spec: GraphSpec }) {
         </li>
       ))}
       {spec.nodes.some((n) => n.badges.includes('tailnet'))
-        ? <li className="inline-flex items-center gap-1.5"><span className="h-2.5 w-2.5 rounded-full bg-green-500" aria-hidden="true" />on the tailnet</li> : null}
+        ? <li className="inline-flex items-center gap-1.5"><span className="h-2.5 w-2.5 rounded-full bg-green-500" aria-hidden="true" /><BiInline cs="v tailnetu" en="on the tailnet" /></li> : null}
     </ul>
   );
 }
@@ -172,10 +173,10 @@ export function Graph({ id, title, label, spec, layouts, layout: held, renderer 
     <Frame id={id} title={title} label={label} height={`${own ? OWN : height} ${PHONE_BOX}`} boxRef={box}
       boxProps={{ 'data-graph': renderer, 'data-layout': layout }}
       controls={<>
-        {layouts && <Select id={`${id}-layout`} label="Layout" options={layouts} value={layout} onChange={choose} />}
+        {layouts && <Select id={`${id}-layout`} label={bit('Rozložení', 'Layout')} options={layouts} value={layout} onChange={choose} />}
         {controls}
       </>}>
-      {failed && <p role="alert" className="mb-3 text-base text-gray-900 sm:text-sm dark:text-white" data-graph-error>The drawing could not be loaded. Its nodes and links are listed here; reload the page to try again.</p>}
+      {failed && <p role="alert" className="mb-3 text-base text-gray-900 sm:text-sm dark:text-white" data-graph-error><Bi cs="Kresbu se nepodařilo načíst. Její uzly a spoje jsou vypsané níže; obnovte stránku a zkuste to znovu." en="The drawing could not be loaded. Its nodes and links are listed here; reload the page to try again." /></p>}
       {/* The graph's text alternative (nodes and edges). A <figure>, so the bilingual gate sets it
           aside as the graph's own derived text, not prose to translate (see src/lib/bilingual.mjs). */}
       <figure className="contents">
@@ -189,13 +190,16 @@ export function Graph({ id, title, label, spec, layouts, layout: held, renderer 
         {picked && (
           <div className="hidden flex-wrap items-center justify-between gap-2 pb-4 text-base text-gray-600 @max-[42.5rem]:flex dark:text-gray-400" data-graph-one={picked}>
             {fold ? <>
-              <p aria-live="polite"><strong className="text-gray-900 dark:text-white">{name(picked)}</strong>{open ? `: ${open.label}.` : ` has ${spec.edges.length} relations of ${spec.kinds.length} kinds. Tap one to see what it holds.`}</p>
-              <Select id={`${id}-of`} label="Show" options={[['', 'Every kind of relation'], ...spec.kinds.map((k): [string, string] => [k.id, k.label])]} value={open?.id ?? ''} onChange={pick} />
+              <p aria-live="polite"><strong className="text-gray-900 dark:text-white">{name(picked)}</strong>{open ? `: ${open.label}.` : <BiInline cs={` má ${spec.edges.length} vztahů v ${spec.kinds.length} druzích. Klepnutím na druh zobrazíte jeho obsah.`} en={` has ${spec.edges.length} relations of ${spec.kinds.length} kinds. Tap one to see what it holds.`} />}</p>
+              <Select id={`${id}-of`} label={{ cs: 'Zobrazit', en: 'Show' }} options={[['', bit('Všechny druhy vztahů', 'Every kind of relation')], ...spec.kinds.map((k): [string, string] => [k.id, k.label])]} value={open?.id ?? ''} onChange={pick} />
             </> : <>
-              <p aria-live="polite">Links of <strong className="text-gray-900 dark:text-white">{name(picked)}</strong>: {spec.edges.filter((e) => e.source === picked || e.target === picked).length}. Tap another node to see its links.</p>
-              {walk && <Select id={`${id}-of`} label="Show" options={spec.nodes.map((n): [string, string] => [n.id, name(n.id)])} value={picked} onChange={pick} />}
-              {on.node ? <Button variant="alternative" onClick={() => on.node!(picked)}>Details of {name(picked)}</Button>
-                : <ButtonLink variant="alternative" href={node(picked).href!}>Open {name(picked)}</ButtonLink>}
+              <p aria-live="polite">
+                <span lang="cs">Spoje uzlu <strong className="text-gray-900 dark:text-white">{name(picked)}</strong>: {spec.edges.filter((e) => e.source === picked || e.target === picked).length}. Klepnutím na jiný uzel zobrazíte jeho spoje.</span>{' '}
+                <span lang="en" className="text-gray-500 dark:text-gray-400">Links of <strong className="text-gray-900 dark:text-white">{name(picked)}</strong>: {spec.edges.filter((e) => e.source === picked || e.target === picked).length}. Tap another node to see its links.</span>
+              </p>
+              {walk && <Select id={`${id}-of`} label={{ cs: 'Zobrazit', en: 'Show' }} options={spec.nodes.map((n): [string, string] => [n.id, name(n.id)])} value={picked} onChange={pick} />}
+              {on.node ? <Button variant="alternative" onClick={() => on.node!(picked)}><span lang="cs">Podrobnosti o {name(picked)}</span>{' '}<span lang="en">Details of {name(picked)}</span></Button>
+                : <ButtonLink variant="alternative" href={node(picked).href!}><span lang="cs">Otevřít {name(picked)}</span>{' '}<span lang="en">Open {name(picked)}</span></ButtonLink>}
             </>}
           </div>
         )}

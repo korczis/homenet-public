@@ -29,26 +29,26 @@ export const slug = (s) => String(s).toLowerCase().replace(/\+/g, ' plus ').repl
 // `schema` is the schema.org type of an entity's page (its JSON-LD); `prefix` names its pages
 // when it is not the kind (`docs-<slug>.html`).
 export const KINDS = [
-  { kind: 'host', schema: 'Thing', label: 'Machine', plural: 'Machines', index: 'machines.html', icon: 'network', lead: 'Every machine of the network, each with its own page.', leadCs: 'Každý stroj sítě, každý s vlastní stránkou.' },
-  { kind: 'link', schema: 'Thing', label: 'Link', plural: 'Links', index: 'links.html', icon: 'network', lead: 'Every cable, Wi-Fi association and tailnet tunnel between two nodes.', leadCs: 'Každý kabel, Wi-Fi spojení a tailnet tunel mezi dvěma uzly.' },
-  { kind: 'service', schema: 'Thing', label: 'Service', plural: 'Services', index: 'services.html', icon: 'tooling', lead: 'What runs on the machines and in the monitoring stack.', leadCs: 'Co běží na strojích a v monitorovacím stacku.' },
-  { kind: 'alert', schema: 'Thing', label: 'Alert rule', plural: 'Alert rules', index: 'alerts.html', icon: 'observability', lead: 'Every rule Prometheus evaluates, with who hears about it.', leadCs: 'Každé pravidlo, které Prometheus vyhodnocuje, a kdo se o něm dozví.' },
-  { kind: 'probe', schema: 'Thing', label: 'Probe', plural: 'Blackbox probes', index: 'probes.html', icon: 'observability', lead: 'Every check the blackbox exporter runs from outside a service (HTTP, TCP and DNS): what it reaches, what it expects and whether it pages.', leadCs: 'Každá kontrola, kterou blackbox exporter spouští zvenčí služby (HTTP, TCP a DNS): co dosáhne, co očekává a zda upozorní.' },
-  { kind: 'watchdog', schema: 'Thing', label: 'Watchdog', plural: 'Watchdogs', index: 'watchdogs.html', icon: 'observability', lead: 'The independent checks off the core that page by themselves when it, or its alert pipeline, goes silent.', leadCs: 'Nezávislé kontroly mimo jádro, které samy upozorní, když ono nebo jeho alertovací pipeline zmlkne.' },
-  { kind: 'adr', schema: 'CreativeWork', label: 'Decision', plural: 'Decision records', index: 'adrs.html', icon: 'decisions', lead: 'The architecture decisions, one page each.', leadCs: 'Architektonická rozhodnutí, každé na vlastní stránce.' },
-  { kind: 'round', schema: 'Event', label: 'Consensus round', plural: 'Consensus rounds', index: 'rounds.html', icon: 'decisions', lead: 'The review rounds and the voices in each.', leadCs: 'Kola revizí a hlasy v každém.' },
-  { kind: 'tool', schema: 'SoftwareApplication', label: 'Tool', plural: 'Tools compared', index: 'tools.html', icon: 'compare', lead: 'The tools that solve parts of the same problem, and what each does better.', leadCs: 'Nástroje, které řeší části téhož problému, a v čem je každý lepší.' },
-  { kind: 'repo', schema: 'SoftwareSourceCode', label: 'Repository', plural: 'Repositories', index: 'repos.html', icon: 'ecosystem', lead: 'The owner\'s related public projects.', leadCs: 'Související veřejné projekty vlastníka.' },
-  { kind: 'role', schema: 'Thing', label: 'Role', plural: 'Roles', index: 'roles.html', icon: 'overview', lead: 'What each kind of machine is for.', leadCs: 'K čemu je každý druh stroje.' },
-  { kind: 'kind', schema: 'Thing', label: 'Link kind', plural: 'Link kinds', index: 'link-kinds.html', icon: 'network', lead: 'How two nodes can be joined, and what each kind costs a route.', leadCs: 'Jak lze spojit dva uzly a co každý druh stojí cestu.' },
-  { kind: 'port', schema: 'Thing', label: 'Open port', plural: 'Open ports', index: 'ports.html', icon: 'tooling', lead: 'Every TCP port nmap found open from the core, with the machines that answer on it.', leadCs: 'Každý TCP port, který nmap našel otevřený z jádra, se stroji, které na něm odpovídají.' },
-  { kind: 'node', schema: 'Thing', label: 'Virtual node', plural: 'Virtual nodes', index: 'virtual-nodes.html', icon: 'network', lead: 'The networks machines meet in: the internet and the tailnet.', leadCs: 'Sítě, ve kterých se stroje potkávají: internet a tailnet.' },
-  { kind: 'dns-view', schema: 'Thing', label: 'DNS view', plural: 'DNS views', index: 'dns-views.html', icon: 'dns', lead: 'The answers of split-horizon DNS: which machines ask in each view, and what each name is answered with there.', leadCs: 'Odpovědi split-horizon DNS: které stroje se ptají v každém pohledu a čím je tam každé jméno zodpovězeno.' },
-  { kind: 'term', schema: 'DefinedTerm', label: 'Term', plural: 'Glossary', index: 'glossary.html', icon: 'docs', lead: 'Every word homenet uses, defined in a sentence, with the pages that explain it and every page that mentions it.', leadCs: 'Každé slovo, které homenet používá, definované větou, se stránkami, které jej vysvětlují, a každou stránkou, která jej zmiňuje.' },
-  { kind: 'rule', schema: 'CreativeWork', label: 'Rule', plural: 'Rules and principles', index: 'rules.html', icon: 'decisions', lead: 'The rules every worker on the repository follows (this repository\'s, the owner\'s fleet pack and Majordomus\'s own): what each requires, and what it builds on.', leadCs: 'Pravidla, která dodržuje každý pracovník repozitáře (tohoto repozitáře, vlastníkova fleet packu a samotného Majordoma): co každé vyžaduje a na čem staví.' },
-  { kind: 'recipe', schema: 'SoftwareSourceCode', label: 'Recipe', plural: 'Recipes', index: 'recipes.html', icon: 'tooling', lead: 'Every just recipe: the one way a person, CI and an agent run a step, with what it needs and what it calls.', leadCs: 'Každý recept just: jediný způsob, jak člověk, CI a agent spustí krok, s tím, co potřebuje a co volá.' },
-  { kind: 'facet', schema: 'Thing', label: 'Facet', plural: 'Facets', index: 'facets.html', icon: 'overview', lead: 'Every value that groups entities (a recipe group, a rule tag, a severity, an operating system, a language): each with its members, how they relate, what else they share and the words they use.', leadCs: 'Každá hodnota, která seskupuje entity (skupina receptů, štítek pravidla, závažnost, operační systém, jazyk): každá se svými členy, jak spolu souvisí, co dalšího sdílejí a slova, která používají.' },
-  { kind: 'doc', prefix: 'docs', schema: 'TechArticle', label: 'Document', plural: 'Documents', index: 'documents.html', icon: 'docs', lead: 'Every Markdown document the public repository publishes, rendered as a page.', leadCs: 'Každý Markdown dokument, který veřejný repozitář publikuje, vykreslený jako stránka.' },
+  { kind: 'host', schema: 'Thing', label: 'Machine', plural: 'Machines', labelCs: 'Stroj', pluralCs: 'Stroje', index: 'machines.html', icon: 'network', lead: 'Every machine of the network, each with its own page.', leadCs: 'Každý stroj sítě, každý s vlastní stránkou.' },
+  { kind: 'link', schema: 'Thing', label: 'Link', plural: 'Links', labelCs: 'Spoj', pluralCs: 'Spoje', index: 'links.html', icon: 'network', lead: 'Every cable, Wi-Fi association and tailnet tunnel between two nodes.', leadCs: 'Každý kabel, Wi-Fi spojení a tailnet tunel mezi dvěma uzly.' },
+  { kind: 'service', schema: 'Thing', label: 'Service', plural: 'Services', labelCs: 'Služba', pluralCs: 'Služby', index: 'services.html', icon: 'tooling', lead: 'What runs on the machines and in the monitoring stack.', leadCs: 'Co běží na strojích a v monitorovacím stacku.' },
+  { kind: 'alert', schema: 'Thing', label: 'Alert rule', plural: 'Alert rules', labelCs: 'Alertovací pravidlo', pluralCs: 'Alertovací pravidla', index: 'alerts.html', icon: 'observability', lead: 'Every rule Prometheus evaluates, with who hears about it.', leadCs: 'Každé pravidlo, které Prometheus vyhodnocuje, a kdo se o něm dozví.' },
+  { kind: 'probe', schema: 'Thing', label: 'Probe', plural: 'Blackbox probes', labelCs: 'Sonda', pluralCs: 'Blackbox sondy', index: 'probes.html', icon: 'observability', lead: 'Every check the blackbox exporter runs from outside a service (HTTP, TCP and DNS): what it reaches, what it expects and whether it pages.', leadCs: 'Každá kontrola, kterou blackbox exporter spouští zvenčí služby (HTTP, TCP a DNS): co dosáhne, co očekává a zda upozorní.' },
+  { kind: 'watchdog', schema: 'Thing', label: 'Watchdog', plural: 'Watchdogs', labelCs: 'Hlídač', pluralCs: 'Hlídače', index: 'watchdogs.html', icon: 'observability', lead: 'The independent checks off the core that page by themselves when it, or its alert pipeline, goes silent.', leadCs: 'Nezávislé kontroly mimo jádro, které samy upozorní, když ono nebo jeho alertovací pipeline zmlkne.' },
+  { kind: 'adr', schema: 'CreativeWork', label: 'Decision', plural: 'Decision records', labelCs: 'Rozhodnutí', pluralCs: 'Záznamy rozhodnutí', index: 'adrs.html', icon: 'decisions', lead: 'The architecture decisions, one page each.', leadCs: 'Architektonická rozhodnutí, každé na vlastní stránce.' },
+  { kind: 'round', schema: 'Event', label: 'Consensus round', plural: 'Consensus rounds', labelCs: 'Kolo konsenzu', pluralCs: 'Kola konsenzu', index: 'rounds.html', icon: 'decisions', lead: 'The review rounds and the voices in each.', leadCs: 'Kola revizí a hlasy v každém.' },
+  { kind: 'tool', schema: 'SoftwareApplication', label: 'Tool', plural: 'Tools compared', labelCs: 'Nástroj', pluralCs: 'Porovnané nástroje', index: 'tools.html', icon: 'compare', lead: 'The tools that solve parts of the same problem, and what each does better.', leadCs: 'Nástroje, které řeší části téhož problému, a v čem je každý lepší.' },
+  { kind: 'repo', schema: 'SoftwareSourceCode', label: 'Repository', plural: 'Repositories', labelCs: 'Repozitář', pluralCs: 'Repozitáře', index: 'repos.html', icon: 'ecosystem', lead: 'The owner\'s related public projects.', leadCs: 'Související veřejné projekty vlastníka.' },
+  { kind: 'role', schema: 'Thing', label: 'Role', plural: 'Roles', labelCs: 'Role', pluralCs: 'Role', index: 'roles.html', icon: 'overview', lead: 'What each kind of machine is for.', leadCs: 'K čemu je každý druh stroje.' },
+  { kind: 'kind', schema: 'Thing', label: 'Link kind', plural: 'Link kinds', labelCs: 'Druh spoje', pluralCs: 'Druhy spojů', index: 'link-kinds.html', icon: 'network', lead: 'How two nodes can be joined, and what each kind costs a route.', leadCs: 'Jak lze spojit dva uzly a co každý druh stojí cestu.' },
+  { kind: 'port', schema: 'Thing', label: 'Open port', plural: 'Open ports', labelCs: 'Otevřený port', pluralCs: 'Otevřené porty', index: 'ports.html', icon: 'tooling', lead: 'Every TCP port nmap found open from the core, with the machines that answer on it.', leadCs: 'Každý TCP port, který nmap našel otevřený z jádra, se stroji, které na něm odpovídají.' },
+  { kind: 'node', schema: 'Thing', label: 'Virtual node', plural: 'Virtual nodes', labelCs: 'Virtuální uzel', pluralCs: 'Virtuální uzly', index: 'virtual-nodes.html', icon: 'network', lead: 'The networks machines meet in: the internet and the tailnet.', leadCs: 'Sítě, ve kterých se stroje potkávají: internet a tailnet.' },
+  { kind: 'dns-view', schema: 'Thing', label: 'DNS view', plural: 'DNS views', labelCs: 'Pohled DNS', pluralCs: 'Pohledy DNS', index: 'dns-views.html', icon: 'dns', lead: 'The answers of split-horizon DNS: which machines ask in each view, and what each name is answered with there.', leadCs: 'Odpovědi split-horizon DNS: které stroje se ptají v každém pohledu a čím je tam každé jméno zodpovězeno.' },
+  { kind: 'term', schema: 'DefinedTerm', label: 'Term', plural: 'Glossary', labelCs: 'Termín', pluralCs: 'Slovník', index: 'glossary.html', icon: 'docs', lead: 'Every word homenet uses, defined in a sentence, with the pages that explain it and every page that mentions it.', leadCs: 'Každé slovo, které homenet používá, definované větou, se stránkami, které jej vysvětlují, a každou stránkou, která jej zmiňuje.' },
+  { kind: 'rule', schema: 'CreativeWork', label: 'Rule', plural: 'Rules and principles', labelCs: 'Pravidlo', pluralCs: 'Pravidla a principy', index: 'rules.html', icon: 'decisions', lead: 'The rules every worker on the repository follows (this repository\'s, the owner\'s fleet pack and Majordomus\'s own): what each requires, and what it builds on.', leadCs: 'Pravidla, která dodržuje každý pracovník repozitáře (tohoto repozitáře, vlastníkova fleet packu a samotného Majordoma): co každé vyžaduje a na čem staví.' },
+  { kind: 'recipe', schema: 'SoftwareSourceCode', label: 'Recipe', plural: 'Recipes', labelCs: 'Recept', pluralCs: 'Recepty', index: 'recipes.html', icon: 'tooling', lead: 'Every just recipe: the one way a person, CI and an agent run a step, with what it needs and what it calls.', leadCs: 'Každý recept just: jediný způsob, jak člověk, CI a agent spustí krok, s tím, co potřebuje a co volá.' },
+  { kind: 'facet', schema: 'Thing', label: 'Facet', plural: 'Facets', labelCs: 'Faseta', pluralCs: 'Fasety', index: 'facets.html', icon: 'overview', lead: 'Every value that groups entities (a recipe group, a rule tag, a severity, an operating system, a language): each with its members, how they relate, what else they share and the words they use.', leadCs: 'Každá hodnota, která seskupuje entity (skupina receptů, štítek pravidla, závažnost, operační systém, jazyk): každá se svými členy, jak spolu souvisí, co dalšího sdílejí a slova, která používají.' },
+  { kind: 'doc', prefix: 'docs', schema: 'TechArticle', label: 'Document', plural: 'Documents', labelCs: 'Dokument', pluralCs: 'Dokumenty', index: 'documents.html', icon: 'docs', lead: 'Every Markdown document the public repository publishes, rendered as a page.', leadCs: 'Každý Markdown dokument, který veřejný repozitář publikuje, vykreslený jako stránka.' },
 ];
 export const KIND = Object.fromEntries(KINDS.map((k) => [k.kind, k]));
 
@@ -61,20 +61,20 @@ export const key = (kind, id) => `${kind}:${id}`;
 // value links to it (facetLink). `values` gives the values of one entity (a list: a rule has many
 // tags); `from` says where the value comes from, on the facet's page.
 export const FACETS = [
-  { id: 'recipe-group', of: 'recipe', label: 'Recipe group', from: 'the group the justfile gives the recipe', values: (e) => [e.recipe.group] },
-  { id: 'rule-source', of: 'rule', label: 'Rule source', from: 'where the rule is declared: this repository, the owner\'s fleet pack or Majordomus itself', values: (e) => [e.rule.source] },
-  { id: 'rule-class', of: 'rule', label: 'Rule class', from: 'the class of the rule: a blocking rule refuses the work, an advisory one warns', values: (e) => [e.rule.class] },
-  { id: 'rule-tag', of: 'rule', label: 'Rule tag', from: 'the tags of the rule', values: (e) => e.rule.tags },
-  { id: 'alert-group', of: 'alert', label: 'Alert group', from: 'the Prometheus rule group the alert rule is evaluated in', values: (e) => [e.rule.group] },
-  { id: 'severity', of: 'alert', label: 'Severity', from: 'the severity label of the alert rule, which decides who hears it and how', values: (e) => [e.rule.severity] },
-  { id: 'probe-kind', of: 'probe', label: 'Probe kind', from: 'the blackbox exporter module the probe runs', values: (e) => [e.probe.kind] },
-  { id: 'tool-category', of: 'tool', label: 'Tool category', from: 'the category the review rounds put the tool in', values: (e) => [e.tool.category] },
-  { id: 'language', of: 'repo', label: 'Language', from: 'the main language of the repository, as its forge reports it', values: (e) => [e.repo.language] },
-  { id: 'topic', of: 'repo', label: 'Topic', from: 'the topics of the repository on its forge', values: (e) => e.repo.topics || [] },
-  { id: 'forge', of: 'repo', label: 'Forge', from: 'where the repository is hosted', values: (e) => [e.repo.host] },
-  { id: 'os', of: 'host', label: 'Operating system', from: 'the operating system the inventory declares for the machine', values: (e) => [e.host.os] },
-  { id: 'attachment', of: 'host', label: 'Attachment', from: 'how the inventory says the machine is attached to the network', values: (e) => [e.host.attachment] },
-  { id: 'arch', of: 'host', label: 'Architecture', from: 'the CPU architecture the inventory declares for the machine', values: (e) => [e.host.arch] },
+  { id: 'recipe-group', of: 'recipe', label: 'Recipe group', labelCs: 'Skupina receptů', from: 'the group the justfile gives the recipe', fromCs: 'skupina, kterou receptu dává justfile', values: (e) => [e.recipe.group] },
+  { id: 'rule-source', of: 'rule', label: 'Rule source', labelCs: 'Zdroj pravidla', from: 'where the rule is declared: this repository, the owner\'s fleet pack or Majordomus itself', fromCs: 'kde je pravidlo deklarováno: tento repozitář, vlastníkův fleet pack nebo samotný Majordomus', values: (e) => [e.rule.source] },
+  { id: 'rule-class', of: 'rule', label: 'Rule class', labelCs: 'Třída pravidla', from: 'the class of the rule: a blocking rule refuses the work, an advisory one warns', fromCs: 'třída pravidla: blokující pravidlo odmítne práci, doporučující varuje', values: (e) => [e.rule.class] },
+  { id: 'rule-tag', of: 'rule', label: 'Rule tag', labelCs: 'Štítek pravidla', from: 'the tags of the rule', fromCs: 'štítky pravidla', values: (e) => e.rule.tags },
+  { id: 'alert-group', of: 'alert', label: 'Alert group', labelCs: 'Skupina alertů', from: 'the Prometheus rule group the alert rule is evaluated in', fromCs: 'skupina pravidel Prometheus, ve které se alertovací pravidlo vyhodnocuje', values: (e) => [e.rule.group] },
+  { id: 'severity', of: 'alert', label: 'Severity', labelCs: 'Závažnost', from: 'the severity label of the alert rule, which decides who hears it and how', fromCs: 'štítek závažnosti alertovacího pravidla, který rozhoduje, kdo se o něm dozví a jak', values: (e) => [e.rule.severity] },
+  { id: 'probe-kind', of: 'probe', label: 'Probe kind', labelCs: 'Druh sondy', from: 'the blackbox exporter module the probe runs', fromCs: 'modul blackbox exporteru, který sonda spouští', values: (e) => [e.probe.kind] },
+  { id: 'tool-category', of: 'tool', label: 'Tool category', labelCs: 'Kategorie nástroje', from: 'the category the review rounds put the tool in', fromCs: 'kategorie, do které nástroj zařadila kola revizí', values: (e) => [e.tool.category] },
+  { id: 'language', of: 'repo', label: 'Language', labelCs: 'Jazyk', from: 'the main language of the repository, as its forge reports it', fromCs: 'hlavní jazyk repozitáře, jak jej uvádí jeho forge', values: (e) => [e.repo.language] },
+  { id: 'topic', of: 'repo', label: 'Topic', labelCs: 'Téma', from: 'the topics of the repository on its forge', fromCs: 'témata repozitáře na jeho forge', values: (e) => e.repo.topics || [] },
+  { id: 'forge', of: 'repo', label: 'Forge', labelCs: 'Forge', from: 'where the repository is hosted', fromCs: 'kde je repozitář hostován', values: (e) => [e.repo.host] },
+  { id: 'os', of: 'host', label: 'Operating system', labelCs: 'Operační systém', from: 'the operating system the inventory declares for the machine', fromCs: 'operační systém, který inventář deklaruje pro stroj', values: (e) => [e.host.os] },
+  { id: 'attachment', of: 'host', label: 'Attachment', labelCs: 'Připojení', from: 'how the inventory says the machine is attached to the network', fromCs: 'jak inventář říká, že je stroj připojen k síti', values: (e) => [e.host.attachment] },
+  { id: 'arch', of: 'host', label: 'Architecture', labelCs: 'Architektura', from: 'the CPU architecture the inventory declares for the machine', fromCs: 'architektura CPU, kterou inventář deklaruje pro stroj', values: (e) => [e.host.arch] },
 ];
 export const facetId = (family, value) => `${family}/${value}`;
 // A noun in the plural: "recipe" -> "recipes", "repository" -> "repositories".
@@ -84,6 +84,13 @@ const SEVERITY_TEXT = {
   page: 'wakes the owner: a push to the phone, now',
   warning: 'a push without urgency; looked at the same day',
   info: 'recorded and shown on dashboards; never a push',
+};
+// The Czech of SEVERITY_TEXT, for the bilingual "Who hears" value on an alert page. SEVERITY_TEXT
+// itself stays English for the JSON API, which carries one language.
+export const SEVERITY_TEXT_CS = {
+  page: 'probudí vlastníka: push na telefon, ihned',
+  warning: 'push bez naléhavosti; prohlédnuto týž den',
+  info: 'zaznamenáno a zobrazeno na dashboardech; nikdy push',
 };
 export const SEVERITY_TONE = { page: 'red', warning: 'yellow', info: 'primary' };
 
@@ -236,13 +243,13 @@ export function entities(data, eco, docs = []) {
     add('port', String(pt.port), { title: `${pt.port}/${pt.proto} ${names}`, lead: `Open on ${plural(pt.hosts.length, 'machine')}, as nmap names it: ${names}.`, leadCs: `Otevřený na ${pluralCs(pt.hosts.length, 'stroji', 'strojích', 'strojích')}, jak jej nmap pojmenuje: ${names}.`, text: `${names} ${pt.hosts.join(' ')}`, port: { ...pt, names } });
   }
   for (const r of (eco && eco.repos) || []) {
-    add('repo', r.name, { title: r.name, lead: r.description || 'No description.', text: `${r.language || ''} ${(r.topics || []).join(' ')}`, repo: r });
+    add('repo', r.name, { title: r.name, lead: r.description || 'No description.', leadAside: true, text: `${r.language || ''} ${(r.topics || []).join(' ')}`, repo: r });
   }
   for (const t of data.glossary || []) {
-    add('term', t.id, { title: t.term, lead: t.definition, text: [t.term, ...t.aliases].join(' '), term: t });
+    add('term', t.id, { title: t.term, lead: t.definition, leadCs: t.definition_cs, text: [t.term, ...t.aliases].join(' '), term: t });
   }
   for (const ru of data.rules || []) {
-    add('rule', ru.id, { title: ru.title || ru.id, lead: ru.description || ru.statement, text: `${ru.id} ${ru.statement} ${ru.tags.join(' ')}`, rule: ru });
+    add('rule', ru.id, { title: ru.title || ru.id, lead: ru.description || ru.statement, leadAside: true, text: `${ru.id} ${ru.statement} ${ru.tags.join(' ')}`, rule: ru });
   }
   for (const rc of data.recipes || []) {
     add('recipe', rc.name, { title: `just ${rc.name}`, lead: rc.doc ? `${rc.doc[0].toUpperCase()}${rc.doc.slice(1)}.` : `The ${rc.name} recipe.`, text: `${rc.group} ${rc.doc}`, recipe: rc });
@@ -262,6 +269,7 @@ export function entities(data, eco, docs = []) {
       add('facet', id, {
         title: `${f.label}: ${value}`,
         lead: `${f.label} "${value}": ${plural(members.length, noun, many(noun))} of ${of.length}, with how they relate, what else they share and the words they use.`,
+        leadCs: `${f.labelCs || f.label} „${value}": ${members.length} z ${of.length} ${(KIND[f.of].pluralCs || KIND[f.of].plural).toLowerCase()}, s tím, jak spolu souvisí, co dalšího sdílejí a slova, která používají.`,
         text: `${f.label} ${value} ${members.map((m) => m.title).join(' ')}`,
         facet: { family: f.id, label: f.label, of: f.of, value, members: members.map((m) => key(m.kind, m.id)) },
       });
@@ -310,8 +318,12 @@ export function withTerms(text, glossary, self) {
 // The sections of an entity page with the glossary linked in every fact that is plain text: one
 // fact is one block. Headings, badges, stats, tables and graphs are left as they are.
 export function linkFacts(specs, glossary, self) {
+  // A set-aside value ({ aside }) is a verbatim document body: its language is not judged, but its
+  // glossary terms still link at their first mention, so the body stays interlinked.
+  const link = (v) => (typeof v === 'string' ? withTerms(v, glossary, self)
+    : v && typeof v === 'object' && typeof v.aside === 'string' ? { aside: withTerms(v.aside, glossary, self) } : v);
   return specs.map((s) => (s.component === 'facts'
-    ? { ...s, rows: s.rows.map(([k, v]) => [k, typeof v === 'string' ? withTerms(v, glossary, self) : v]) }
+    ? { ...s, rows: s.rows.map(([k, v]) => [k, link(v)]) }
     : s));
 }
 
@@ -603,6 +615,11 @@ const bl = (cs, en) => ({ cs, en });
 // balanced "cs / en" bit string aside). Mirrors components/ui/Bi.tsx `bit`.
 const bit = (cs, en) => `${cs} / ${en}`;
 const yn = (b) => bl(b ? 'ano' : 'ne', b ? 'yes' : 'no');
+// A data-authored English string with its optional Czech translation from the data: bilingual when
+// the Czech is present, plain English until the data carries it (so a page stays English, never
+// half-translated). Used for glossary definitions and alert summaries whose Czech lives in the
+// source of truth (docs/glossary.yaml, docs/alert-summaries-cs.yaml) and flows through homenet.json.
+const biData = (en, cs) => (cs ? bl(cs, en) : en);
 
 // What the core measured about one machine: reachability, the hop path, open ports, its system.
 function measuredSections(data, index, name) {
@@ -676,8 +693,8 @@ const termsOf = (data, index, e) => [...new Set([
 
 // The table of pages that mention an entity, with their kind.
 const mentionTable = (mentions, subtitle) => ({
-  component: 'table', title: 'Mentioned in', subtitle, sort: true, headers: ['Page', 'Kind'],
-  rows: mentions.map((x) => [entityLink(x), { link: KIND[x.kind].index, text: KIND[x.kind].label }]), empty: 'No other page mentions it yet.',
+  component: 'table', title: bit('Zmíněno na', 'Mentioned in'), subtitle, sort: true, headers: ['Page', 'Kind'],
+  rows: mentions.map((x) => [entityLink(x), { link: KIND[x.kind].index, text: KIND[x.kind].label }]), empty: bl('Zatím jej nezmiňuje žádná jiná stránka.', 'No other page mentions it yet.'),
 });
 
 // The consensus round an entity of the positioning came from (its folder's date), or null.
@@ -868,16 +885,16 @@ export const COMPOSE = {
         { value: probes.length, label: 'blackbox probes it covers' },
         { value: group.length + 1, label: `rules in ${r.group}` },
       ] },
-      { component: 'facts', title: 'Facts', rows: [['Group', facetLink(index, 'alert-group', r.group)], ['Severity', sev(r.severity, index)], ['Who hears', SEVERITY_TEXT[r.severity] || 'no notification'], ['Summary', r.text]] },
-      relEgo(e, [...facets.map((x) => rel(x, x.facet.label.toLowerCase())), ...hosts.map((h) => rel(index.get(key('host', h.name)), 'watches')), ...services.map((x) => rel(x, 'fires for')), ...probes.map((x) => rel(x, 'covers')), ...terms.map((x) => rel(x, 'uses'))], 'How it connects'),
-      { component: 'badges', title: 'Machines it watches', items: hosts.map((h) => L(index, 'host', h.name)), empty: 'Not a per-machine rule: it watches the stack itself.' },
-      { component: 'table', title: 'Services it fires for', subtitle: 'Derived: the services whose text it names, the per-service probe rules, and the pipeline rules for the monitoring stack.', headers: ['Service', 'Runs on'],
-        rows: services.map((x) => [entityLink(x), x.service.hosts.length ? join(x.service.hosts.map((h) => L(index, 'host', h)), ', ') : 'the monitoring stack']), empty: 'It fires for no one service.' },
-      { component: 'badges', title: 'Blackbox probes it covers', items: probes.map(entityLink), empty: 'Not a probe rule: it covers no blackbox probe.' },
-      { component: 'table', title: `Other rules in ${r.group}`, headers: ['Rule', 'Severity', 'Summary'], rows: group.map((x) => [L(index, 'alert', x.alert), sev(x.severity, index), x.text]), empty: 'The only rule of its group.' },
-      { component: 'table', title: `Rules of the same severity in other groups`, sort: true, headers: ['Rule', 'Group', 'Summary'], rows: sameSeverity.map((x) => [L(index, 'alert', x.alert), facetLink(index, 'alert-group', x.group), x.text]), empty: `No other group has a ${r.severity} rule.` },
-      { component: 'badges', title: 'Glossary terms it uses', items: terms.map(entityLink), empty: 'It uses no glossary term.' },
-      { component: 'actions', title: 'See it in context', items: [{ text: 'The monitoring pipeline', href: pageHref('observability') }, { text: 'Every alert rule', href: KIND.alert.index }] },
+      { component: 'facts', title: bit('Fakta', 'Facts'), rows: [[bl('Skupina', 'Group'), facetLink(index, 'alert-group', r.group)], [bl('Závažnost', 'Severity'), sev(r.severity, index)], [bl('Kdo se dozví', 'Who hears'), bl(SEVERITY_TEXT_CS[r.severity] || 'bez upozornění', SEVERITY_TEXT[r.severity] || 'no notification')], [bl('Souhrn', 'Summary'), biData(r.text, r.summary_cs)]] },
+      relEgo(e, [...facets.map((x) => rel(x, x.facet.label.toLowerCase())), ...hosts.map((h) => rel(index.get(key('host', h.name)), 'watches')), ...services.map((x) => rel(x, 'fires for')), ...probes.map((x) => rel(x, 'covers')), ...terms.map((x) => rel(x, 'uses'))], bit('Jak se připojuje', 'How it connects')),
+      { component: 'badges', title: bit('Stroje, které hlídá', 'Machines it watches'), items: hosts.map((h) => L(index, 'host', h.name)), empty: bl('Není pravidlo pro jednotlivý stroj: hlídá samotný stack.', 'Not a per-machine rule: it watches the stack itself.') },
+      { component: 'table', title: bit('Služby, pro které se spouští', 'Services it fires for'), subtitle: bl('Odvozeno: služby, jejichž text jmenuje, per-service probe pravidla a pipeline pravidla pro monitorovací stack.', 'Derived: the services whose text it names, the per-service probe rules, and the pipeline rules for the monitoring stack.'), headers: ['Service', 'Runs on'],
+        rows: services.map((x) => [entityLink(x), x.service.hosts.length ? join(x.service.hosts.map((h) => L(index, 'host', h)), ', ') : 'the monitoring stack']), empty: bl('Nespouští se pro žádnou službu.', 'It fires for no one service.') },
+      { component: 'badges', title: bit('Blackbox sondy, které pokrývá', 'Blackbox probes it covers'), items: probes.map(entityLink), empty: bl('Není sondové pravidlo: nepokrývá žádnou blackbox sondu.', 'Not a probe rule: it covers no blackbox probe.') },
+      { component: 'table', title: bit(`Další pravidla ve skupině ${r.group}`, `Other rules in ${r.group}`), headers: ['Rule', 'Severity', 'Summary'], rows: group.map((x) => [L(index, 'alert', x.alert), sev(x.severity, index), x.text]), empty: bl('Jediné pravidlo své skupiny.', 'The only rule of its group.') },
+      { component: 'table', title: bit('Pravidla stejné závažnosti v jiných skupinách', 'Rules of the same severity in other groups'), sort: true, headers: ['Rule', 'Group', 'Summary'], rows: sameSeverity.map((x) => [L(index, 'alert', x.alert), facetLink(index, 'alert-group', x.group), x.text]), empty: bl(`Žádná jiná skupina nemá pravidlo ${r.severity}.`, `No other group has a ${r.severity} rule.`) },
+      { component: 'badges', title: bit('Termíny slovníku, které používá', 'Glossary terms it uses'), items: terms.map(entityLink), empty: bl('Nepoužívá žádný termín slovníku.', 'It uses no glossary term.') },
+      { component: 'actions', title: bit('V kontextu', 'See it in context'), items: [{ text: bl('Monitorovací pipeline', 'The monitoring pipeline'), href: pageHref('observability') }, { text: bl('Každé alertovací pravidlo', 'Every alert rule'), href: KIND.alert.index }] },
     ];
   },
   adr(e, data, index) {
@@ -896,14 +913,14 @@ export const COMPOSE = {
         { value: terms.length, label: 'glossary terms its title uses' },
         { value: `${at + 1} of ${all.length}`, label: 'in the order of the decisions' },
       ] },
-      { component: 'facts', title: 'Facts', rows: [['Number', a.id], ['Title', a.title], ['Status', a.status.replace(/;$/, '')]] },
-      relEgo(e, [...near.map((x) => rel(x, 'next to')), ...terms.map((x) => rel(x, 'uses')), ...cited.map((x) => rel(x, 'cited by'))], 'How it connects'),
-      { component: 'badges', title: 'Consensus rounds held', items: rounds.map((x, i) => L(index, 'round', x.id, `round ${i + 1}`)), empty: 'No round yet.' },
-      { component: 'badges', title: 'Glossary terms that point here', items: cited.map(entityLink), empty: 'No glossary term points here.' },
-      { component: 'badges', title: 'Glossary terms its title uses', items: terms.map(entityLink), empty: 'Its title uses no glossary term.' },
-      { component: 'table', title: 'Every decision, in order', headers: ['Number', 'Decision', 'Status'],
-        rows: all.map((x) => [x.id === a.id ? { b: x.id } : L(index, 'adr', x.id, x.id), x.id === a.id ? { b: x.title } : L(index, 'adr', x.id, x.title), x.status.replace(/;$/, '')]), empty: 'None.' },
-      { component: 'actions', title: 'See it in context', items: [{ text: 'Decisions and the rounds behind them', href: pageHref('decisions') }, { text: 'Every decision record', href: KIND.adr.index }] },
+      { component: 'facts', title: bit('Fakta', 'Facts'), rows: [[bl('Číslo', 'Number'), a.id], [bl('Název', 'Title'), { aside: a.title }], [bl('Stav', 'Status'), a.status.replace(/;$/, '')]] },
+      relEgo(e, [...near.map((x) => rel(x, 'next to')), ...terms.map((x) => rel(x, 'uses')), ...cited.map((x) => rel(x, 'cited by'))], bit('Jak se připojuje', 'How it connects')),
+      { component: 'badges', title: bit('Proběhlá kola konsenzu', 'Consensus rounds held'), items: rounds.map((x, i) => L(index, 'round', x.id, `round ${i + 1}`)), empty: bl('Zatím žádné kolo.', 'No round yet.') },
+      { component: 'badges', title: bit('Termíny slovníku, které sem míří', 'Glossary terms that point here'), items: cited.map(entityLink), empty: bl('Sem nemíří žádný termín slovníku.', 'No glossary term points here.') },
+      { component: 'badges', title: bit('Termíny slovníku v jeho názvu', 'Glossary terms its title uses'), items: terms.map(entityLink), empty: bl('Jeho název nepoužívá žádný termín slovníku.', 'Its title uses no glossary term.') },
+      { component: 'table', title: bit('Každé rozhodnutí, v pořadí', 'Every decision, in order'), headers: ['Number', 'Decision', 'Status'],
+        rows: all.map((x) => [x.id === a.id ? { b: x.id } : L(index, 'adr', x.id, x.id), x.id === a.id ? { b: x.title } : L(index, 'adr', x.id, x.title), x.status.replace(/;$/, '')]), empty: bl('Žádné.', 'None.') },
+      { component: 'actions', title: bit('V kontextu', 'See it in context'), items: [{ text: bl('Rozhodnutí a kola za nimi', 'Decisions and the rounds behind them'), href: pageHref('decisions') }, { text: bl('Každý záznam rozhodnutí', 'Every decision record'), href: KIND.adr.index }] },
     ];
   },
   round(e, data, index) {
@@ -943,18 +960,18 @@ export const COMPOSE = {
         { value: pos.market.length, label: 'tools compared in all' },
         { value: advantages.length, label: 'advantages of homenet the same voices named' },
       ] },
-      { component: 'facts', title: 'Facts', rows: [
-        ['Category', facetLink(index, 'tool-category', t.category)], ['What it does better than homenet', t.better], ['Raised by', t.voices.join(', ')],
-        ['Raised in', round ? entityLink(round) : '—'],
+      { component: 'facts', title: bit('Fakta', 'Facts'), rows: [
+        [bl('Kategorie', 'Category'), facetLink(index, 'tool-category', t.category)], [bl('Co umí lépe než homenet', 'What it does better than homenet'), biData(t.better, t.better_cs)], [bl('Navrhl', 'Raised by'), t.voices.join(', ')],
+        [bl('Navrženo v', 'Raised in'), round ? entityLink(round) : '—'],
       ] },
-      relEgo(e, [...(category ? [rel(category, 'category')] : []), ...peers.map((m) => rel(index.get(key('tool', m.tool)), 'same category')), ...(round ? [rel(round, 'raised in')] : []), ...terms.map((x) => rel(x, 'uses'))], 'How it connects'),
-      { component: 'badges', title: `Other tools in ${t.category}`, items: peers.map((m) => L(index, 'tool', m.tool)), empty: 'The only tool of its category.' },
-      { component: 'table', title: 'Who raised it', subtitle: 'Each voice of the review round that named it, with every tool that voice named.', headers: ['Voice', 'Tools it named'],
-        rows: t.voices.map((v) => [v, join(pos.market.filter((m) => m.voices.includes(v)).map((m) => (m.tool === t.tool ? { b: m.tool } : L(index, 'tool', m.tool))), ', ')]), empty: 'No voice is recorded.' },
-      { component: 'table', title: 'What homenet does better, as the same voices see it', headers: ['Advantage', 'What it means'], rows: advantages.map((a) => [{ b: a.title }, a.text]), empty: 'Those voices named no advantage of homenet.' },
-      { component: 'table', title: 'Every category, compared', sort: true, headers: ['Category', 'How many', 'This one'], rows: pos.categories.map(({ key: c, value: n }) => [facetLink(index, 'tool-category', c), String(n), c === t.category ? 'its category' : '']), empty: 'None.' },
-      { component: 'badges', title: 'Glossary terms it uses', items: terms.map(entityLink), empty: 'It uses no glossary term.' },
-      { component: 'actions', title: 'See it in context', items: [{ text: 'How homenet compares', href: pageHref('compare') }, { text: 'Every tool compared', href: KIND.tool.index }] },
+      relEgo(e, [...(category ? [rel(category, 'category')] : []), ...peers.map((m) => rel(index.get(key('tool', m.tool)), 'same category')), ...(round ? [rel(round, 'raised in')] : []), ...terms.map((x) => rel(x, 'uses'))], bit('Jak se připojuje', 'How it connects')),
+      { component: 'badges', title: bit(`Další nástroje v kategorii ${t.category}`, `Other tools in ${t.category}`), items: peers.map((m) => L(index, 'tool', m.tool)), empty: bl('Jediný nástroj své kategorie.', 'The only tool of its category.') },
+      { component: 'table', title: bit('Kdo ho navrhl', 'Who raised it'), subtitle: bl('Každý hlas kola revize, který ho jmenoval, se všemi nástroji, které tento hlas jmenoval.', 'Each voice of the review round that named it, with every tool that voice named.'), headers: ['Voice', 'Tools it named'],
+        rows: t.voices.map((v) => [v, join(pos.market.filter((m) => m.voices.includes(v)).map((m) => (m.tool === t.tool ? { b: m.tool } : L(index, 'tool', m.tool))), ', ')]), empty: bl('Žádný hlas není zaznamenán.', 'No voice is recorded.') },
+      { component: 'table', title: bit('Co homenet umí lépe, jak to vidí tytéž hlasy', 'What homenet does better, as the same voices see it'), headers: ['Advantage', 'What it means'], rows: advantages.map((a) => [{ b: a.title }, a.text]), empty: bl('Tyto hlasy nejmenovaly žádnou výhodu homenetu.', 'Those voices named no advantage of homenet.') },
+      { component: 'table', title: bit('Každá kategorie, srovnání', 'Every category, compared'), sort: true, headers: ['Category', 'How many', 'This one'], rows: pos.categories.map(({ key: c, value: n }) => [facetLink(index, 'tool-category', c), String(n), c === t.category ? 'its category' : '']), empty: bl('Žádná.', 'None.') },
+      { component: 'badges', title: bit('Termíny slovníku, které používá', 'Glossary terms it uses'), items: terms.map(entityLink), empty: bl('Nepoužívá žádný termín slovníku.', 'It uses no glossary term.') },
+      { component: 'actions', title: bit('V kontextu', 'See it in context'), items: [{ text: bl('Jak homenet obstojí ve srovnání', 'How homenet compares'), href: pageHref('compare') }, { text: bl('Každý srovnaný nástroj', 'Every tool compared'), href: KIND.tool.index }] },
     ];
   },
   probe(e, data, index) {
@@ -1054,12 +1071,12 @@ export const COMPOSE = {
     const by = citedBy(data, index, key('term', t.id));
     const mentions = mentionsOf(index, t);
     return [
-      { component: 'facts', title: 'Definition', rows: [['Term', { b: t.term }], ['Also called', t.aliases.length ? t.aliases.join(', ') : '—'], ['What it means', t.definition], ['Mentioned on', plural(mentions.length, 'page')]] },
-      relEgo(e, [...see.map((x) => rel(x, 'see')), ...by.map((x) => rel(x, 'cited by'))], 'How it connects'),
-      { component: 'badges', title: 'Explained by', items: see.map(entityLink), empty: 'No page explains it further.' },
-      { component: 'badges', title: 'Terms that point here', items: by.map(entityLink), empty: 'No other term points here.' },
-      { component: 'table', title: 'Mentioned in', subtitle: 'Derived: every page whose text uses the term or one of its other names.', search: true, sort: true, id: 'mentions', headers: ['Page', 'Kind'], rows: mentions.map((x) => [entityLink(x), KIND[x.kind].label]), empty: 'No page mentions it yet.' },
-      { component: 'actions', title: 'See it in context', items: [{ text: 'The whole glossary', href: KIND.term.index }, { text: 'Every document', href: KIND.doc.index }] },
+      { component: 'facts', title: bit('Definice', 'Definition'), rows: [[bl('Termín', 'Term'), { b: t.term }], [bl('Také zvaný', 'Also called'), t.aliases.length ? t.aliases.join(', ') : '—'], [bl('Co znamená', 'What it means'), biData(t.definition, t.definition_cs)], [bl('Zmíněn na', 'Mentioned on'), plural(mentions.length, 'page')]] },
+      relEgo(e, [...see.map((x) => rel(x, 'see')), ...by.map((x) => rel(x, 'cited by'))], bit('Jak se připojuje', 'How it connects')),
+      { component: 'badges', title: bit('Vysvětleno na', 'Explained by'), items: see.map(entityLink), empty: bl('Žádná stránka jej dále nevysvětluje.', 'No page explains it further.') },
+      { component: 'badges', title: bit('Termíny, které sem míří', 'Terms that point here'), items: by.map(entityLink), empty: bl('Žádný jiný termín sem nemíří.', 'No other term points here.') },
+      { component: 'table', title: bit('Zmíněno na', 'Mentioned in'), subtitle: bl('Odvozeno: každá stránka, jejíž text používá termín nebo některé z jeho dalších jmen.', 'Derived: every page whose text uses the term or one of its other names.'), search: true, sort: true, id: 'mentions', headers: ['Page', 'Kind'], rows: mentions.map((x) => [entityLink(x), KIND[x.kind].label]), empty: bl('Zatím jej nezmiňuje žádná stránka.', 'No page mentions it yet.') },
+      { component: 'actions', title: bit('V kontextu', 'See it in context'), items: [{ text: bl('Celý slovník', 'The whole glossary'), href: KIND.term.index }, { text: bl('Každý dokument', 'Every document'), href: KIND.doc.index }] },
     ];
   },
   rule(e, data, index) {
@@ -1070,17 +1087,17 @@ export const COMPOSE = {
     const recipes = recipesIn(data, `${ru.statement} ${ru.description}`).map((n) => index.get(key('recipe', n)));
     const cited = citedBy(data, index, key('rule', ru.id));
     return [
-      { component: 'facts', title: 'The rule', rows: [
-        ['Id', { code: ru.id }], ['Class', ruleClass(index, ru.class)],
-        ['From', facetLink(index, 'rule-source', ru.source, ru.source === 'project' ? 'this repository' : ru.source === 'fleet' ? "the owner's fleet pack" : "Majordomus's own rules")],
-        ['Status', ru.status], ['What it requires', ru.statement || '—'], ['Why', ru.description || '—'],
+      { component: 'facts', title: bit('Pravidlo', 'The rule'), rows: [
+        ['Id', { code: ru.id }], [bl('Třída', 'Class'), ruleClass(index, ru.class)],
+        [bl('Odkud', 'From'), facetLink(index, 'rule-source', ru.source, ru.source === 'project' ? 'this repository' : ru.source === 'fleet' ? "the owner's fleet pack" : "Majordomus's own rules")],
+        [bl('Stav', 'Status'), ru.status], [bl('Co vyžaduje', 'What it requires'), { aside: ru.statement || '—' }], [bl('Proč', 'Why'), { aside: ru.description || '—' }],
       ] },
-      relEgo(e, [...on.map((x) => rel(x, 'builds on')), ...by.map((x) => rel(x, 'needed by')), ...recipes.map((x) => rel(x, 'runs')), ...terms.map((x) => rel(x, 'uses'))]),
-      { component: 'table', title: 'What it builds on, and what builds on it', headers: ['Rule', 'Relation', 'Class'], rows: [...on.map((x) => [entityLink(x), 'builds on', ruleClass(index, x.rule.class)]), ...by.map((x) => [entityLink(x), 'needed by', ruleClass(index, x.rule.class)])], empty: 'It stands alone: no rule it builds on, none that builds on it.' },
-      { component: 'badges', title: 'Recipes it names', items: recipes.map(entityLink), empty: 'It names no recipe.' },
-      { component: 'badges', title: 'Terms it uses', items: [...new Set([...terms, ...cited])].map(entityLink), empty: 'No glossary term.' },
-      { component: 'badges', title: 'Tags', items: ru.tags.map((t) => facetLink(index, 'rule-tag', t)), empty: 'No tags.' },
-      { component: 'actions', title: 'See it in context', items: [{ text: 'Every rule, as a graph', href: KIND.rule.index }, { text: 'How the tools fit', href: pageHref('tooling') }] },
+      relEgo(e, [...on.map((x) => rel(x, 'builds on')), ...by.map((x) => rel(x, 'needed by')), ...recipes.map((x) => rel(x, 'runs')), ...terms.map((x) => rel(x, 'uses'))], bit('Vztahy', 'Relations')),
+      { component: 'table', title: bit('Na čem staví a co staví na něm', 'What it builds on, and what builds on it'), headers: ['Rule', 'Relation', 'Class'], rows: [...on.map((x) => [entityLink(x), 'builds on', ruleClass(index, x.rule.class)]), ...by.map((x) => [entityLink(x), 'needed by', ruleClass(index, x.rule.class)])], empty: bl('Stojí samostatně: nestaví na žádném pravidle a žádné nestaví na něm.', 'It stands alone: no rule it builds on, none that builds on it.') },
+      { component: 'badges', title: bit('Recepty, které jmenuje', 'Recipes it names'), items: recipes.map(entityLink), empty: bl('Nejmenuje žádný recept.', 'It names no recipe.') },
+      { component: 'badges', title: bit('Termíny, které používá', 'Terms it uses'), items: [...new Set([...terms, ...cited])].map(entityLink), empty: bl('Žádný termín slovníku.', 'No glossary term.') },
+      { component: 'badges', title: bit('Štítky', 'Tags'), items: ru.tags.map((t) => facetLink(index, 'rule-tag', t)), empty: bl('Bez štítků.', 'No tags.') },
+      { component: 'actions', title: bit('V kontextu', 'See it in context'), items: [{ text: bl('Každé pravidlo jako graf', 'Every rule, as a graph'), href: KIND.rule.index }, { text: bl('Jak nástroje zapadají', 'How the tools fit'), href: pageHref('tooling') }] },
     ];
   },
   recipe(e, data, index) {
@@ -1101,24 +1118,24 @@ export const COMPOSE = {
         { value: rules.length, label: rules.length === 1 ? 'rule names it' : 'rules name it' },
         { value: runs.length, label: runs.length === 1 ? 'document tells you to run it' : 'documents tell you to run it' },
       ] },
-      { component: 'facts', title: 'The recipe', rows: [
-        ['Run it', { code: ['just', rc.name, ...rc.params.map((p) => `<${p.replace(/^[+*$]+/, '')}>`)].join(' ') }],
-        ['What it does', rc.doc || '—'], ['Group', facetLink(index, 'recipe-group', rc.group)],
-        ['Parameters', rc.params.length ? rc.params.join(', ') : 'none'],
-        ['Runs first', rc.deps.length ? join(rc.deps.map((d) => entityLink(R(d))), ', ') : 'nothing'],
+      { component: 'facts', title: bit('Recept', 'The recipe'), rows: [
+        [bl('Spustit', 'Run it'), { code: ['just', rc.name, ...rc.params.map((p) => `<${p.replace(/^[+*$]+/, '')}>`)].join(' ') }],
+        [bl('Co dělá', 'What it does'), { aside: rc.doc || '—' }], [bl('Skupina', 'Group'), facetLink(index, 'recipe-group', rc.group)],
+        [bl('Parametry', 'Parameters'), rc.params.length ? rc.params.join(', ') : bl('žádné', 'none')],
+        [bl('Spouští nejdřív', 'Runs first'), rc.deps.length ? join(rc.deps.map((d) => entityLink(R(d))), ', ') : bl('nic', 'nothing')],
       ] },
-      relEgo(e, [...[index.get(key('facet', facetId('recipe-group', rc.group)))].filter(Boolean).map((x) => rel(x, 'group')), ...rc.deps.map((d) => rel(R(d), 'needs')), ...rc.calls.map((c) => rel(R(c), 'calls')), ...neededBy.map((x) => rel(x, 'needed by')), ...calledBy.map((x) => rel(x, 'called by')), ...rules.map((x) => rel(x, 'named by'))]),
-      { component: 'table', title: 'How it connects', headers: ['Recipe', 'Relation'], rows: [
+      relEgo(e, [...[index.get(key('facet', facetId('recipe-group', rc.group)))].filter(Boolean).map((x) => rel(x, 'group')), ...rc.deps.map((d) => rel(R(d), 'needs')), ...rc.calls.map((c) => rel(R(c), 'calls')), ...neededBy.map((x) => rel(x, 'needed by')), ...calledBy.map((x) => rel(x, 'called by')), ...rules.map((x) => rel(x, 'named by'))], bit('Vztahy', 'Relations')),
+      { component: 'table', title: bit('Jak se připojuje', 'How it connects'), headers: ['Recipe', 'Relation'], rows: [
         ...rc.deps.map((d) => [entityLink(R(d)), 'runs first (a dependency)']), ...rc.calls.map((c) => [entityLink(R(c)), 'its body calls it']),
         ...neededBy.map((x) => [entityLink(x), 'needs this one first']), ...calledBy.map((x) => [entityLink(x), 'calls this one']),
-      ], empty: 'It stands alone: no dependency and no call either way.' },
-      { component: 'badges', title: 'Rules that name it', items: rules.map(entityLink), empty: 'No rule names it.' },
-      { component: 'badges', title: 'Terms', items: terms.map(entityLink), empty: 'No glossary term.' },
-      { component: 'badges', title: `Other recipes in ${rc.group}`, items: group.map(entityLink), empty: 'The only recipe of its group.' },
-      { component: 'table', title: 'Documents that tell you to run it', subtitle: `Derived: every published document whose text says just ${rc.name}.`, sort: true, headers: ['Document', 'File'], rows: runs.map((x) => [entityLink(x), { code: x.doc.path }]), empty: 'No document names it yet.' },
-      { component: 'table', title: 'Every recipe group', sort: true, headers: ['Group', 'How many', 'This one'],
-        rows: [...new Set(all.map((x) => x.group))].sort().map((g) => [facetLink(index, 'recipe-group', g), String(all.filter((x) => x.group === g).length), g === rc.group ? 'its group' : '']), empty: 'None.' },
-      { component: 'actions', title: 'See it in context', items: [{ text: 'Every recipe, as a graph', href: KIND.recipe.index }, { text: 'How the tools fit', href: pageHref('tooling') }] },
+      ], empty: bl('Stojí samostatně: žádná závislost ani volání v žádném směru.', 'It stands alone: no dependency and no call either way.') },
+      { component: 'badges', title: bit('Pravidla, která jej jmenují', 'Rules that name it'), items: rules.map(entityLink), empty: bl('Nejmenuje jej žádné pravidlo.', 'No rule names it.') },
+      { component: 'badges', title: bit('Termíny', 'Terms'), items: terms.map(entityLink), empty: bl('Žádný termín slovníku.', 'No glossary term.') },
+      { component: 'badges', title: bit(`Další recepty ve skupině ${rc.group}`, `Other recipes in ${rc.group}`), items: group.map(entityLink), empty: bl('Jediný recept své skupiny.', 'The only recipe of its group.') },
+      { component: 'table', title: bit('Dokumenty, které říkají, že jej máš spustit', 'Documents that tell you to run it'), subtitle: bl(`Odvozeno: každý publikovaný dokument, jehož text říká just ${rc.name}.`, `Derived: every published document whose text says just ${rc.name}.`), sort: true, headers: ['Document', 'File'], rows: runs.map((x) => [entityLink(x), { code: x.doc.path }]), empty: bl('Zatím jej žádný dokument nejmenuje.', 'No document names it yet.') },
+      { component: 'table', title: bit('Každá skupina receptů', 'Every recipe group'), sort: true, headers: ['Group', 'How many', 'This one'],
+        rows: [...new Set(all.map((x) => x.group))].sort().map((g) => [facetLink(index, 'recipe-group', g), String(all.filter((x) => x.group === g).length), g === rc.group ? 'its group' : '']), empty: bl('Žádné.', 'None.') },
+      { component: 'actions', title: bit('V kontextu', 'See it in context'), items: [{ text: bl('Každý recept jako graf', 'Every recipe, as a graph'), href: KIND.recipe.index }, { text: bl('Jak nástroje zapadají', 'How the tools fit'), href: pageHref('tooling') }] },
     ];
   },
   facet(e, data, index) {
@@ -1142,17 +1159,17 @@ export const COMPOSE = {
         { value: siblings.length + 1, label: `values of the ${f.label.toLowerCase()}` },
         { value: terms.length, label: 'glossary terms they use' },
       ] },
-      { component: 'facts', title: 'What it is', rows: [
-        ['Facet', f.label], ['Value', { b: fc.value }], ['Groups', { link: k.index, text: k.plural }],
-        ['Where the value comes from', `Derived from ${f.from}.`],
-        ['Other facet values they carry', String(shared.reduce((n, x) => n + x.vs.length, 0))],
+      { component: 'facts', title: bit('Co to je', 'What it is'), rows: [
+        [bl('Faseta', 'Facet'), bl(f.labelCs, f.label)], [bl('Hodnota', 'Value'), { b: fc.value }], [bl('Seskupuje', 'Groups'), { link: k.index, text: k.plural }],
+        [bl('Odkud hodnota pochází', 'Where the value comes from'), bl(`Odvozeno z ${f.fromCs}.`, `Derived from ${f.from}.`)],
+        [bl('Další hodnoty faset, které nesou', 'Other facet values they carry'), String(shared.reduce((n, x) => n + x.vs.length, 0))],
       ] },
-      sub && sub.edges.length ? sub : relEgo(e, members.map((m) => rel(m, 'member')), `Its ${many(noun)}`),
-      { ...catalogue(index, fc.of, (x) => fc.members.includes(key(x.kind, x.id)), data.glossary || []), id: 'members', title: `The ${many(noun)} with this ${f.label.toLowerCase()}` },
-      ...(shared.length ? [{ component: 'facts', title: 'What else they share', rows: shared.map((x) => [x.g.label, join(x.vs.map((v) => facetLink(index, x.g.id, v)), ', ')]) }] : []),
-      { component: 'badges', title: `Every ${f.label.toLowerCase()}`, items: [e, ...siblings].sort((a, b) => a.facet.value.localeCompare(b.facet.value)).map((x) => (x === e ? { b: `${x.facet.value} (${x.facet.members.length})` } : { link: x.file, text: `${x.facet.value} (${x.facet.members.length})`, entity: key('facet', x.id) })) },
-      { component: 'badges', title: 'Glossary terms they use', items: terms.map(entityLink), empty: 'They use no glossary term.' },
-      { component: 'actions', title: 'See it in context', items: [{ text: `Every one of the ${k.plural.toLowerCase()}`, href: k.index }, { text: 'Every facet', href: KIND.facet.index }] },
+      sub && sub.edges.length ? sub : relEgo(e, members.map((m) => rel(m, 'member')), bit(`Jeho ${k.pluralCs.toLowerCase()}`, `Its ${many(noun)}`)),
+      { ...catalogue(index, fc.of, (x) => fc.members.includes(key(x.kind, x.id)), data.glossary || []), id: 'members', title: bit(`${k.pluralCs} s touto hodnotou`, `The ${many(noun)} with this ${f.label.toLowerCase()}`) },
+      ...(shared.length ? [{ component: 'facts', title: bit('Co dalšího sdílejí', 'What else they share'), rows: shared.map((x) => [bl(x.g.labelCs, x.g.label), join(x.vs.map((v) => facetLink(index, x.g.id, v)), ', ')]) }] : []),
+      { component: 'badges', title: bit(`Každá ${f.labelCs.toLowerCase()}`, `Every ${f.label.toLowerCase()}`), items: [e, ...siblings].sort((a, b) => a.facet.value.localeCompare(b.facet.value)).map((x) => (x === e ? { b: `${x.facet.value} (${x.facet.members.length})` } : { link: x.file, text: `${x.facet.value} (${x.facet.members.length})`, entity: key('facet', x.id) })) },
+      { component: 'badges', title: bit('Termíny slovníku, které používají', 'Glossary terms they use'), items: terms.map(entityLink), empty: bl('Nepoužívají žádný termín slovníku.', 'They use no glossary term.') },
+      { component: 'actions', title: bit('V kontextu', 'See it in context'), items: [{ text: bl(`Všechny ${k.pluralCs.toLowerCase()}`, `Every one of the ${k.plural.toLowerCase()}`), href: k.index }, { text: bl('Každá faseta', 'Every facet'), href: KIND.facet.index }] },
     ];
   },
   repo(e, data, index, eco) {
@@ -1177,17 +1194,17 @@ export const COMPOSE = {
         { value: sharing.length, label: 'repositories share a topic' },
         { value: mentions.length, label: mentions.length === 1 ? 'page mentions it' : 'pages mention it' },
       ] },
-      { component: 'facts', title: 'Facts', rows: [['Host', facetLink(index, 'forge', r.host)], ['Language', facetLink(index, 'language', r.language)], ['Supervised by Majordomus', yes(r.supervised)], ['Source', { link: r.url, text: r.url.replace('https://', '') }], ['Site', r.pages ? { link: r.pages, text: r.pages.replace('https://', '') } : '—']] },
-      relEgo(e, [...facets.map((x) => rel(x, x.facet.label.toLowerCase())), ...rels.filter((x) => R(other(x))).map((x) => rel(R(other(x)), x.kind)), ...mentions.filter((x) => x.kind === 'doc').map((x) => rel(x, 'mentioned in')), ...terms.map((x) => rel(x, 'term'))], 'How it connects'),
-      { component: 'badges', title: 'Topics', items: topics.map((t) => facetLink(index, 'topic', t)), empty: 'No topics.' },
-      { component: 'table', title: 'Relations', headers: ['From', 'Relation', 'To', 'Why'], rows: rels.map((x) => [L(index, 'repo', x.from), x.kind, L(index, 'repo', x.to), x.why || '']), empty: 'No reviewed relation.' },
-      { component: 'table', title: 'Repositories that share a topic', sort: true, headers: ['Repository', 'Shared topics', 'Language'],
-        rows: sharing.map((x) => [entityLink(x), join((x.repo.topics || []).filter((t) => topics.includes(t)).map((t) => facetLink(index, 'topic', t)), ', '), facetLink(index, 'language', x.repo.language)]), empty: 'No other repository shares a topic.' },
-      { component: 'badges', title: `Other repositories on ${r.host}`, items: sameForge.map(entityLink), empty: `The only repository on ${r.host}.` },
-      { component: 'badges', title: r.language ? `Other repositories in ${r.language}` : 'Other repositories in its language', items: sameLanguage.map(entityLink), empty: r.language ? `The only repository in ${r.language}.` : 'Its forge reports no language.' },
-      mentionTable(mentions, `Derived: every page whose text names ${r.name}.`),
-      { component: 'badges', title: 'Glossary terms', items: terms.map(entityLink), empty: 'No glossary term names it.' },
-      { component: 'actions', title: 'See it in context', items: [{ text: 'The ecosystem', href: pageHref('ecosystem') }, { text: 'Every repository', href: KIND.repo.index }] },
+      { component: 'facts', title: bit('Fakta', 'Facts'), rows: [[bl('Hostitel', 'Host'), facetLink(index, 'forge', r.host)], [bl('Jazyk', 'Language'), facetLink(index, 'language', r.language)], [bl('Pod dohledem Majordoma', 'Supervised by Majordomus'), yn(r.supervised)], [bl('Zdroj', 'Source'), { link: r.url, text: r.url.replace('https://', '') }], [bl('Web', 'Site'), r.pages ? { link: r.pages, text: r.pages.replace('https://', '') } : '—']] },
+      relEgo(e, [...facets.map((x) => rel(x, x.facet.label.toLowerCase())), ...rels.filter((x) => R(other(x))).map((x) => rel(R(other(x)), x.kind)), ...mentions.filter((x) => x.kind === 'doc').map((x) => rel(x, 'mentioned in')), ...terms.map((x) => rel(x, 'term'))], bit('Jak se připojuje', 'How it connects')),
+      { component: 'badges', title: bit('Témata', 'Topics'), items: topics.map((t) => facetLink(index, 'topic', t)), empty: bl('Žádná témata.', 'No topics.') },
+      { component: 'table', title: bit('Vztahy', 'Relations'), headers: ['From', 'Relation', 'To', 'Why'], rows: rels.map((x) => [L(index, 'repo', x.from), x.kind, L(index, 'repo', x.to), x.why || '']), empty: bl('Žádný posouzený vztah.', 'No reviewed relation.') },
+      { component: 'table', title: bit('Repozitáře sdílející téma', 'Repositories that share a topic'), sort: true, headers: ['Repository', 'Shared topics', 'Language'],
+        rows: sharing.map((x) => [entityLink(x), join((x.repo.topics || []).filter((t) => topics.includes(t)).map((t) => facetLink(index, 'topic', t)), ', '), facetLink(index, 'language', x.repo.language)]), empty: bl('Žádný jiný repozitář nesdílí téma.', 'No other repository shares a topic.') },
+      { component: 'badges', title: bit(`Další repozitáře na ${r.host}`, `Other repositories on ${r.host}`), items: sameForge.map(entityLink), empty: bl(`Jediný repozitář na ${r.host}.`, `The only repository on ${r.host}.`) },
+      { component: 'badges', title: r.language ? bit(`Další repozitáře v ${r.language}`, `Other repositories in ${r.language}`) : bit('Další repozitáře v jeho jazyce', 'Other repositories in its language'), items: sameLanguage.map(entityLink), empty: r.language ? bl(`Jediný repozitář v ${r.language}.`, `The only repository in ${r.language}.`) : bl('Jeho forge neuvádí žádný jazyk.', 'Its forge reports no language.') },
+      mentionTable(mentions, bl(`Odvozeno: každá stránka, jejíž text jmenuje ${r.name}.`, `Derived: every page whose text names ${r.name}.`)),
+      { component: 'badges', title: bit('Termíny slovníku', 'Glossary terms'), items: terms.map(entityLink), empty: bl('Žádný termín slovníku jej nejmenuje.', 'No glossary term names it.') },
+      { component: 'actions', title: bit('V kontextu', 'See it in context'), items: [{ text: bl('Ekosystém', 'The ecosystem'), href: pageHref('ecosystem') }, { text: bl('Každý repozitář', 'Every repository'), href: KIND.repo.index }] },
     ];
   },
 };

@@ -9,6 +9,7 @@ import { plural } from '../../src/lib/site.mjs';
 import type { Site } from '../../src/data';
 import { Sections } from '../sections/Sections';
 import { Card, Grid, P } from '../ui/Card';
+import { Bi } from '../ui/Bi';
 import { Stat } from '../ui/Stat';
 import { Badge } from '../ui/Tone';
 import { EcoGraph } from './ecosystem/EcoGraph.client';
@@ -48,12 +49,21 @@ export function Ecosystem({ site }: { site: Site }) {
         <Stat value={eco.totals.public_active} label="public, active repositories of the owner" note={`${eco.totals.github} on GitHub, ${eco.totals.gitlab} on GitLab`} />
       </Grid>
       <Card title="Where homenet sits">
-        <P>The owner keeps every project in one workspace folder. On {scan.at} a scan of that folder found {plural(scan.public, 'public repository', 'public repositories')} of the owner, and {plural(scan.private, 'private project')}, which are counted and never named. A repository counts as public only when an anonymous <code>git ls-remote</code> of it succeeds and the GitHub or GitLab public listing names it too. Worktree folders and client work are skipped without looking inside.</P>
-        <P>Each relation comes from evidence in the repositories themselves, or from a person&apos;s review in <code>public/relations.json</code>:</P>
+        <P><Bi
+          cs={<>Vlastník drží každý projekt v jedné složce workspace. {scan.at} našel sken té složky {plural(scan.public, 'public repository', 'public repositories')} vlastníka a {plural(scan.private, 'private project')}, které se počítají a nikdy nejmenují. Repozitář se počítá za veřejný jen tehdy, když anonymní <code>git ls-remote</code> uspěje a veřejný výpis GitHubu nebo GitLabu ho také jmenuje. Složky worktree a klientská práce se přeskakují bez nahlédnutí dovnitř.</>}
+          en={<>The owner keeps every project in one workspace folder. On {scan.at} a scan of that folder found {plural(scan.public, 'public repository', 'public repositories')} of the owner, and {plural(scan.private, 'private project')}, which are counted and never named. A repository counts as public only when an anonymous <code>git ls-remote</code> of it succeeds and the GitHub or GitLab public listing names it too. Worktree folders and client work are skipped without looking inside.</>}
+        /></P>
+        <P><Bi
+          cs={<>Každá relace plyne z důkazu v repozitářích samotných, nebo z posouzení člověkem v <code>public/relations.json</code>:</>}
+          en={<>Each relation comes from evidence in the repositories themselves, or from a person&apos;s review in <code>public/relations.json</code>:</>}
+        /></P>
         <ul className="mb-4 ml-5 list-disc space-y-1 text-gray-500 dark:text-gray-400" id="relation-kinds">
           {kinds.map((k) => <li key={k.key}><b className="text-gray-900 dark:text-white">{k.key}</b> ({k.value}): {k.text}.</li>)}
         </ul>
-        <P>In the graph, homenet sits in the middle and every repository on a ring by its distance from it. Untick a kind of relation to hide it; click a repository to find its card below; each card leads to the repository&apos;s own page, which lists its relations both ways.</P>
+        <P><Bi
+          cs={<>V grafu sedí homenet uprostřed a každý repozitář na prstenci podle vzdálenosti od něj. Odškrtni druh relace, ať ho skryješ; klikni na repozitář a najdi jeho kartu níže; každá karta vede na vlastní stránku repozitáře, která vypisuje jeho relace oběma směry.</>}
+          en={<>In the graph, homenet sits in the middle and every repository on a ring by its distance from it. Untick a kind of relation to hide it; click a repository to find its card below; each card leads to the repository&apos;s own page, which lists its relations both ways.</>}
+        /></P>
       </Card>
       <EcoGraph center={eco.center} nodes={nodes} edges={g.edges.map(({ from, to, kind }) => ({ from, to, kind }))}
         kinds={kinds.map(({ key, value }) => ({ key, value }))} label={`Graph of ${repos.length} related repositories around ${eco.center}`} />

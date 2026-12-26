@@ -191,6 +191,7 @@
         "source of truth"
       ],
       "definition": "The one file that describes every machine: its names, addresses, role, links and services. Everything else in homenet (DNS, monitoring, routes, documents, this site) is generated from it.",
+      "definition_cs": "Jedin\u00fd soubor, kter\u00fd popisuje ka\u017ed\u00fd stroj: jeho jm\u00e9na, adresy, roli, spoje a slu\u017eby. V\u0161echno ostatn\u00ed v homenet (DNS, monitoring, trasy, dokumenty, tento web) se z n\u011bj generuje.",
       "id": "inventory",
       "see": [
         "rule:project.inventory-is-source-of-truth",
@@ -205,6 +206,7 @@
         "derivation"
       ],
       "definition": "Built from the inventory or a measurement by a script, never typed by hand. A derived file is rebuilt by `just gen` and refused by `just gen-check` when it is stale.",
+      "definition_cs": "Sestaveno z invent\u00e1\u0159e nebo z m\u011b\u0159en\u00ed skriptem, nikdy ps\u00e1no ru\u010dn\u011b. Odvozen\u00fd soubor znovu vytvo\u0159\u00ed `just gen` a `just gen-check` jej odm\u00edtne, kdy\u017e je zastaral\u00fd.",
       "id": "derived",
       "see": [
         "recipe:gen",
@@ -219,6 +221,7 @@
         "pseudonymised"
       ],
       "definition": "The name a machine carries outside the private repository (core, nas, pi). Every public surface uses it; the real host name never leaves.",
+      "definition_cs": "Jm\u00e9no, kter\u00e9 stroj nese mimo priv\u00e1tn\u00ed repozit\u00e1\u0159 (core, nas, pi). Pou\u017e\u00edv\u00e1 ho ka\u017ed\u00e1 ve\u0159ejn\u00e1 plocha; skute\u010dn\u00e9 jm\u00e9no hostitele nikdy repozit\u00e1\u0159 neopust\u00ed.",
       "id": "public-name",
       "see": [
         "rule:project.public-never-leaks",
@@ -231,6 +234,7 @@
         "leak scan"
       ],
       "definition": "The check that refuses any address, MAC, real host name or a word built from one in a tree about to be published. It runs on the private side over the exact files that will be pushed.",
+      "definition_cs": "Kontrola, kter\u00e1 odm\u00edtne jakoukoli adresu, MAC, skute\u010dn\u00e9 jm\u00e9no hostitele nebo slovo z n\u011bj odvozen\u00e9 ve stromu, kter\u00fd se chyst\u00e1 publikovat. B\u011b\u017e\u00ed na priv\u00e1tn\u00ed stran\u011b nad p\u0159esn\u011b t\u011bmi soubory, kter\u00e9 budou pushnuty.",
       "id": "leak-gate",
       "see": [
         "rule:project.public-never-leaks",
@@ -245,6 +249,7 @@
         "DNS view"
       ],
       "definition": "One name, two answers: a machine at home is told the LAN address, a machine away from home is told its tailnet address. Which answer it gets depends on where it asks from.",
+      "definition_cs": "Jedno jm\u00e9no, dv\u011b odpov\u011bdi: stroji doma se sd\u011bl\u00ed adresa v LAN, stroji mimo domov se sd\u011bl\u00ed jeho adresa v tailnetu. Kterou odpov\u011b\u010f dostane, z\u00e1vis\u00ed na tom, odkud se pt\u00e1.",
       "id": "split-horizon-dns",
       "see": [
         "dns-view:lan",
@@ -260,6 +265,7 @@
         "Unbound"
       ],
       "definition": "A machine that answers DNS questions for the network. homenet runs Unbound on two of them, with a generated config for the home.arpa zone and encrypted upstreams.",
+      "definition_cs": "Stroj, kter\u00fd odpov\u00edd\u00e1 na DNS dotazy pro s\u00ed\u0165. homenet provozuje Unbound na dvou z nich, s generovanou konfigurac\u00ed pro z\u00f3nu home.arpa a \u0161ifrovan\u00fdmi upstreamy.",
       "id": "resolver",
       "see": [
         "host:core",
@@ -272,6 +278,7 @@
     {
       "aliases": [],
       "definition": "The zone every machine's name lives in. It is reserved for home networks (RFC 8375), so it never collides with a name on the internet.",
+      "definition_cs": "Z\u00f3na, v n\u00ed\u017e \u017eije jm\u00e9no ka\u017ed\u00e9ho stroje. Je vyhrazena pro dom\u00e1c\u00ed s\u00edt\u011b (RFC 8375), tak\u017ee nikdy nekoliduje se jm\u00e9nem na internetu.",
       "id": "home-arpa",
       "see": [
         "term:split-horizon-dns",
@@ -285,6 +292,7 @@
         "overlay"
       ],
       "definition": "The private overlay network Tailscale builds over WireGuard: every machine on it reaches every other, at home or away, through encrypted tunnels.",
+      "definition_cs": "Priv\u00e1tn\u00ed overlay s\u00ed\u0165, kterou Tailscale stav\u00ed nad WireGuardem: ka\u017ed\u00fd stroj v n\u00ed dos\u00e1hne na ka\u017ed\u00fd jin\u00fd, doma i mimo domov, skrze \u0161ifrovan\u00e9 tunely.",
       "id": "tailnet",
       "see": [
         "node:tailnet",
@@ -298,6 +306,7 @@
     {
       "aliases": [],
       "definition": "The small, modern VPN protocol under the tailnet: each link is an encrypted tunnel between two machines' keys.",
+      "definition_cs": "Mal\u00fd, modern\u00ed VPN protokol pod tailnetem: ka\u017ed\u00fd spoj je \u0161ifrovan\u00fd tunel mezi kl\u00ed\u010di dvou stroj\u016f.",
       "id": "wireguard",
       "see": [
         "term:tailnet"
@@ -307,6 +316,7 @@
     {
       "aliases": [],
       "definition": "A tailnet machine that forwards traffic to the home LAN, so a machine away from home can reach a LAN-only device (the gateway, the switch) through it.",
+      "definition_cs": "Stroj v tailnetu, kter\u00fd p\u0159epos\u00edl\u00e1 provoz do dom\u00e1c\u00ed LAN, tak\u017ee stroj mimo domov p\u0159es n\u011bj dos\u00e1hne na za\u0159\u00edzen\u00ed dostupn\u00e9 jen v LAN (br\u00e1nu, switch).",
       "id": "subnet-router",
       "see": [
         "term:tailnet",
@@ -320,6 +330,7 @@
         "cost"
       ],
       "definition": "The weight a link carries when the shortest path between two machines is computed: a gigabit cable is cheap, Wi-Fi dearer, a tunnel dearer still. The costs are declared, not measured.",
+      "definition_cs": "V\u00e1ha, kterou spoj nese p\u0159i v\u00fdpo\u010dtu nejkrat\u0161\u00ed cesty mezi dv\u011bma stroji: gigabitov\u00fd kabel je levn\u00fd, Wi-Fi dra\u017e\u0161\u00ed, tunel je\u0161t\u011b dra\u017e\u0161\u00ed. Ceny jsou deklarovan\u00e9, nikoli m\u011b\u0159en\u00e9.",
       "id": "routing-cost",
       "see": [
         "kind:wire",
@@ -335,6 +346,7 @@
         "Dijkstra"
       ],
       "definition": "The cheapest route between two machines over the declared link costs, computed by algoglyph's Dijkstra for every pair and shown on each machine and link page.",
+      "definition_cs": "Nejlevn\u011bj\u0161\u00ed trasa mezi dv\u011bma stroji podle deklarovan\u00fdch cen spoj\u016f, spo\u010dten\u00e1 Dijkstrov\u00fdm algoritmem z algoglyph pro ka\u017edou dvojici a zobrazen\u00e1 na str\u00e1nce ka\u017ed\u00e9ho stroje i spoje.",
       "id": "shortest-path",
       "see": [
         "term:routing-cost",
@@ -345,6 +357,7 @@
     {
       "aliases": [],
       "definition": "The owner's library of verified algorithms, reached over MCP. homenet asks it for the shortest paths between machines and records its version beside the result.",
+      "definition_cs": "Vlastn\u00edkova knihovna ov\u011b\u0159en\u00fdch algoritm\u016f, dostupn\u00e1 p\u0159es MCP. homenet si od n\u00ed vy\u017e\u00e1d\u00e1 nejkrat\u0161\u00ed cesty mezi stroji a vedle v\u00fdsledku zaznamen\u00e1 jej\u00ed verzi.",
       "id": "algoglyph",
       "see": [
         "term:shortest-path",
@@ -355,6 +368,7 @@
     {
       "aliases": [],
       "definition": "The metrics database on core: it scrapes every agent and probe and evaluates the alert rules.",
+      "definition_cs": "Datab\u00e1ze metrik na core: scrapuje ka\u017ed\u00e9ho agenta a ka\u017edou sondu a vyhodnocuje alertovac\u00ed pravidla.",
       "id": "prometheus",
       "see": [
         "service:prometheus",
@@ -366,6 +380,7 @@
     {
       "aliases": [],
       "definition": "Routes a firing alert to its receiver: a push to the phone for a page, a quieter message for a warning, nothing for info.",
+      "definition_cs": "Sm\u011bruje spu\u0161t\u011bn\u00fd alert k jeho p\u0159\u00edjemci: push do telefonu u \u00farovn\u011b page, ti\u0161\u0161\u00ed zpr\u00e1va u warning, nic u info.",
       "id": "alertmanager",
       "see": [
         "service:alertmanager",
@@ -377,6 +392,7 @@
     {
       "aliases": [],
       "definition": "The dashboards over Prometheus: one per machine and one for the network, provisioned from the repository.",
+      "definition_cs": "Dashboardy nad Prometheem: jeden na ka\u017ed\u00fd stroj a jeden pro s\u00ed\u0165, provisionovan\u00e9 z repozit\u00e1\u0159e.",
       "id": "grafana",
       "see": [
         "service:grafana",
@@ -390,6 +406,7 @@
         "alert"
       ],
       "definition": "A condition Prometheus evaluates over the metrics (a machine down, a disk filling); when it holds long enough it fires, with a severity that says who hears about it.",
+      "definition_cs": "Podm\u00ednka, kterou Prometheus vyhodnocuje nad metrikami (stroj je mimo provoz, zapl\u0148uje se disk); kdy\u017e plat\u00ed dostate\u010dn\u011b dlouho, spust\u00ed se, se z\u00e1va\u017enost\u00ed, kter\u00e1 ur\u010duje, kdo se o n\u00ed dozv\u00ed.",
       "id": "alert-rule",
       "see": [
         "term:severity",
@@ -404,6 +421,7 @@
         "paging"
       ],
       "definition": "How loud an alert is: page wakes the owner now, warning is looked at the same day, info is only recorded. Only machines whose role may page can raise a page.",
+      "definition_cs": "Jak hlasit\u00fd je alert: page vlastn\u00edka vzbud\u00ed hned, warning se \u0159e\u0161\u00ed t\u00fd\u017e den, info se jen zaznamen\u00e1. Page m\u016f\u017ee vyvolat jen stroj, jeho\u017e role to dovoluje.",
       "id": "severity",
       "see": [
         "term:alert-rule",
@@ -419,6 +437,7 @@
         "blackbox exporter"
       ],
       "definition": "A check from outside a service (HTTP, TCP or DNS) that proves it answers as a user would see it, rather than trusting the service's own metrics.",
+      "definition_cs": "Kontrola zven\u010d\u00ed slu\u017eby (HTTP, TCP nebo DNS), kter\u00e1 dokazuje, \u017ee slu\u017eba odpov\u00edd\u00e1 tak, jak by to vid\u011bl u\u017eivatel, m\u00edsto aby se spol\u00e9hala na vlastn\u00ed metriky slu\u017eby.",
       "id": "blackbox-probe",
       "see": [
         "service:blackbox",
@@ -432,6 +451,7 @@
         "dead-man switch"
       ],
       "definition": "An independent check on another machine that pages by itself when core, or the alert pipeline on it, goes silent: the alarm that still rings when the alarm system is down.",
+      "definition_cs": "Nez\u00e1visl\u00e1 kontrola na jin\u00e9m stroji, kter\u00e1 sama vyvol\u00e1 page, kdy\u017e core nebo alertovac\u00ed pipeline na n\u011bm zmlkne: alarm, kter\u00fd zvon\u00ed i tehdy, kdy\u017e je alarmov\u00fd syst\u00e9m mimo provoz.",
       "id": "watchdog",
       "see": [
         "term:alert-rule",
@@ -444,6 +464,7 @@
         "runbooks"
       ],
       "definition": "The page that says what to do when an alert fires, step by step. Every alert rule names one, and the build refuses a rule without it.",
+      "definition_cs": "Str\u00e1nka, kter\u00e1 krok za krokem \u0159\u00edk\u00e1, co d\u011blat, kdy\u017e se spust\u00ed alert. Ka\u017ed\u00e9 alertovac\u00ed pravidlo jeden runbook jmenuje a build odm\u00edtne pravidlo, kter\u00e9 jej nem\u00e1.",
       "id": "runbook",
       "see": [
         "term:alert-rule"
@@ -457,6 +478,7 @@
         "Nomad"
       ],
       "definition": "Consul (service discovery), Vault (secrets) and Nomad (scheduling) on core, built from Nix and proven end to end before it is called done.",
+      "definition_cs": "Consul (service discovery), Vault (tajemstv\u00ed) a Nomad (pl\u00e1nov\u00e1n\u00ed) na core, sestaven\u00e9 z Nix a prok\u00e1zan\u00e9 od za\u010d\u00e1tku do konce, ne\u017e se prohl\u00e1s\u00ed za hotov\u00e9.",
       "id": "hashistack",
       "see": [
         "adr:0004",
@@ -471,6 +493,7 @@
         "flake"
       ],
       "definition": "The package manager and language that builds the HashiStack reproducibly: the same inputs give the same output, pinned in flake.lock.",
+      "definition_cs": "Spr\u00e1vce bal\u00ed\u010dk\u016f a jazyk, kter\u00fd reprodukovateln\u011b sestav\u00ed HashiStack: stejn\u00e9 vstupy daj\u00ed stejn\u00fd v\u00fdstup, zafixov\u00e1no ve flake.lock.",
       "id": "nix",
       "see": [
         "term:hashistack",
@@ -483,6 +506,7 @@
         "host revert"
       ],
       "definition": "A change to a headless machine arms a timer that undoes it; only a check from a second path cancels the timer, so a change that cuts the machine off reverts itself.",
+      "definition_cs": "Zm\u011bna na bezhlav\u00e9m stroji nastav\u00ed \u010dasova\u010d, kter\u00fd ji vr\u00e1t\u00ed zp\u011bt; \u010dasova\u010d zru\u0161\u00ed jen kontrola z druh\u00e9 cesty, tak\u017ee zm\u011bna, kter\u00e1 stroj od\u0159\u00edzne, se sama vr\u00e1t\u00ed zp\u011bt.",
       "id": "dead-man-revert",
       "see": [
         "rule:project.headless-change-safety",
@@ -497,6 +521,7 @@
         "decision record"
       ],
       "definition": "A numbered file that records one decision before it is built: its context, the decision, what was rejected and the consequences.",
+      "definition_cs": "\u010c\u00edslovan\u00fd soubor, kter\u00fd zaznamen\u00e1v\u00e1 jedno rozhodnut\u00ed p\u0159edt\u00edm, ne\u017e se postav\u00ed: jeho kontext, samotn\u00e9 rozhodnut\u00ed, co bylo zam\u00edtnuto a d\u016fsledky.",
       "id": "adr",
       "see": [
         "adr:0001",
@@ -509,6 +534,7 @@
         "review round"
       ],
       "definition": "Independent reviews of the decisions by other models and peer sessions; the resolutions they agree on bind the work that follows.",
+      "definition_cs": "Nez\u00e1visl\u00e9 revize rozhodnut\u00ed jin\u00fdmi modely a peer session; rezoluce, na nich\u017e se shodnou, zavazuj\u00ed n\u00e1sleduj\u00edc\u00ed pr\u00e1ci.",
       "id": "consensus-round",
       "see": [
         "term:adr"
@@ -520,6 +546,7 @@
         "main"
       ],
       "definition": "The main branch. A machine changes only from the trunk, and work counts as done only when it is on the trunk, deployed and verified.",
+      "definition_cs": "Hlavn\u00ed v\u011btev. Stroj se m\u011bn\u00ed jen z trunku a pr\u00e1ce se po\u010d\u00edt\u00e1 za hotovou jen tehdy, kdy\u017e je na trunku, nasazen\u00e1 a ov\u011b\u0159en\u00e1.",
       "id": "trunk",
       "see": [
         "term:finish-gate",
@@ -532,6 +559,7 @@
         "done means deployed"
       ],
       "definition": "The check that closes a task only when its commit is on the trunk, every machine runs it, the public site serves it and the production browser test passed.",
+      "definition_cs": "Kontrola, kter\u00e1 uzav\u0159e \u00fakol jen tehdy, kdy\u017e je jeho commit na trunku, ka\u017ed\u00fd stroj jej provozuje, ve\u0159ejn\u00fd web jej serv\u00edruje a produk\u010dn\u00ed prohl\u00ed\u017ee\u010dov\u00fd test pro\u0161el.",
       "id": "finish-gate",
       "see": [
         "recipe:published",
@@ -543,6 +571,7 @@
     {
       "aliases": [],
       "definition": "The owner's supervisory layer for AI-assisted work: it holds the repository's rules, tasks, decisions and handovers under .ai/ and refuses a finish the rules do not allow.",
+      "definition_cs": "Vlastn\u00edkova dohledov\u00e1 vrstva pro pr\u00e1ci s pomoc\u00ed AI: dr\u017e\u00ed pravidla, \u00fakoly, rozhodnut\u00ed a p\u0159ed\u00e1vky repozit\u00e1\u0159e pod .ai/ a odm\u00edtne finish, kter\u00fd pravidla nedovoluj\u00ed.",
       "id": "majordomus",
       "see": [
         "service:majordomus-hub",
@@ -557,6 +586,7 @@
         "blocking rule"
       ],
       "definition": "A written constraint every worker on the repository follows, kept under .ai/repo/rules/ with what it requires and how it is verified. A blocking rule stops a task that breaks it.",
+      "definition_cs": "Psan\u00e9 omezen\u00ed, kter\u00e9 dodr\u017euje ka\u017ed\u00fd pracovn\u00edk na repozit\u00e1\u0159i, ulo\u017een\u00e9 pod .ai/repo/rules/ spolu s t\u00edm, co vy\u017eaduje a jak se ov\u011b\u0159uje. Blokuj\u00edc\u00ed pravidlo zastav\u00ed \u00fakol, kter\u00fd ho poru\u0161uje.",
       "id": "rule",
       "see": [
         "term:majordomus",
@@ -570,6 +600,7 @@
         "justfile"
       ],
       "definition": "A named command in the justfile (`just gen`, `just verify`): the one way to run a step, so a person, CI and an agent run it the same way.",
+      "definition_cs": "Pojmenovan\u00fd p\u0159\u00edkaz v justfile (`just gen`, `just verify`): jedin\u00fd zp\u016fsob, jak krok spustit, aby ho \u010dlov\u011bk, CI i agent spou\u0161t\u011bli stejn\u011b.",
       "id": "recipe",
       "see": [
         "recipe:gen",
@@ -584,6 +615,7 @@
         "vantage"
       ],
       "definition": "Taken from the live network by fping, traceroute, nmap and uname, from one vantage machine, and published with its date and tools, never remembered or typed.",
+      "definition_cs": "Z\u00edsk\u00e1no z \u017eiv\u00e9 s\u00edt\u011b pomoc\u00ed fping, traceroute, nmap a uname z jednoho pozorovac\u00edho stroje a publikov\u00e1no s datem a n\u00e1stroji, nikdy ne z pam\u011bti nebo ru\u010dn\u011b ps\u00e1no.",
       "id": "measured",
       "see": [
         "rule:project.measured-not-remembered",
@@ -597,6 +629,7 @@
         "entities"
       ],
       "definition": "The page every thing in the data gets: a machine, a link, a service, a rule, a term. Every mention of it links there, and its canonical, preview tags and search entry come from the same route.",
+      "definition_cs": "Str\u00e1nka, kterou dostane ka\u017ed\u00e1 v\u011bc v datech: stroj, spoj, slu\u017eba, pravidlo, pojem. Ka\u017ed\u00e1 zm\u00ednka o n\u00ed na ni odkazuje a jej\u00ed canonical, n\u00e1hledov\u00e9 tagy i z\u00e1znam ve vyhled\u00e1v\u00e1n\u00ed poch\u00e1zej\u00ed ze stejn\u00e9 route.",
       "id": "entity-page",
       "see": [
         "rule:project.every-entity-has-a-page"
@@ -609,6 +642,7 @@
         "WebMCP"
       ],
       "definition": "The protocol an AI agent uses to call tools. The site serves one tool per kind of entity, in the browser (WebMCP) and as a stdio server, from the same registry as the JSON API.",
+      "definition_cs": "Protokol, kter\u00fdm AI agent vol\u00e1 n\u00e1stroje. Web serv\u00edruje jeden n\u00e1stroj na ka\u017ed\u00fd druh entity, v prohl\u00ed\u017ee\u010di (WebMCP) i jako stdio server, ze stejn\u00e9ho registru jako JSON API.",
       "id": "mcp",
       "see": [
         "rule:project.webmcp-every-entity"
@@ -620,6 +654,7 @@
         "feature matrix"
       ],
       "definition": "The table of every feature against every surface (tested, documented, enforced, on the landing, deployed, explained, interactive, API): derived from the build, and its gate only lets the gaps shrink.",
+      "definition_cs": "Tabulka ka\u017ed\u00e9 funkce proti ka\u017ed\u00e9 plo\u0161e (otestov\u00e1no, zdokumentov\u00e1no, vynuceno, na landing page, nasazeno, vysv\u011btleno, interaktivn\u00ed, API): odvozen\u00e1 z buildu, a jej\u00ed gate dovoluje mezer\u00e1m jen se zmen\u0161ovat.",
       "id": "existence-matrix",
       "see": [
         "rule:project.capability-exists-on-every-surface"
@@ -631,6 +666,7 @@
         "static export"
       ],
       "definition": "A site of plain files served by GitHub Pages, with no server of ours behind it: search, graphs, the query console and the tools all run in the reader's browser.",
+      "definition_cs": "Web z prost\u00fdch soubor\u016f serv\u00edrovan\u00fd p\u0159es GitHub Pages, bez na\u0161eho serveru za n\u00edm: vyhled\u00e1v\u00e1n\u00ed, grafy, dotazovac\u00ed konzole i n\u00e1stroje b\u011b\u017e\u00ed v\u0161echny v prohl\u00ed\u017ee\u010di \u010dten\u00e1\u0159e.",
       "id": "static-site",
       "see": [
         "rule:project.site-static-only"
@@ -643,6 +679,7 @@
         "quorum"
       ],
       "definition": "The home machines that run language models, joined by a small router that sends a prompt to one model or to a quorum and lets a judge combine the answers.",
+      "definition_cs": "Dom\u00e1c\u00ed stroje, kter\u00e9 provozuj\u00ed jazykov\u00e9 modely, spojen\u00e9 mal\u00fdm routerem, kter\u00fd po\u0161le prompt jednomu modelu nebo kv\u00f3ru a nech\u00e1 soudce zkombinovat odpov\u011bdi.",
       "id": "llm-mesh",
       "see": [
         "adr:0005",
@@ -1889,235 +1926,274 @@
         "alert": "BackupMissing",
         "group": "backups",
         "severity": "warning",
-        "summary": "no backup metrics: the backup never ran or its textfile is unreadable"
+        "summary": "no backup metrics: the backup never ran or its textfile is unreadable",
+        "summary_cs": "\u017e\u00e1dn\u00e9 backup metriky: backup nikdy neb\u011b\u017eel nebo je jeho textfile ne\u010diteln\u00fd"
       },
       {
         "alert": "BackupStale",
         "group": "backups",
         "severity": "warning",
-        "summary": "{{ $labels.public_name }} has no successful backup for 26 h"
+        "summary": "{{ $labels.public_name }} has no successful backup for 26 h",
+        "summary_cs": "{{ $labels.public_name }} nem\u00e1 \u00fasp\u011b\u0161n\u00fd backup 26 h"
       },
       {
         "alert": "BuildCacheBucketNearQuota",
         "group": "buildcache",
         "severity": "warning",
-        "summary": "bucket mesh-build-cache is above 90 % of its 300 GiB quota: writes start failing (clients keep their local level)"
+        "summary": "bucket mesh-build-cache is above 90 % of its 300 GiB quota: writes start failing (clients keep their local level)",
+        "summary_cs": "bucket mesh-build-cache je nad 90 % sv\u00e9 kv\u00f3ty 300 GiB: z\u00e1pisy za\u010d\u00ednaj\u00ed selh\u00e1vat (klienti si dr\u017e\u00ed svou lok\u00e1ln\u00ed \u00farove\u0148)"
       },
       {
         "alert": "BuildCacheDown",
         "group": "buildcache",
         "severity": "warning",
-        "summary": "MinIO on {{ $labels.public_name }} is not answering: every build runs on its local cache alone"
+        "summary": "MinIO on {{ $labels.public_name }} is not answering: every build runs on its local cache alone",
+        "summary_cs": "MinIO na {{ $labels.public_name }} neodpov\u00edd\u00e1: ka\u017ed\u00fd build b\u011b\u017e\u00ed jen na sv\u00e9 lok\u00e1ln\u00ed cache"
       },
       {
         "alert": "BuildCacheDriveOffline",
         "group": "buildcache",
         "severity": "warning",
-        "summary": "MinIO lost its drive: the NAS mount under it is gone or hung"
+        "summary": "MinIO lost its drive: the NAS mount under it is gone or hung",
+        "summary_cs": "MinIO ztratil sv\u016fj disk: NAS mount pod n\u00edm zmizel nebo se zasekl"
       },
       {
         "alert": "CacheBucketNearQuota",
         "group": "caches",
         "severity": "warning",
-        "summary": "bucket pkgproxy is above 90 % of its 200 GiB quota: its service evicts on its own, check its size limit"
+        "summary": "bucket pkgproxy is above 90 % of its 200 GiB quota: its service evicts on its own, check its size limit",
+        "summary_cs": "bucket pkgproxy je nad 90 % sv\u00e9 kv\u00f3ty 200 GiB: jeho slu\u017eba si uvol\u0148uje m\u00edsto sama, zkontrolujte limit velikosti"
       },
       {
         "alert": "CacheProxyDown",
         "group": "caches",
         "severity": "warning",
-        "summary": "{{ $labels.job }} on {{ $labels.public_name }} is not answering: the nodes' gates take its mirrors out and every fetch goes upstream"
+        "summary": "{{ $labels.job }} on {{ $labels.public_name }} is not answering: the nodes' gates take its mirrors out and every fetch goes upstream",
+        "summary_cs": "{{ $labels.job }} na {{ $labels.public_name }} neodpov\u00edd\u00e1: br\u00e1ny uzl\u016f vy\u0159azuj\u00ed jeho mirrory a ka\u017ed\u00fd fetch jde upstream"
       },
       {
         "alert": "CacheStorageErrors",
         "group": "caches",
         "severity": "warning",
-        "summary": "pkgproxy failed to read or write its bucket in the last 15 min (MinIO or the NAS)"
+        "summary": "pkgproxy failed to read or write its bucket in the last 15 min (MinIO or the NAS)",
+        "summary_cs": "pkgproxy za posledn\u00edch 15 min selhal p\u0159i \u010dten\u00ed nebo z\u00e1pisu do sv\u00e9ho bucketu (MinIO nebo NAS)"
       },
       {
         "alert": "CacheUpstreamBreakerOpen",
         "group": "caches",
         "severity": "warning",
-        "summary": "pkgproxy stopped asking {{ $labels.registry }}: uncached downloads from it fail with 502 until it answers again"
+        "summary": "pkgproxy stopped asking {{ $labels.registry }}: uncached downloads from it fail with 502 until it answers again",
+        "summary_cs": "pkgproxy p\u0159estal dotazovat {{ $labels.registry }}: necachovan\u00e9 stahov\u00e1n\u00ed z n\u011bj selh\u00e1v\u00e1 s 502, dokud znovu neodpov\u00ed"
       },
       {
         "alert": "ClockSkew",
         "group": "hosts",
         "severity": "warning",
-        "summary": "{{ $labels.public_name }} clock is off by more than 1 s"
+        "summary": "{{ $labels.public_name }} clock is off by more than 1 s",
+        "summary_cs": "hodiny na {{ $labels.public_name }} se li\u0161\u00ed o v\u00edce ne\u017e 1 s"
       },
       {
         "alert": "ConsulNoLeader",
         "group": "hashistack",
         "severity": "page",
-        "summary": "the Consul raft has no leader"
+        "summary": "the Consul raft has no leader",
+        "summary_cs": "Consul raft nem\u00e1 l\u00eddra"
       },
       {
         "alert": "CpuPressureHigh",
         "group": "hosts",
         "severity": "info",
-        "summary": "{{ $labels.public_name }} tasks waited for CPU over 90 % of the time"
+        "summary": "{{ $labels.public_name }} tasks waited for CPU over 90 % of the time",
+        "summary_cs": "\u00falohy na {{ $labels.public_name }} \u010dekaly na CPU v\u00edce ne\u017e 90 % \u010dasu"
       },
       {
         "alert": "DiskAlmostFull",
         "group": "hosts",
         "severity": "warning",
-        "summary": "{{ $labels.public_name }} {{ $labels.mountpoint }} is above 85 %"
+        "summary": "{{ $labels.public_name }} {{ $labels.mountpoint }} is above 85 %",
+        "summary_cs": "{{ $labels.public_name }} {{ $labels.mountpoint }} je nad 85 %"
       },
       {
         "alert": "DiskFreeLow",
         "group": "hosts",
         "severity": "info",
-        "summary": "{{ $labels.public_name }} {{ $labels.mountpoint }} has less than 30 GiB free"
+        "summary": "{{ $labels.public_name }} {{ $labels.mountpoint }} has less than 30 GiB free",
+        "summary_cs": "{{ $labels.public_name }} {{ $labels.mountpoint }} m\u00e1 m\u00e9n\u011b ne\u017e 30 GiB voln\u00e9ho m\u00edsta"
       },
       {
         "alert": "FilesystemReadOnly",
         "group": "hosts",
         "severity": "page",
-        "summary": "{{ $labels.public_name }} {{ $labels.mountpoint }} is read-only"
+        "summary": "{{ $labels.public_name }} {{ $labels.mountpoint }} is read-only",
+        "summary_cs": "{{ $labels.public_name }} {{ $labels.mountpoint }} je jen pro \u010dten\u00ed"
       },
       {
         "alert": "HashiSnapshotMissing",
         "group": "backups",
         "severity": "warning",
-        "summary": "no consul snapshot metric: hashistack-snapshot never ran or its textfile is unreadable"
+        "summary": "no consul snapshot metric: hashistack-snapshot never ran or its textfile is unreadable",
+        "summary_cs": "\u017e\u00e1dn\u00e1 metrika consul snapshotu: hashistack-snapshot nikdy neb\u011b\u017eel nebo je jeho textfile ne\u010diteln\u00fd"
       },
       {
         "alert": "HashiSnapshotStale",
         "group": "backups",
         "severity": "warning",
-        "summary": "{{ $labels.public_name }} has no {{ $labels.service }} snapshot for 26 h"
+        "summary": "{{ $labels.public_name }} has no {{ $labels.service }} snapshot for 26 h",
+        "summary_cs": "{{ $labels.public_name }} nem\u00e1 snapshot {{ $labels.service }} 26 h"
       },
       {
         "alert": "HashiTargetDown",
         "group": "hashistack",
         "severity": "page",
-        "summary": "{{ $labels.job }}{{ with $labels.service }} {{ . }}{{ end }} on {{ $labels.public_name }} is not answering"
+        "summary": "{{ $labels.job }}{{ with $labels.service }} {{ . }}{{ end }} on {{ $labels.public_name }} is not answering",
+        "summary_cs": "{{ $labels.job }}{{ with $labels.service }} {{ . }}{{ end }} na {{ $labels.public_name }} neodpov\u00edd\u00e1"
       },
       {
         "alert": "HeartbeatMissing",
         "group": "heartbeat",
         "severity": "page",
-        "summary": "{{ $labels.public_name }} has sent no metrics for 5 minutes"
+        "summary": "{{ $labels.public_name }} has sent no metrics for 5 minutes",
+        "summary_cs": "{{ $labels.public_name }} 5 minut neposlal \u017e\u00e1dn\u00e9 metriky"
       },
       {
         "alert": "HostAway",
         "group": "hosts",
         "severity": "info",
-        "summary": "{{ $labels.public_name }} is away (a workstation: recorded, never paged)"
+        "summary": "{{ $labels.public_name }} is away (a workstation: recorded, never paged)",
+        "summary_cs": "{{ $labels.public_name }} je nedostupn\u00fd (pracovn\u00ed stanice: zaznamen\u00e1no, nikdy nevyvol\u00e1 page)"
       },
       {
         "alert": "HostDown",
         "group": "hosts",
         "severity": "page",
-        "summary": "{{ $labels.public_name }} does not answer ping"
+        "summary": "{{ $labels.public_name }} does not answer ping",
+        "summary_cs": "{{ $labels.public_name }} neodpov\u00edd\u00e1 na ping"
       },
       {
         "alert": "HostRebooted",
         "group": "hosts",
         "severity": "info",
-        "summary": "{{ $labels.public_name }} rebooted less than 10 minutes ago"
+        "summary": "{{ $labels.public_name }} rebooted less than 10 minutes ago",
+        "summary_cs": "{{ $labels.public_name }} se rebootoval p\u0159ed m\u00e9n\u011b ne\u017e 10 minutami"
       },
       {
         "alert": "IoPressureHigh",
         "group": "hosts",
         "severity": "warning",
-        "summary": "{{ $labels.public_name }} tasks stalled on I/O over 30 % of the time"
+        "summary": "{{ $labels.public_name }} tasks stalled on I/O over 30 % of the time",
+        "summary_cs": "\u00falohy na {{ $labels.public_name }} se zablokovaly na I/O v\u00edce ne\u017e 30 % \u010dasu"
       },
       {
         "alert": "LoadHigh",
         "group": "hosts",
         "severity": "info",
-        "summary": "{{ $labels.public_name }} load is above 4 per core (no PSI here)"
+        "summary": "{{ $labels.public_name }} load is above 4 per core (no PSI here)",
+        "summary_cs": "load na {{ $labels.public_name }} je nad 4 na j\u00e1dro (zde nen\u00ed PSI)"
       },
       {
         "alert": "MemoryPressureHigh",
         "group": "hosts",
         "severity": "warning",
-        "summary": "{{ $labels.public_name }} tasks stalled on memory over 10 % of the time"
+        "summary": "{{ $labels.public_name }} tasks stalled on memory over 10 % of the time",
+        "summary_cs": "\u00falohy na {{ $labels.public_name }} se zablokovaly na pam\u011bti v\u00edce ne\u017e 10 % \u010dasu"
       },
       {
         "alert": "NomadAllocationsFailing",
         "group": "hashistack",
         "severity": "warning",
-        "summary": "Nomad job {{ $labels.exported_job }} lost allocations in 15 min"
+        "summary": "Nomad job {{ $labels.exported_job }} lost allocations in 15 min",
+        "summary_cs": "Nomad job {{ $labels.exported_job }} ztratil alokace b\u011bhem 15 min"
       },
       {
         "alert": "NomadJobNotRunning",
         "group": "hashistack",
         "severity": "page",
-        "summary": "Nomad job majordomus has no running allocation"
+        "summary": "Nomad job majordomus has no running allocation",
+        "summary_cs": "Nomad job majordomus nem\u00e1 \u017e\u00e1dnou b\u011b\u017e\u00edc\u00ed alokaci"
       },
       {
         "alert": "PortTxWithoutRx",
         "group": "ports",
         "severity": "warning",
-        "summary": "{{ $labels.public_name }} port {{ $labels.ifName }} sends but receives nothing: the device behind it has a link and no life"
+        "summary": "{{ $labels.public_name }} port {{ $labels.ifName }} sends but receives nothing: the device behind it has a link and no life",
+        "summary_cs": "{{ $labels.public_name }} port {{ $labels.ifName }} vys\u00edl\u00e1, ale nic nep\u0159ij\u00edm\u00e1: za\u0159\u00edzen\u00ed za n\u00edm m\u00e1 link, ale nejev\u00ed zn\u00e1mky \u017eivota"
       },
       {
         "alert": "ProbeAway",
         "group": "probes",
         "severity": "info",
-        "summary": "{{ $labels.public_probe }} is failing (a hobby: recorded, never paged)"
+        "summary": "{{ $labels.public_probe }} is failing (a hobby: recorded, never paged)",
+        "summary_cs": "{{ $labels.public_probe }} selh\u00e1v\u00e1 (hobby: zaznamen\u00e1no, nikdy nevyvol\u00e1 page)"
       },
       {
         "alert": "ProbeFailed",
         "group": "probes",
         "severity": "page",
-        "summary": "{{ $labels.public_probe }} is failing"
+        "summary": "{{ $labels.public_probe }} is failing",
+        "summary_cs": "{{ $labels.public_probe }} selh\u00e1v\u00e1"
       },
       {
         "alert": "RaidDegraded",
         "group": "hosts",
         "severity": "page",
-        "summary": "{{ $labels.public_name }} {{ $labels.device }} is degraded"
+        "summary": "{{ $labels.public_name }} {{ $labels.device }} is degraded",
+        "summary_cs": "{{ $labels.public_name }} {{ $labels.device }} je degradovan\u00fd"
       },
       {
         "alert": "ScrapeFailing",
         "group": "pipeline",
         "severity": "page",
-        "summary": "{{ $labels.job }} on core is not answering"
+        "summary": "{{ $labels.job }} on core is not answering",
+        "summary_cs": "{{ $labels.job }} na core neodpov\u00edd\u00e1"
       },
       {
         "alert": "ServiceAway",
         "group": "probes",
         "severity": "info",
-        "summary": "{{ $labels.public_probe }} is not answering (on a workstation: recorded, never paged)"
+        "summary": "{{ $labels.public_probe }} is not answering (on a workstation: recorded, never paged)",
+        "summary_cs": "{{ $labels.public_probe }} neodpov\u00edd\u00e1 (na pracovn\u00ed stanici: zaznamen\u00e1no, nikdy nevyvol\u00e1 page)"
       },
       {
         "alert": "ServiceDown",
         "group": "probes",
         "severity": "page",
-        "summary": "{{ $labels.public_probe }} is not answering"
+        "summary": "{{ $labels.public_probe }} is not answering",
+        "summary_cs": "{{ $labels.public_probe }} neodpov\u00edd\u00e1"
       },
       {
         "alert": "TlsExpirySoon",
         "group": "probes",
         "severity": "warning",
-        "summary": "{{ $labels.public_probe }} certificate expires within 14 days"
+        "summary": "{{ $labels.public_probe }} certificate expires within 14 days",
+        "summary_cs": "certifik\u00e1t {{ $labels.public_probe }} vypr\u0161\u00ed do 14 dn\u016f"
       },
       {
         "alert": "UnitDown",
         "group": "units",
         "severity": "page",
-        "summary": "{{ $labels.public_name }} {{ $labels.name }} is not active"
+        "summary": "{{ $labels.public_name }} {{ $labels.name }} is not active",
+        "summary_cs": "{{ $labels.public_name }} {{ $labels.name }} nen\u00ed aktivn\u00ed"
       },
       {
         "alert": "UnitRestarting",
         "group": "units",
         "severity": "warning",
-        "summary": "{{ $labels.public_name }} {{ $labels.name }} restarted more than 3 times in 15 min"
+        "summary": "{{ $labels.public_name }} {{ $labels.name }} restarted more than 3 times in 15 min",
+        "summary_cs": "{{ $labels.public_name }} {{ $labels.name }} se restartoval v\u00edce ne\u017e 3kr\u00e1t za 15 min"
       },
       {
         "alert": "VaultSealed",
         "group": "hashistack",
         "severity": "page",
-        "summary": "Vault on {{ $labels.public_name }} is sealed: vault-unseal.service did not open it"
+        "summary": "Vault on {{ $labels.public_name }} is sealed: vault-unseal.service did not open it",
+        "summary_cs": "Vault na {{ $labels.public_name }} je zape\u010det\u011bn\u00fd (sealed): vault-unseal.service jej neotev\u0159el"
       },
       {
         "alert": "Watchdog",
         "group": "pipeline",
         "severity": "none",
-        "summary": "Always firing: proves Prometheus to Alertmanager to the watchdog works"
+        "summary": "Always firing: proves Prometheus to Alertmanager to the watchdog works",
+        "summary_cs": "v\u017edy aktivn\u00ed: ov\u011b\u0159uje, \u017ee cesta Prometheus \u2192 Alertmanager \u2192 watchdog funguje"
       }
     ],
     "services": [
@@ -2597,6 +2673,7 @@
     "market": [
       {
         "better": "A real IPAM and DCIM model for physical assets and cabling, with change log, permissions, search and APIs.",
+        "better_cs": "Skute\u010dn\u00fd IPAM a DCIM model fyzick\u00fdch za\u0159\u00edzen\u00ed a kabel\u00e1\u017ee, se zm\u011bnov\u00fdm logem, opr\u00e1vn\u011bn\u00edmi, vyhled\u00e1v\u00e1n\u00edm a API.",
         "category": "source of truth",
         "tool": "NetBox",
         "voices": [
@@ -2606,6 +2683,7 @@
       },
       {
         "better": "An extensible network data model with APIs and an automation engine.",
+        "better_cs": "Roz\u0161i\u0159iteln\u00fd datov\u00fd model s\u00edt\u011b s API a automatiza\u010dn\u00edm enginem.",
         "category": "source of truth",
         "tool": "Nautobot",
         "voices": [
@@ -2614,6 +2692,7 @@
       },
       {
         "better": "Converges state on the machine itself, idempotently, with a large module ecosystem for network devices.",
+        "better_cs": "Konverguje stav p\u0159\u00edmo na stroji, idempotentn\u011b, s rozs\u00e1hl\u00fdm ekosyst\u00e9mem modul\u016f pro s\u00ed\u0165ov\u00e1 za\u0159\u00edzen\u00ed.",
         "category": "configuration management",
         "tool": "Ansible, Salt",
         "voices": [
@@ -2623,6 +2702,7 @@
       },
       {
         "better": "Models the whole host state with real evaluation and atomic rollback; homenet renders config files and stops there.",
+        "better_cs": "Modeluje cel\u00fd stav hostu se skute\u010dn\u00fdm vyhodnocen\u00edm a atomick\u00fdm rollbackem; homenet renderuje konfigura\u010dn\u00ed soubory a t\u00edm kon\u010d\u00ed.",
         "category": "configuration management",
         "tool": "NixOS, nix-darwin",
         "voices": [
@@ -2631,6 +2711,7 @@
       },
       {
         "better": "Plans and diffs against the live device APIs with state and drift detection.",
+        "better_cs": "Pl\u00e1nuje a porovn\u00e1v\u00e1 proti \u017eiv\u00fdm API za\u0159\u00edzen\u00ed, se stavem a detekc\u00ed driftu.",
         "category": "configuration management",
         "tool": "Terraform, OpenTofu (RouterOS, UniFi providers)",
         "voices": [
@@ -2639,6 +2720,7 @@
       },
       {
         "better": "Versioned backups of router, switch and storage-box configs.",
+        "better_cs": "Verzovan\u00e9 z\u00e1lohy konfigurac\u00ed router\u016f, switch\u016f a storage-box\u016f.",
         "category": "device backup",
         "tool": "Oxidized, RANCID",
         "voices": [
@@ -2647,6 +2729,7 @@
       },
       {
         "better": "Discovers devices and collects interface and protocol data from far more network hardware.",
+        "better_cs": "Objevuje za\u0159\u00edzen\u00ed a sb\u00edr\u00e1 data o rozhran\u00edch a protokolech z mnohem \u0161ir\u0161\u00ed \u0161k\u00e1ly s\u00ed\u0165ov\u00e9ho hardwaru.",
         "category": "monitoring",
         "tool": "LibreNMS",
         "voices": [
@@ -2655,6 +2738,7 @@
       },
       {
         "better": "Mature collection, alert routing, dashboards and integrations; homenet uses them rather than replacing them.",
+        "better_cs": "Vyzr\u00e1l\u00fd sb\u011br, sm\u011brov\u00e1n\u00ed alert\u016f, dashboardy a integrace; homenet je pou\u017e\u00edv\u00e1, m\u00edsto aby je nahrazoval.",
         "category": "monitoring",
         "tool": "Prometheus and Grafana",
         "voices": [
@@ -2663,6 +2747,7 @@
       },
       {
         "better": "A maintained, unit-tested library of alert rules and inhibition defaults.",
+        "better_cs": "Udr\u017eovan\u00e1, unit-testovan\u00e1 knihovna alertovac\u00edch pravidel a v\u00fdchoz\u00edch inhibic\u00ed.",
         "category": "monitoring",
         "tool": "kube-prometheus-stack",
         "voices": [
@@ -2671,6 +2756,7 @@
       },
       {
         "better": "Vendor-supported agent configuration with a documented schema and upgrade path.",
+        "better_cs": "Dodavatelem podporovan\u00e1 konfigurace agenta s dokumentovan\u00fdm sch\u00e9matem a cestou pro upgrade.",
         "category": "monitoring",
         "tool": "Grafana Alloy, OpenTelemetry Collector",
         "voices": [
@@ -2679,6 +2765,7 @@
       },
       {
         "better": "Service checks, heartbeats and a status page in minutes, with far less machinery.",
+        "better_cs": "Kontroly slu\u017eeb, heartbeaty a status page b\u011bhem p\u00e1r minut, s mnohem men\u0161\u00ed ma\u0161in\u00e9ri\u00ed.",
         "category": "uptime and status",
         "tool": "Uptime Kuma, Gatus, Healthchecks.io",
         "voices": [
@@ -2688,6 +2775,7 @@
       },
       {
         "better": "Escalation, acknowledgement, deduplication and on-call schedules.",
+        "better_cs": "Eskalace, potvrzov\u00e1n\u00ed, deduplikace a on-call rozpisy.",
         "category": "alert delivery",
         "tool": "Grafana OnCall, PagerDuty",
         "voices": [
@@ -2696,6 +2784,7 @@
       },
       {
         "better": "One appliance owning DNS, DHCP and the firewall, with backup and restore.",
+        "better_cs": "Jedno za\u0159\u00edzen\u00ed vlastn\u00edc\u00ed DNS, DHCP a firewall, se z\u00e1lohou a obnovou.",
         "category": "network appliance",
         "tool": "pfSense, OPNsense",
         "voices": [
@@ -2704,6 +2793,7 @@
       },
       {
         "better": "Knows the real direct-or-relayed path state and enforces access rules; homenet draws the tailnet as one node.",
+        "better_cs": "Zn\u00e1 skute\u010dn\u00fd stav cesty (p\u0159\u00edm\u00e1, nebo p\u0159es relay) a vynucuje p\u0159\u00edstupov\u00e1 pravidla; homenet kresl\u00ed tailnet jako jeden uzel.",
         "category": "network appliance",
         "tool": "Tailscale itself",
         "voices": [
@@ -2712,6 +2802,7 @@
       },
       {
         "better": "A software catalog and docs-like-code portal with broad integrations.",
+        "better_cs": "Softwarov\u00fd katalog a docs-like-code port\u00e1l s \u0161irok\u00fdmi integracemi.",
         "category": "documentation",
         "tool": "Backstage",
         "voices": [
@@ -2720,6 +2811,7 @@
       },
       {
         "better": "Expressive diagrams with no cost model to keep honest; homenet's are fresher but its edge costs are declared.",
+        "better_cs": "Expresivn\u00ed diagramy bez cenov\u00e9ho modelu, kter\u00fd je t\u0159eba hl\u00eddat; homenet m\u00e1 \u010derstv\u011bj\u0161\u00ed, ale jeho hrany maj\u00ed deklarovan\u00e9 n\u00e1klady.",
         "category": "documentation",
         "tool": "diagrams.net",
         "voices": [

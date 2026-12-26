@@ -9,7 +9,7 @@ import { Card } from '../ui/Card';
 import { Icon } from '../ui/Icon';
 import { Table, Td, Tr } from '../ui/Table';
 import { Rich, type Inline } from './Rich';
-import { Bi, type Bilingual } from '../ui/Bi';
+import { Bi, bit, type Bilingual } from '../ui/Bi';
 
 export interface TableSpec {
   id?: string; title?: string; titleHref?: string; subtitle?: string | Bilingual; headers: string[]; rows: Inline[][];
@@ -40,20 +40,21 @@ export function DataTable({ spec, keep, controls }: { spec: TableSpec; keep?: (i
       {controls ? <div className="mb-4 flex flex-wrap items-center justify-end gap-3">{controls}</div> : null}
       {spec.search ? (
         <div className="mb-4 flex flex-wrap items-center justify-between gap-3">
-          <label htmlFor={`${id}-q`} className="sr-only">Search</label>
+          <label htmlFor={`${id}-q`} className="sr-only">{bit('Hledat', 'Search')}</label>
           <div className="relative w-full sm:w-80">
             <div className="pointer-events-none absolute inset-y-0 start-0 flex items-center ps-3">
               <Icon name="search" className="h-5 w-5 text-gray-500 dark:text-gray-400" />
             </div>
             <input type="search" id={`${id}-q`} data-table-search={id} value={query} onChange={(e) => setQuery(e.target.value)}
-              placeholder={`Filter ${spec.rows.length} rows`}
+              placeholder={`Filtrovat ${spec.rows.length} / Filter ${spec.rows.length}`}
               className="block w-full rounded-lg border border-gray-300 bg-gray-50 p-2.5 ps-10 text-base text-gray-900 focus:border-primary-500 focus:ring-primary-500 dark:border-gray-600 dark:bg-gray-700 dark:text-white dark:placeholder-gray-400" />
           </div>
-          <span className="text-sm text-gray-500 dark:text-gray-400" data-table-count={id}>{shown} of {spec.rows.length}</span>
+          <span className="text-sm text-gray-500 dark:text-gray-400" data-table-count={id}
+            aria-label={`${shown} z ${spec.rows.length} / ${shown} of ${spec.rows.length}`}>{shown} / {spec.rows.length}</span>
         </div>
       ) : null}
       <Table id={id} data-table head={spec.headers.map((h, i) => (spec.sort ? (
-        <button type="button" data-sort={i} data-dir={sort?.col === i ? sort.dir : undefined} aria-label={`Sort by ${h}`}
+        <button type="button" data-sort={i} data-dir={sort?.col === i ? sort.dir : undefined} aria-label={`Seřadit podle ${h} / Sort by ${h}`}
           onClick={() => setSort({ col: i, dir: sort?.col === i && sort.dir === 'asc' ? 'desc' : 'asc' })}
           className="inline-flex items-center gap-1 uppercase hover:text-gray-900 dark:hover:text-white">
           {h}<Icon name="sort" className="h-3 w-3" />

@@ -12,7 +12,9 @@
 //   - a "cs / en" bit string (a slash with a balanced half on each side), bilingual by itself;
 //   - a heading (h1..h6), which carries a bit string;
 //   - a data table, code, media, a figure's text alternative and the shell chrome, which are
-//     derived or not prose (the skipped tags, and the graph's own sr-only text).
+//     derived or not prose (the skipped tags, and the graph's own sr-only text);
+//   - a set-aside verbatim document — a governance or technical body quoted as it stands —
+//     carried in a subtree marked `data-lang-aside`, which is English on purpose and not a gap.
 // What remains, outside a `lang` span, is untagged prose. A long contiguous run of it is an
 // untranslated block; many short runs that together dominate the page are a monolingual page.
 
@@ -96,9 +98,11 @@ export function scan(mainHtml) {
     if (lang === 'en') b.enSpans += 1;
     if (selfClose) continue;
     const parent = stack[stack.length - 1];
-    if (lang) flushRun(); // entering a language span ends the untagged run
+    // A subtree marked data-lang-aside is a verbatim document set aside, like a skipped tag.
+    const aside = /\bdata-lang-aside\b/i.test(attrs);
+    if (lang || aside) flushRun(); // entering a language span or an aside ends the untagged run
     stack.push({
-      skip: parent.skip || SKIP.has(name),
+      skip: parent.skip || SKIP.has(name) || aside,
       heading: parent.heading || HEADING.has(name),
       lang: lang || parent.lang,
     });

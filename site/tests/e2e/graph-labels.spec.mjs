@@ -160,7 +160,7 @@ for (const w of WIDTHS) {
       await page.setViewportSize(w);
       await open(page, file);
       await drawn(page, id);
-      const layouts = page.locator(`[data-frame="${id}"]`).getByLabel('Layout');
+      const layouts = page.locator(`[data-frame="${id}"]`).getByLabel(/Layout/);
       const values = await layouts.count() ? await layouts.locator('option').evaluateAll((os) => os.map((o) => o.value)) : [undefined];
       for (const v of values) {
         if (v) await layouts.selectOption(v);

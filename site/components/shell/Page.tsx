@@ -15,6 +15,8 @@ export interface PageMeta {
   leadTerms?: Inline;
   // The Czech lead, shown above the English one; `lead` (English) stays the SEO description.
   leadCs?: string;
+  // Set the English lead aside (data-lang-aside) when it is a verbatim governance/technical body.
+  leadAside?: boolean;
   pager?: { prev: PagerLink | null; next: PagerLink | null }; jsonld: object; header?: boolean;
 }
 
@@ -25,7 +27,7 @@ export function Page({ meta, children }: { meta: PageMeta; children: ReactNode }
     <>
       <script type="application/ld+json" dangerouslySetInnerHTML={ld(meta.jsonld)} />
       {trail ? <script type="application/ld+json" data-breadcrumbs dangerouslySetInnerHTML={ld(trail)} /> : null}
-      {header ? <PageHeader title={meta.title} lead={meta.lead} leadCs={meta.leadCs} leadTerms={meta.leadTerms} crumbs={meta.crumbs} kindLabel={meta.kindLabel} /> : null}
+      {header ? <PageHeader title={meta.title} lead={meta.lead} leadCs={meta.leadCs} leadAside={meta.leadAside} leadTerms={meta.leadTerms} crumbs={meta.crumbs} kindLabel={meta.kindLabel} /> : null}
       <Body>
         {children}
         {meta.pager ? <Pager prev={meta.pager.prev} next={meta.pager.next} /> : null}

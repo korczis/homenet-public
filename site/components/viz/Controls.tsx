@@ -7,15 +7,18 @@
 // so the wrapper gives the select its end padding back.
 import type { ChangeEvent } from 'react';
 import { Select as FlowbiteSelect } from 'flowbite-react';
+import { BiInline, type Bilingual } from '../ui/Bi';
 
 export type Option = string | [string, string];
 
+const isBilingual = (x: string | Bilingual): x is Bilingual => typeof x === 'object' && x !== null && 'cs' in x && 'en' in x;
+
 export function Select({ id, label, options, value, onChange }: {
-  id: string; label: string; options: Option[]; value: string; onChange: (value: string) => void;
+  id: string; label: string | Bilingual; options: Option[]; value: string; onChange: (value: string) => void;
 }) {
   return (
     <label className="inline-flex items-center gap-2 text-sm font-medium text-gray-500 dark:text-gray-400" data-control="select">
-      {label}
+      {isBilingual(label) ? <BiInline cs={label.cs} en={label.en} /> : label}
       <FlowbiteSelect id={id} sizing="sm" value={value} onChange={(e: ChangeEvent<HTMLSelectElement>) => onChange(e.target.value)}
         className="[&_select]:max-w-[16rem] [&_select]:py-1.5 [&_select]:pe-9 [&_select]:text-sm [&_select]:font-normal">
         {options.map((o) => {

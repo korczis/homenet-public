@@ -14,22 +14,22 @@ audience: anyone curious how a small network can be run with the discipline of a
 
 | Page | What it shows |
 | --- | --- |
-| [Overview](https://korczis.github.io/homenet-public/) | What homenet is and how it is kept. |
-| [Network](https://korczis.github.io/homenet-public/network.html) | Every machine and every link, as a graph you can filter. |
+| [Přehled / Overview](https://korczis.github.io/homenet-public/) | Co je homenet a jak se udržuje. / What homenet is and how it is kept. |
+| [Síť / Network](https://korczis.github.io/homenet-public/network.html) | Každý stroj a každý spoj jako graf, který lze filtrovat. / Every machine and every link, as a graph you can filter. |
 | [Topologie / Topology](https://korczis.github.io/homenet-public/topology.html) | Síť podle hop stupně — jak daleko od okraje sítě každý stroj leží, s trasami od algoglyphu. / The network by hop grade — how far from the edge each machine sits, with routes from algoglyph. |
 | [Měřeno / Measured](https://korczis.github.io/homenet-public/measured.html) | Co jádro vidí přes nmap, traceroute a fping: dosažitelnost, skoky, otevřené porty a systém každého stroje. / What the core sees with nmap, traceroute and fping: reachability, hops, open ports and each machine's system. |
-| [DNS](https://korczis.github.io/homenet-public/dns.html) | One name per machine, answered differently at home and away. |
-| [Observability](https://korczis.github.io/homenet-public/observability.html) | What is measured, where it goes, and who gets woken up. |
-| [Decisions](https://korczis.github.io/homenet-public/decisions.html) | Architecture decisions and the consensus rounds that shaped them. |
-| [Tooling](https://korczis.github.io/homenet-public/tooling.html) | Majordomus, algoglyph and the review loop. |
-| [How it compares](https://korczis.github.io/homenet-public/compare.html) | Where homenet stands among the tools that solve the same problems, and what it does not claim. |
-| [Ecosystem](https://korczis.github.io/homenet-public/ecosystem.html) | homenet among the owner's related public projects. |
-| [Install / join](https://korczis.github.io/homenet-public/install.html) | How a new machine joins homenet, and what it gets from the Majordomus hub. |
-| [API & MCP](https://korczis.github.io/homenet-public/api.html) | The same data for programs and AI agents: a JSON API, OpenAPI, llms.txt and an MCP server. |
-| [Query](https://korczis.github.io/homenet-public/query.html) | Ask the data in SQL, in your browser: every kind of entity is a table, answered by SQLite compiled to WebAssembly. |
-| [For AI agents](https://korczis.github.io/homenet-public/agents.html) | WebMCP tools in every page, llms.txt, the JSON API with OpenAPI and the stdio MCP server, all generated from one registry. |
+| [DNS](https://korczis.github.io/homenet-public/dns.html) | Jedno jméno na stroj, odpovězené jinak doma a jinak venku. / One name per machine, answered differently at home and away. |
+| [Pozorovatelnost / Observability](https://korczis.github.io/homenet-public/observability.html) | Co se měří, kam to teče a koho to vzbudí. / What is measured, where it goes, and who gets woken up. |
+| [Rozhodnutí / Decisions](https://korczis.github.io/homenet-public/decisions.html) | Architektonická rozhodnutí a konsenzuální kola, která je utvářela. / Architecture decisions and the consensus rounds that shaped them. |
+| [Nástroje / Tooling](https://korczis.github.io/homenet-public/tooling.html) | Majordomus, algoglyph a revizní smyčka. / Majordomus, algoglyph and the review loop. |
+| [Jak obstojí / How it compares](https://korczis.github.io/homenet-public/compare.html) | Kde homenet stojí mezi nástroji, které řeší tytéž problémy, a co si nenárokuje. / Where homenet stands among the tools that solve the same problems, and what it does not claim. |
+| [Ekosystém / Ecosystem](https://korczis.github.io/homenet-public/ecosystem.html) | homenet mezi příbuznými veřejnými projekty vlastníka. / homenet among the owner's related public projects. |
+| [Instalace / Install, join](https://korczis.github.io/homenet-public/install.html) | Jak se nový stroj připojí k homenetu a co dostane od Majordomus hubu. / How a new machine joins homenet, and what it gets from the Majordomus hub. |
+| [API & MCP](https://korczis.github.io/homenet-public/api.html) | Tatáž data pro programy a AI agenty: JSON API, OpenAPI, llms.txt a MCP server. / The same data for programs and AI agents: a JSON API, OpenAPI, llms.txt and an MCP server. |
+| [Dotaz / Query](https://korczis.github.io/homenet-public/query.html) | Ptej se dat v SQL přímo v prohlížeči: každý druh entity je tabulka, odpovídá SQLite přeložený do WebAssembly. / Ask the data in SQL, in your browser: every kind of entity is a table, answered by SQLite compiled to WebAssembly. |
+| [Pro AI agenty / For AI agents](https://korczis.github.io/homenet-public/agents.html) | WebMCP nástroje v každé stránce, llms.txt, JSON API s OpenAPI a stdio MCP server, vše generované z jednoho registru. / WebMCP tools in every page, llms.txt, the JSON API with OpenAPI and the stdio MCP server, all generated from one registry. |
 | [Funkce / Features](https://korczis.github.io/homenet-public/features.html) | Každá schopnost homenetu proti tomu, co potřebuje k existenci: otestovaná, zdokumentovaná, vynucená, viditelná, nasazená, vysvětlená, interaktivní a dostupná programům. / Every capability of homenet against what it needs to exist: tested, documented, enforced, visible, deployed, explained, interactive and served to programs. |
-| [Docs](https://korczis.github.io/homenet-public/docs.html) | The documentation the public repository publishes, rendered: the publishing contract, the site's conventions and every folder guide. |
+| [Dokumentace / Docs](https://korczis.github.io/homenet-public/docs.html) | Dokumentace, kterou veřejný repozitář publikuje, vyrenderovaná: publikační kontrakt, konvence webu a průvodce každou složkou. / The documentation the public repository publishes, rendered: the publishing contract, the site's conventions and every folder guide. |
 
 **Contents:** [What this is, in plain words](#what-this-is-in-plain-words) · [The network](#the-network) · [Measured, not remembered](#measured-not-remembered) · [DNS: one name, two answers](#dns-one-name-two-answers) · [Observability](#observability) · [Decisions](#decisions) · [Tooling: Majordomus and algoglyph](#tooling-majordomus-and-algoglyph) · [How it compares](#how-it-compares) · [Ecosystem](#ecosystem) · [Join homenet](#join-homenet) · [Every thing has its own page](#every-thing-has-its-own-page) · [How this repository works](#how-this-repository-works) · [Repository map](#repository-map) · [Run it yourself](#run-it-yourself)
 
@@ -347,7 +347,7 @@ From consensus round 3: two independent language-model reviews of the public exp
 
 ## Ecosystem
 
-homenet is one of 466 public, active repositories of its owner (208 on GitHub, 416 on GitLab); 18 are supervised by Majordomus. The relations below are derived from each repository's own `.ai/manifest.yaml` plus a small hand-reviewed file, `public/relations.json`.
+homenet is one of 463 public, active repositories of its owner (206 on GitHub, 416 on GitLab); 18 are supervised by Majordomus. The relations below are derived from each repository's own `.ai/manifest.yaml` plus a small hand-reviewed file, `public/relations.json`.
 
 ![homenet among related repositories](docs/figures/ecosystem.svg)
 
@@ -358,14 +358,15 @@ homenet is one of 466 public, active repositories of its owner (208 on GitHub, 4
 | [astronomists](https://github.com/korczis/astronomists) | korczis.github.io links to it | Python | [site](https://korczis.github.io/astronomists/) |
 | [catharsis-as-a-service](https://github.com/korczis/catharsis-as-a-service) | supervised by prismatic-majordomus; korczis.github.io links to it | HTML | [site](https://korczis.github.io/catharsis-as-a-service/) |
 | [crisis-map](https://github.com/korczis/crisis-map) | korczis.github.io links to it | Elixir | [site](https://korczis.github.io/crisis-map/) |
-| [csv2psql](https://github.com/korczis/csv2psql) | korczis.github.io links to it | JavaScript | [site](https://korczis.github.io/csv2psql/) |
+| [csv2psql](https://github.com/korczis/csv2psql) | korczis.github.io links to it | Ruby | [site](https://korczis.github.io/csv2psql/) |
 | [data-atlas](https://github.com/korczis/data-atlas) | supervised by prismatic-majordomus; links to prismatic-majordomus; korczis.github.io links to it | Python | [site](https://korczis.github.io/data-atlas/) |
+| [gists-search](https://github.com/korczis/gists-search) | korczis.github.io links to it | Python | [site](https://korczis.github.io/gists-search/) |
 | [happ](https://github.com/korczis/happ) | korczis.github.io links to it | C++ | - |
 | [kompendium-epistemicke-anihilace](https://github.com/korczis/kompendium-epistemicke-anihilace) | supervised by prismatic-majordomus; korczis.github.io, prismatic-flipperzero links to it | Elixir | [site](https://korczis.github.io/kompendium-epistemicke-anihilace/) |
 | [korczis](https://github.com/korczis/korczis) | derived from korczis.github.io | JavaScript | - |
-| [korczis.github.io](https://github.com/korczis/korczis.github.io) | supervised by prismatic-majordomus; links to prismatic-majordomus; links to prismatic-site; links to catharsis-as-a-service; links to sig; links to openttd-prismatic-bridge; links to crisis-map; links to data-atlas; links to vomaste.cz; links to algoglyph; links to astronomists; links to waveglass; links to osint-case-ratcliffe-moscow-2026; links to kompendium-epistemicke-anihilace; links to majordomus-reel; links to csv2psql; links to happ; links to homenet; links to maze-rs; links to oscilla; links to past; links to prism; links to prismatic-boxer; links to prismatic-flipperzero; links to sonic-playground; links to the-psycho; links to tinder-nomics; links to u-tygra; links to znojemska-trzni-ochrana; links to unable.cz; links to the-shit; korczis derived from it; prismatic-majordomus links to it | JavaScript | [site](https://korczis.github.io/) |
+| [korczis.github.io](https://github.com/korczis/korczis.github.io) | supervised by prismatic-majordomus; links to prismatic-majordomus; links to prismatic-site; links to catharsis-as-a-service; links to sig; links to openttd-prismatic-bridge; links to crisis-map; links to data-atlas; links to vomaste.cz; links to algoglyph; links to astronomists; links to waveglass; links to osint-case-ratcliffe-moscow-2026; links to kompendium-epistemicke-anihilace; links to majordomus-reel; links to csv2psql; links to gists-search; links to happ; links to homenet; links to maze-rs; links to oscilla; links to past; links to prism; links to prismatic-boxer; links to prismatic-flipperzero; links to sonic-playground; links to the-psycho; links to tinder-nomics; links to u-tygra; links to znojemska-trzni-ochrana; links to unable.cz; links to the-shit; korczis derived from it; prismatic-majordomus links to it | JavaScript | [site](https://korczis.github.io/) |
 | [majordomus-reel](https://github.com/korczis/majordomus-reel) | presents prismatic-majordomus; supervised by prismatic-majordomus; links to prismatic-majordomus; korczis.github.io, prismatic-majordomus links to it | JavaScript | [site](https://korczis.github.io/majordomus-reel/) |
-| [maze-rs](https://github.com/korczis/maze-rs) | korczis.github.io links to it; algoglyph uses it | JavaScript | [site](https://korczis.github.io/maze-rs/) |
+| [maze-rs](https://github.com/korczis/maze-rs) | korczis.github.io links to it; algoglyph uses it | Rust | [site](https://korczis.github.io/maze-rs/) |
 | [meilisearch](https://gitlab.com/korczis/meilisearch) | supervised by prismatic-majordomus; the-psycho uses it | - | - |
 | [openttd-prismatic-bridge](https://gitlab.com/korczis/openttd-prismatic-bridge) | korczis.github.io links to it | - | - |
 | [oscilla](https://github.com/korczis/oscilla) | supervised by prismatic-majordomus; links to prismatic-majordomus; links to it: 4 repositories | JavaScript | [site](https://korczis.github.io/oscilla/) |
@@ -417,7 +418,7 @@ flowchart TB
 
 ## Every thing has its own page
 
-The site derives one page per entity of the data (666 in all) and links it from every place that names it; each kind has a searchable, sortable catalogue, and a global search (`/`) reaches any of them.
+The site derives one page per entity of the data (668 in all) and links it from every place that names it; each kind has a searchable, sortable catalogue, and a global search (`/`) reaches any of them.
 
 ![Pages per kind](docs/figures/catalogue.svg)
 

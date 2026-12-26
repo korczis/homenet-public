@@ -9,6 +9,7 @@ import type { PageMeta } from '../../shell/Page';
 import { Card } from '../../ui/Card';
 import { Mermaid } from '../../viz/Mermaid.client';
 import { A } from '../../ui/Link';
+import { bit } from '../../ui/Bi';
 
 const docOf = (site: Site, slug: string) => site.docs.find((d) => d.slug === slug)!;
 
@@ -19,7 +20,9 @@ export function docMeta(site: Site, slug: string): PageMeta {
   const at = (x: { file: string; title: string } | null) => (x ? { file: x.file, title: x.title } : null);
   const { prev, next } = pager(site.index, e);
   return {
-    file: e.file, title: e.title, lead: e.lead, kindLabel: KIND.doc.label,
+    // The document is a verbatim technical body; its lead (the file's description) is set aside,
+    // English on purpose, like the body (src/lib/bilingual.mjs data-lang-aside).
+    file: e.file, title: e.title, lead: e.lead, leadAside: true, kindLabel: KIND.doc.label,
     crumbs: crumbs(e),
     pager: { prev: at(prev), next: at(next) },
     jsonld: {
@@ -52,26 +55,29 @@ export function Doc({ site, slug }: { site: Site; slug: string }) {
   return (
     <div className="grid grid-cols-1 gap-4 xl:grid-cols-4">
       <Card className="min-w-0 xl:col-span-3">
-        <article id="doc-body" data-doc={d.slug} className={PROSE}>
+        {/* The rendered Markdown is the verbatim document, English on purpose: the bilingual gate
+            (src/lib/bilingual.mjs) sets a data-lang-aside subtree aside. The chrome around it is bilingual. */}
+        <article id="doc-body" data-doc={d.slug} data-lang-aside className={PROSE}>
           {(d.segments as { html?: string; mermaid?: string }[]).map((s, i) => (s.mermaid !== undefined
             ? <div key={i} className="mb-4"><Mermaid source={s.mermaid} label={`Diagram ${i + 1} of ${d.title}`} /></div>
             : <div key={i} className="overflow-x-auto" dangerouslySetInnerHTML={{ __html: s.html! }} />))}
         </article>
       </Card>
       <aside className="space-y-4 xl:sticky xl:top-20 xl:self-start">
-        <Card title="On this page">
+        <Card title={bit('Na této stránce', 'On this page')}>
           {d.toc.length ? (
-            <ul id="doc-toc" className="space-y-1 text-sm">
+            // The contents are the document's own headings, verbatim: set aside like the body.
+            <ul id="doc-toc" data-lang-aside className="space-y-1 text-sm">
               {d.toc.map((t) => (
                 <li key={t.id} className={t.depth === 3 ? 'ms-4' : ''}><A href={`#${t.id}`}>{t.text}</A></li>
               ))}
             </ul>
-          ) : <p className="text-sm text-gray-500 dark:text-gray-400">No sections.</p>}
+          ) : <p className="text-sm text-gray-500 dark:text-gray-400">{bit('Žádné oddíly', 'No sections')}</p>}
         </Card>
-        <Card title="The file">
+        <Card title={bit('Soubor', 'The file')}>
           <p className="mb-2 text-sm text-gray-500 dark:text-gray-400"><code>{d.path}</code></p>
-          {d.audience ? <p className="mb-2 text-sm text-gray-500 dark:text-gray-400">For {d.audience}.</p> : null}
-          <A className="text-sm" href={blob(d.path)}>Read it on GitHub</A>
+          {d.audience ? <p className="mb-2 text-sm text-gray-500 dark:text-gray-400">{bit('Pro koho', "Who it's for")}: <span data-lang-aside>{d.audience}</span></p> : null}
+          <A className="text-sm" href={blob(d.path)}>{bit('Otevřít na GitHubu', 'Read it on GitHub')}</A>
         </Card>
       </aside>
     </div>

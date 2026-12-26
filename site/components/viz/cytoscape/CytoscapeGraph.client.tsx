@@ -187,12 +187,12 @@ export function CytoscapeGraph({ id, spec, layout, marks, on, one, pick, links, 
         })}
       </div>
       {narrow && !moved ? null : (
-        <div className="absolute start-2 top-2 flex flex-col rounded-lg border border-gray-200 bg-white shadow-sm dark:border-gray-600 dark:bg-gray-800" role="group" aria-label="Zoom" data-graph-tools>
+        <div className="absolute start-2 top-2 flex flex-col rounded-lg border border-gray-200 bg-white shadow-sm dark:border-gray-600 dark:bg-gray-800" role="group" aria-label="Přiblížení / Zoom" data-graph-tools>
           {narrow ? null : <>
-            <Button variant="icon" size="icon" aria-label="Zoom in" title="Zoom in (Ctrl or Cmd + wheel, two fingers, +)" onClick={() => view.zoomBy(1.25)}><Icon name="zoomIn" className="h-5 w-5" /></Button>
-            <Button variant="icon" size="icon" aria-label="Zoom out" title="Zoom out (-)" onClick={() => view.zoomBy(0.8)}><Icon name="zoomOut" className="h-5 w-5" /></Button>
+            <Button variant="icon" size="icon" aria-label="Přiblížit / Zoom in" title="Přiblížit (Ctrl nebo Cmd + kolečko, dva prsty, +) / Zoom in (Ctrl or Cmd + wheel, two fingers, +)" onClick={() => view.zoomBy(1.25)}><Icon name="zoomIn" className="h-5 w-5" /></Button>
+            <Button variant="icon" size="icon" aria-label="Oddálit / Zoom out" title="Oddálit (-) / Zoom out (-)" onClick={() => view.zoomBy(0.8)}><Icon name="zoomOut" className="h-5 w-5" /></Button>
           </>}
-          <Button variant="icon" size="icon" aria-label="Fit the graph" title="Fit the graph (0)" onClick={view.fit}><Icon name="fit" className="h-5 w-5" /></Button>
+          <Button variant="icon" size="icon" aria-label="Přizpůsobit graf / Fit the graph" title="Přizpůsobit graf (0) / Fit the graph (0)" onClick={view.fit}><Icon name="fit" className="h-5 w-5" /></Button>
         </div>
       )}
     </div>

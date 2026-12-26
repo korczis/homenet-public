@@ -187,7 +187,7 @@ describe('the document page', () => {
     const data = { hosts: [], links: [], dns: { resolvers: [], views: [], zone: 'z' } };
     const site = { docs, index: entities(data, { repos: [] }, docs) };
     const markup = renderToStaticMarkup(h(Doc, { site, slug: 'x' }));
-    expect(markup).toContain('No sections.');
+    expect(markup).toContain('Žádné oddíly / No sections');
     expect(markup).not.toContain('For .');
     expect(docMeta(site, 'x')).toMatchObject({
       title: 'x.md', lead: 'x.md in the public repository.', pager: { prev: null, next: null }, kindLabel: 'Document',

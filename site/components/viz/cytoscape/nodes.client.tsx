@@ -53,7 +53,7 @@ function Card({ data }: NodeProps) {
         <span className="block truncate text-sm font-semibold text-gray-900 dark:text-white" data-graph-label>{data.label}</span>
         <span className="block truncate text-xs text-gray-500 dark:text-gray-400" data-graph-sub>{data.sub}</span>
       </span>
-      {data.badges.includes('tailnet') ? <span className="ms-auto h-2.5 w-2.5 shrink-0 rounded-full bg-green-500" title="on the tailnet" /> : null}
+      {data.badges.includes('tailnet') ? <span className="ms-auto h-2.5 w-2.5 shrink-0 rounded-full bg-green-500" title="v tailnetu / on the tailnet" /> : null}
     </Box>
   );
 }
@@ -76,7 +76,7 @@ function Compact({ data, shape, width }: NodeProps) {
         <span className="relative flex h-9 w-9 items-center justify-center rounded-full border-2 bg-white shadow-sm group-hover:scale-110 dark:bg-gray-800"
           style={{ borderColor: data.colour, color: data.colour, opacity, ...ring }}>
           <Icon name={data.icon as IconName} className="h-5 w-5" />
-          {data.badges.includes('tailnet') ? <span className="absolute -end-0.5 -top-0.5 h-2.5 w-2.5 rounded-full border-2 border-white bg-green-500 dark:border-gray-800" title="on the tailnet" /> : null}
+          {data.badges.includes('tailnet') ? <span className="absolute -end-0.5 -top-0.5 h-2.5 w-2.5 rounded-full border-2 border-white bg-green-500 dark:border-gray-800" title="v tailnetu / on the tailnet" /> : null}
         </span>
       </span>
       <span className={`max-w-full font-medium text-gray-900 dark:text-white ${NAME[shape]}`}>

@@ -141,7 +141,7 @@ test.describe('topology graph', () => {
     // On the Network lab a click chooses the machine (its panel and the address); the panel's
     // own link opens its page (network.spec.mjs covers the navigation).
     // The zoom may have moved the machine out of the box: Fit brings every node back.
-    await page.locator('#topology').getByLabel('Fit the graph').click();
+    await page.locator('#topology').getByLabel(/Fit the graph/).click();
     await page.locator('#topology [data-graph-node="core"]').click();
     await expect(page).toHaveURL(/[?&]node=core(&|$)/);
   });

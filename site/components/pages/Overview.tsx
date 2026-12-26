@@ -15,6 +15,7 @@ import { INSTALL, PAGES, plural, roles } from '../../src/lib/site.mjs';
 import type { Site } from '../../src/data';
 import { Rich, type Inline } from '../sections/Rich';
 import { Card, Grid, P } from '../ui/Card';
+import { Bi } from '../ui/Bi';
 import { Icon, type IconName } from '../ui/Icon';
 import { Stat } from '../ui/Stat';
 import { Copy } from '../sections/Copy.client';
@@ -24,15 +25,16 @@ import { A } from '../ui/Link';
 import { ButtonLink } from '../ui/Button';
 import { Badge } from '../ui/Tone';
 
-const CULTURE: [string, string][] = [
-  ['One source of truth', 'Every machine is described once, in a private inventory. Configs, diagrams, this site and its README are generated from it; nothing is typed twice.'],
-  ['One name per machine', 'Every machine has one name under ZONE that works at home and away.'],
-  ['Measured, not remembered', 'A check compares the inventory with the live network and fails on any difference.'],
-  ['Consensus first', 'A change starts as a written decision, reviewed by independent models and by the other sessions that run on the same machines.'],
-  ['Every script tested', 'Generators and gates run with full line coverage, in CI, on every change.'],
-  ['Works offline', 'Once visited, this site keeps its pages, its data and its SQL engine in the browser, so it answers without a network; an open page says when a newer build is out.'],
-  ['Safe on headless machines', 'A network change on a machine without a screen carries an automatic revert, so a mistake cannot lock it out.'],
-  ['Nothing private published', 'This site shows pseudonyms and design only: no addresses, no real names. A leak gate refuses anything else.'],
+// [titleCs, descCs, titleEn, descEn]; ZONE is replaced with the DNS zone in both languages.
+const CULTURE: [string, string, string, string][] = [
+  ['Jeden zdroj pravdy', 'Každý stroj je popsán jednou, v soukromém inventáři. Konfigurace, diagramy, tento web i jeho README se z něj generují; nic se nepíše dvakrát.', 'One source of truth', 'Every machine is described once, in a private inventory. Configs, diagrams, this site and its README are generated from it; nothing is typed twice.'],
+  ['Jedno jméno na stroj', 'Každý stroj má jedno jméno pod ZONE, které funguje doma i venku.', 'One name per machine', 'Every machine has one name under ZONE that works at home and away.'],
+  ['Měřeno, ne pamatováno', 'Kontrola porovná inventář s živou sítí a selže při jakémkoli rozdílu.', 'Measured, not remembered', 'A check compares the inventory with the live network and fails on any difference.'],
+  ['Nejdřív konsenzus', 'Změna začíná jako písemné rozhodnutí, posouzené nezávislými modely a ostatními session běžícími na týchž strojích.', 'Consensus first', 'A change starts as a written decision, reviewed by independent models and by the other sessions that run on the same machines.'],
+  ['Každý skript otestován', 'Generátory a brány běží s plným pokrytím řádků, v CI, při každé změně.', 'Every script tested', 'Generators and gates run with full line coverage, in CI, on every change.'],
+  ['Funguje offline', 'Po první návštěvě si web ponechá stránky, data i SQL engine v prohlížeči, takže odpovídá bez sítě; otevřená stránka oznámí, když je venku novější build.', 'Works offline', 'Once visited, this site keeps its pages, its data and its SQL engine in the browser, so it answers without a network; an open page says when a newer build is out.'],
+  ['Bezpečné na bezhlavých strojích', 'Síťová změna na stroji bez obrazovky nese automatický revert, takže ho chyba nemůže uzamknout.', 'Safe on headless machines', 'A network change on a machine without a screen carries an automatic revert, so a mistake cannot lock it out.'],
+  ['Nic soukromého se nepublikuje', 'Tento web ukazuje jen pseudonymy a design: žádné adresy, žádná skutečná jména. Leak gate odmítne cokoli jiného.', 'Nothing private published', 'This site shows pseudonyms and design only: no addresses, no real names. A leak gate refuses anything else.'],
 ];
 
 const DT = 'text-sm text-gray-500 dark:text-gray-400';
@@ -134,7 +136,7 @@ function Demos({ site }: { site: Site }) {
     <section id="demos" aria-labelledby="demos-title" className="scroll-mt-20">
       <div className="mb-4">
         <h2 id="demos-title" className="mb-1 text-balance text-2xl font-extrabold tracking-tight text-gray-900 dark:text-white">Try it in your browser</h2>
-        <p className="text-gray-500 dark:text-gray-400">Three simulators of this network, computed in your browser from the same public data. Each opens on the scenario below; change anything, and the address keeps it.</p>
+        <p className="text-gray-500 dark:text-gray-400"><Bi cs={<>Tři simulátory této sítě, spočítané v tvém prohlížeči z týchž veřejných dat. Každý se otevře na scénáři níže; změň cokoli a adresa to uchová.</>} en={<>Three simulators of this network, computed in your browser from the same public data. Each opens on the scenario below; change anything, and the address keeps it.</>} /></p>
       </div>
       <div className="grid grid-cols-1 gap-4 lg:grid-cols-3">
         {list.map((d) => (
@@ -172,7 +174,7 @@ function Vocabulary({ site }: { site: Site }) {
     <section id="vocabulary" aria-labelledby="vocabulary-title" className="scroll-mt-20">
       <div className="mb-4">
         <h2 id="vocabulary-title" className="mb-1 text-balance text-2xl font-extrabold tracking-tight text-gray-900 dark:text-white">The words, the rules and the commands</h2>
-        <p className="max-w-3xl text-pretty text-gray-500 dark:text-gray-400">Every term is defined once, every rule a worker follows is published, and every step runs as one recipe. Each has its own page and a graph of how they relate; these are the most connected.</p>
+        <p className="max-w-3xl text-pretty text-gray-500 dark:text-gray-400"><Bi cs={<>Každý termín je definován jednou, každé pravidlo, které worker následuje, je publikováno a každý krok běží jako jeden recipe. Každý má vlastní stránku a graf, jak spolu souvisejí; toto jsou nejpropojenější.</>} en={<>Every term is defined once, every rule a worker follows is published, and every step runs as one recipe. Each has its own page and a graph of how they relate; these are the most connected.</>} /></p>
       </div>
       <div className="grid grid-cols-1 gap-4 lg:grid-cols-3">
         {cols.map(({ k, top }) => (
@@ -219,7 +221,10 @@ function Latest({ site }: { site: Site }) {
         <div><dt className={DT}>Open ports seen</dt><dd className={DD} data-ports>{ports}</dd></div>
       </dl>
       <p className="mb-4 text-sm text-gray-500 dark:text-gray-400" data-source>
-        Source: {Object.entries(m.tools).map(([t, v]) => `${t} ${v}`).join(', ')}, run by <code>just measure</code> on the private side; only public names leave it.
+        <Bi
+          cs={<>Zdroj: {Object.entries(m.tools).map(([t, v]) => `${t} ${v}`).join(', ')}, spuštěno <code>just measure</code> na soukromé straně; ven jdou jen veřejná jména.</>}
+          en={<>Source: {Object.entries(m.tools).map(([t, v]) => `${t} ${v}`).join(', ')}, run by <code>just measure</code> on the private side; only public names leave it.</>}
+        />
       </p>
       <A href={pageHref('measured')}>Every measurement</A>
     </Card>
@@ -243,14 +248,17 @@ export function Overview({ site }: { site: Site }) {
             A home network, kept as code.
           </h1>
           <p className="mx-auto mb-8 max-w-3xl text-pretty text-lg font-normal text-gray-500 lg:text-xl dark:text-gray-400" data-hero-lead>
-            homenet is one owner&apos;s home and lab network of {plural(s.hosts, 'machine')} ({roles(data)}) and {plural(s.links, 'link')}, described once in a private inventory and published here under pseudonyms: measured, explained and queryable, with no server of its own.
+            <Bi
+              cs={<>homenet je domácí a laboratorní síť jednoho vlastníka o {plural(s.hosts, 'machine')} ({roles(data)}) a {plural(s.links, 'link')}, popsaná jednou v soukromém inventáři a publikovaná zde pod pseudonymy: měřená, vysvětlená a dotazovatelná, bez vlastního serveru.</>}
+              en={<>homenet is one owner&apos;s home and lab network of {plural(s.hosts, 'machine')} ({roles(data)}) and {plural(s.links, 'link')}, described once in a private inventory and published here under pseudonyms: measured, explained and queryable, with no server of its own.</>}
+            />
           </p>
           <div className="mb-8 flex flex-col gap-3 sm:flex-row sm:justify-center">
             <ButtonLink href={pageHref('install')} size="lg" data-cta="install"><Icon name="install" className="me-2 h-5 w-5" />Install on a machine</ButtonLink>
             <ButtonLink href="#demos" variant="alternative" size="lg" data-cta="demos">Try the simulators <Icon name="arrowRight" className="ms-2 h-5 w-5" /></ButtonLink>
           </div>
           <div className="mx-auto max-w-2xl text-start" id="hero-install">
-            <p className="mb-2 text-sm font-medium text-gray-900 dark:text-white">Join a machine with one line. Every step checks first, so it is safe to run again.</p>
+            <p className="mb-2 text-sm font-medium text-gray-900 dark:text-white"><Bi cs={<>Připoj stroj jedním řádkem. Každý krok nejprve zkontroluje, takže je bezpečné ho spustit znovu.</>} en={<>Join a machine with one line. Every step checks first, so it is safe to run again.</>} /></p>
             <Copy command={INSTALL} />
           </div>
           <div className="mt-8 flex flex-wrap justify-center gap-x-6 gap-y-2 text-sm">
@@ -287,7 +295,10 @@ export function Overview({ site }: { site: Site }) {
         </div>
       </Card>
       <Card title="Everything has its own page">
-        <P>Every {KINDS.slice(0, -1).map(lower).join(', ')} and {lower(KINDS[KINDS.length - 1])} has its own page, derived from the data and linked from every place that names it. Find any of them with the search in the navbar (or press <kbd className="rounded-sm border border-gray-200 bg-gray-100 px-1.5 py-0.5 text-xs font-semibold text-gray-800 dark:border-gray-500 dark:bg-gray-600 dark:text-gray-100">/</kbd> on a keyboard), or ask them all in <A href={pageHref('query')}>SQL</A>.</P>
+        <P><Bi
+          cs={<>Každý {KINDS.slice(0, -1).map(lower).join(', ')} a {lower(KINDS[KINDS.length - 1])} má vlastní stránku, odvozenou z dat a odkazovanou z každého místa, které ho jmenuje. Najdi kterýkoli z nich vyhledáváním v navigaci (nebo stiskni <kbd className="rounded-sm border border-gray-200 bg-gray-100 px-1.5 py-0.5 text-xs font-semibold text-gray-800 dark:border-gray-500 dark:bg-gray-600 dark:text-gray-100">/</kbd> na klávesnici), nebo se na všechny zeptej v <A href={pageHref('query')}>SQL</A>.</>}
+          en={<>Every {KINDS.slice(0, -1).map(lower).join(', ')} and {lower(KINDS[KINDS.length - 1])} has its own page, derived from the data and linked from every place that names it. Find any of them with the search in the navbar (or press <kbd className="rounded-sm border border-gray-200 bg-gray-100 px-1.5 py-0.5 text-xs font-semibold text-gray-800 dark:border-gray-500 dark:bg-gray-600 dark:text-gray-100">/</kbd> on a keyboard), or ask them all in <A href={pageHref('query')}>SQL</A>.</>}
+        /></P>
         <div className="grid grid-cols-2 gap-3 md:grid-cols-3 xl:grid-cols-6" id="catalogue-grid">
           {KINDS.map((k) => (
             <a key={k.kind} href={k.index} data-catalogue-link={k.kind} className="block rounded-lg border border-gray-200 p-3 hover:bg-gray-100 dark:border-gray-700 dark:hover:bg-gray-700">
@@ -307,14 +318,14 @@ export function Overview({ site }: { site: Site }) {
       ) : null}
       <Card title="The culture">
         <ul className="space-y-3">
-          {CULTURE.map(([t, d]) => (
-            <li key={t} className="flex gap-3">
+          {CULTURE.map(([tc, dc, te, de]) => (
+            <li key={te} className="flex gap-3">
               <span className="mt-2 h-2 w-2 shrink-0 rounded-full bg-primary-600" />
               <div>
-                <span className="font-semibold text-gray-900 dark:text-white">{t}.</span>{' '}
-                <span className="text-gray-500 dark:text-gray-400">
-                  {d.includes('ZONE') ? <>{d.split('ZONE')[0]}<code>{data.dns.zone}</code>{d.split('ZONE')[1]}</> : d}
-                </span>
+                <Bi
+                  cs={<><span className="font-semibold text-gray-900 dark:text-white">{tc}.</span>{' '}<span className="text-gray-500 dark:text-gray-400">{dc.includes('ZONE') ? <>{dc.split('ZONE')[0]}<code>{data.dns.zone}</code>{dc.split('ZONE')[1]}</> : dc}</span></>}
+                  en={<><span className="font-semibold text-gray-900 dark:text-white">{te}.</span>{' '}<span className="text-gray-500 dark:text-gray-400">{de.includes('ZONE') ? <>{de.split('ZONE')[0]}<code>{data.dns.zone}</code>{de.split('ZONE')[1]}</> : de}</span></>}
+                />
               </div>
             </li>
           ))}

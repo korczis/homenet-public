@@ -70,7 +70,7 @@ export function resolve(slug: string): { meta: PageMeta; body: ReactNode } {
   const link = (x: { file: string; title: string } | null) => (x ? { file: x.file, title: x.title } : null);
   return {
     meta: {
-      file: e.file, title: e.title, lead: e.lead, leadCs: e.leadCs, crumbs: crumbs(e), kindLabel: KIND[e.kind].label,
+      file: e.file, title: e.title, lead: e.lead, leadCs: e.leadCs, leadAside: e.leadAside, crumbs: crumbs(e), kindLabel: KIND[e.kind].label,
       leadTerms: withTerms(e.lead, s.data.glossary || [], e.kind === 'term' ? e.id : undefined),
       pager: { prev: link(prev), next: link(next) },
       jsonld: { '@context': 'https://schema.org', '@type': KIND[e.kind].schema, name: e.title, description: e.lead, url: canonical(e.file), isPartOf: { '@type': 'WebSite', name: 'homenet', url: siteUrl() } },

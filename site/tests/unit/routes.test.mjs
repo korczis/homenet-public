@@ -344,7 +344,7 @@ describe('glossary terms, rules and recipes: their own pages and every relation 
     expect(li.get('recipe:solo').lead).toBe('The solo recipe.');
     expect(text(ls)).toContain('It stands alone');
     expect(text(ls)).toContain('The only recipe of its group.');
-    expect(section(ls, 'The recipe').rows[3][1]).toBe('none');
+    expect(en(section(ls, 'The recipe').rows[3][1])).toBe('none');
   });
 
   it('finds recipes named in prose, only the ones that exist', () => {
@@ -442,11 +442,12 @@ describe('glossary terms on entity pages', () => {
 
   it('links plain-text facts only, and leaves every other section and value as it is', () => {
     const specs = [
-      { component: 'facts', title: 'Facts', rows: [['Text', 'from the inventory'], ['Link', { link: 'x.html', text: 'inventory' }], ['Number', 3]] },
+      { component: 'facts', title: 'Facts', rows: [['Text', 'from the inventory'], ['Link', { link: 'x.html', text: 'inventory' }], ['Number', 3], ['Body', { aside: 'from the inventory' }]] },
       { component: 'badges', title: 'Badges', items: ['inventory'], empty: '' },
     ];
     expect(r.linkFacts(specs, glossary)).toEqual([
-      { component: 'facts', title: 'Facts', rows: [['Text', ['from the ', term('inventory', 'inventory', 'The one file.')]], ['Link', { link: 'x.html', text: 'inventory' }], ['Number', 3]] },
+      // A set-aside body keeps its glossary links; a non-string value and every other section pass through.
+      { component: 'facts', title: 'Facts', rows: [['Text', ['from the ', term('inventory', 'inventory', 'The one file.')]], ['Link', { link: 'x.html', text: 'inventory' }], ['Number', 3], ['Body', { aside: ['from the ', term('inventory', 'inventory', 'The one file.')] }]] },
       specs[1],
     ]);
   });
@@ -640,7 +641,7 @@ describe('facets: every value that groups entities has its own page, linked wher
     // rules carry other facets (class, tags): what else they share is linked
     const source = page('rule-source/project');
     const shared = section(source, 'What else they share');
-    expect(shared.rows.map(([k]) => k)).toEqual(['Rule class', 'Rule tag']);
+    expect(shared.rows.map(([k]) => en(k))).toEqual(['Rule class', 'Rule tag']);
     expect(JSON.stringify(shared.rows)).toContain('"entity":"facet:rule-class/');
     // members that relate draw their relation subgraph; members that do not, an ego graph
     const withEdges = facets.filter((e) => r.RELATION_KINDS.includes(e.facet.of)).map((e) => r.COMPOSE.facet(e, data, index, eco)[2]).find((s) => s.component === 'graph');
@@ -723,7 +724,7 @@ describe('detailed pages for decisions, alert rules, probes, recipes, repositori
 
   it('a decision lists every decision in order, the rounds held and the terms that point here', () => {
     const specs = page('adr', '0006');
-    expect(r.plain(section(specs, 'Facts').rows.find(([k]) => k === 'Status')[1])).toBe('accepted');
+    expect(r.plain(section(specs, 'Facts').rows.find(([k]) => en(k) === 'Status')[1])).toBe('accepted');
     const all = section(specs, 'Every decision, in order').rows;
     expect(all.length).toBe(data.adrs.length);
     expect(all.find((row) => r.plain(row[0]) === '0006')[0]).toEqual({ b: '0006' });
@@ -737,7 +738,7 @@ describe('detailed pages for decisions, alert rules, probes, recipes, repositori
   });
 
   it('a round names the tools it raised, the inverse of every tool page, and claims no review of a decision', () => {
-    const raisedIn = (t) => section(page('tool', t.tool), 'Facts').rows.find(([k]) => k === 'Raised in')[1].entity;
+    const raisedIn = (t) => section(page('tool', t.tool), 'Facts').rows.find(([k]) => en(k) === 'Raised in')[1].entity;
     for (const [i] of data.consensus.entries()) {
       const id = String(i + 1);
       const specs = page('round', id);
@@ -751,7 +752,7 @@ describe('detailed pages for decisions, alert rules, probes, recipes, repositori
     const t = data.positioning.market[0];
     const specs = page('tool', t.tool);
     const round = data.consensus.findIndex((c) => c.date === data.positioning.date) + 1;
-    expect(section(specs, 'Facts').rows.find(([k]) => k === 'Raised in')[1].entity).toBe(`round:${round}`);
+    expect(section(specs, 'Facts').rows.find(([k]) => en(k) === 'Raised in')[1].entity).toBe(`round:${round}`);
     expect(cells(section(specs, 'Who raised it')).map((row) => row[0])).toEqual(t.voices);
     expect(section(specs, 'Who raised it').rows[0][1]).toContainEqual({ b: t.tool });
     const categories = section(specs, 'Every category, compared');
@@ -760,7 +761,7 @@ describe('detailed pages for decisions, alert rules, probes, recipes, repositori
     const moved = { ...data, positioning: { ...data.positioning, date: '1999-01-01' } };
     const mi = r.entities(moved, eco, docs);
     const alone = page('tool', t.tool, moved, mi);
-    expect(section(alone, 'Facts').rows.find(([k]) => k === 'Raised in')[1]).toBe('—');
+    expect(section(alone, 'Facts').rows.find(([k]) => en(k) === 'Raised in')[1]).toBe('—');
     expect(egoOf(alone).edges.some((x) => x.kind === 'raised in')).toBe(false);
   });
 

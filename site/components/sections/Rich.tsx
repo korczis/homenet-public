@@ -10,6 +10,7 @@ export type Inline =
   | string | number | null | undefined | Inline[]
   | { link: string; text: string; entity?: string; term?: boolean; title?: string }
   | { code: string } | { b: string }
+  | { aside: Inline }
   | { badge: string; tone: string; severity?: string; link?: string; entity?: string }
   | { up: boolean; text: string };
 
@@ -31,6 +32,9 @@ export function Rich({ value }: { value: Inline }): ReactNode {
     return <A href={value.link} entity={value.entity} title={value.title} className={term}>{value.text}</A>;
   }
   if ('code' in value) return <code>{value.code}</code>;
+  // A verbatim document set aside: a governance or technical body quoted as it stands, English on
+  // purpose. The bilingual gate skips a data-lang-aside subtree (src/lib/bilingual.mjs).
+  if ('aside' in value) return <span data-lang-aside><Rich value={value.aside} /></span>;
   if ('b' in value) return <b>{value.b}</b>;
   return <span data-up={String(value.up)}>{value.text}</span>;
 }

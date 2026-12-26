@@ -26,7 +26,7 @@ async function everyGraph(page, variant) {
       await drawn(page, id);
       await expect.poll(() => page.evaluate((g) => window.__graphs[g].variant, id)).toBe(variant);
       await expect.poll(() => faults(page, id), `${id} on ${file}`).toEqual([]);
-      const layouts = page.locator(`[data-frame="${id}"]`).getByLabel('Layout');
+      const layouts = page.locator(`[data-frame="${id}"]`).getByLabel(/Layout/);
       if (!await layouts.count()) continue;
       laidOut.push(id);
       for (const v of await layouts.locator('option').evaluateAll((os) => os.map((o) => o.value))) {

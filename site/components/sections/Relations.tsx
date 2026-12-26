@@ -38,7 +38,10 @@ export function Relations({ id, kind, noun = KIND[kind].label.toLowerCase(), tit
   return (
     <>
       <Graph id={id} title={title} label={label} spec={spec} own one={hub.id} walk />
-      {alone ? <p className="-mt-2 text-sm text-gray-500 dark:text-gray-400" data-alone={alone}>{plural(alone, noun, many(noun))} {alone === 1 ? 'relates' : 'relate'} to no other and {alone === 1 ? 'is' : 'are'} only in the table.</p> : null}
+      {alone ? <p className="-mt-2 text-sm text-gray-500 dark:text-gray-400" data-alone={alone}>
+        <span lang="cs">{alone} {alone === 1 ? KIND[kind].labelCs.toLowerCase() : KIND[kind].pluralCs.toLowerCase()} {alone === 1 ? 'nesouvisí s žádným jiným a je' : 'nesouvisejí s žádným jiným a jsou'} jen v tabulce.</span>{' '}
+        <span lang="en" className="text-gray-500 dark:text-gray-400">{plural(alone, noun, many(noun))} {alone === 1 ? 'relates' : 'relate'} to no other and {alone === 1 ? 'is' : 'are'} only in the table.</span>
+      </p> : null}
     </>
   );
 }

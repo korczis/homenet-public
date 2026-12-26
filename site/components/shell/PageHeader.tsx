@@ -8,7 +8,7 @@ import { Rich, type Inline } from '../sections/Rich';
 
 export interface Crumb { title: string; href?: string }
 
-export function PageHeader({ title, lead, leadCs, leadTerms, crumbs, kindLabel }: { title: string; lead: string; leadCs?: string; leadTerms?: Inline; crumbs: Crumb[]; kindLabel?: string }) {
+export function PageHeader({ title, lead, leadCs, leadAside, leadTerms, crumbs, kindLabel }: { title: string; lead: string; leadCs?: string; leadAside?: boolean; leadTerms?: Inline; crumbs: Crumb[]; kindLabel?: string }) {
   // The English lead (with its glossary terms linked when given); the Czech lead is authored.
   const en = leadTerms === undefined ? lead : <Rich value={leadTerms} />;
   // The kind's label leads to its catalogue, the crumb above the entity, when there is one.
@@ -41,7 +41,11 @@ export function PageHeader({ title, lead, leadCs, leadTerms, crumbs, kindLabel }
             : kindLabel ? <span className="me-2 text-base font-medium text-gray-500 dark:text-gray-400" data-kind-label>{kindLabel}</span> : null}
           {title}
         </h1>
-        <p className="mt-2 text-base text-gray-500 dark:text-gray-400" data-lead>{leadCs === undefined ? en : (<><span lang="cs">{leadCs}</span><span lang="en" className="mt-1 block text-gray-500 dark:text-gray-400">{en}</span></>)}</p>
+        {/* A bilingual lead when a Czech one is authored; otherwise the English lead, set aside
+            (data-lang-aside) when it is a verbatim governance/technical body (a rule, a document). */}
+        <p className="mt-2 text-base text-gray-500 dark:text-gray-400" data-lead>{leadCs === undefined
+          ? (leadAside ? <span data-lang-aside>{en}</span> : en)
+          : (<><span lang="cs">{leadCs}</span><span lang="en" className="mt-1 block text-gray-500 dark:text-gray-400">{en}</span></>)}</p>
       </div>
     </div>
   );

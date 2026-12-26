@@ -48,7 +48,7 @@ test.describe('view transitions', () => {
     await page.locator('[data-task="network"]').click();
     await page.waitForURL(/network\.html$/);
     await ready(page);
-    await expect(page.locator('h1')).toHaveText('Network');
+    await expect(page.locator('h1')).toHaveText('Síť / Network');
   });
 });
 

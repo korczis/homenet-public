@@ -30,11 +30,11 @@ test.describe('gestures with a mouse and keys', () => {
     expect(await handle(page, 'topology')).toEqual(dragged);
     // the buttons
     const tools = page.locator('#topology [data-graph-tools]');
-    await tools.getByLabel('Fit the graph').click();
+    await tools.getByLabel(/Fit the graph/).click();
     expect(await handle(page, 'topology')).toEqual(home);
-    await tools.getByLabel('Zoom in').click();
+    await tools.getByLabel(/Zoom in/).click();
     expect((await handle(page, 'topology')).zoom).toBeCloseTo(home.zoom * 1.25, 5);
-    await tools.getByLabel('Zoom out').click();
+    await tools.getByLabel(/Zoom out/).click();
     expect((await handle(page, 'topology')).zoom).toBeCloseTo(home.zoom, 5);
     // the keys, from a node that has the focus; a browser shortcut is left alone
     await page.locator('#topology [data-graph-node="core"]').focus();
@@ -127,7 +127,7 @@ test.describe('gestures with fingers', () => {
     await page.locator('#topology').evaluate((e) => window.scrollTo(0, e.getBoundingClientRect().top + window.scrollY - 100));
     await frames(page);
     const home = await handle(page, 'topology');
-    const fit = page.locator('#topology').getByLabel('Fit the graph');
+    const fit = page.locator('#topology').getByLabel(/Fit the graph/);
     await expect(fit).toHaveCount(0);
     const top = await scrolled(page);
     await touch('touchStart', [[150, 400], [230, 400]]);

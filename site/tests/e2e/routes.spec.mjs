@@ -233,7 +233,7 @@ test.describe('components', () => {
     await q.fill(solo);
     await expect(rows.filter({ visible: true })).toHaveCount(1);
     await expect(rows.filter({ visible: true }).locator('td').first()).toHaveText(solo);
-    await expect(page.locator('[data-table-count="catalogue-host"]')).toHaveText(`1 of ${data.hosts.length}`);
+    await expect(page.locator('[data-table-count="catalogue-host"]')).toHaveText(`1 / ${data.hosts.length}`);
     await q.fill('');
     await expect(rows.filter({ visible: true })).toHaveCount(data.hosts.length);
     const first = () => rows.first().locator('td').first().textContent();
