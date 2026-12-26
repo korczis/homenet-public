@@ -19,7 +19,7 @@ export const PAGES = [
   { id: 'overview', group: 'Explore', header: false, file: 'index.html', title: 'Overview', lead: 'What homenet is and how it is kept.' },
   { id: 'network', group: 'Explore', file: 'network.html', title: 'Network', lead: 'Every machine and every link, as a graph you can filter.' },
   { id: 'topology', group: 'Explore', file: 'topology.html', title: 'Topologie / Topology', lead: 'Síť podle hop stupně — jak daleko od okraje sítě každý stroj leží, s trasami od algoglyphu. / The network by hop grade — how far from the edge each machine sits, with routes from algoglyph.' },
-  { id: 'measured', group: 'Explore', file: 'measured.html', title: 'Measured', lead: 'What the core sees with nmap, traceroute and fping: reachability, hops, open ports and each machine\'s system.' },
+  { id: 'measured', group: 'Explore', file: 'measured.html', title: 'Měřeno / Measured', lead: 'Co jádro vidí přes nmap, traceroute a fping: dosažitelnost, skoky, otevřené porty a systém každého stroje. / What the core sees with nmap, traceroute and fping: reachability, hops, open ports and each machine\'s system.' },
   { id: 'dns', group: 'Explore', file: 'dns.html', title: 'DNS', lead: 'One name per machine, answered differently at home and away.' },
   { id: 'observability', group: 'Explore', file: 'observability.html', title: 'Observability', lead: 'What is measured, where it goes, and who gets woken up.' },
   { id: 'decisions', group: 'Why it is so', file: 'decisions.html', title: 'Decisions', lead: 'Architecture decisions and the consensus rounds that shaped them.' },
@@ -30,7 +30,7 @@ export const PAGES = [
   { id: 'api', group: 'Join and integrate', file: 'api.html', title: 'API & MCP', lead: 'The same data for programs and AI agents: a JSON API, OpenAPI, llms.txt and an MCP server.' },
   { id: 'query', group: 'Join and integrate', file: 'query.html', title: 'Query', lead: 'Ask the data in SQL, in your browser: every kind of entity is a table, answered by SQLite compiled to WebAssembly.' },
   { id: 'agents', group: 'Join and integrate', file: 'agents.html', title: 'For AI agents', lead: 'WebMCP tools in every page, llms.txt, the JSON API with OpenAPI and the stdio MCP server, all generated from one registry.' },
-  { id: 'features', group: 'Read the docs', file: 'features.html', title: 'Features', lead: 'Every capability of homenet against what it needs to exist: tested, documented, enforced, visible, deployed, explained, interactive and served to programs.' },
+  { id: 'features', group: 'Read the docs', file: 'features.html', title: 'Funkce / Features', lead: 'Každá schopnost homenetu proti tomu, co potřebuje k existenci: otestovaná, zdokumentovaná, vynucená, viditelná, nasazená, vysvětlená, interaktivní a dostupná programům. / Every capability of homenet against what it needs to exist: tested, documented, enforced, visible, deployed, explained, interactive and served to programs.' },
   { id: 'docs', group: 'Read the docs', file: 'docs.html', title: 'Docs', lead: 'The documentation the public repository publishes, rendered: the publishing contract, the site\'s conventions and every folder guide.' },
 ];
 

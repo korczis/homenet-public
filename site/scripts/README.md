@@ -26,6 +26,7 @@ audience: developers and CI
 | Entry | What it is |
 |---|---|
 | [`api.mjs`](api.mjs) | Write the static JSON API (api/*.json, api/openapi.json) and llms.txt into the build output. |
+| [`bilingual-gate.mjs`](bilingual-gate.mjs) | The bilingual gate (src/lib/bilingual.mjs) over the built export: every page's main content is |
 | [`browser.mjs`](browser.mjs) | The files that let the site work in the browser alone, with no server of ours (rule project.site-static-only). |
 | [`build.mjs`](build.mjs) | Complete the Next.js static export in site/out/ with everything that is not a page: the JSON |
 | [`e2e-coverage.mjs`](e2e-coverage.mjs) | Gate the site's own browser code on line coverage from the Playwright suite. |

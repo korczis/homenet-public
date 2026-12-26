@@ -34,6 +34,7 @@ No number on the site is typed by hand: each comes from a function here.
 | Entry | What it is |
 |---|---|
 | [`api.mjs`](api.mjs) | The machine-readable surfaces of the public site, assembled: a static JSON API under api/, the |
+| [`bilingual.mjs`](bilingual.mjs) | Is a built page bilingual (Czech and English)? |
 | [`deploy.mjs`](deploy.mjs) | The one deployment configuration: where the public repository and its GitHub Pages site live. next.config.mjs (the base path), src/lib/site.mjs (canonical addresses, the installer line), src/lib/docs.mjs (links and images into the repository), mcp/server.mjs (the published data), playwright.config.mjs and scripts/serve.mjs (the base the export is served under) read it, so a move of the repository or the site is one edit here. checkDeploy() refuses a configuration whose site address and base path disagree; next.config.mjs runs it, so such a change fails `next build`. |
 | [`diagrams.mjs`](diagrams.mjs) | Mermaid sources derived from the public data. |
 | [`docs-source.mjs`](docs-source.mjs) | Where the site's documentation comes from, at build time (Node only): the Markdown files of the public repository's tree, read in either tree. |

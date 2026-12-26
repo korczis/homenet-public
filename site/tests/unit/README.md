@@ -18,6 +18,7 @@ Network access is never used: fetches are injected.
 |---|---|
 | [`baselines/`](baselines/README.md) | The findings the information-architecture gates still tolerate - stub pages and unlinked names - lists that only shrink. |
 | [`api.test.mjs`](api.test.mjs) |  |
+| [`bilingual.test.mjs`](bilingual.test.mjs) | The bilingual model (src/lib/bilingual.mjs) and its gate (scripts/bilingual-gate.mjs): a page's main content is Czech and English, no prose block left in one language. |
 | [`browser.test.mjs`](browser.test.mjs) | The browser-only platform files (scripts/browser.mjs): the self-hosted SQLite engine and the offline service worker generated from the export's own file list. |
 | [`build.test.mjs`](build.test.mjs) | The post-export completer: it refuses an export that lacks a page of the route table, and writes every file that is not a page. |
 | [`compare.test.mjs`](compare.test.mjs) |  |
