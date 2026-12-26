@@ -1166,8 +1166,10 @@ export const COMPOSE = {
       ] },
       sub && sub.edges.length ? sub : relEgo(e, members.map((m) => rel(m, 'member')), bit(`Jeho ${k.pluralCs.toLowerCase()}`, `Its ${many(noun)}`)),
       { ...catalogue(index, fc.of, (x) => fc.members.includes(key(x.kind, x.id)), data.glossary || []), id: 'members', title: bit(`${k.pluralCs} s touto hodnotou`, `The ${many(noun)} with this ${f.label.toLowerCase()}`) },
-      ...(shared.length ? [{ component: 'facts', title: bit('Co dalšího sdílejí', 'What else they share'), rows: shared.map((x) => [bl(x.g.labelCs, x.g.label), join(x.vs.map((v) => facetLink(index, x.g.id, v)), ', ')]) }] : []),
-      { component: 'badges', title: bit(`Každá ${f.labelCs.toLowerCase()}`, `Every ${f.label.toLowerCase()}`), items: [e, ...siblings].sort((a, b) => a.facet.value.localeCompare(b.facet.value)).map((x) => (x === e ? { b: `${x.facet.value} (${x.facet.members.length})` } : { link: x.file, text: `${x.facet.value} (${x.facet.members.length})`, entity: key('facet', x.id) })) },
+      // The shared facet values and the sibling-value badges are entity data (names, tags, codes),
+      // English on purpose; set them aside so the facet page is judged on its bilingual chrome.
+      ...(shared.length ? [{ component: 'facts', title: bit('Co dalšího sdílejí', 'What else they share'), rows: shared.map((x) => [bl(x.g.labelCs, x.g.label), { aside: join(x.vs.map((v) => facetLink(index, x.g.id, v)), ', ') }]) }] : []),
+      { component: 'badges', title: bit(`Každá ${f.labelCs.toLowerCase()}`, `Every ${f.label.toLowerCase()}`), items: [e, ...siblings].sort((a, b) => a.facet.value.localeCompare(b.facet.value)).map((x) => ({ aside: x === e ? { b: `${x.facet.value} (${x.facet.members.length})` } : { link: x.file, text: `${x.facet.value} (${x.facet.members.length})`, entity: key('facet', x.id) } })) },
       { component: 'badges', title: bit('Termíny slovníku, které používají', 'Glossary terms they use'), items: terms.map(entityLink), empty: bl('Nepoužívají žádný termín slovníku.', 'They use no glossary term.') },
       { component: 'actions', title: bit('V kontextu', 'See it in context'), items: [{ text: bl(`Všechny ${k.pluralCs.toLowerCase()}`, `Every one of the ${k.plural.toLowerCase()}`), href: k.index }, { text: bl('Každá faseta', 'Every facet'), href: KIND.facet.index }] },
     ];

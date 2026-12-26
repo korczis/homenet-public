@@ -636,12 +636,15 @@ describe('facets: every value that groups entities has its own page, linked wher
     expect(members.id).toBe('members');
     expect(members.rows.map((row) => r.plain(row[0]))).toEqual(data.recipes.filter((x) => x.group === group).map((x) => `just ${x.name}`));
     const every = section(specs, 'Every recipe group').items;
-    expect(every.filter((x) => x.b)).toHaveLength(1);
-    expect(every.filter((x) => x.link).every((x) => x.entity.startsWith('facet:recipe-group/'))).toBe(true);
-    // rules carry other facets (class, tags): what else they share is linked
+    // every sibling-value badge is set aside (data-lang-aside): the current value plain, the rest linked
+    expect(every.every((x) => 'aside' in x)).toBe(true);
+    expect(every.filter((x) => x.aside.b)).toHaveLength(1);
+    expect(every.filter((x) => x.aside.link).every((x) => x.aside.entity.startsWith('facet:recipe-group/'))).toBe(true);
+    // rules carry other facets (class, tags): what else they share is linked, and set aside as data
     const source = page('rule-source/project');
     const shared = section(source, 'What else they share');
     expect(shared.rows.map(([k]) => en(k))).toEqual(['Rule class', 'Rule tag']);
+    expect(shared.rows.every(([, v]) => 'aside' in v)).toBe(true);
     expect(JSON.stringify(shared.rows)).toContain('"entity":"facet:rule-class/');
     // members that relate draw their relation subgraph; members that do not, an ego graph
     const withEdges = facets.filter((e) => r.RELATION_KINDS.includes(e.facet.of)).map((e) => r.COMPOSE.facet(e, data, index, eco)[2]).find((s) => s.component === 'graph');
