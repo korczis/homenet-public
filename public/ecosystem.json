@@ -15,7 +15,7 @@
     "languages": [
       {
         "language": "JavaScript",
-        "repos": 44
+        "repos": 43
       },
       {
         "language": "Ruby",
@@ -31,7 +31,7 @@
       },
       {
         "language": "Rust",
-        "repos": 14
+        "repos": 15
       },
       {
         "language": "C",
